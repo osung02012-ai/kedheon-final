@@ -429,13 +429,14 @@ console.log('\n[9] 중간 판돈 올리기 — 단계 상향 · 하향 거부 ·
   ok(nan.ok === false && nan.err === 'amount', '숫자가 아니면 거부', nan);
 
   const cap = W.raiseAnte(g, 999999);
-  ok(cap.ok && cap.ante === W.ANTE_MAX, '상한 50,000으로 캡', cap);
-  eq(W.ANTE_MAX, 50000, '최대 앤티 50,000');
+  ok(cap.ok && cap.ante === (g.maxBet || W.ANTE_MAX), '테이블 MAX(내 등급 한도)로 캡', cap);
+  eq(W.ANTE_MAX, 50000, '기본 앤티 상한 50,000(등급 MAX가 더 크면 그 한도까지)');
 
   const opts = W.anteOptions({ ante: 1000 });
   eq(opts[0], 2000, '1,000에서 다음 단계 2,000');
   ok(opts.indexOf(5000) > 0 && opts.indexOf(10000) > 0, '5,000·10,000 단계 노출', opts);
-  eq(W.anteOptions({ ante: 50000 }).length, 0, '최대에서는 더 올릴 단계 없음');
+  eq(W.anteOptions({ ante: 50000, maxBet: 50000 }).length, 0, '미등급(MAX 50,000)에서는 더 올릴 단계 없음');
+  eq(W.anteOptions({ ante: 150000, maxBet: 150000 }).length, 0, '최상위 등급 MAX(150,000)에서도 단계 없음');
 
   const go = W.newGame({ mode: 'solo', ante: 1000 });
   go.over = true;
@@ -1013,7 +1014,7 @@ console.log('\n[21] 왕좌 — 화면 배선 · 다국어');
   ok(/\.thrup\.on/.test(src), '승격 배너 표시 스타일');
   ok(/throneBtn'\).onclick = openThrone/.test(src) || /\$\('#throneBtn'\)/.test(src), '배지 버튼이 도감을 연다');
   ok(/W\.throneCheck\(c\.st, row\.g\)/.test(src), '도감이 내 달성 현황(throneCheck)을 그린다');
-  ok(/refreshCoupons\(\);\n    paintThrone\(\);/.test(src), '언어·설정 변경 시 배지도 다시 그린다');
+  ok(/refreshCoupons\(\);[\s\S]{0,80}paintThrone\(\);/.test(src), '언어·설정 변경 시 배지도 다시 그린다');
   ok(/noteThrone\(res, 0, ui\.mode\)/.test(src), '솔로·AI 판 결과가 왕좌에 기록된다');
   ok(/noteThrone\(res, res\.turn, 'online'\)/.test(src), '온라인 판 결과가 사람 대전으로 기록된다');
   ok(/mode === 'pass'\) return null/.test(src), '오프라인 패스앤플레이는 기록 제외');
@@ -1108,6 +1109,44 @@ console.log('\n[23] 명예의 전당 — UI · API · 다국어');
     ok(new RegExp('\\b' + k + ': ').test(kr) && new RegExp('\\b' + k + ': ').test(en), '명예의 전당 문구 다국어: ' + k);
   });
   ok(/비환금성|바꿀 수 없습니다/.test(kr) && /convertible|cash/i.test(en), '좌석 안내에도 환금 불가 명시');
+}
+
+console.log('\n[24] 등급별 시드·MAX · 선점 원장 · 동률 방어권 (2026-11-29)');
+{
+  /* 앱 등급은 1(풋내기)~7(신) — 높은 등급일수록 시드·MAX가 크다 */
+  eq(W.seedFor(0), 50000, '미등급 시드 50,000');
+  eq(W.seedFor(1), 50000, '1등급(풋내기) 50,000');
+  eq(W.seedFor(2), 60000, '2등급 60,000');
+  eq(W.seedFor(3), 70000, '3등급 70,000');
+  eq(W.seedFor(4), 85000, '4등급 85,000');
+  eq(W.seedFor(5), 100000, '5등급 100,000');
+  eq(W.seedFor(6), 125000, '6등급 125,000');
+  eq(W.seedFor(7), 150000, '7등급(신) 150,000');
+  eq(W.seedFor(99), 150000, '범위 밖 값은 최고 등급으로 클램프');
+
+  /* 테이블 MAX — 팟·보유·등급 한도 중 가장 작은 값 */
+  let g = W.newGame({ mode: 'solo', ante: 1000, chips: 150000, maxBet: 70000 });
+  g.players[0].chips = 150000; g.pot = 200000;
+  eq(W.betLimits(g).max, 70000, '등급 MAX가 가장 작으면 등급 한도로 캡');
+  eq(W.betLimits(g).cap, 70000, '한도(cap)도 함께 돌려준다');
+  g.pot = 20000;
+  eq(W.betLimits(g).max, 20000, '팟이 더 작으면 팟까지');
+  g.pot = 200000;
+  const over = W.placeBet(g, 80000);
+  ok(over.ok && over.amount === 70000, '등급 MAX를 넘는 베팅은 한도로 캡', over);
+
+  /* DB — 선점 원장·1일 1회 시드·+2승 방어권이 마이그레이션에 있다 */
+  const fs = require('fs');
+  const path = require('path');
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '2026-11-29_wnb_pioneer_ledger.sql'), 'utf8');
+  ok(/add column if not exists pioneer_seq/.test(sql), 'pioneer_seq(선점 순번) 열');
+  ok(/create table if not exists public\.wnb_throne_ledger/.test(sql), '왕좌 달성 원장(insert-only)');
+  ok(/pi_verified_at/.test(sql), 'π 인증 시각(불변)');
+  ok(/coalesce\(p_wins_a, 0\) >= coalesce\(p_wins_b, 0\) \+ 2/.test(sql), '도전자는 +2승 이상 앞서야 앞선다(방어권)');
+  ok(/create table if not exists public\.wnb_seed_grants/.test(sql), '1일 1회 시드 원장(기기×날짜 기본키)');
+  ok(/when 7 then 150000 when 6 then 125000 when 5 then 100000 when 4 then 85000/.test(sql), 'DB 시드 금액도 같은 표');
+  ok(/grade_achieved_at/.test(sql), '왕좌 달성 시각 열');
+  ok(/order by public\.wnb_rank\(p\.device_id\) asc, p\.pioneer_seq asc/.test(sql), '전당 정렬도 명예 순위 기준');
 }
 
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');

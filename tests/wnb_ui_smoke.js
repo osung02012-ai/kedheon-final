@@ -215,6 +215,16 @@ try {
 const W = sandbox.WNB;
 const KEY = W.COUPON_KEY;
 const startBtn = getEl('#startBtn');
+
+/* 지감 모델(2026-11-29) — 판을 시작하면 지감 전액이 테이블로 옮겨간다.
+   이 테스트는 판을 수십 번 새로 딜해 조건(사이 없음·아도)을 찾는다.
+   실제 유저 경로처럼 [설정 → 처음부터]로 이전 판을 정산하고, 지감을 채운 뒤 시작한다. */
+function freshStart(seed) {
+  if (seed !== undefined) Math.random = W.mulberry32(seed * 7919 + 13);
+  getEl('#restartBtn').onclick();                 /* backToSetup — 이전 판 정산 */
+  store.set('wnb.bank_v1', JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+  getEl('#startBtn').onclick();
+}
 const toastEl = getEl('#toast');
 
 console.log('\n[UI-2] 보유 0장 — 표시·버튼 상태');
@@ -279,7 +289,7 @@ console.log('\n[UI-9] 연속 숫자(사이 없음) — 베팅 UI가 열려 있�
   let hit = null;
   for (let seed = 1; seed <= 80 && !hit; seed++) {
     Math.random = W.mulberry32(seed * 7919 + 13);
-    getEl('#startBtn').onclick();
+    freshStart();
     const a = months(getEl('#cardA')), b = months(getEl('#cardB'));
     if (a && b && Math.abs(a - b) <= 1) hit = { a: a, b: b, seed: seed };
   }
@@ -325,7 +335,7 @@ console.log('\n[UI-10] 🔊 아도(판 전액) 승리 — 대형 "딱!!" 효과�
   function playHand(seed, useMax) {
     Math.random = W.mulberry32(seed * 7919 + 13);
     modeNodes[1].onclick();                            /* data-mode="ai" (3인) */
-    getEl('#startBtn').onclick();                     /* paintTurn 이 busy 를 풀어 준다 */
+    freshStart();                                     /* paintTurn 이 busy 를 풀어 준다 */
     const A0 = String(getEl('#actions').innerHTML);
     if (!/id="betBtn"/.test(A0)) return null;         /* 땡 판 등 다른 UI */
     if (useMax) {
@@ -403,7 +413,7 @@ console.log('\n[UI-11] 차례 강조 · 보유 머니 가독성');
   /* AI 3인전 — 내 자리(0번)는 me, 차례인 사람은 on + ▶ 배지 */
   modeNodes[1].onclick();                              /* data-mode="ai" */
   Math.random = W.mulberry32(20261126);
-  getEl('#startBtn').onclick();
+  freshStart();
   Math.random = origRandomGlobal;
   const kids = getEl('#players').children;
   ok(kids.length === 3, 'AI 3인전 — 플레이어 카드 3개', kids.length);

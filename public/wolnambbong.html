@@ -580,6 +580,8 @@ body{
 .hrow .hrbody b{font-size:11px;color:#f2f7f3;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .hrbody span{font-size:9px;color:#8fa79b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .hrow .hrseat{font-size:9px;font-weight:900;color:#ffe9b6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrow .hseq{font-size:8px;font-weight:900;color:#c8b98a;background:rgba(230,195,124,.1);border:1px solid rgba(230,195,124,.22);
+  border-radius:5px;padding:0 3px;font-variant-numeric:tabular-nums}
 .pibadge{font-size:8px;font-weight:900;padding:1px 4px;border-radius:6px;background:rgba(140,220,255,.16);color:#a9e6ff;border:1px solid rgba(140,220,255,.35)}
 .pibadge.v{background:rgba(120,255,180,.16);color:#9dffc9;border-color:rgba(120,255,180,.4)}
 .seatgrid{display:flex;flex-direction:column;gap:5px}
@@ -596,6 +598,42 @@ body{
 .seatpi{font-size:9.5px;line-height:1.55;color:#9fb5aa}
 .thrseat{font-size:9px;color:#c8b98a;font-variant-numeric:tabular-nums;margin-top:2px;display:block}
 .thrseat b{color:#ffe9b6}
+/* ---------- 💬 오류·개선 제보 (외부 AI·유료 API 없이 kedheon-db 저장 · 비용 0원) ---------- */.fbopen{display:inline-flex;align-items:center;justify-content:center;gap:4px;align-self:center;flex:0 0 auto;
+  padding:6px 12px;border-radius:999px;border:1px solid rgba(230,195,124,.26);
+  background:rgba(0,0,0,.22);color:#cfe0d7;font-size:10px;font-weight:800;font-family:inherit;
+  cursor:pointer;letter-spacing:.3px}
+.fbopen:active{transform:scale(.97);background:rgba(230,195,124,.14)}
+.fbopen b{color:#ffeec4;font-weight:900}
+.sheet.fb{align-items:center;padding:14px;backdrop-filter:blur(4px)}
+.fbbox{max-width:392px;border:1px solid rgba(230,195,124,.34);border-radius:16px;
+  max-height:88dvh;overflow-y:auto;gap:9px;scrollbar-width:none}
+.fbbox::-webkit-scrollbar{display:none}
+.fbkinds{display:flex;gap:6px}
+.fbkind{flex:1;padding:9px 6px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);color:#cfe0d7;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.fbkind.on{border-color:rgba(230,195,124,.75);background:linear-gradient(180deg,rgba(230,195,124,.26),rgba(230,195,124,.09));color:#ffeec4}
+.fblbl{font-size:10px;font-weight:800;letter-spacing:.8px;color:#a9bcb2}
+.fbin{padding:9px 10px;font-size:12.5px}
+.fbta{padding:9px 10px;font-size:12.5px;line-height:1.55;min-height:104px;resize:vertical;font-family:inherit}
+.fbmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;color:#8fa79b;font-variant-numeric:tabular-nums}
+.fbdone{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:10px 6px 2px}
+.fbdone .fbchk{font-size:30px;line-height:1}
+.fbdone b{font-size:14px;color:#ffeec4}
+.fbdone span{font-size:10.5px;color:#a9bcb2;line-height:1.6}
+.fbdone .fbticket{font-size:13px;font-weight:900;color:#ffe9b6;letter-spacing:1px;font-variant-numeric:tabular-nums}
+/* ---------- 등급별 시드 · MAX (하루 1회) ---------- */
+.seedrow{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:12px;
+  border:1px solid rgba(230,195,124,.24);background:linear-gradient(180deg,rgba(230,195,124,.1),rgba(0,0,0,.2))}
+.seedrow .seedg{font-size:9.5px;font-weight:900;color:#ffeec4;padding:3px 7px;border-radius:8px;
+  background:rgba(230,195,124,.18);border:1px solid rgba(230,195,124,.34);white-space:nowrap}
+.seedrow .seednum{display:flex;align-items:baseline;gap:3px;margin-left:auto;font-size:9px;color:#9fb5aa;white-space:nowrap}
+.seedrow .seednum b{font-size:15px;font-weight:900;color:#ffe9b6;font-variant-numeric:tabular-nums}
+.seedrow .seednum i{font-style:normal;font-size:9px;color:#9fb5aa}
+.seedrow .seedclaim{padding:6px 9px;border-radius:9px;border:1px solid rgba(230,195,124,.55);
+  background:linear-gradient(180deg,#e6c37c,#c99f4b);color:#2a1b06;font-size:10px;font-weight:900;
+  font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:0}
+.seedrow .seedclaim:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16)}
+.seedhint{font-size:8.5px;line-height:1.45;color:#8fa79b;text-align:center;padding:0 2px}
 </style>
 </head>
 <body>
@@ -662,10 +700,12 @@ body{
         <span data-i18n="ante">앤티</span>
         <div class="seg" id="anteSeg"></div>
       </div>
-      <div class="row">
-        <span data-i18n="chips">시작 머니</span>
-        <div class="seg" id="chipsSeg"></div>
+      <div class="seedrow" id="seedRow">
+        <span class="seedg" id="seedGrade">미등급</span>
+        <span class="seednum"><b id="seedVal">50,000</b><i data-i18n="seedWallet">보유 머니</i></span>
+        <button class="seedclaim" id="seedClaim" type="button">오늘 시드 +50,000</button>
       </div>
+      <p class="seedhint" id="seedHint"></p>
       <div class="cpnrow">
         <span class="cpnnum"><span aria-hidden="true">🎟️</span><b data-cpn>0</b><i data-i18n="couponUnit">장</i></span>
         <button class="tbtn" id="cpnUseSetup">쿠폰 1장 사용 · 시작 머니 +10,000</button>
@@ -675,6 +715,7 @@ body{
 
     <button class="start" id="startBtn">시작하기</button>
     <p class="rules" id="rules"></p>
+    <button class="fbopen" id="fbOpen" type="button">💬 <b data-i18n="fbOpen">오류·개선 제보</b></button>
     <nav class="legallinks" id="legalLinks" aria-label="개인정보 처리방침 · 이용약관">
       <a href="/privacy" data-i18n="legalPrivacy">개인정보 처리방침</a>
       <span class="lldot" aria-hidden="true">·</span>
@@ -815,8 +856,35 @@ body{
       <div class="row"><span data-i18n="couponLabel">충전 쿠폰</span><span class="cpnnum"><b data-cpn>0</b> <i data-i18n="couponUnit">장</i></span></div>
       <p class="cpnhint" id="cpnHint2">게임 최종 우승 시 1장 적립 · 다음 게임·위기 때 +10,000 충전</p>
       <button class="ghost" id="cpnSheetUse" data-i18n="couponUseBtn">쿠폰 1장 사용 (+10,000 충전)</button>
+      <button class="ghost" id="fbOpen2" type="button">💬 <span data-i18n="fbOpen">오류·개선 제보</span></button>
       <button class="ghost" id="restartBtn" data-i18n="restart">처음부터 (모드 선택)</button>
       <button class="ghost" id="closeSheet" data-i18n="close">닫기</button>
+    </div>
+  </div>
+
+  <!-- 💬 오류·개선 제보 — 외부 AI·유료 API 없이 kedheon-db 한 번 쓰고 끝(비용 0원) -->
+  <div class="sheet fb" id="fbSheet">
+    <div class="sheetbox fbbox">
+      <div class="thrhead"><h3 id="fbTitle">💬 오류·개선 제보</h3><button class="tbtn" id="fbClose" type="button" aria-label="닫기">✕</button></div>
+      <div id="fbForm">
+        <div class="fbkinds">
+          <button class="fbkind on" id="fbKindBug" data-fbkind="bug" type="button">🐞 <span data-i18n="fbKindBug">오류 신고</span></button>
+          <button class="fbkind" id="fbKindIdea" data-fbkind="idea" type="button">✨ <span data-i18n="fbKindIdea">개선 제안</span></button>
+        </div>
+        <label class="fblbl" for="fbTitleIn" data-i18n="fbTitleLabel">제목</label>
+        <input class="onlineInput fbin" id="fbTitleIn" maxlength="60" autocomplete="off" data-i18n-ph="fbTitlePh" placeholder="한 줄로 알려 주세요 (예: 온라인 방에서 판돈이 안 올라가요)" />
+        <label class="fblbl" for="fbBodyIn" data-i18n="fbBodyLabel">내용</label>
+        <textarea class="onlineInput fbta" id="fbBodyIn" maxlength="1000" rows="4" data-i18n-ph="fbBodyPh" placeholder="어떤 상황이었는지, 무엇이 불편했는지 적어 주세요."></textarea>
+        <div class="fbmeta"><span id="fbCount">0 / 1000</span><span id="fbMine"></span></div>
+        <p class="lhint" id="fbNote"></p>
+        <button class="go wide" id="fbSend" type="button">보내기</button>
+        <button class="ghost" id="fbClose2" type="button" data-i18n="close">닫기</button>
+      </div>
+      <div id="fbDone" style="display:none">
+        <div class="fbdone"><span class="fbchk" aria-hidden="true">✅</span><b id="fbDoneTitle">접수 완료</b><div class="fbticket" id="fbDoneTicket"></div><span id="fbDoneSub"></span></div>
+        <button class="ghost" id="fbAgain" type="button" data-i18n="fbAgain">하나 더 쓰기</button>
+        <button class="go wide" id="fbDoneClose" type="button" data-i18n="close">닫기</button>
+      </div>
     </div>
   </div>
 </div>
@@ -968,6 +1036,8 @@ var WNB = (function () {
       mode: mode,
       ante: ante,
       anteBase: ante,
+      /* 이 테이블의 최대 베팅 한도 — 내 등급의 MAX(새 게임에서 넘긴다). */
+      maxBet: Math.max(0, Math.floor(Number(cfg.maxBet) || 150000)),
       anteRaises: 0,
       anteHistory: [],
       players: players,
@@ -1074,12 +1144,28 @@ var WNB = (function () {
        · 온라인 방: 전원 동의 후 방장이 적용(UI/ON 모듈에서 표결)
      ============================================================ */
   var ANTE_MAX = 50000;
-  var ANTE_STEPS = [1000, 2000, 5000, 10000, 20000, 50000];
+  var ANTE_STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 85000, 100000, 125000, 150000];
+
+  /* ============================================================
+     등급별 시드·테이블 MAX 한도 (2026-11-29 확정)
+       · 앱 등급은 1(풋내기)~7(신). 숫자가 클수록 높은 왕좌다.
+       · 하루 1회 지급 시드 = 그 등급의 테이블 최대 베팅(MAX) 한도.
+         7(신) 150,000 · 6(전설) 125,000 · 5(타짜) 100,000 · 4(고수) 85,000
+         3(승부사) 70,000 · 2(꾼) 60,000 · 1(풋내기)·미등급 50,000
+       · 메인넷 경제를 해치지 않게 무제한 리필 없음 — 하루 1회가 기본이다.
+     ============================================================ */
+  var GRADE_SEED = { 0: 50000, 1: 50000, 2: 60000, 3: 70000, 4: 85000, 5: 100000, 6: 125000, 7: 150000 };
+  function seedFor(g) {
+    var n = Math.max(0, Math.min(7, Math.floor(Number(g) || 0)));
+    return GRADE_SEED[n] || 50000;
+  }
 
   function anteOptions(s) {
     var cur = s ? s.ante : 0;
+    var cap = Math.max(0, Math.floor(Number(s && s.maxBet) || ANTE_MAX));
+    if (!cap) cap = ANTE_MAX;
     var out = [];
-    for (var i = 0; i < ANTE_STEPS.length; i++) if (ANTE_STEPS[i] > cur) out.push(ANTE_STEPS[i]);
+    for (var i = 0; i < ANTE_STEPS.length; i++) if (ANTE_STEPS[i] > cur && ANTE_STEPS[i] <= cap) out.push(ANTE_STEPS[i]);
     return out;
   }
 
@@ -1088,7 +1174,8 @@ var WNB = (function () {
     if (s.over) return { ok: false, err: 'over' };
     var to = Math.floor(Number(target));
     if (!isFinite(to)) return { ok: false, err: 'amount' };
-    if (to > ANTE_MAX) to = ANTE_MAX;
+    var cap = Math.max(0, Math.floor(Number(s.maxBet) || ANTE_MAX)) || ANTE_MAX;
+    if (to > cap) to = cap;
     if (to <= s.ante) return { ok: false, err: 'low', ante: s.ante };
     var from = s.ante;
     s.ante = to;
@@ -1129,10 +1216,12 @@ var WNB = (function () {
 
   function betLimits(s) {
     var p = player(s);
-    var max = Math.min(s.pot, p.chips);
+    /* 테이블 최대 베팅(MAX) — 내 등급의 한도를 넘지 않는다(기본 150,000). */
+    var cap = Math.max(0, Math.floor(Number(s && s.maxBet) || 150000));
+    var max = Math.min(s.pot, p.chips, cap);
     var min = Math.min(s.ante, max);
     if (min < 1) min = 1;
-    return { min: min, max: max };
+    return { min: min, max: max, cap: cap };
   }
 
   function odds(s) {
@@ -2831,6 +2920,7 @@ var WNB = (function () {
     newGame: newGame, beginTurn: beginTurn, betLimits: betLimits, odds: odds,
     placeBet: placeBet, placePairBet: placePairBet,
     raiseAnte: raiseAnte, anteOptions: anteOptions, autoTopUp: autoTopUp, ANTE_STEPS: ANTE_STEPS, ANTE_MAX: ANTE_MAX,
+    GRADE_SEED: GRADE_SEED, seedFor: seedFor,
     anteRefillAll: anteRefillAll, registerPass: registerPass,
     reveal: reveal, fold: fold, continueGame: continueGame, refillPot: refillPot,
     isAiTurn: isAiTurn, aiDecide: aiDecide, totalChips: totalChips,
@@ -2915,7 +3005,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       couponUsedBy: '충전 쿠폰을 사용했습니다 (+10,000)',
       couponNone: '보유 쿠폰 없음', couponNoneSub: '게임 우승 시 적립됩니다',
       raiseTitle: '기본 판돈 올리기', raiseHint: '현재 앤티', raiseHint2: '올리면 다음 차례부터 새 앤티가 적용됩니다',
-      raiseBtn: '판돈', raiseDone: '기본 판돈 인상!', raiseMax: '이미 최대 판돈(50,000)입니다',
+      raiseBtn: '판돈', raiseDone: '기본 판돈 인상!', raiseMax: '이미 이 등급의 최대 판돈입니다',
       raiseLow: '지금보다 높은 금액만 올릴 수 있습니다', raiseProposed: '판돈 인상 제안',
       raiseProposedSub: '다른 참가자의 동의를 기다리는 중…', raiseVoteDesc: '전원이 동의하면 새 판돈이 적용됩니다',
       agree: '동의', decline: '거절', raiseRejected: '판돈 인상이 거절되었습니다',
@@ -2925,7 +3015,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       crown: '왕좌', crownTitle: '👑 7 왕좌 도감', crownMine: '내 왕좌', crownNone: '아직 왕좌 없음',
       crownBest: '최고 왕좌', crownDone: '달성', crownLocked: '잠금', crownUp: '왕좌 승격!',
       crownHint: '눌러서 7 왕좌 도감 보기', crownHuman: '온라인 기록', crownPractice: '연습전 포함',
-      crownNote: '명예 등급입니다 — 돈·파이·칩·후원으로 오르지 않고 코인·현금·상품으로 바꿀 수 없습니다. 판돈·확률·배당·매칭에 영향 없음.',
+      crownNote: '명예 등급입니다 — 돈·파이·칩·후원으로 오르지 않고 코인·현금·상품으로 바꿀 수 없습니다. 등급이 높을수록 하루 시드와 테이블 MAX 한도가 커집니다(승률·배당·매칭은 등급과 무관).',
       crownRule: '1~4등급은 솔로·AI 연습전 기록도 셉니다. 5등급부터는 온라인 사람 대전 승리만 셉니다. 오프라인 패스앤플레이는 비공식이라 제외. 승률은 최근 100판 기준.',
       crownComeback: '역전승 = 앤티의 3배 이하 위기에서 이긴 판',
       crownRank: '6·7등급 시즌 랭킹 조건은 랭킹 도입 전까지 아도 성공률로 대체합니다.',
@@ -2955,7 +3045,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seatTitle: '왕좌 각인', seatDesc: '{g}등급 · {cap}석 중 {left}석 남음', seatClaim: '각인하기',
       seatLater: '나중에', seatDone: '각인 완료', seatNeedNick: '닉네임을 넣어 주세요',
       seatPiNote: 'π 유저명(선택) — 넣으면 π 배지가 함께 각인됩니다', seatMineNow: '내 고유 번호',
-      seatWin: '왕좌 각인!', seatLoading: '불러오는 중…', seatFail: '명예의 전당을 불러오지 못했습니다'
+      seatWin: '왕좌 각인!', seatLoading: '불러오는 중…', seatFail: '명예의 전당을 불러오지 못했습니다',
+      fbOpen: '오류·개선 제보', fbTitle: '💬 오류·개선 제보',
+      fbKindBug: '오류 신고', fbKindIdea: '개선 제안',
+      fbTitleLabel: '제목', fbBodyLabel: '내용',
+      fbTitlePh: '한 줄로 알려 주세요 (예: 온라인 방에서 판돈이 안 올라가요)',
+      fbBodyPh: '어떤 상황이었는지, 무엇이 불편했는지 적어 주세요.',
+      fbPrivacy: '닉네임·기기 정보만 함께 저장합니다. 이메일·전화번호는 받지 않습니다.',
+      fbMine: '내가 보낸 제보 {n}건',
+      fbSend: '보내기', fbSending: '보내는 중…',
+      fbNeedTitle: '제목을 두 글자 이상 적어 주세요', fbNeedBody: '내용을 조금 더 적어 주세요',
+      fbCooldown: '방금 접수했습니다 — {s}초 뒤에 다시 보낼 수 있어요',
+      fbDaily: '오늘은 제보를 충분히 받았습니다. 내일 다시 보내 주세요',
+      fbFail: '접수하지 못했습니다. 잠시 뒤 다시 시도해 주세요',
+      fbDoneTitle: '접수 완료', fbDoneSub: '확인하고 다음 업데이트에 반영하겠습니다',
+      fbQueuedTitle: '기기에 보관했습니다', fbQueuedSub: '연결되면 자동으로 접수됩니다 — 앱을 다시 열어 주세요',
+      fbAgain: '하나 더 쓰기',
+      seedWallet: '보유 머니', seedToday: '오늘 시드 +{v}', seedDone: '오늘 시드 완료',
+      seedHint: '{g} · 하루 1회 시드 {v} · 테이블 MAX {m}',
+      seedGain: '오늘 시드 {v}을 받았습니다', seedAlready: '오늘 시드는 이미 받았습니다 — 내일 다시 받을 수 있어요',
+      seedEmpty: '보유 머니가 부족합니다 — 오늘 시드를 받아 주세요', seedNoneGrade: '미등급',
+      seedLow: '시드가 앤티보다 적습니다', seedOffline: '서버 연결이 없어 기기 기준으로 지급했습니다',
+      pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
+      pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
+      throneSeed: '시드 {v} · MAX {v}'
     },
     en: {
       solo: 'Solo', soloSub: 'Quick practice',
@@ -3014,7 +3127,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       couponUsedBy: 'used a recharge coupon (+10,000)',
       couponNone: 'No coupons', couponNoneSub: 'Win a game to earn one',
       raiseTitle: 'Raise the ante', raiseHint: 'Ante now', raiseHint2: 'the new ante applies from the next turn',
-      raiseBtn: 'Ante', raiseDone: 'Ante raised!', raiseMax: 'Already at the maximum ante (50,000)',
+      raiseBtn: 'Ante', raiseDone: 'Ante raised!', raiseMax: 'Already at this rank\u2019s maximum ante',
       raiseLow: 'Pick an amount above the current ante', raiseProposed: 'Ante raise proposed',
       raiseProposedSub: 'Waiting for the other players to agree…', raiseVoteDesc: 'It applies when everyone agrees',
       agree: 'Agree', decline: 'Decline', raiseRejected: 'The ante raise was declined',
@@ -3024,7 +3137,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       crown: 'Throne', crownTitle: '👑 The 7 Thrones', crownMine: 'My throne', crownNone: 'No throne yet',
       crownBest: 'Best throne', crownDone: 'Unlocked', crownLocked: 'Locked', crownUp: 'THRONE UP!',
       crownHint: 'Tap to open all 7 thrones', crownHuman: 'online only', crownPractice: 'practice included',
-      crownNote: 'An honor rank — never bought with money, Pi, chips or gifts, and worth nothing to cash out. No effect on ante, odds, payouts or matchmaking.',
+      crownNote: 'An honor rank — never bought with money, Pi, chips or gifts, and worth nothing to cash out. A higher rank means a bigger daily seed and table MAX; odds, payouts and matchmaking stay the same.',
       crownRule: 'Ranks 1–4 count solo and AI practice too; from rank 5 only online wins against people count. Offline pass-and-play is informal and excluded. Win rate = last 100 hands.',
       crownComeback: 'Comeback = a win while holding 3× the ante or less',
       crownRank: 'The season-ranking conditions for ranks 6–7 are replaced by MAX win rate until rankings launch.',
@@ -3054,7 +3167,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seatTitle: 'Engrave your seat', seatDesc: 'Rank {g} · {left} of {cap} seats left', seatClaim: 'Engrave',
       seatLater: 'Later', seatDone: 'Engraved', seatNeedNick: 'Enter a nickname first',
       seatPiNote: 'Pi username (optional) — adds a π badge to your seat', seatMineNow: 'My number',
-      seatWin: 'Seat engraved!', seatLoading: 'Loading…', seatFail: 'Could not load the Hall of Fame'
+      seatWin: 'Seat engraved!', seatLoading: 'Loading…', seatFail: 'Could not load the Hall of Fame',
+      fbOpen: 'Bug & idea report', fbTitle: '💬 Bug & idea report',
+      fbKindBug: 'Bug', fbKindIdea: 'Idea',
+      fbTitleLabel: 'Title', fbBodyLabel: 'Details',
+      fbTitlePh: 'One line (e.g. the ante will not go up in an online room)',
+      fbBodyPh: 'What happened, and what felt wrong?',
+      fbPrivacy: 'Only your nickname and device ID are stored. No email or phone number.',
+      fbMine: 'Reports sent: {n}',
+      fbSend: 'Send', fbSending: 'Sending…',
+      fbNeedTitle: 'Give the title a little more', fbNeedBody: 'Add a few more words',
+      fbCooldown: 'Just received it — try again in {s}s',
+      fbDaily: 'That is enough for today. Please send again tomorrow',
+      fbFail: 'Could not send. Please try again shortly',
+      fbDoneTitle: 'Received', fbDoneSub: 'We will check it and fold it into the next update',
+      fbQueuedTitle: 'Saved on this device', fbQueuedSub: 'It will be sent automatically once you are back online — reopen the app',
+      fbAgain: 'Send another',
+      seedWallet: 'Bankroll', seedToday: 'Today\u2019s seed +{v}', seedDone: 'Seed claimed',
+      seedHint: '{g} · one seed a day {v} · table MAX {m}',
+      seedGain: 'Received today\u2019s seed {v}', seedAlready: 'Today\u2019s seed is already claimed — come back tomorrow',
+      seedEmpty: 'Not enough chips — claim today\u2019s seed', seedNoneGrade: 'Unranked',
+      seedLow: 'The seed is below the ante', seedOffline: 'Offline — granted from this device only',
+      pioneer: 'Pioneer', pioneerN: '#{n}', pioneerNone: 'not registered', pioneerVerified: 'π verified',
+      pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
+      throneSeed: 'Seed {v} · MAX {v}'
     }
   };
   var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false };
@@ -3713,11 +3849,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function seatLine(g) {
     var mine = seatOf(g), taken = seatTaken(g), cap = W.seatCap(g);
     var left = Math.max(0, cap - taken);
+    var seed = '<span class="thrseat">' + hx(tf('throneSeed', { v: fmt(W.seedFor(g)) })) + '</span>';
     if (hall.data && hall.data.available) {
-      return '<span class="thrseat">' + (mine ? '<b>' + W.seatNo(mine) + '</b> · ' : '') +
+      return seed + '<span class="thrseat">' + (mine ? '<b>' + W.seatNo(mine) + '</b> · ' : '') +
         fmt(left) + ' / ' + fmt(cap) + ' ' + hx(t('hallSeatRemain')) + '</span>';
     }
-    return '<span class="thrseat">' + (mine ? '<b>' + W.seatNo(mine) + '</b> · ' : '') + fmt(cap) + '</span>';
+    return seed + '<span class="thrseat">' + (mine ? '<b>' + W.seatNo(mine) + '</b> · ' : '') + fmt(cap) + '</span>';
   }
 
   function renderThroneSheet() {
@@ -4072,6 +4209,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var nickHtml = hall.nickEdit
       ? '<span class="iedit"><input id="nickInput2" type="text" maxlength="8" inputmode="text" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + hx(nickVal) + '" aria-label="' + hx(t('hallNick')) + '" /> <button class="mini" id="nickSave">' + hx(t('hallOk')) + '</button> <button class="mini" id="nickCancel">' + hx(t('hallCancel')) + '</button></span>'
       : '<b>' + hx(myNick()) + ' <button class="mini" id="nickEdit">' + hx(t('hallPiEdit')) + '</button></b>';
+    /* 선점 원장 한 줄 — 처음 등록 순번(불변)과 π 인증 시각만 간결하게. */
+    var seq = Number(me && me.seq) || 0;
+    var pioHtml = seq ? '<span class="hseq">' + hx(tf('pioneerN', { n: seq })) + '</span>' : hx(t('pioneerNone'));
+    if (pi && piVer) pioHtml += ' <span class="pibadge v">' + hx(t('pioneerVerified')) + '</span>';
+    if (me && me.piVerifiedAt) pioHtml += ' <span>' + hx(tf('pioneerSince', { d: me.piVerifiedAt })) + '</span>';
+    else if (me && me.gradeAchievedAt) pioHtml += ' <span>' + hx(tf('pioneerGradeAt', { d: me.gradeAchievedAt })) + '</span>';
     el.innerHTML =
       '<div class="hmtop">' +
         '<img src="' + throneImg(g) + '" alt="" class="' + (g ? '' : 'lock') + '">' +
@@ -4084,6 +4227,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       '</div>' +
       '<div class="hmline"><span>' + hx(t('seatMineNow')) + '</span>' +
         (parts.length ? '<span>' + parts.join(' · ') + '</span>' : '<span>' + hx(t('hallMeNone')) + '</span>') + '</div>' +
+      '<div class="hmline"><span>' + hx(t('pioneer')) + '</span>' + pioHtml + '</div>' +
       '<div class="hmline"><span>π</span>' + piHtml + '</div>' +
       (pi ? '' : '<div class="hmline" style="font-size:9px;color:#8fa79b;line-height:1.5">' + hx(t('hallPiHint')) + '</div>') +
       '<div class="hmline">' +
@@ -4146,11 +4290,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var out = '';
     for (var i = 0; i < top.length; i++) {
       var r = top[i], g = Number(r.grade) || 0;
+      var seq = Number(r.seq) || 0;
       out += '<li class="hrow">' +
-        '<span class="hrk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' +
+        '<span class="hrk' + (i < 3 ? ' top' : '') + '">' + (Number(r.rank) || (i + 1)) + '</span>' +
         '<span class="hrpic"><img src="' + throneImg(g) + '" alt=""></span>' +
         '<span class="hrbody"><b>' + hx(r.nickname || 'Player') +
-          (r.pi ? ' <span class="pibadge' + (r.piVerified ? ' v' : '') + '">π</span>' : '') + '</b>' +
+          (r.pi ? ' <span class="pibadge' + (r.piVerified ? ' v' : '') + '">π</span>' : '') +
+          /* 선점 순번 — 처음 등록된 순서(불변). 배지는 하나만 붙여 직관적으로. */
+          (seq ? ' <span class="hseq" title="' + hx(t('pioneerNote')) + '">#' + seq + '</span>' : '') + '</b>' +
           '<span>' + (g ? g + ' · ' + t('thr' + g) : t('crownNone')) + ' · ' + t('cWins') + ' ' + fmt(r.wins) +
             ' · ' + fmt(r.money) + ' · ' + t('hallInvites') + ' ' + fmt(r.invites) + '</span></span>' +
         '</li>';
@@ -4368,6 +4515,333 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   }
 
   /* ------------------------------------------------------------
+     💰 지감 · 등급별 1일 1회 시드 · 테이블 MAX
+       · 지감(wnb.bank_v1)은 판 사이에 이어지는 보유 머니. 판을 시작하면 전액이
+         테이블로 옮겨가고(중단 대비 wnb.table_v1), 끝나면 남은 머니가 지감으로 돌아온다.
+       · 시드는 하루 1번, 내 등급 금액만큼. 보유가 더 크면 깎지 않고 max() 로만 올린다.
+       · 파산해도 무제한 리필은 없다 — 다음 날 시드 또는 우승으로 얻는 쿠폰뿐.
+       · 금액·하루 1회의 최종 방어는 서버(wnb_seed_grants: 기기×날짜 1행)가 한다.
+     ------------------------------------------------------------ */
+  var BANK_KEY = 'wnb.bank_v1', TABLE_KEY = 'wnb.table_v1';
+
+  /* 한국 시간 기준 날짜(서버의 Asia/Seoul 과 같은 날짜로 맞춘다) */
+  function todayKey() {
+    try { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ''; }
+  }
+  function gradeNow() { var c = throneState(); return Math.max(0, Math.min(7, Math.max(c.g || 0, c.best || 0))); }
+  function maxBetFor(g) { return W.seedFor(g); }
+  function gradeName(g) { return g ? g + ' · ' + t('thr' + g) : t('seedNoneGrade'); }
+
+  function walletRead() {
+    try {
+      var o = JSON.parse(lsGet(BANK_KEY) || 'null');
+      if (o && typeof o === 'object' && isFinite(Number(o.chips))) {
+        return { chips: Math.max(0, Math.floor(Number(o.chips))), seedDay: String(o.seedDay || ''),
+          grade: Math.max(0, Math.min(7, Math.floor(Number(o.grade) || 0))), init: !!o.init };
+      }
+    } catch (e) {}
+    return { chips: 0, seedDay: '', grade: 0, init: false };
+  }
+  function walletWrite(o) { lsSet(BANK_KEY, JSON.stringify(o)); return o; }
+  function walletChips() { return walletRead().chips; }
+
+  function tableRead() {
+    try {
+      var o = JSON.parse(lsGet(TABLE_KEY) || 'null'), n = Math.floor(Number(o && o.chips));
+      return isFinite(n) && n > 0 ? n : 0;
+    } catch (e) { return 0; }
+  }
+  function tableSave(chips) { lsSet(TABLE_KEY, JSON.stringify({ chips: Math.max(0, Math.floor(Number(chips) || 0)), at: Date.now() })); }
+  function tableClear() { lsSet(TABLE_KEY, ''); }
+
+  /* 첫 실행: 기존 보유(최고 보유머니)가 있으면 그대로 살리고, 신규는 내 등급 시드로 시작. */
+  function bankInit() {
+    var w = walletRead(), changed = false;
+    if (!w.init) {
+      var g = gradeNow();
+      w.chips = Math.max(w.chips, bestMoney(), W.seedFor(g));
+      w.seedDay = todayKey();      /* 시작 시드 = 오늘 지급분으로 본다 */
+      w.grade = g;
+      w.init = true;
+      changed = true;
+    }
+    var t = tableRead();
+    if (t > 0) { w.chips = Math.max(w.chips, t); tableClear(); changed = true; }
+    if (changed) walletWrite(w);
+    w.grade = Math.max(w.grade, gradeNow());
+    return w;
+  }
+
+  /* 판이 끝나면(또는 처음 화면으로 돌아가면) 테이블에 남은 머니를 지감으로 옮긴다. */
+  function bankSettle() {
+    if (!S || ON.isOn()) return;
+    var p = S.players && S.players[0];
+    if (!p) return;
+    var w = walletRead();
+    w.chips = Math.max(0, Math.floor(Number(p.chips) || 0));
+    walletWrite(w);
+    tableClear();
+  }
+
+  function renderSeed() {
+    var w = walletRead(), g = gradeNow(), seed = W.seedFor(g);
+    var gEl = $('#seedGrade');
+    if (gEl) gEl.textContent = gradeName(g);
+    var vEl = $('#seedVal');
+    if (vEl) vEl.textContent = fmt(w.chips);
+    var b = $('#seedClaim');
+    var claimed = w.seedDay === todayKey();
+    if (b) {
+      b.disabled = claimed;
+      b.textContent = claimed ? t('seedDone') : tf('seedToday', { v: fmt(seed) });
+      b.title = claimed ? t('seedAlready') : t('seedToday');
+    }
+    var h = $('#seedHint');
+    if (h) h.textContent = tf('seedHint', { m: fmt(maxBetFor(g)) });
+    var tb = $('#seedRow');
+    if (tb) tb.setAttribute('data-grade', String(g));
+  }
+
+  /* 서버의 오늘 지급 여부를 반영(다른 기기에서 이미 받았으면 여기서도 완료로). */
+  function refreshSeedState() {
+    if (typeof fetch !== 'function') return;
+    fetch('/api/wolnambbong/seed?device=' + encodeURIComponent(deviceId()), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.available) return;
+        var w = walletRead(), g = Math.max(gradeNow(), Number(j.grade) || 0);
+        var changed = false;
+        if (j.claimedToday && w.seedDay !== todayKey()) { w.seedDay = todayKey(); changed = true; }
+        if (g > w.grade) { w.grade = g; changed = true; }
+        if (changed) walletWrite(w);
+        renderSeed();
+      })
+      .catch(function () {});
+  }
+
+  function grantSeed(amt, offline) {
+    var w = walletRead();
+    w.chips = Math.max(w.chips, Math.floor(Number(amt) || 0));   /* 보유가 더 크면 깎지 않는다 */
+    w.seedDay = todayKey();
+    w.grade = Math.max(w.grade, gradeNow());
+    walletWrite(w);
+    renderSeed();
+    toast('🌱 ' + t('seedWallet'), offline ? t('seedOffline') : tf('seedGain', { v: fmt(amt) }), 2800);
+  }
+
+  function claimSeed() {
+    var btn = $('#seedClaim');
+    if (btn) btn.disabled = true;
+    var g = gradeNow(), local = W.seedFor(g);
+    if (typeof fetch !== 'function') { grantSeed(local, true); return; }
+    fetch('/api/wolnambbong/seed', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device: deviceId() })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.granted) { grantSeed(Number(j.amount) || local, false); return; }
+      if (j && j.ok && j.granted === false) {
+        var w = walletRead(); w.seedDay = todayKey(); walletWrite(w);
+        renderSeed();
+        toast('🌱 ' + t('seedWallet'), t('seedAlready'), 2600);
+        return;
+      }
+      /* 서버 미연결·마이그레이션 전 — 기기 규칙으로 지급하고 오프라인임을 알린다. */
+      grantSeed(local, true);
+    }).catch(function () { grantSeed(local, true); });
+  }
+
+  /* ------------------------------------------------------------
+     💬 오류·개선 제보 — 외부 AI·유료 API 없이 kedheon-db 한 번 쓰고 끝(비용 0원)
+       · 남기는 것: 닉네임·기기ID(브라우저 무작위 값)·π 유저명(있으면)·제목·내용.
+       · 연결이 끊겼거나 DB가 아직 준비되지 않았으면 기기에 보관했다가 다시 보낸다(최대 10건).
+       · 기기 30초 쿨타임·하루 10건은 서버(DB 함수)가 최종 판정한다.
+     ------------------------------------------------------------ */
+  var FB_DRAFT_KEY = 'wnb.fb.draft', FB_QUEUE_KEY = 'wnb.fb.queue', FB_QUEUE_MAX = 10;
+  var fb = { open: false, kind: 'bug', busy: false, ticket: '', count: 0 };
+
+  function fbLoadDraft() {
+    try { var o = JSON.parse(lsGet(FB_DRAFT_KEY) || 'null'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; }
+  }
+  function fbSaveDraft() {
+    var ti = $('#fbTitleIn'), bo = $('#fbBodyIn');
+    lsSet(FB_DRAFT_KEY, JSON.stringify({
+      kind: fb.kind,
+      title: String(ti ? ti.value : '').slice(0, 60),
+      body: String(bo ? bo.value : '').slice(0, 1000)
+    }));
+  }
+  function fbClearDraft() { lsSet(FB_DRAFT_KEY, ''); }
+  function fbQueue() { try { var a = JSON.parse(lsGet(FB_QUEUE_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function fbQueueSave(a) { lsSet(FB_QUEUE_KEY, JSON.stringify((a || []).slice(-FB_QUEUE_MAX))); }
+
+  function fbPost(item, cb) {
+    if (typeof fetch !== 'function') { cb({ ok: false, error: 'offline' }); return; }
+    fetch('/api/wolnambbong/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        device: deviceId(), nickname: myNick(), pi: piUser(),
+        kind: item.kind, title: item.title, body: item.body, lang: ui.lang
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) { cb(j || {}); })
+      .catch(function () { cb({ ok: false, error: 'offline' }); });
+  }
+
+  function fbRetryable(code) {
+    return code === 'offline' || code === 'db_unconfigured' || code === 'db_not_ready'
+      || code === 'submit_failed' || code === 'too_many_requests' || code === 'cooldown';
+  }
+
+  /* 기기에 남은 제보를 조용히 다시 보낸다(성공한 것만 큐에서 뺀다). */
+  function fbFlush(cb) {
+    var q = fbQueue();
+    if (!q.length) { if (cb) cb(0); return; }
+    var i = 0, sent = 0, left = [];
+    (function next() {
+      if (i >= q.length) { fbQueueSave(left); if (cb) cb(sent); return; }
+      var item = q[i++];
+      fbPost(item, function (j) {
+        if (j && j.ok) sent++;
+        else if (fbRetryable((j && j.error) || 'offline')) left.push(item);
+        next();
+      });
+    })();
+  }
+
+  function updateFbCount() {
+    var bo = $('#fbBodyIn'), c = $('#fbCount');
+    var n = String(bo ? bo.value : '').length;
+    if (c) c.textContent = n + ' / 1000';
+  }
+
+  function renderFeedback() {
+    var ti = $('#fbTitle');
+    if (ti) ti.textContent = t('fbTitle');
+    var cl = $('#fbClose');
+    if (cl) cl.setAttribute('aria-label', t('close'));
+    var nt = $('#fbNote');
+    if (nt) nt.textContent = t('fbPrivacy');
+    var snd = $('#fbSend');
+    if (snd) { snd.textContent = fb.busy ? t('fbSending') : t('fbSend'); snd.disabled = !!fb.busy; }
+    var mine = $('#fbMine');
+    if (mine) mine.textContent = fb.count > 0 ? tf('fbMine', { n: fmt(fb.count) }) : '';
+    var k1 = $('#fbKindBug'), k2 = $('#fbKindIdea');
+    if (k1) k1.className = 'fbkind' + (fb.kind === 'bug' ? ' on' : '');
+    if (k2) k2.className = 'fbkind' + (fb.kind === 'idea' ? ' on' : '');
+    var a1 = $('#fbAgain'), a2 = $('#fbDoneClose');
+    if (a1) a1.textContent = t('fbAgain');
+    if (a2) a2.textContent = t('close');
+  }
+
+  function openFeedback() {
+    fb.open = true; fb.busy = false;
+    var sh = $('#fbSheet');
+    if (sh) sh.classList.add('on');
+    var form = $('#fbForm'), done = $('#fbDone');
+    if (form) form.style.display = '';
+    if (done) done.style.display = 'none';
+    var d = fbLoadDraft() || {};
+    fb.kind = d.kind === 'idea' ? 'idea' : 'bug';
+    var ti = $('#fbTitleIn');
+    if (ti) ti.value = String(d.title || '');
+    var bo = $('#fbBodyIn');
+    if (bo) bo.value = String(d.body || '');
+    updateFbCount();
+    renderFeedback();
+    fbFlush();
+    refreshFeedbackCount();
+  }
+
+  function refreshFeedbackCount() {
+    if (typeof fetch !== 'function') return;
+    fetch('/api/wolnambbong/feedback?device=' + encodeURIComponent(deviceId()), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.available) return;
+        fb.count = Number(j.mine) || 0;
+        if (fb.open) renderFeedback();
+      })
+      .catch(function () {});
+  }
+
+  function closeFeedback() {
+    fb.open = false;
+    var form = $('#fbForm');
+    if (!form || form.style.display !== 'none') fbSaveDraft();
+    var sh = $('#fbSheet');
+    if (sh) sh.classList.remove('on');
+  }
+
+  function setFbKind(k) {
+    fb.kind = k === 'idea' ? 'idea' : 'bug';
+    fbSaveDraft();
+    renderFeedback();
+  }
+
+  function showFbDone(queued) {
+    var form = $('#fbForm'), done = $('#fbDone');
+    if (form) form.style.display = 'none';
+    if (done) done.style.display = '';
+    var tt = $('#fbDoneTitle');
+    if (tt) tt.textContent = queued ? t('fbQueuedTitle') : t('fbDoneTitle');
+    var tk = $('#fbDoneTicket');
+    if (tk) tk.textContent = queued ? '' : fb.ticket;
+    var sb = $('#fbDoneSub');
+    if (sb) sb.textContent = queued ? t('fbQueuedSub') : t('fbDoneSub');
+  }
+
+  function fbAgain() {
+    var form = $('#fbForm'), done = $('#fbDone');
+    if (form) form.style.display = '';
+    if (done) done.style.display = 'none';
+    var ti = $('#fbTitleIn');
+    if (ti) ti.value = '';
+    var bo = $('#fbBodyIn');
+    if (bo) bo.value = '';
+    fb.ticket = '';
+    updateFbCount();
+    renderFeedback();
+    if (ti) { try { ti.focus(); } catch (e) {} }
+  }
+
+  function submitFeedback() {
+    if (fb.busy) return;
+    var ti = $('#fbTitleIn'), bo = $('#fbBodyIn');
+    var title = String(ti ? ti.value : '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var body = String(bo ? bo.value : '').replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '').slice(0, 1000);
+    if (title.length < 2) { toast('💬 ' + t('fbTitle'), t('fbNeedTitle'), 2400); if (ti) { try { ti.focus(); } catch (e) {} } return; }
+    if (body.length < 4) { toast('💬 ' + t('fbTitle'), t('fbNeedBody'), 2400); if (bo) { try { bo.focus(); } catch (e) {} } return; }
+    fb.busy = true;
+    renderFeedback();
+    fbPost({ kind: fb.kind, title: title, body: body }, function (j) {
+      fb.busy = false;
+      if (j && j.ok && j.ticket) {
+        fb.ticket = String(j.ticket);
+        fbClearDraft();
+        renderFeedback();
+        showFbDone(false);
+        vibrate([12, 30, 60]);
+        return;
+      }
+      var code = (j && j.error) || 'offline';
+      if (fbRetryable(code)) {
+        var q = fbQueue();
+        q.push({ kind: fb.kind, title: title, body: body, at: Date.now() });
+        fbQueueSave(q);
+        fbClearDraft();
+        renderFeedback();
+        showFbDone(true);
+        return;
+      }
+      renderFeedback();
+      if (code === 'cooldown') toast('💬 ' + t('fbTitle'), tf('fbCooldown', { s: fmt((j && j.retry) || 30) }), 2800);
+      else if (code === 'daily_limit') toast('💬 ' + t('fbTitle'), t('fbDaily'), 3000);
+      else if (code === 'title_short') toast('💬 ' + t('fbTitle'), t('fbNeedTitle'), 2400);
+      else if (code === 'body_short') toast('💬 ' + t('fbTitle'), t('fbNeedBody'), 2400);
+      else toast('💬 ' + t('fbTitle'), t('fbFail'), 2600);
+    });
+  }
+
+  /* ------------------------------------------------------------
      화면 / 설정
      ------------------------------------------------------------ */
   function show(which) {
@@ -4381,6 +4855,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     document.documentElement.lang = ui.lang === 'en' ? 'en' : 'ko';
     var nodes = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    /* 입력칸 안내문(placeholder)도 언어를 따라간다 — 예: 제보 제목/내용 */
+    var phs = document.querySelectorAll('[data-i18n-ph]');
+    for (var q = 0; q < phs.length; q++) phs[q].setAttribute('placeholder', t(phs[q].getAttribute('data-i18n-ph')));
     $('#heroSub').textContent = t('heroSub');
     $('#heroTitle').textContent = ui.lang === 'en' ? 'K-HWATU BETWEEN' : '월남뽕';
     $('#heroOfficial').textContent = ui.lang === 'en' ? '(WOLNAMBONG)' : 'K-HWATU BETWEEN';
@@ -4406,7 +4883,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     renderNames();
     renderSeg($('#anteSeg'), [1000, 2000, 5000], ui.ante, function (v) { ui.ante = v; applyStatic(); });
     renderSeg($('#anteSeg2'), [1000, 2000, 5000], ui.ante, function (v) { ui.ante = v; applyStatic(); });
-    renderSeg($('#chipsSeg'), [20000, 50000, 100000], ui.chips, function (v) { ui.chips = v; applyStatic(); });
     renderSeg($('#aiSeg'), [2, 3, 4], ui.aiCount, function (v) { ui.aiCount = v; applyStatic(); }, ui.lang === 'en' ? 'p' : '인');
     var csh = $('#cpnSheetUse'); if (csh) csh.textContent = t('couponUseBtn');
     var rct = $('#raiseCancel'); if (rct) rct.textContent = t('close');
@@ -4416,6 +4892,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var vnb = $('#voteNo'); if (vnb) vnb.textContent = t('decline');
     refreshRaiseBtn();
     refreshCoupons();
+    renderSeed();
     paintThrone();
     paintHallBar();
     if (thrSheetOpen) renderThroneSheet();
@@ -4491,6 +4968,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function renderStatus() {
     refreshCoupons();
     refreshRaiseBtn();
+    /* 중단(새로고침·탭 종료) 대비 — 내 테이블 잔액을 적어 둔다 */
+    if (S && !ON.isOn() && S.players && S.players[0]) tableSave(S.players[0].chips);
     $('#potVal').textContent = fmt(S.pot);
     $('#deckVal').textContent = S.deck.length;
     var p = S.players[S.turn];
@@ -4862,7 +5341,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      기본 판돈 올리기 — 솔로·AI·오프라인은 즉시, 온라인은 전원 동의
      ------------------------------------------------------------ */
   function anteOptions() {
-    return W.anteOptions({ ante: (S ? S.ante : ui.ante) });
+    return W.anteOptions(S || { ante: ui.ante, maxBet: maxBetFor(gradeNow()) });
   }
   function refreshRaiseBtn() {
     var b = $('#raiseBtn'), n = $('#raiseNext');
@@ -4929,6 +5408,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function backToSetup() {
     clearTimeout(aiTimer);
     if (ON.isOn()) { ON.leave(true); return; }
+    bankSettle();          /* 테이블에 남은 머니를 지갑으로 */
     S = null;
     show('setup');
     applyStatic();
@@ -5081,6 +5561,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      ------------------------------------------------------------ */
   function startGame() {
     if (ui.mode === 'online') { if (ON.isOn()) show('lobby'); return; }
+    /* 내 지갑의 전액이 이번 판의 테이블 스택이 된다(등급별 1일 1회 시드로만 늘어난다). */
+    var g = gradeNow();
+    var stake = walletChips();
+    /* 지갑이 비었으면 우승으로 모은 쿠폰 1장으로 시작할 수 있다(시드 하루 1회의 보충). */
+    if (stake < 1 && couponCount() > 0) {
+      var cu0 = W.couponUse(store());
+      if (cu0.ok) stake = W.COUPON_MONEY;
+      ui.useCouponNext = false;
+      refreshCoupons();
+    }
+    if (stake < 1) { toast('💰 ' + t('seedWallet'), t('seedEmpty'), 2800); return; }
     var boost = 0;
     if (ui.useCouponNext) {
       var cu = W.couponUse(store());
@@ -5090,11 +5581,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     S = W.newGame({
       mode: ui.mode,
       ante: ui.ante,
-      chips: ui.chips + boost,
+      chips: stake + boost,
+      maxBet: maxBetFor(g),       /* 내 등급의 테이블 최대 베팅(MAX) */
       count: ui.mode === 'ai' ? ui.aiCount : ui.count,
       names: ui.names,
       rng: Math.random
     });
+    /* 지갑 → 테이블. 새로고침으로 머니가 증발하지 않게 테이블 잔액도 적어 둔다. */
+    var w = walletRead();
+    w.chips = 0;
+    w.grade = g;
+    walletWrite(w);
+    tableSave(stake + boost);
     show('game');
     paintTurn();
     refreshCoupons();
@@ -5305,6 +5803,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         rid: st.rid, rev: ++st.rev,
         phase: s.over ? 'over' : s.phase,
         turn: s.turn, pot: s.pot, deck: s.deck.length, ante: s.ante,
+        maxBet: s.maxBet || 150000,
         hand: s.hand, pair: !!s.pair, noGap: !!s.noGap,
         bet: s.bet, betKind: s.betKind,
         pairDir: s.pairDir || null,
@@ -5332,6 +5831,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       for (k = 0; k < (sn.deck || 0); k++) deck.push({ id: 'h' + k, month: 0, variant: 0 });
       return {
         mode: 'pass', ante: sn.ante, players: players,
+        maxBet: sn.maxBet || 150000,
         turn: sn.turn, pot: sn.pot, deck: deck, rng: Math.random,
         board: sn.board.map(function (c) { return { id: c.month + '-' + c.variant, month: c.month, variant: c.variant }; }),
         third: sn.third ? { id: sn.third.month + '-' + sn.third.variant, month: sn.third.month, variant: sn.third.variant } : null,
@@ -6042,7 +6542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     function hostStart() {
       if (!isHost() || st.roster.length < 2) return;
       var names = st.roster.map(function (r) { return r.nick; });
-      S = W.newGame({ mode: 'pass', ante: ui.ante, count: names.length, names: names, rng: Math.random });
+      S = W.newGame({ mode: 'pass', ante: ui.ante, count: names.length, names: names, maxBet: maxBetFor(gradeNow()), rng: Math.random });
       st.started = true; st.snap = null; st.lastRev = 0; st.third = null;
       st.couponOverClaimed = false; st.couponPending = 0;
       var sn = snapOf();
@@ -6259,6 +6759,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var slt = $('#seatLater');
     if (slt) slt.onclick = function () { hall.seat = null; closeSeat(); };
 
+    /* 🌱 등급별 시드 — 하루 1회 지급 */
+    var scb = $('#seedClaim');
+    if (scb) scb.onclick = claimSeed;
+
+    /* 💬 오류·개선 제보 */
+    var fbo = $('#fbOpen');
+    if (fbo) fbo.onclick = openFeedback;
+    var fbo2 = $('#fbOpen2');
+    if (fbo2) fbo2.onclick = openFeedback;
+    var fbc = $('#fbClose');
+    if (fbc) fbc.onclick = closeFeedback;
+    var fbc2 = $('#fbClose2');
+    if (fbc2) fbc2.onclick = closeFeedback;
+    var fbd = $('#fbDoneClose');
+    if (fbd) fbd.onclick = closeFeedback;
+    var fba = $('#fbAgain');
+    if (fba) fba.onclick = fbAgain;
+    var fbs = $('#fbSend');
+    if (fbs) fbs.onclick = submitFeedback;
+    var fkb = $('#fbKindBug');
+    if (fkb) fkb.onclick = function () { setFbKind('bug'); };
+    var fki = $('#fbKindIdea');
+    if (fki) fki.onclick = function () { setFbKind('idea'); };
+    var fbt = $('#fbTitleIn');
+    if (fbt) fbt.oninput = fbSaveDraft;
+    var fbb = $('#fbBodyIn');
+    if (fbb) { fbb.oninput = function () { fbSaveDraft(); updateFbCount(); }; }
+    var fbsh = $('#fbSheet');
+    if (fbsh) fbsh.onclick = function (e) { if (e.target === fbsh) closeFeedback(); };
+
     $('#sfxBtn').onclick = function () {
       SFX.setOn(!SFX.isOn());
       VOICE.setOn(SFX.isOn());
@@ -6310,11 +6840,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   fxInit();
   bind();
+  bankInit();                 /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
   try { if (W.parseInvite(location.href)) ui.mode = 'online'; } catch (e) {}
   captureRef();
   applyStatic();
   renderHero();
   boardGet(function () { paintHallBar(); if (hall.open) renderHall(); });
+  refreshSeedState();         /* 다른 기기에서 오늘 시드를 받았는지 확인 */
+  fbFlush();                  /* 기기에 남은 제보가 있으면 다시 보낸다 */
   if (ui.mode === 'online') ON.prepare();
 })();
 </script>
