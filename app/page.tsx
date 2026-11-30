@@ -120,7 +120,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 person, 1 vote with π KYC · 238 nations", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-real economy · Korea visit Pi pass", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "K-Hwatu card game · Hall of Fame", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Card game · Hall of Fame", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Labor · local · B2B rails, 238 countries", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PI PAYMENTS & CONTRIBUTION REWARDS",
@@ -175,7 +175,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "π KYC 一人一票 · 238 国主权投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-实体经济 · 访韩 Pi 通行证", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "K-花牌游戏 · 名人堂", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "花牌游戏 · 名人堂", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人力·本地·B2B 三轨 · 238 国实物交易", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PI 支付与生态贡献奖励",
@@ -230,7 +230,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "π KYC で 1人1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-リアル経済 · 訪韓 Pi パス", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "K-花札ゲーム · 名誉の殿堂", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "花札ゲーム · 名誉の殿堂", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人材·地域·B2B 3レール · 238 か国", url: HUB_LINKS.vendor }
     ],
     exchange: "01. Pi 決済＆エコシステム貢献リワード",
@@ -285,7 +285,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 persona, 1 voto con π KYC · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Verificación de datos con IA · registro de medios distorsionados", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economía real K · pase Pi para visitar Corea", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Juego de cartas K-Hwatu · Salón de la Fama", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Juego de cartas · Salón de la Fama", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabajo · local · B2B, 238 países", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PAGOS PI Y RECOMPENSAS POR CONTRIBUCIÓN",
@@ -340,7 +340,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 người 1 phiếu với π KYC · 238 quốc gia", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Kiểm chứng bằng AI · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Kinh tế thực K · thẻ Pi du lịch Hàn", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Game bài K-Hwatu · Bảng danh dự", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Game bài · Bảng danh dự", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Nhân lực · địa phương · B2B, 238 quốc gia", url: HUB_LINKS.vendor }
     ],
     exchange: "01. THANH TOÁN PI & THƯỞNG ĐÓNG GÓP",
@@ -395,7 +395,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 personne, 1 vote avec π KYC · 238 pays", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Vérification par IA · registre des médias déformés", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Économie réelle K · pass Pi pour la Corée", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Jeu de cartes K-Hwatu · Panthéon", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Jeu de cartes · Panthéon", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Travail · local · B2B, 238 pays", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PAIEMENTS PI & RÉCOMPENSES DE CONTRIBUTION",
@@ -450,7 +450,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 pessoa, 1 voto com π KYC · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Checagem por IA · registro de mídia distorcida", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economia real K · passe Pi para a Coreia", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Jogo de cartas K-Hwatu · Hall da Fama", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Jogo de cartas · Hall da Fama", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabalho · local · B2B, 238 países", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PAGAMENTOS PI & RECOMPENSAS DE CONTRIBUIÇÃO",
@@ -505,7 +505,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 человек — 1 голос с π KYC · 238 стран", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "ИИ-проверка фактов · реестр искажений", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Реальная экономика К · пропуск Pi в Корею", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Карточная игра K-Hwatu · Зал славы", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Карточная игра · Зал славы", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Труд · локально · B2B, 238 стран", url: HUB_LINKS.vendor }
     ],
     exchange: "01. ПЛАТЕЖИ PI И НАГРАДЫ ЗА ВКЛАД",
@@ -560,7 +560,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "Civil", role: "1 orang, 1 suara dengan π KYC · 238 negara", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Cek fakta AI · catatan media menyimpang", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Ekonomi nyata K · pas Pi untuk Korea", url: HUB_LINKS.hangang },
-      { name: "XAEA12 · K-Hwatu", role: "Permainan kartu K-Hwatu · Hall of Fame", url: HUB_LINKS.xaea12 },
+      { name: "XAEA12 · K-Hwatu", role: "Permainan kartu · Hall of Fame", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Tenaga kerja · lokal · B2B, 238 negara", url: HUB_LINKS.vendor }
     ],
     exchange: "01. PEMBAYARAN PI & HADIAH KONTRIBUSI",
@@ -898,7 +898,7 @@ export default function KedheonDesignSystemFinal() {
               className="w-full flex items-center justify-between gap-2 text-left px-3.5 py-2.5 bg-white rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)] hover:border-black transition-colors group"
             >
               <span className="t-body text-neutral-800 leading-snug"><SafeText text={L.rookieBanner} /></span>
-              <span className="shrink-0 t-tag text-[#dc2626] group-hover:translate-x-0.5 transition-transform">→</span>
+              <span className="shrink-0 t-body text-[#dc2626] font-bold group-hover:translate-x-0.5 transition-transform">›</span>
             </button>
 
             {/* Kedheon.pi 연계 앱 허브 */}
