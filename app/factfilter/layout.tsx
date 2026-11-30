@@ -1,0 +1,53 @@
+import type { Metadata } from 'next';
+
+/**
+ * FactFilter 전용 메타데이터 — X(트위터)·메신저 공유 시 대표 카드가 또렷이 나오게 한다.
+ *  · 페이지(app/factfilter/page.tsx)는 'use client'라 metadata를 내보낼 수 없어 이 layout에서 설정한다.
+ *  · 대표 이미지: /factfilter-og.png (1200×630) — 최신 팩트체크 주제(CEX.IO 파이 상폐 · WLFI · USAID Files) 반영.
+ *  · 제목·설명은 최신 팩트체크와 원장 성격을 그대로 담되, 가짜 AI 판정 같은 과장은 쓰지 않는다.
+ */
+
+const SITE_URL = 'https://factfilter.kedheon.com';
+const OG_IMAGE = '/factfilter-og.png';
+
+const TITLE = 'FactFilter — 허위·왜곡 보도 팩트체크 원장';
+const DESCRIPTION =
+  'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 — 1차 원문으로 대조한 최신 팩트체크와 238개국 언론 책임 원장. 악성 채널·기자 제보와 공익제보 증거 SHA-256 봉인까지. Kedheon.pi 연계 앱.';
+const OG_TITLE = 'FactFilter — 허위·왜곡 보도가 숨을 곳은 없다';
+const OG_DESCRIPTION =
+  'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 1차 원문 대조. 제보는 실DB 원장에 남고, 증거는 SHA-256 지문으로 봉인됩니다.';
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
+    url: SITE_URL,
+    siteName: 'FactFilter',
+    locale: 'ko_KR',
+    type: 'website',
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'FactFilter — 허위·왜곡 보도가 숨을 곳은 없다 (최신 팩트체크: CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건)',
+        type: 'image/png'
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
+    images: [OG_IMAGE]
+  },
+  robots: { index: true, follow: true }
+};
+
+export default function FactFilterLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}

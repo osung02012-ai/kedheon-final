@@ -57,11 +57,58 @@ const QUICK_CODES = ['KR', 'US', 'JP', 'CN', 'IN', 'BR', 'DE', 'GB', 'FR', 'ID',
 const countryOf = (code: string): Country =>
   code === 'GLOBAL' ? GLOBAL_COUNTRY : COUNTRY_MAP[code] || { code, flag: '🏳️', ko: code, en: code };
 
-/** 렌더마다 흔들리지 않는 결정적 해시 */
-const hashCode = (s: string) => {
-  let h = 7;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
-  return h;
+/** 서버(/api/fact/reports)가 돌려주는 제보 — 접수자 uid·π 닉네임은 오지 않는다. */
+interface ServerReport {
+  id: number;
+  ticket: string | null;
+  country: string;
+  type: string;
+  targetName: string;
+  targetUrl: string;
+  detail: string;
+  status: string;
+  votes: number;
+  createdAt: string | null;
+}
+
+const REPORT_TYPE_LABEL: Record<string, { ko: string; en: string }> = {
+  channel: { ko: '채널', en: 'Channel' },
+  reporter: { ko: '기자', en: 'Reporter' },
+  outlet: { ko: '언론사', en: 'Outlet' }
+};
+
+/** 서버 제보 → 원장 항목. 접수 직후에는 '검증 대기'로 표시한다(검증 전에 완료로 쓰지 않는다). */
+const toLedgerItem = (r: ServerReport): ReportItem => {
+  const label = REPORT_TYPE_LABEL[r.type] || REPORT_TYPE_LABEL.reporter;
+  const detail = (r.detail || '').trim();
+  const title = detail.length > 80 ? `${detail.slice(0, 80)}…` : detail;
+  const verified = r.status === 'verified';
+  const ticket = r.ticket ? ` (${r.ticket})` : '';
+  return {
+    id: `ff-${r.id}`,
+    country: r.country || 'GLOBAL',
+    type: label.ko,
+    typeEn: label.en,
+    name: r.targetName,
+    nameEn: r.targetName,
+    title,
+    titleEn: title,
+    proof: r.targetUrl,
+    proofEn: r.targetUrl,
+    status: verified ? `검증 완료 (원장 등재)${ticket}` : `접수 완료 · 검증 대기${ticket}`,
+    statusEn: verified ? `Verified (on-ledger)${ticket}` : `Received · pending review${ticket}`,
+    votes: Number(r.votes ?? 0) || 0
+  };
+};
+
+/** SHA-256 → 0x + 64 hex (브라우저 Web Crypto). 실패하면 예외로 끝나고 가짜 값을 만들지 않는다. */
+const sha256Hex = async (text: string): Promise<string> => {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `0x${hex}`;
 };
 
 /** 원장 시드 — 국가(ISO) 태깅. 실제 지목은 전부 OO 가명 처리 */
@@ -342,10 +389,11 @@ const FLEET_APPS = [
   { name: 'Kedheon', url: 'https://kedheon.com', ko: '계정 (근본)', en: 'Account (Root)' },
   { name: 'Civil', url: 'https://civil.kedheon.com', ko: '투표', en: 'Vote' },
   { name: 'Hangang', url: 'https://hangang.kedheon.com', ko: '문화', en: 'Culture' },
-  { name: 'XAEA12', url: 'https://xaea12.kedheon.com', ko: '기여', en: 'Contribution' }
+  { name: 'XAEA12', url: 'https://xaea12.kedheon.com', ko: '기여', en: 'Contribution' },
+  { name: 'Vendor', url: 'https://vendor.kedheon.com', ko: '거래 · 238개국 실물거래', en: 'Trade · 238 countries' }
 ];
 
-/** 상단 피처드 — 오늘의 진짜뉴스(서밋 Day 3 · Pi Next 공식 요강) + 케드헌 편대 링크 */
+/** 상단 피처드 — 오늘의 진짜뉴스(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
 const SummitFactCheck = ({ ko }: { ko: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
     <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
@@ -690,14 +738,14 @@ const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
 const FleetPromo = ({ ko }: { ko: boolean }) => (
   <section className="bg-neutral-50 border border-[#E5E7EB] rounded-2xl px-3 py-2.5 text-left">
     <p className="t-card text-black">
-      {ko ? '하나의 뿌리 — 계정(근본) · 투표 · 진실 · 문화 · 기여' : 'One Root — Account · Vote · Truth · Culture · Contribution'}
+      {ko ? '하나의 뿌리 — 계정(근본) · 투표 · 진실 · 문화 · 기여 · 거래' : 'One Root — Account · Vote · Truth · Culture · Contribution · Trade'}
     </p>
     <p className="t-sub text-neutral-500 mt-0.5">
       {ko
-        ? 'Kedheon.pi 연계 앱 — 진실(FactFilter)과 함께 움직이는 네 개의 자리'
-        : 'Kedheon.pi-linked apps — four pillars moving alongside Truth (FactFilter)'}
+        ? 'Kedheon.pi 연계 앱 — 진실(FactFilter)과 함께 움직이는 다섯 개의 자리'
+        : 'Kedheon.pi-linked apps — five pillars moving alongside Truth (FactFilter)'}
     </p>
-    <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-1.5 mt-1.5">
       {FLEET_APPS.map(a => (
         <a
           key={a.name}
@@ -997,7 +1045,10 @@ export default function FactFilterPage() {
   const passSnap = usePass();
   const [lang, setLang] = useState<'KO' | 'EN'>('KO');
   const [activeTab, setActiveTab] = useState<'CHECK' | 'REPORT' | 'LEDGER' | 'VAULT'>('CHECK');
-  const [points, setPoints] = useState(847);
+  /** 🐾 BEOM — 서버 원장(/api/beom)의 합계만 표시한다. 미로그인은 0. */
+  const [beomTotal, setBeomTotal] = useState(0);
+  /** 서버 제보 원장 다시 불러오기 트리거 */
+  const [reportsReload, setReportsReload] = useState(0);
 
   // 서버 원장(fact_votes) 집계 — 로그인 전에도 공개 집계를 읽는다.
   const [serverVotes, setServerVotes] = useState<Record<string, number>>({});
@@ -1050,6 +1101,53 @@ export default function FactFilterPage() {
     return () => { alive = false; };
   }, [accessToken]);
 
+  // 🐾 BEOM 잔액 — 서버 원장(/api/beom) 합계만 보여 준다. 미로그인·실패 시 0 그대로.
+  useEffect(() => {
+    if (!accessToken) {
+      setBeomTotal(0);
+      return;
+    }
+    let alive = true;
+    fetch('/api/beom', { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; beomTotal?: number } | null) => {
+        if (!alive || !data?.ok) return;
+        const total = Number(data.beomTotal ?? 0);
+        if (Number.isFinite(total)) setBeomTotal(total);
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [accessToken]);
+
+  // 제보 원장 — 서버에 저장된 제보를 불러와 시드와 함게 보여 준다(새로고침해도 유지).
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/fact/reports', { cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; reports?: ServerReport[] } | null) => {
+        if (!alive || !data?.ok || !Array.isArray(data.reports)) return;
+        setReportedList([...data.reports.map(toLedgerItem), ...SEED_REPORTS]);
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [reportsReload]);
+
+  // 검증 대기열 규모 — 로그인 전에도 공개 숫자만 읽어 “지금 몇 건이 대가 중인지” 보여 준다.
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/fact/request', { cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; queued?: number; priorityQueued?: number } | null) => {
+        if (!alive || !data?.ok) return;
+        setQueueInfo({
+          queued: Number(data.queued ?? 0) || 0,
+          priorityQueued: Number(data.priorityQueued ?? 0) || 0
+        });
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [reportsReload]);
+
   // 238개국에서 고른 국가가 칩 목록 밖에 있어도 보이도록 가로 스크롤을 맞춘다.
   useEffect(() => {
     const bar = chipBarRef.current;
@@ -1063,10 +1161,14 @@ export default function FactFilterPage() {
   // Check Tab State
   const [query, setQuery] = useState('');
   const [checking, setChecking] = useState(false);
-  const [checkResult, setCheckResult] = useState<any | null>(null);
-  /** 패스 혜택 — 우선 검증 큐 접수 여부 */
-  const [priorityRequest, setPriorityRequest] = useState(false);
-  const [priorityMsg, setPriorityMsg] = useState<string | null>(null);
+  /** 검증 요청 접수 결과 — 가짜 판정 대신 실제 접수 상태·순번만 담는다. */
+  const [checkResult, setCheckResult] = useState<
+    | { ok: true; id: string | null; queue: number | null; priority: number; country: string; createdAt: string }
+    | { ok: false; error: string; country: string }
+    | null
+  >(null);
+  /** 검증 대기열 규모 — 접수 전에 지금 몇 건이 대가 중인지 */
+  const [queueInfo, setQueueInfo] = useState<{ queued: number; priorityQueued: number } | null>(null);
   /** 패스 시트(원장 필터·CSV·우선 검증 게이트) */
   const [passOpen, setPassOpen] = useState(false);
   /** 원장 필터(패스) — 상태 */
@@ -1077,12 +1179,23 @@ export default function FactFilterPage() {
   const [targetName, setTargetName] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
   const [targetDetail, setTargetDetail] = useState('');
-  const [submitted, setSubmitted] = useState<ReportItem | null>(null);
+  const [submitted, setSubmitted] = useState<{ country: string; ticket: string | null } | null>(null);
   const [reportedList, setReportedList] = useState<ReportItem[]>(SEED_REPORTS);
+  const [submittingReport, setSubmittingReport] = useState(false);
+  const [reportMsg, setReportMsg] = useState<string | null>(null);
 
   // Vault State
   const [vaultText, setVaultText] = useState('');
   const [vaultHash, setVaultHash] = useState('');
+  const [sealing, setSealing] = useState(false);
+  const [sealInfo, setSealInfo] = useState<{
+    hash: string;
+    ticket: string | null;
+    country: string;
+    size: number;
+    at: string | null;
+  } | null>(null);
+  const [sealMsg, setSealMsg] = useState<string | null>(null);
 
   const ko = lang === 'KO';
 
@@ -1110,54 +1223,106 @@ export default function FactFilterPage() {
     return ledgerStatus === 'VERIFIED' ? verified : !verified;
   });
 
-  const runFactCheck = () => {
-    if (!requireAuth(ko ? '팩트체크 가동' : 'Verify Claim')) return;
-    if (!query.trim()) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해주세요.' : 'Please enter a news URL or statement.');
-    setChecking(true);
-    setCheckResult(null);
-
-    setTimeout(() => {
-      setChecking(false);
-      const h = hashCode(query.trim());
-      const score = 31 + (h % 22);
-      setCheckResult({
-        country: viewCountry,
-        verdict: 'MISLEADING',
-        score,
-        summary: ko
-          ? '악의적 제목 왜곡 및 자극적 어그로 기사 판정. 본문 내 객관적 출처 및 공식 기관 데이터 부재.'
-          : 'Flagged as Malicious Clickbait. Lack of credible official sources.',
-        details: [
-          ko ? '공식 발표 원문과 상반된 단어 자의적 왜곡 사용' : 'Contradicts verified primary documentation',
-          ko ? '해당 언론사 과거 동일 유형 오보 6건 확인' : 'Publisher has 6 past documented retractions'
-        ]
+  /** 서버 원장 적립 — /api/beom의 고정 적립액만 쓴다(화면이 포인트를 만들어 내지 않는다). */
+  const awardBeom = async (action: 'verify' | 'report' | 'seal' | 'endorse') => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch('/api/beom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ app: 'factfilter', action })
       });
-      setPoints(p => p + 2);
-      // 패스 혜택 — 우선 검증 큐에도 같은 입력을 접수한다(검증 자체는 기존 목업 그대로).
-      if (priorityRequest) void sendPriorityRequest(query.trim());
-    }, 1200);
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; beomTotal?: number } | null;
+      if (res.ok && data?.ok && typeof data.beomTotal === 'number') setBeomTotal(Number(data.beomTotal) || 0);
+    } catch {
+      /* 적립 실패는 접수 자체를 막지 않는다 — 총액은 다음 조회에서 맞춰진다. */
+    }
   };
 
-  /** 우선 검증 요청 큐 접수 — 패스면 priority 1, 아니면 0(무료 접수) */
-  const sendPriorityRequest = async (text: string) => {
+  /** 서버 오류 코드 → 화면 안내 (가짜 성공으로 덮지 않는다) */
+  const serverErrorText = (error: string) => {
+    const map: Record<string, [string, string]> = {
+      db_unconfigured: [
+        '지금은 서버 원장에 저장하지 못했습니다(DB 미연결). 잠시 후 다시 시도해 주세요.',
+        'Could not save to the server ledger (database unavailable). Please try again shortly.'
+      ],
+      db_not_ready: [
+        '지금은 서버 원장에 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        'The server ledger is not ready yet. Please try again shortly.'
+      ],
+      'too many requests': ['요청이 너무 잦습니다. 1분 뒤 다시 시도해 주세요.', 'Too many requests. Try again in a minute.'],
+      too_many_requests: ['요청이 너무 잦습니다. 1분 뒤 다시 시도해 주세요.', 'Too many requests. Try again in a minute.'],
+      cooldown: ['방금 접수했습니다. 잠시(1분) 후 다시 시도해 주세요.', 'You just submitted. Please wait a moment.'],
+      daily_limit: ['오늘 접수 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.', 'Daily limit reached. Try again tomorrow.'],
+      unauthorized: ['π KYC 로그인 세션이 끝났습니다. 다시 로그인해 주세요.', 'Your Pi session ended. Please sign in again.'],
+      'accessToken required': ['π KYC 로그인 후 이용할 수 있습니다.', 'Sign in with Pi first.'],
+      'Pi accessToken rejected': ['π KYC 로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.', 'Your Pi session is not valid. Please sign in again.'],
+      'query too short': ['URL이나 문장이 너무 짧습니다.', 'Your claim is too short.'],
+      type_invalid: ['제보 분류를 선택해 주세요.', 'Choose a report category.'],
+      name_required: ['제보 대상 명칭을 입력해 주세요.', 'Enter the target name.'],
+      url_invalid: ['증거 URL은 http:// 또는 https:// 로 시작해야 합니다.', 'The evidence URL must start with http:// or https://'],
+      detail_required: ['왜곡 내용을 10자 이상 적어 주세요.', 'Describe the misconduct in at least 10 characters.'],
+      hash_mismatch: ['해시 검증이 맞지 않아 봉인하지 않았습니다. 다시 시도해 주세요.', 'Hash verification failed, so nothing was sealed.'],
+      hash_invalid: ['해시 형식이 올바르지 않습니다.', 'Invalid hash format.'],
+      text_required: ['봉인할 증거 내용을 입력해 주세요.', 'Enter the evidence to seal.'],
+      text_too_long: ['증거 내용이 너무 깁니다(20,000자 이내).', 'Evidence text is too long (max 20,000 characters).'],
+      network: ['서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not reach the server. Please try again.'],
+      submit_failed: ['접수에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Submission failed. Please try again shortly.'],
+      seal_failed: ['봉인 기록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Could not record the seal. Please try again shortly.']
+    };
+    const hit = map[error];
+    if (hit) return ko ? hit[0] : hit[1];
+    return ko
+      ? '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+      : 'The request could not be completed. Please try again shortly.';
+  };
+
+  /**
+   * 검증 요청 — 목업 판정(score 31+ h%22)을 없애고 /api/fact/request 큐에 정식 접수한다.
+   *  화면에는 실제 접수 여부·대기 순번·Kedheon.pi Pass 우선 순위만 보여 준다.
+   */
+  const runFactCheck = async () => {
+    if (!requireAuth(ko ? '검증 요청' : 'Request verification')) return;
+    const text = query.trim();
+    if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해주세요.' : 'Please enter a news URL or statement.');
     if (!accessToken) {
-      setPriorityMsg(passT(passLangOf(ko), 'loginFirst'));
-      return;
+      return alert(ko ? 'π KYC 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
     }
+
+    setChecking(true);
+    setCheckResult(null);
     try {
       const res = await fetch('/api/fact/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({ query: text, country: viewCountry })
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; queue?: number | null; error?: string } | null;
-      if (res.ok && data?.ok) {
-        setPriorityMsg(passT(passLangOf(ko), 'priorityDone', { q: data.queue ?? 1 }));
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; recorded?: boolean; id?: string | null; priority?: number; queue?: number | null; error?: string }
+        | null;
+
+      if (res.ok && data?.ok && data.recorded) {
+        setCheckResult({
+          ok: true,
+          id: data.id ?? null,
+          queue: typeof data.queue === 'number' ? data.queue : null,
+          priority: Number(data.priority ?? 0),
+          country: viewCountry,
+          createdAt: new Date().toISOString()
+        });
+        if (typeof data.queue === 'number') {
+          setQueueInfo(prev => ({ queued: data.queue as number, priorityQueued: prev?.priorityQueued ?? 0 }));
+        }
+        void awardBeom('verify');
+      } else if (res.ok && data?.ok) {
+        setCheckResult({ ok: false, error: 'db_unconfigured', country: viewCountry });
       } else {
-        setPriorityMsg(data?.error || passT(passLangOf(ko), 'buyFail'));
+        setCheckResult({ ok: false, error: data?.error || `http_${res.status}`, country: viewCountry });
       }
     } catch {
-      setPriorityMsg(passT(passLangOf(ko), 'buyFail'));
+      setCheckResult({ ok: false, error: 'network', country: viewCountry });
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -1188,59 +1353,133 @@ export default function FactFilterPage() {
     }
   };
 
-  const handleReportSubmit = (e: React.FormEvent) => {
+  /** 제보 — /api/fact/reports 로 실DB 저장 후 접수번호를 받아 원장에 올린다. */
+  const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireAuth(ko ? '제보 등록' : 'Submit Report')) return;
     if (!targetName.trim() || !targetUrl.trim() || !targetDetail.trim()) {
       return alert(ko ? '모든 필수 항목을 입력해주세요.' : 'Please fill all required fields.');
     }
+    if (!accessToken) {
+      return alert(ko ? 'π KYC 로그인 후 제보할 수 있습니다.' : 'Sign in with Pi to submit a report.');
+    }
 
-    const typeLabel = reportType === 'CHANNEL' ? (ko ? '채널' : 'Channel') : reportType === 'REPORTER' ? (ko ? '기자' : 'Reporter') : (ko ? '언론사' : 'Outlet');
-    const typeLabelEn = reportType === 'CHANNEL' ? 'Channel' : reportType === 'REPORTER' ? 'Reporter' : 'Outlet';
-    const info = countryOf(reportCountry);
-    const trimmedDetail = targetDetail.trim();
+    const typeKey = reportType === 'CHANNEL' ? 'channel' : reportType === 'REPORTER' ? 'reporter' : 'outlet';
+    setSubmittingReport(true);
+    setReportMsg(null);
+    try {
+      const res = await fetch('/api/fact/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          type: typeKey,
+          targetName: targetName.trim(),
+          targetUrl: targetUrl.trim(),
+          detail: targetDetail.trim(),
+          country: reportCountry
+        })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            id?: number | null;
+            ticket?: string | null;
+            country?: string;
+            status?: string;
+            votes?: number;
+            at?: string | null;
+            error?: string;
+          }
+        | null;
 
-    const newReport: ReportItem = {
-      id: 'rep-' + Date.now(),
-      country: reportCountry,
-      type: typeLabel,
-      typeEn: typeLabelEn,
-      name: targetName.trim(),
-      nameEn: targetName.trim(),
-      title: trimmedDetail.slice(0, 40) + (trimmedDetail.length > 40 ? '…' : ''),
-      titleEn: trimmedDetail.slice(0, 40) + (trimmedDetail.length > 40 ? '…' : ''),
-      proof: targetUrl.trim(),
-      proofEn: targetUrl.trim(),
-      status: `KYC 시민 검증 접수 완료 · ${info.ko} 원장 최상단 등재`,
-      statusEn: `Submitted for KYC citizen review · top of ${info.en} ledger`,
-      votes: 1
-    };
-
-    setReportedList(prev => [newReport, ...prev]);
-    setSubmitted(newReport);
-    setViewCountry(reportCountry);
-    setTargetName('');
-    setTargetUrl('');
-    setTargetDetail('');
-    setPoints(p => p + 10);
+      if (res.ok && data?.ok) {
+        const item = toLedgerItem({
+          id: Number(data.id ?? Date.now()),
+          ticket: data.ticket ?? null,
+          country: data.country || reportCountry,
+          type: typeKey,
+          targetName: targetName.trim(),
+          targetUrl: targetUrl.trim(),
+          detail: targetDetail.trim(),
+          status: data.status || 'pending',
+          votes: Number(data.votes ?? 1),
+          createdAt: data.at ?? null
+        });
+        setReportedList(prev => [item, ...prev.filter(p => p.id !== item.id)]);
+        setSubmitted({ country: item.country, ticket: data.ticket ?? null });
+        setViewCountry(item.country);
+        setTargetName('');
+        setTargetUrl('');
+        setTargetDetail('');
+        setReportsReload(n => n + 1);
+        void awardBeom('report');
+      } else {
+        setReportMsg(serverErrorText(data?.error || `http_${res.status}`));
+      }
+    } catch {
+      setReportMsg(serverErrorText('network'));
+    } finally {
+      setSubmittingReport(false);
+    }
   };
 
-  const handleSealEvidence = () => {
+  /** 증거 봉인 — Web Crypto로 실제 SHA-256을 계산하고 /api/fact/seal 에 지문·국가·접수번호를 남긴다. */
+  const handleSealEvidence = async () => {
     if (!requireAuth(ko ? '증거 봉인' : 'Seal Evidence')) return;
-    if (!vaultText.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해주세요.' : 'Enter evidence details.');
-    const mockHash = '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-    setVaultHash(mockHash);
-    setPoints(p => p + 5);
-    alert(ko
-      ? '증거 지문이 위변조 불가 타임스탬프로 영구 봉인되었습니다! (+5 BEOM)'
-      : 'Evidence sealed with immutable timestamp! (+5 BEOM)');
+    const text = vaultText;
+    if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해주세요.' : 'Enter evidence details.');
+    if (!accessToken) {
+      return alert(ko ? 'π KYC 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
+    }
+
+    setSealing(true);
+    setSealInfo(null);
+    setSealMsg(null);
+    try {
+      const hash = await sha256Hex(text);
+      setVaultHash(hash);
+      const res = await fetch('/api/fact/seal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ text, sha256: hash, country: viewCountry })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            hash?: string;
+            ticket?: string | null;
+            country?: string;
+            size?: number;
+            at?: string | null;
+            error?: string;
+          }
+        | null;
+
+      if (res.ok && data?.ok) {
+        const sealedHash = data.hash || hash;
+        setVaultHash(sealedHash);
+        setSealInfo({
+          hash: sealedHash,
+          ticket: data.ticket ?? null,
+          country: data.country || viewCountry,
+          size: Number(data.size ?? new TextEncoder().encode(text).length),
+          at: data.at ?? null
+        });
+        void awardBeom('seal');
+      } else {
+        setSealMsg(serverErrorText(data?.error || `http_${res.status}`));
+      }
+    } catch {
+      setSealMsg(serverErrorText('network'));
+    } finally {
+      setSealing(false);
+    }
   };
 
   /** 특별 안건 — 흐름이다(endorse) · 우연이다(dispute) · 보류(unsure)를 서버 원장에 기록 */
   const castSpecialVote = (verdict: SpecialVerdict) => {
     if (!requireAuth(ko ? '함께 팩트체크 참여' : 'Join the fact-check')) return;
     const id = SPECIAL_AGENDA_ID;
-    setPoints(p => p + 1);
     setMyVotes(prev => ({ ...prev, [id]: verdict }));
 
     // 비로그인 폴백은 없앤다 — 판단은 KYC uid와 함께 원장에 남아야 한다.
@@ -1257,6 +1496,7 @@ export default function FactFilterPage() {
         if (data.recorded) {
           if (typeof data.count === 'number') setServerVotes(prev => ({ ...prev, [id]: data.count as number }));
           if (data.verdicts) setServerVerdicts(prev => ({ ...prev, [id]: data.verdicts || {} }));
+          void awardBeom('endorse');
         } else {
           // DB 미설정 서버에서도 화면 집계가 멈추지 않게 한다.
           setServerVotes(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
@@ -1279,7 +1519,6 @@ export default function FactFilterPage() {
 
   const endorse = (id: string) => {
     if (!requireAuth(ko ? '검증 지지 투표' : 'Endorse Proof')) return;
-    setPoints(p => p + 1);
 
     // 로그인 사용자: 서버 원장에 저장하고 서버 집계로 숫자를 맞춘다.
     if (accessToken) {
@@ -1293,6 +1532,7 @@ export default function FactFilterPage() {
           if (data?.ok && data.recorded && typeof data.count === 'number') {
             setServerVotes(prev => ({ ...prev, [id]: data.count as number }));
             setMyVotes(prev => ({ ...prev, [id]: 'endorse' }));
+            void awardBeom('endorse');
           } else {
             setReportedList(prev => prev.map(r => (r.id === id ? { ...r, votes: r.votes + 1 } : r)));
           }
@@ -1330,8 +1570,15 @@ export default function FactFilterPage() {
           >
             {ko ? '🇺🇸 EN' : '🇰🇷 KO'}
           </button>
-          <div className="bg-neutral-100 rounded-lg px-2 py-1 t-tag text-black flex items-center gap-1 whitespace-nowrap shrink-0">
-            🐾 {points} <span translate="no" className="notranslate text-gray-400 hidden min-[420px]:inline">BEOM</span>
+          <div
+            title={
+              authenticated
+                ? (ko ? '서버 원장(/api/beom)의 BEOM 합계' : 'BEOM total from the server ledger')
+                : (ko ? 'π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
+            }
+            className="bg-neutral-100 rounded-lg px-2 py-1 t-tag text-black flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            🐾 {beomTotal.toLocaleString('en-US')} <span translate="no" className="notranslate text-gray-400 hidden min-[420px]:inline">BEOM</span>
           </div>
           <button
             onClick={() => window.location.href = '/'}
@@ -1390,7 +1637,7 @@ export default function FactFilterPage() {
         {/* Tabs */}
         <div className="flex gap-1.5 overflow-x-auto">
           {[
-            { key: 'CHECK', label: ko ? '🔍 AI 팩트체크' : '🔍 AI Fact Check' },
+            { key: 'CHECK', label: ko ? '🔍 팩트체크 검증 요청' : '🔍 Fact-check Request' },
             { key: 'REPORT', label: ko ? '🚨 악성 채널·기자 제보' : '🚨 Report Fake News' },
             { key: 'LEDGER', label: ko ? '🏛️ 왜곡 언론·허위 보도 원장' : '🏛️ Disinformation Watchlist' },
             { key: 'VAULT', label: ko ? '🛡️ 공익제보 증거 봉인' : '🛡️ Evidence Vault' }
@@ -1473,57 +1720,76 @@ export default function FactFilterPage() {
                   disabled={checking}
                   className="bg-[#dc2626] hover:bg-black text-white px-5 py-2.5 rounded-xl t-btn transition-all disabled:opacity-50 cursor-pointer active:scale-95 whitespace-nowrap"
                 >
-                  {checking ? (ko ? 'AI 교차 검증 중...' : 'Verifying...') : (ko ? '팩트체크 가동' : 'Verify Claim')}{!authenticated && ' 🔒'}
+                  {checking ? (ko ? '대기열에 접수 중…' : 'Submitting…') : (ko ? '검증 요청 접수' : 'Request review')}{!authenticated && ' 🔒'}
                 </button>
               </div>
 
-              {/* 패스 혜택 — 우선 검증 요청 (무료도 접수, 패스는 순번 우선) */}
+              {/* Kedheon.pi Pass — 우선 순위는 서버가 계정 상태로 판정한다(예전의 켜기/끄기 토글은 없앴다). */}
               {passSnap.available && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border border-neutral-200 rounded-lg px-2.5 py-2">
                   <button
-                    onClick={() => {
-                      if (!passActive) {
-                        setPassOpen(true);
-                        return;
-                      }
-                      setPriorityRequest(v => !v);
-                      setPriorityMsg(null);
-                    }}
-                    aria-pressed={priorityRequest && passActive}
+                    onClick={() => { if (!passActive) setPassOpen(true); }}
                     className={`t-tag rounded-full px-2.5 py-1 border transition-colors ${
-                      priorityRequest && passActive
+                      passActive
                         ? 'bg-[#dc2626] text-white border-[#dc2626]'
                         : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500'
                     }`}
                   >
-                    ⚡ {pt('priorityLabel')} {passActive ? (priorityRequest ? 'ON' : 'OFF') : `· ${pt('passOnly')}`}
+                    ⚡ {pt('priorityLabel')} {passActive ? 'ON' : `· ${pt('passOnly')}`}
                   </button>
                   <p className="t-tag text-gray-400 min-w-0 flex-1 text-right">
                     {passActive ? pt('priorityHintPass') : pt('priorityHintFree')}
+                    {queueInfo ? ` · ${ko ? '현재 대기' : 'queued'} ${queueInfo.queued}` : ''}
                   </p>
                 </div>
               )}
-              {priorityMsg && <p className="t-tag text-[#dc2626]">{priorityMsg}</p>}
 
-              {checkResult && (
-                <div className="p-4 rounded-xl bg-red-50 border border-[#dc2626]/40 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="t-tag px-2.5 py-1 rounded bg-[#dc2626] text-white">
-                      {ko ? '⚠️ 악의적 왜곡 의심 판정' : '⚠️ Misleading / Biased'}
+              <p className="t-sub text-gray-500">
+                {ko
+                  ? '입력한 URL·문장은 KYC 실명 계정으로 검증 대기열에 접수됩니다. 접수 순서와 Kedheon.pi Pass 우선 순위는 서버가 정합니다.'
+                  : 'Your claim is queued for review under your KYC account. Queue order and Kedheon.pi Pass priority are set by the server.'}
+              </p>
+
+              {checkResult && checkResult.ok && (
+                <div className="p-4 rounded-xl bg-neutral-50 border border-black/20 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="t-tag px-2.5 py-1 rounded bg-black text-white">
+                      ✅ {ko ? '검증 요청 접수 완료' : 'Verification request received'}
                     </span>
-                    <span className="t-body text-[#dc2626]">
-                      {ko ? `신뢰도 지수: ${checkResult.score}/100` : `Trust Score: ${checkResult.score}/100`}
+                    <span className="t-body text-black">
+                      {countryOf(checkResult.country).flag}{' '}
+                      {ko ? `${countryOf(checkResult.country).ko} 원장` : `${countryOf(checkResult.country).en} ledger`}
                     </span>
                   </div>
-                  <p className="t-body text-black">{checkResult.summary}</p>
-                  <ul className="t-sub text-gray-500 list-disc list-inside space-y-0.5">
-                    {checkResult.details.map((d: string, idx: number) => (
-                      <li key={idx}>{d}</li>
-                    ))}
-                  </ul>
-                  <div className="t-sub text-gray-500 pt-1">
-                    {countryOf(checkResult.country).flag} {ko ? `${countryOf(checkResult.country).ko} 원장에 검증 결과가 기록됩니다.` : `Saved to the ${countryOf(checkResult.country).en} ledger.`}
-                  </div>
+                  <p className="t-body text-black">
+                    {ko ? '대기 순번 ' : 'Queue position '}
+                    <span className="font-bold">
+                      {checkResult.queue === null ? (ko ? '확인 중' : 'checking') : `#${checkResult.queue}`}
+                    </span>
+                    <span className="text-gray-400"> · </span>
+                    {checkResult.priority > 0
+                      ? (ko ? 'Kedheon.pi Pass 우선 큐' : 'Kedheon.pi Pass priority queue')
+                      : (ko ? '일반 큐 (Pass는 우선 배치)' : 'Standard queue (Pass moves you up)')}
+                  </p>
+                  <p className="t-sub text-gray-500">
+                    {ko
+                      ? '실제 판정은 AI 목업 점수가 아니라 운영 검증 절차로 진행됩니다. 확정된 결과만 해당 국가 원장에 등재되며, 확정 전에는 결론을 표시하지 않습니다.'
+                      : 'Verdicts come from the editorial review process, not a mock AI score. Only concluded reviews are posted to the country ledger.'}
+                  </p>
+                  {checkResult.id && (
+                    <div translate="no" className="notranslate font-mono t-tag text-gray-400 break-all">
+                      {ko ? '접수 ID' : 'Request ID'}: {checkResult.id}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {checkResult && !checkResult.ok && (
+                <div className="p-4 rounded-xl bg-red-50 border border-[#dc2626]/40 space-y-1.5">
+                  <span className="t-tag px-2.5 py-1 rounded bg-[#dc2626] text-white">
+                    ⚠️ {ko ? '접수되지 않았습니다' : 'Not submitted'}
+                  </span>
+                  <p className="t-body text-black">{serverErrorText(checkResult.error)}</p>
                 </div>
               )}
             </div>
@@ -1554,8 +1820,8 @@ export default function FactFilterPage() {
                     </p>
                     <p className="text-gray-500 t-sub">
                       {ko
-                        ? '위에 의심 기사 URL을 넣으면 AI 교차 검증이 시작되고, 판정 결과가 이 국가 원장의 첫 사례로 기록됩니다.'
-                        : 'Paste a suspicious article above — the verdict becomes the first record in this country ledger.'}
+                        ? '위에 의심 기사 URL이나 문장을 넣으면 KYC 검증 대기열에 접수됩니다. 검증이 끝난 사례가 이 국가 원장에 등재됩니다.'
+                        : 'Paste a suspicious article above — it is queued for KYC review, and verified cases appear in this country ledger.'}
                     </p>
                     <button
                       onClick={() => setViewCountry('GLOBAL')}
@@ -1589,8 +1855,8 @@ export default function FactFilterPage() {
                 <p className="t-body">
                   ✅ {countryOf(submitted.country).flag} {ko ? countryOf(submitted.country).ko : countryOf(submitted.country).en}
                   {ko
-                    ? ' 원장 최상단에 등재되었습니다. (+10 BEOM)'
-                    : ' — your report is now at the top of the ledger. (+10 BEOM)'}
+                    ? ` 원장에 접수되었습니다${submitted.ticket ? ` · 접수번호 ${submitted.ticket}` : ''}. (+10 BEOM)`
+                    : ` — report received${submitted.ticket ? ` · ticket ${submitted.ticket}` : ''}. (+10 BEOM)`}
                 </p>
                 <button
                   onClick={() => setActiveTab('LEDGER')}
@@ -1676,8 +1942,8 @@ export default function FactFilterPage() {
 
               <div className="bg-neutral-50 border border-neutral-200 p-3 rounded-xl t-sub text-neutral-600">
                 🔒 {ko
-                  ? `제보자의 신원은 영구 비공개 암호화되며, 허위 악성 제보 방지를 위해 파이 KYC 실명 인증자만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장 최상단에 등재되고 +10 BEOM가 적립됩니다.`
-                  : `Whistleblower identity is cryptographically protected. Your report goes to the top of the ${reportInfo.en} ledger and earns +10 BEOM.`}
+                  ? `제보자의 신원은 영구 비공개로 처리되며, 허위 악성 제보 방지를 위해 파이 KYC 실명 인증자만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장에 접수번호와 함께 기록되고(+10 BEOM), 검증이 끝나면 상태가 바뀝니다.`
+                  : `Whistleblower identity is kept private; only Pi KYC-verified users may report. Your report is stored on the ${reportInfo.en} ledger with a ticket number (+10 BEOM) and its status changes once reviewed.`}
               </div>
 
               <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-3 space-y-2">
@@ -1707,10 +1973,15 @@ export default function FactFilterPage() {
 
               <button
                 type="submit"
-                className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer"
+                disabled={submittingReport}
+                className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
               >
-                {ko ? `블록체인 검증 원장에 제보 등록 (+10 BEOM)` : 'Submit Report to Ledger (+10 BEOM)'}{!authenticated && ' 🔒'}
+                {submittingReport
+                  ? (ko ? '서버 원장에 접수 중…' : 'Submitting to ledger…')
+                  : (ko ? 'KYC 검증 원장에 제보 등록 (+10 BEOM)' : 'Submit Report to Ledger (+10 BEOM)')}
+                {!authenticated && ' 🔒'}
               </button>
+              {reportMsg && <p className="t-tag text-[#dc2626]">{reportMsg}</p>}
             </form>
           </div>
         )}
@@ -1721,8 +1992,8 @@ export default function FactFilterPage() {
             <SectionTitle
               title={ko ? '왜곡 언론·허위 보도 원장' : 'Disinformation & Media Watchlist'}
               desc={ko
-                ? `${COUNTRIES.length}개국 중 선택한 국가의 검증 원장입니다. 검증 완료된 언론인·채널만 등재됩니다.`
-                : 'Verified media misconduct for the selected country. Only reviewed cases are listed.'}
+                ? `${COUNTRIES.length}개국 중 선택한 국가의 원장입니다. KYC 검증이 끝난 사례와 접수 대기 중인 제보를 상태와 함께 보여 줍니다.`
+                : 'Media misconduct for the selected country — reviewed cases and reports still under review, each with its status.'}
             />
 
             {/* 선택 국가 원장 헤더 */}
@@ -1882,8 +2153,8 @@ export default function FactFilterPage() {
               </h2>
               <p className="text-gray-500 t-sub mt-1">
                 {ko
-                  ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 원본 해시 값을 블록체인에 영구 각인해 최초 작성 시점을 입증합니다.'
-                  : 'Permanent cryptographic fingerprinting for whistleblower evidence, protected against deletions and cover-ups.'}
+                  ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
+                  : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}
               </p>
             </div>
 
@@ -1897,20 +2168,46 @@ export default function FactFilterPage() {
 
             <button
               onClick={handleSealEvidence}
-              className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer"
+              disabled={sealing}
+              className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
             >
-              {ko ? '위변조 불가 타임스탬프로 영구 봉인 (+5 BEOM)' : 'Seal Evidence to Blockchain (+5 BEOM)'}{!authenticated && ' 🔒'}
+              {sealing
+                ? (ko ? 'SHA-256 계산·원장 접수 중…' : 'Hashing and sealing…')
+                : (ko ? 'SHA-256 지문으로 원장 봉인 (+5 BEOM)' : 'Seal SHA-256 fingerprint (+5 BEOM)')}
+              {!authenticated && ' 🔒'}
             </button>
+
+            {sealMsg && <p className="t-tag text-[#dc2626]">{sealMsg}</p>}
 
             {vaultHash && (
               <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
                 <div className="t-tag text-[#dc2626] uppercase">
-                  {ko ? '온체인 증거 고유 해시 (SHA-256)' : 'On-Chain Proof Fingerprint'}
+                  {ko ? '증거 고유 해시 (SHA-256)' : 'Evidence Fingerprint (SHA-256)'}
                 </div>
                 <div translate="no" className="notranslate font-mono t-tag text-black break-all bg-neutral-50 p-2 rounded border border-neutral-200">{vaultHash}</div>
-                <div className="t-sub text-gray-500 pt-1">
-                  ✓ {ko ? '타임스탬프 원장 각인 완료. 법정 제출용 무결성 증명서 생성 가능.' : 'Timestamped on-chain. Integrity certificate ready.'}
-                </div>
+                {sealInfo && (
+                  <div className="t-sub text-black pt-1 space-y-0.5">
+                    <div>
+                      <span className="text-gray-400">{ko ? '접수번호' : 'Ticket'} </span>
+                      <span translate="no" className="notranslate font-mono font-bold">{sealInfo.ticket || '—'}</span>
+                      <span className="text-gray-400"> · </span>
+                      {countryOf(sealInfo.country).flag} {ko ? countryOf(sealInfo.country).ko : countryOf(sealInfo.country).en}
+                      <span className="text-gray-400"> · </span>
+                      {sealInfo.size.toLocaleString('en-US')} bytes
+                      {sealInfo.at && <span className="text-gray-400"> · {sealInfo.at}</span>}
+                    </div>
+                    <div className="text-gray-500">
+                      ✓ {ko
+                        ? '서버 원장에 지문이 기록되었습니다. 같은 원문이면 언제든 같은 해시가 나오고, 한 글자만 바뀌어도 전혀 다른 값이 됩니다.'
+                        : 'The fingerprint is recorded on the server ledger. The same text always produces this hash; a single changed character yields a different one.'}
+                    </div>
+                  </div>
+                )}
+                {!sealInfo && (
+                  <div className="t-sub text-gray-500 pt-1">
+                    {ko ? '원장 접수 결과를 확인하는 중입니다…' : 'Checking the ledger record…'}
+                  </div>
+                )}
               </div>
             )}
           </div>
