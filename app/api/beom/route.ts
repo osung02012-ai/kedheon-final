@@ -34,7 +34,9 @@ const ACTIONS: Record<string, ActionRule> = {
   'factfilter:seal': { delta: 5, cap: 10 },
   'factfilter:endorse': { delta: 1, cap: 30 },
   'hangang:booking': { delta: 5, cap: 10 },
-  'hangang:request': { delta: 2, cap: 10 }
+  'hangang:request': { delta: 2, cap: 10 },
+  'hangang:food': { delta: 2, cap: 10 },
+  'hangang:fanpost': { delta: 3, cap: 10 }
 };
 
 /** Kedheon.pi Pass 사용자의 BEOM 배율 */

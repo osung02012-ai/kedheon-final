@@ -45,6 +45,18 @@ export const STEP_RAIL: { id: string; no: string; icon: string; label: L10 }[] =
   {
     id: 'journey-goods', no: '06', icon: '🏺',
     label: ['굿즈·응급', 'Goods', '周边·安全', 'グッズ·安心', 'Souvenirs', 'Quà tặng', 'Souvenirs', 'Souvenirs', 'Сувениры', 'Suvenir']
+  },
+  {
+    id: 'journey-builder', no: '07', icon: '🧩',
+    label: ['권역 빌더', 'Builder', '区域组合', 'エリア構成', 'Constructor', 'Tạo combo', 'Composeur', 'Montador', 'Сборка', 'Pembuat']
+  },
+  {
+    id: 'journey-tips', no: '08', icon: '💳',
+    label: ['실속팩', 'Value packs', '实惠包', 'お得パック', 'Packs', 'Gói tiết kiệm', 'Packs malins', 'Pacotes', 'Наборы', 'Paket hemat']
+  },
+  {
+    id: 'journey-fanroom', no: '💜', icon: '💜',
+    label: ['팬심방', 'Fan room', '粉丝房', 'ファン部屋', 'Fan room', 'Phòng fan', 'Fan room', 'Fan room', 'Фан-комната', 'Fan room']
   }
 ];
 

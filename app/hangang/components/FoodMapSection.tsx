@@ -1,73 +1,62 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionHead from './SectionHead';
 import AccRow, { Requirement, useAccordion } from './Accordion';
 import { BypassNote } from './JourneySection';
 import { SEC, JLABEL } from '../lib/journey';
 import { ACL } from '../lib/accordion';
 import { EXPERIENCE } from '../lib/culture';
+import { usePi } from '../../components/PiProvider';
 import {
   FOOD_AREAS, FOOD_TAGS, DISH, RESTAURANTS, FOOD_LABEL, mapLinks,
   type FoodTag,
 } from '../lib/foodmap';
-import { tr, type Lang, type L10 } from '../lib/i18n';
+import { tr, ui, type Lang, type L10 } from '../lib/i18n';
 
-const STORE_KEY = 'hangang.foodmap.v1';
 /** 처음 화면에 보이는 가게 행 수 — 나머지는 '전체 보기' 뒤로 접는다 */
 const COLLAPSED_ROWS = 5;
 
+/** 서버 원장(hangang_food_spots) 한 행 — 모든 방문자가 같은 목록을 본다. */
 type VisitorEntry = {
-  id: string;
+  id: number;
   area: string;
   name: string;
-  where: string;
+  place: string;
   menu: string;
   rating: number;
   note: string;
-  at: number;
+  username: string;
+  mine: boolean;
 };
 
-function readEntries(): VisitorEntry[] {
-  try {
-    const raw = window.localStorage.getItem(STORE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((e): e is VisitorEntry => {
-        if (!e || typeof e !== 'object') return false;
-        const o = e as Partial<VisitorEntry>;
-        return (
-          typeof o.id === 'string' &&
-          typeof o.area === 'string' &&
-          typeof o.name === 'string' &&
-          typeof o.rating === 'number'
-        );
-      })
-      .slice(0, 200);
-  } catch {
-    return [];
-  }
-}
+type SpotResponse = {
+  ok?: boolean;
+  db?: string;
+  count?: number;
+  spots?: VisitorEntry[];
+  error?: string;
+};
 
 function Stars({ value, size = 't-tag' }: { value: number; size?: string }) {
   const filled = Math.max(0, Math.min(5, Math.floor(value)));
   return (
-    <span translate="no" className={`notranslate ${size} leading-none tracking-[0.06em]`}>
-      <span className="text-[#dc2626]">{'★'.repeat(filled)}</span>
-      <span className="text-gray-300">{'★'.repeat(5 - filled)}</span>
+    <span translate="no" className={`notranslate ${size} leading-none tracking-[0.06em]`} aria-label={`${value} / 5`}>
+      <span aria-hidden className="text-[#dc2626]">{'★'.repeat(filled)}</span>
+      <span aria-hidden className="text-gray-300">{'★'.repeat(5 - filled)}</span>
     </span>
   );
 }
 
 const areaOf = (key: string) => FOOD_AREAS.find(a => a.key === key) ?? FOOD_AREAS[0];
 
-/** 05 순수 관광객 맛집 지도 — 1줄 행(가게명 · 지역 · ★) 클릭 시 메뉴·지도가 열린다 */
+/** 05 순수 관광객 맛집 지도 — 1줄 행(가게명 · 지역 · ★) 클릭 시 메뉴·지도가 열린다.
+ *  등록 목록은 이 브라우저가 아니라 `/api/hangang/foodmap`(실DB)에서 읽고 쓴다. */
 export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: L10[] }) {
+  const { accessToken, requireAuth } = usePi();
   const [area, setArea] = useState<string>('ALL');
   const [entries, setEntries] = useState<VisitorEntry[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const { open, toggle } = useAccordion();
 
@@ -78,51 +67,89 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
   const [fRating, setFRating] = useState(5);
   const [fNote, setFNote] = useState('');
   const [hint, setHint] = useState('');
-  const [savedMsg, setSavedMsg] = useState(false);
+  const [savedMsg, setSavedMsg] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  // 첫 페인트는 서버 HTML과 같게 두고, 마운트 뒤에 저장값을 읽는다(hydration 불일치 방지)
-  useEffect(() => {
-    setEntries(readEntries());
-    setMounted(true);
-  }, []);
-
-  const persist = (next: VisitorEntry[]) => {
-    setEntries(next);
+  const load = useCallback(async () => {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      const res = await fetch('/api/hangang/foodmap', {
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+        cache: 'no-store'
+      });
+      const data = (await res.json().catch(() => null)) as SpotResponse | null;
+      if (data?.ok && Array.isArray(data.spots)) setEntries(data.spots);
     } catch {
-      /* 저장이 막힌 브라우저 — 화면 상태만 유지 */
+      /* 네트워크 실패 — 다음 방문에 다시 읽는다 */
+    } finally {
+      setLoaded(true);
     }
-  };
+  }, [accessToken]);
 
-  const submit = () => {
+  // 첫 페인트는 서버 HTML과 같게 두고, 마운트 뒤에 원장을 읽는다(hydration 불일치 방지)
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const submit = async () => {
     const name = fName.trim();
     const note = fNote.trim();
     if (!name || !note) {
       setHint(tr(FOOD_LABEL.needed, lang));
+      setSavedMsg('');
       return;
     }
-    const entry: VisitorEntry = {
-      id: `${Date.now().toString().slice(-8)}-${Math.random().toString(36).slice(2, 5)}`,
-      area: fArea,
-      name: name.slice(0, 40),
-      where: fWhere.trim().slice(0, 40),
-      menu: fMenu.trim().slice(0, 40),
-      rating: fRating,
-      note: note.slice(0, 100),
-      at: Date.now(),
-    };
-    persist([entry, ...entries]);
-    setFName('');
-    setFWhere('');
-    setFMenu('');
-    setFNote('');
-    setFRating(5);
+    if (!requireAuth(tr(FOOD_LABEL.formTitle, lang))) return;
+    if (!accessToken) return;
+
+    setBusy(true);
     setHint('');
-    setSavedMsg(true);
+    try {
+      const res = await fetch('/api/hangang/foodmap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          name: name.slice(0, 40),
+          area: fArea,
+          place: fWhere.trim().slice(0, 40),
+          menu: fMenu.trim().slice(0, 40),
+          rating: fRating,
+          note: note.slice(0, 100)
+        })
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; spot?: VisitorEntry } | null;
+      if (res.ok && data?.ok && data.spot) {
+        setEntries(prev => [data.spot as VisitorEntry, ...prev]);
+        setFName('');
+        setFWhere('');
+        setFMenu('');
+        setFNote('');
+        setFRating(5);
+        setSavedMsg(tr(FOOD_LABEL.saved, lang));
+        return;
+      }
+      if (data?.error === 'cooldown') setHint(ui('cooldownWait', lang));
+      else if (data?.error === 'daily_limit') setHint(ui('saveFailed', lang));
+      else setHint(ui('saveFailed', lang));
+    } catch {
+      setHint(ui('saveFailed', lang));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const remove = (id: string) => persist(entries.filter(e => e.id !== id));
+  const remove = async (id: number) => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`/api/hangang/foodmap?id=${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (res.ok && data?.ok) setEntries(prev => prev.filter(e => e.id !== id));
+    } catch {
+      /* 실패하면 목록을 그대로 둔다 */
+    }
+  };
 
   const visitors = useMemo(
     () => (area === 'ALL' ? entries : entries.filter(e => e.area === area)),
@@ -136,7 +163,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
 
   // 1줄 행 목록 — 지역 전체에서도 5줄만 먼저 보이고 나머지는 '전체 보기'로 펼친다
   const rows: { key: string; kind: 'v' | 'd'; v?: VisitorEntry; d?: (typeof RESTAURANTS)[number] }[] = [
-    ...(mounted ? visitors.map(v => ({ key: `v-${v.id}`, kind: 'v' as const, v })) : []),
+    ...(loaded ? visitors.map(v => ({ key: `v-${v.id}`, kind: 'v' as const, v })) : []),
     ...dishes.map(d => ({ key: `d-${d.id}`, kind: 'd' as const, d })),
   ];
   const limited = area === 'ALL' && !showAll;
@@ -161,6 +188,9 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
           {lang === 'KR' ? '' : ' '}
           {tr(FOOD_LABEL.count, lang)}
         </span>
+        <span translate="no" className="notranslate t-tag bg-neutral-100 text-neutral-500 rounded-full px-2 py-0.5">
+          🗄️ {ui('serverLedger', lang)}
+        </span>
       </div>
 
       {/* 지역 필터 */}
@@ -169,7 +199,8 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
         <button
           type="button"
           onClick={() => pickArea('ALL')}
-          className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors ${area === 'ALL' ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
+          aria-pressed={area === 'ALL'}
+          className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${area === 'ALL' ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
         >
           {tr(FOOD_LABEL.all, lang)}
         </button>
@@ -178,7 +209,8 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
             key={a.key}
             type="button"
             onClick={() => pickArea(a.key)}
-            className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors ${area === a.key ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
+            aria-pressed={area === a.key}
+            className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${area === a.key ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
           >
             {tr(a.label, lang)}
           </button>
@@ -191,7 +223,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
           if (row.kind === 'v' && row.v) {
             const v = row.v;
             const rowId = `food-${row.key}`;
-            const links = mapLinks(v.name, v.where || areaOf(v.area).ko);
+            const links = mapLinks(v.name, v.place || areaOf(v.area).ko);
             return (
               <AccRow
                 key={row.key}
@@ -211,6 +243,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
                 <div className="flex items-center justify-between gap-2">
                   <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
                     {tr(FOOD_LABEL.visitor, lang)}
+                    {v.username ? <span translate="no" className="notranslate text-gray-400"> · {v.username}</span> : null}
                   </span>
                   <Stars value={v.rating} />
                 </div>
@@ -225,9 +258,16 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
                   <a href={links.google} target="_blank" rel="noopener noreferrer" className="t-tag text-gray-400 hover:underline">
                     Google ↗
                   </a>
-                  <button type="button" onClick={() => remove(v.id)} className="t-tag text-gray-400 hover:text-[#dc2626]">
-                    {tr(FOOD_LABEL.delete, lang)}
-                  </button>
+                  {v.mine && (
+                    <button
+                      type="button"
+                      onClick={() => void remove(v.id)}
+                      aria-label={`${tr(FOOD_LABEL.delete, lang)} ${v.name}`}
+                      className="t-tag text-gray-400 hover:text-[#dc2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
+                    >
+                      {tr(FOOD_LABEL.delete, lang)}
+                    </button>
+                  )}
                 </div>
               </AccRow>
             );
@@ -289,13 +329,14 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
         <button
           type="button"
           onClick={() => setShowAll(v => !v)}
-          className="w-full mt-1.5 bg-white border border-neutral-300 rounded-xl t-tag text-neutral-600 py-2.5 hover:border-neutral-500 hover:text-black transition-colors active:scale-[0.99]"
+          aria-expanded={showAll}
+          className="w-full mt-1.5 bg-white border border-neutral-300 rounded-xl t-tag text-neutral-600 py-2.5 hover:border-neutral-500 hover:text-black transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
         >
           {showAll ? (
-            <>▲ {tr(ACL.showLess, lang)}</>
+            <><span aria-hidden>▲</span> {tr(ACL.showLess, lang)}</>
           ) : (
             <>
-              ▼ {tr(ACL.showAll, lang)} {hidden}
+              <span aria-hidden>▼</span> {tr(ACL.showAll, lang)} {hidden}
               {lang === 'KR' ? '' : ' '}
               {tr(FOOD_LABEL.count, lang)}
             </>
@@ -303,7 +344,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
         </button>
       )}
 
-      {mounted && totalCount === 0 && (
+      {loaded && totalCount === 0 && (
         <p className="t-body text-gray-400 mt-2 text-left">{tr(FOOD_LABEL.empty, lang)}</p>
       )}
 
@@ -367,8 +408,8 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
           </div>
 
           <div>
-            <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FOOD_LABEL.rating, lang)}</span>
-            <div className="flex items-center gap-1" role="group" aria-label={tr(FOOD_LABEL.rating, lang)}>
+            <span className="block t-tag uppercase text-gray-400 mb-1" id="food-rating-label">{tr(FOOD_LABEL.rating, lang)}</span>
+            <div className="flex items-center gap-1" role="group" aria-labelledby="food-rating-label">
               {[1, 2, 3, 4, 5].map(n => (
                 <button
                   key={n}
@@ -376,7 +417,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
                   aria-label={`${n} / 5`}
                   aria-pressed={fRating === n}
                   onClick={() => setFRating(n)}
-                  className={`w-8 h-8 rounded-lg border t-btn leading-none transition-colors active:scale-95 ${
+                  className={`w-8 h-8 rounded-lg border t-btn leading-none transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                     n <= fRating
                       ? 'border-[#E5E7EB] bg-neutral-100 text-[#dc2626]'
                       : 'border-[#E5E7EB] bg-white text-gray-300 hover:text-neutral-500'
@@ -390,13 +431,14 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
           </div>
 
           <div>
-            <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FOOD_LABEL.note, lang)}</span>
+            <span className="block t-tag uppercase text-gray-400 mb-1" id="food-note-label">{tr(FOOD_LABEL.note, lang)}</span>
             <textarea
               value={fNote}
               onChange={e => { setFNote(e.target.value); if (hint) setHint(''); }}
               maxLength={100}
               placeholder={tr(FOOD_LABEL.notePh, lang)}
               aria-label={tr(FOOD_LABEL.note, lang)}
+              aria-labelledby="food-note-label"
               className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 h-16 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
             />
           </div>
@@ -405,19 +447,22 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
             <p className="t-tag text-gray-400">{tr(FOOD_LABEL.saved, lang)}</p>
             <button
               type="button"
-              onClick={submit}
-              className="shrink-0 bg-black hover:bg-[#dc2626] text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
+              onClick={() => void submit()}
+              disabled={busy}
+              className="shrink-0 bg-black hover:bg-[#dc2626] disabled:opacity-60 text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
             >
               {tr(FOOD_LABEL.submit, lang)}
             </button>
           </div>
 
-          {hint && <p className="t-tag text-[#dc2626]">{hint}</p>}
-          {savedMsg && !hint && (
-            <div className="bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
-              <p className="t-tag text-black">{tr(FOOD_LABEL.visitor, lang)} · {tr(FOOD_LABEL.saved, lang)}</p>
-            </div>
-          )}
+          <div aria-live="polite" role="status">
+            {hint && <p className="t-tag text-[#dc2626]">{hint}</p>}
+            {!hint && savedMsg && (
+              <div className="bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
+                <p className="t-tag text-black">{savedMsg}</p>
+              </div>
+            )}
+          </div>
         </AccRow>
       </div>
 

@@ -23,6 +23,8 @@ import JourneyRail from './components/JourneyRail';
 import JourneySection, { BypassNote } from './components/JourneySection';
 import TicketsSection from './components/TicketsSection';
 import FoodMapSection from './components/FoodMapSection';
+import QuickStart from './components/QuickStart';
+import FanRoomSection from './components/FanRoomSection';
 import {
   LANGS, LANG_TAG, LANG_INDEX, detectLang, tr, ui,
   type Lang, type L10, type UIKey
@@ -50,6 +52,11 @@ const PICK_LABEL_KEY: Record<PickKey, UIKey> = {
 /** 장소·패스 북마크 보관 키. 비로그인 방문자는 이 브라우저(localStorage)에만 저장된다. */
 const BOOKMARK_KEY = 'hangang.bookmarks';
 
+/** 서버 원장(hangang_bookings)에서 읽어 온 내 예약 */
+type BookingItem = { ticket: string; zone: string; totalPi: number; status: string; createdAt: string | null };
+/** 서버 원장(hangang_requests)에서 읽어 온 내 대행 요청 */
+type RequestItem = { ticket: string; goods: string; zone: string; note: string; status: string; createdAt: string | null };
+
 function fmtPi(n: number) {
   return Number.isInteger(n) ? n.toString() : n.toFixed(2);
 }
@@ -63,12 +70,18 @@ export default function HangangPage() {
   const [zoneKey, setZoneKey] = useState('SEOUL');
   const [pick, setPick] = useState<Record<PickKey, number>>({ stay: 0, culture: 0, food: 0, transit: 0 });
   const [inquiry, setInquiry] = useState(false);
-  const [booked, setBooked] = useState<{ zone: string; total: number; id: string }[]>([]);
+  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [bookBusy, setBookBusy] = useState(false);
+  const [bookMsg, setBookMsg] = useState('');
+  const [bookErr, setBookErr] = useState('');
   const [beom, setBeom] = useState(0);
   const [reqType, setReqType] = useState('pensive');
   const [reqZone, setReqZone] = useState('SEOUL');
   const [reqNote, setReqNote] = useState('');
-  const [requests, setRequests] = useState<{ id: string; type: string; zone: string; note: string }[]>([]);
+  const [reqBusy, setReqBusy] = useState(false);
+  const [reqMsg, setReqMsg] = useState('');
+  const [reqErr, setReqErr] = useState('');
+  const [requests, setRequests] = useState<RequestItem[]>([]);
   /** 저장한 장소·패스(권역 키). 로그인 시 서버 hangang_bookmarks, 비로그인 시 localStorage. */
   const [spots, setSpots] = useState<string[]>([]);
   // 06 굿즈·응급 — 1줄 클릭형 아코디언(누른 항목만 안쪽이 열린다)
@@ -121,6 +134,40 @@ export default function HangangPage() {
     };
   }, [accessToken, applySpots]);
 
+  // 로그인 상태가 바뀌면 서버 원장(내 예약·대행 요청·BEOM 잔액)을 다시 읽는다.
+  // 미로그인 방문자는 0/빈 목록 — 로컬 useState로 적립을 꾸며내지 않는다.
+  useEffect(() => {
+    if (!accessToken) {
+      setBookings([]);
+      setRequests([]);
+      setBeom(0);
+      return;
+    }
+    let alive = true;
+    const auth = { Authorization: `Bearer ${accessToken}` };
+    void (async () => {
+      try {
+        const [bRes, rRes, beomRes] = await Promise.all([
+          fetch('/api/hangang/bookings', { headers: auth, cache: 'no-store' }),
+          fetch('/api/hangang/requests', { headers: auth, cache: 'no-store' }),
+          fetch('/api/beom', { headers: auth, cache: 'no-store' })
+        ]);
+        const bData = (await bRes.json().catch(() => null)) as { ok?: boolean; bookings?: BookingItem[] } | null;
+        const rData = (await rRes.json().catch(() => null)) as { ok?: boolean; requests?: RequestItem[] } | null;
+        const beomData = (await beomRes.json().catch(() => null)) as { ok?: boolean; beomTotal?: number } | null;
+        if (!alive) return;
+        if (bData?.ok && Array.isArray(bData.bookings)) setBookings(bData.bookings);
+        if (rData?.ok && Array.isArray(rData.requests)) setRequests(rData.requests);
+        if (beomData?.ok && typeof beomData.beomTotal === 'number') setBeom(beomData.beomTotal);
+      } catch {
+        /* 네트워크 실패 — 빈 목록·0 잔액으로 둔다 */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [accessToken]);
+
   const toggleSpot = async (spotId: string) => {
     if (accessToken) {
       try {
@@ -165,22 +212,95 @@ export default function HangangPage() {
     setPick({ stay: 0, culture: 0, food: 0, transit: 0 });
   };
 
-  const confirmBooking = () => {
+  /** DB 기록이 성공한 뒤에만 BEOM을 적립하고, 서버가 돌려준 총액으로 잔액을 맞춘다. */
+  const earnBeom = useCallback(
+    async (action: 'booking' | 'request') => {
+      if (!accessToken) return;
+      try {
+        const res = await fetch('/api/beom', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ app: 'hangang', action })
+        });
+        const data = (await res.json().catch(() => null)) as
+          | { ok?: boolean; recorded?: boolean; beomTotal?: number }
+          | null;
+        if (data?.ok && typeof data.beomTotal === 'number') setBeom(data.beomTotal);
+      } catch {
+        /* 적립 실패는 이미 저장된 예약을 되돌리지 않는다 */
+      }
+    },
+    [accessToken]
+  );
+
+  const confirmBooking = async () => {
     if (!requireAuth(T('modalConfirm'))) return;
-    setBooked(prev => [{ zone: zone.code, total, id: `${zone.key}-${Date.now().toString().slice(-6)}` }, ...prev]);
-    setBeom(v => v + 5);
-    setInquiry(false);
+    if (!accessToken) return;
+    setBookBusy(true);
+    setBookErr('');
+    setBookMsg('');
+    try {
+      const res = await fetch('/api/hangang/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ zone: zone.key, picks: pick, lang: lang.toLowerCase() })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; booking?: BookingItem }
+        | null;
+      if (res.ok && data?.ok && data.booking) {
+        const saved = data.booking;
+        setBookings(prev => [saved, ...prev.filter(b => b.ticket !== saved.ticket)]);
+        setBookMsg(`${T('bookSaved')} ${saved.ticket}`);
+        setInquiry(false);
+        void earnBeom('booking');
+        return;
+      }
+      if (data?.error === 'cooldown') setBookErr(ui('cooldownWait', lang));
+      else setBookErr(ui('saveFailed', lang));
+    } catch {
+      setBookErr(ui('saveFailed', lang));
+    } finally {
+      setBookBusy(false);
+    }
   };
 
-  const submitRequest = () => {
+  const submitRequest = async () => {
     if (!requireAuth(T('submitBtn'))) return;
-    if (!reqNote.trim()) {
-      alert(T('alertNote'));
+    const note = reqNote.trim();
+    if (note.length < 2) {
+      setReqErr(T('alertNote'));
+      setReqMsg('');
       return;
     }
-    setRequests(prev => [{ id: Date.now().toString().slice(-6), type: reqType, zone: reqZone, note: reqNote.trim() }, ...prev]);
-    setBeom(v => v + 2);
-    setReqNote('');
+    if (!accessToken) return;
+    setReqBusy(true);
+    setReqErr('');
+    setReqMsg('');
+    try {
+      const res = await fetch('/api/hangang/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ goods: reqType, zone: reqZone, note })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; request?: RequestItem }
+        | null;
+      if (res.ok && data?.ok && data.request) {
+        const saved = data.request;
+        setRequests(prev => [saved, ...prev.filter(r => r.ticket !== saved.ticket)]);
+        setReqNote('');
+        setReqMsg(`${T('requestSaved')} ${saved.ticket}`);
+        void earnBeom('request');
+        return;
+      }
+      if (data?.error === 'cooldown') setReqErr(ui('cooldownWait', lang));
+      else setReqErr(ui('saveFailed', lang));
+    } catch {
+      setReqErr(ui('saveFailed', lang));
+    } finally {
+      setReqBusy(false);
+    }
   };
 
   if (!mounted) return <div className="bg-white min-h-screen" />;
@@ -189,6 +309,14 @@ export default function HangangPage() {
 
   return (
     <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+
+      {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-black focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"
+      >
+        {T('skipMain')}
+      </a>
 
       {/* ── 상단 네비게이션 (케데헌 규격 · 10개국어) ─────────────── */}
       <AppHeader
@@ -213,7 +341,7 @@ export default function HangangPage() {
           />
       </AppHeader>
 
-      <main className="w-full max-w-5xl px-4 py-3">
+      <main id="main" className="w-full max-w-5xl px-4 py-3">
 
         <PiReadOnlyBanner className="mb-3" />
         <PassStrip app="hangang" lang={lang} className="mb-2" />
@@ -281,6 +409,9 @@ export default function HangangPage() {
             ))}
           </div>
         </section>
+
+        {/* ── 지금 어디에 계신가요? — 히어로 바로 아래 직행 길잡이 ──── */}
+        <QuickStart lang={lang} />
 
         {/* ── 여정 스텝 레일 + 인증 뱃지 범례 ───────────────────── */}
         <JourneyRail lang={lang} />
@@ -434,30 +565,44 @@ export default function HangangPage() {
           </div>
           <textarea
             value={reqNote}
-            onChange={e => setReqNote(e.target.value)}
+            onChange={e => { setReqNote(e.target.value); if (reqErr) setReqErr(''); }}
             placeholder={T('reqPlaceholder')}
+            aria-label={T('reqPlaceholder')}
+            maxLength={600}
             className="w-full mt-1.5 bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2.5 h-16"
           />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mt-2">
             <p className="text-gray-400 t-tag">{T('reqNote')}</p>
             <button
-              onClick={submitRequest}
-              className="shrink-0 bg-black hover:bg-[#dc2626] text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
+              type="button"
+              onClick={() => void submitRequest()}
+              disabled={reqBusy}
+              aria-label={T('submitBtn')}
+              className="shrink-0 bg-black hover:bg-[#dc2626] disabled:opacity-60 text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
             >
               {T('submitBtn')}{!authenticated && ' 🔒'}
             </button>
           </div>
 
+          <div aria-live="polite" role="status">
+            {reqErr && <p className="t-tag text-[#dc2626] mt-2">{reqErr}</p>}
+            {!reqErr && reqMsg && (
+              <div className="mt-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
+                <p className="t-tag text-black">{reqMsg}</p>
+              </div>
+            )}
+          </div>
+
           {requests.length > 0 && (
             <div className="mt-2 space-y-1">
               {requests.map(r => (
-                <div key={r.id} className="flex items-start justify-between gap-2 bg-neutral-50 rounded-lg px-2.5 py-2 border-l-[3px] border-neutral-400">
+                <div key={r.ticket} className="flex items-start justify-between gap-2 bg-neutral-50 rounded-lg px-2.5 py-2 border-l-[3px] border-neutral-400">
                   <div className="min-w-0 text-left">
-                    <p className="t-tag text-black truncate">{L(goodsOf(r.type).t)}</p>
+                    <p className="t-tag text-black truncate">{L(goodsOf(r.goods).t)}</p>
                     <p className="t-tag text-gray-400 truncate">{r.note}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="notranslate t-tag text-gray-400" translate="no">{r.zone} #{r.id}</p>
+                    <p className="notranslate t-tag text-gray-400" translate="no">{r.zone} · {r.ticket}</p>
                     <p className="t-tag text-[#dc2626]">{T('matchingHost')}</p>
                   </div>
                 </div>
@@ -467,7 +612,8 @@ export default function HangangPage() {
           </AccRow>
         </div>
 
-        {/* 06-3. 전국 세이프티 실드 */}
+        {/* 06-3. 전국 세이프티 실드 — 첫 화면 🆘 버튼의 도착지 */}
+        <div id="journey-safety" className="scroll-mt-3">
         <p className="t-tag uppercase text-gray-400 text-left mt-3 mb-1">{T('sec4Title')}</p>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-2">
@@ -480,7 +626,8 @@ export default function HangangPage() {
             <a
               key={h.num}
               href={`tel:${h.tel}`}
-              className="bg-black rounded-xl p-3 text-left transition-colors group hover:opacity-90"
+              aria-label={`${h.label} ${h.num}`}
+              className="bg-black rounded-xl p-3 text-left transition-colors group hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
             >
               <p translate="no" className="notranslate t-stat text-white group-hover:text-[#dc2626]">{h.num}</p>
               <p className="text-white/70 t-tag mt-1">{h.label}</p>
@@ -515,9 +662,11 @@ export default function HangangPage() {
             {T('safetyNote')}
           </p>
         </div>
+        </div>
         </section>
 
         {/* ── 07 전국 7대 권역 올인원 빌더 ──────────────────────── */}
+        <section id="journey-builder" className="scroll-mt-3">
         <SectionHead no="07" title={T('sec1Title')} desc={T('sec1Desc')} />
 
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -636,8 +785,10 @@ export default function HangangPage() {
               </p>
             </div>
             <button
-              onClick={() => { if (!requireAuth(T('bookBtn'))) return; setInquiry(true); }}
-              className="bg-[#dc2626] hover:bg-white hover:text-black text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
+              type="button"
+              onClick={() => { if (!requireAuth(T('bookBtn'))) return; setBookErr(''); setInquiry(true); }}
+              aria-label={T('bookBtn')}
+              className="bg-[#dc2626] hover:bg-white hover:text-black text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {T('bookBtn')}{!authenticated && ' 🔒'}
             </button>
@@ -645,22 +796,32 @@ export default function HangangPage() {
           <p className="text-neutral-500 t-sub mt-2">{T('bookNote')}</p>
         </div>
 
-        {booked.length > 0 && (
+        <div aria-live="polite" role="status">
+          {bookMsg && (
+            <div className="mt-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
+              <p className="t-tag text-black">{bookMsg}</p>
+            </div>
+          )}
+        </div>
+
+        {bookings.length > 0 && (
           <div className="mt-2 space-y-1">
-            {booked.map(b => (
-              <div key={b.id} className="flex items-center justify-between gap-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
+            {bookings.map(b => (
+              <div key={b.ticket} className="flex items-center justify-between gap-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
                 <p className="t-tag text-black truncate">
-                  <span className="notranslate" translate="no">{b.zone}</span> · {T('reservedLabel')} · <span className="notranslate" translate="no">#{b.id}</span>
+                  <span className="notranslate" translate="no">{b.zone}</span> · {T('reservedLabel')} · <span className="notranslate" translate="no">{b.ticket}</span>
                 </p>
                 <p className="t-tag text-[#dc2626] shrink-0">
-                  <span translate="no" className="notranslate">{fmtPi(b.total)} Pi</span>
+                  <span translate="no" className="notranslate">{fmtPi(b.totalPi)} Pi</span>
                 </p>
               </div>
             ))}
           </div>
         )}
+        </section>
 
         {/* ── 08 한국 여행 실속 팩 ─────────────────────────────── */}
+        <section id="journey-tips" className="scroll-mt-3">
         <SectionHead no="08" title={T('sec3Title')} desc={T('sec3Desc')} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -679,6 +840,10 @@ export default function HangangPage() {
             </div>
           ))}
         </div>
+        </section>
+
+        {/* ── 💜 K-컬처 팬심방 ─────────────────────────────────── */}
+        <FanRoomSection lang={lang} />
 
         <p className="text-center text-gray-300 t-tag mt-6 mb-2">
           <span translate="no" className="notranslate">Hangang</span> · <span translate="no" className="notranslate">hangang.pi</span> · {T('footerTag')}
@@ -689,13 +854,24 @@ export default function HangangPage() {
       {/* ── 예약·문의 모달 ───────────────────────────────────────── */}
       {inquiry && (
         <div className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4" onClick={() => setInquiry(false)}>
-          <div className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 md:p-5 space-y-3 text-left shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-dialog-title"
+            className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 md:p-5 space-y-3 text-left shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-black t-card">{T('modalTitle')}</h3>
+                <h3 id="booking-dialog-title" className="text-black t-card">{T('modalTitle')}</h3>
                 <p translate="no" className="notranslate text-neutral-500 t-sub mt-0.5">{zone.code} · {L(zone.venues)}</p>
               </div>
-              <button onClick={() => setInquiry(false)} aria-label="close" className="shrink-0 w-8 h-8 rounded-full bg-neutral-100 text-neutral-600 t-btn hover:bg-neutral-200">✕</button>
+              <button
+                type="button"
+                onClick={() => setInquiry(false)}
+                aria-label={lang === 'KR' ? '닫기' : 'Close'}
+                className="shrink-0 w-8 h-8 rounded-full bg-neutral-100 text-neutral-600 t-btn hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+              >✕</button>
             </div>
 
             <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-200 rounded-xl p-3">
@@ -752,7 +928,16 @@ export default function HangangPage() {
               </button>
             )}
 
-            <button onClick={confirmBooking} className="w-full bg-[#dc2626] hover:bg-black text-white t-btn py-3 rounded-xl transition-all active:scale-95">
+            <div aria-live="polite" role="status">
+              {bookErr && <p className="t-tag text-[#dc2626] text-center">{bookErr}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={() => void confirmBooking()}
+              disabled={bookBusy}
+              aria-label={T('modalConfirm')}
+              className="w-full bg-[#dc2626] hover:bg-black disabled:opacity-60 text-white t-btn py-3 rounded-xl transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
               {T('modalConfirm')}{!authenticated && ' 🔒'}
             </button>
             <PiPayButton

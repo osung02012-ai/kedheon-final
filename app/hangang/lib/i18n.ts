@@ -91,6 +91,102 @@ export const UI = {
     'Pi KYC: концерты, жильё, ханбок и транспорт в 7 регионах Кореи.',
     'Pi KYC mencakup konser, penginapan, hanbok, dan transportasi di 7 wilayah.'
   ],
+  skipMain: [
+    '본문으로 건너뛰기', 'Skip to main content', '跳到正文', '本文へスキップ', 'Ir al contenido', 'Bỏ qua đến nội dung', 'Aller au contenu', 'Pular para o conteúdo', 'Перейти к содержимому', 'Lompat ke konten'
+  ],
+  qsNav: [
+    '빠른 길잡이', 'Quick start', '快速指引', 'クイック案内', 'Inicio rápido', 'Lối tắt', 'Accès rapide', 'Atalho', 'Быстрый старт', 'Pintasan'
+  ],
+  qsTitle: [
+    '지금 어디에 계신가요?', 'Where are you right now?', '您现在在哪里？', '今どこにいますか？', '¿Dónde está ahora?', 'Bạn đang ở đâu?', 'Où êtes-vous maintenant ?', 'Onde você está agora?', 'Где вы сейчас?', 'Anda sekarang di mana?'
+  ],
+  qsHint: [
+    '버튼 하나로 그 구간의 안내로 바로 갑니다.',
+    'One button takes you straight to that part of the guide.',
+    '按一个按钮直接到该部分的指引。',
+    'ボタンひとつでその区間の案内へ。',
+    'Un botón le lleva directo a esa parte de la guía.',
+    'Một nút đưa bạn thẳng tới phần hướng dẫn đó.',
+    'Un bouton mène directement à cette partie du guide.',
+    'Um botão leva direto a essa parte do guia.',
+    'Одна кнопка ведёт сразу к нужному разделу.',
+    'Satu tombol langsung menuju bagian panduan itu.'
+  ],
+  qsArrival: [
+    '공항 도착', 'Airport arrival', '到达机场', '空港到着', 'Llegada al aeropuerto', 'Đến sân bay', 'Arrivée aéroport', 'Chegada ao aeroporto', 'Прилёт в аэропорт', 'Tiba di bandara'
+  ],
+  qsTransit: [
+    '시내 이동·결제', 'City transit & pay', '市内交通·支付', '市内移動・決済', 'Transporte y pago', 'Di chuyển & thanh toán', 'Transport et paiement', 'Transporte e pagamento', 'Транспорт и оплата', 'Transportasi & bayar'
+  ],
+  qsTickets: [
+    '공연·맛집', 'Shows & food', '演出·美食', '公演・グルメ', 'Shows y comida', 'Show & món ăn', 'Spectacles et restos', 'Shows e comida', 'Шоу и еда', 'Pertunjukan & kuliner'
+  ],
+  qsSafety: [
+    '긴급 112·1330', 'Emergency 112·1330', '紧急 112·1330', '緊急 112・1330', 'Emergencia 112·1330', 'Khẩn cấp 112·1330', 'Urgence 112·1330', 'Emergência 112·1330', 'Экстренно 112·1330', 'Darurat 112·1330'
+  ],
+  bookSaved: [
+    '예약이 서버 원장에 접수되었습니다. 접수번호',
+    'Your booking is saved in the server ledger. Reference',
+    '预订已存入服务器账本。编号',
+    '予約をサーバー台帳に登録しました。受付番号',
+    'La reserva quedó en el registro del servidor. N.º',
+    'Đặt chỗ đã lưu trên máy chủ. Mã',
+    'Réservation enregistrée sur le serveur. N°',
+    'A reserva foi salva no servidor. N.º',
+    'Бронь сохранена на сервере. Номер',
+    'Pesanan tersimpan di server. Nomor'
+  ],
+  requestSaved: [
+    '요청이 서버 원장에 접수되었습니다. 접수번호',
+    'Your request is saved in the server ledger. Reference',
+    '需求已存入服务器账本。编号',
+    '依頼をサーバー台帳に登録しました。受付番号',
+    'La solicitud quedó en el registro del servidor. N.º',
+    'Yêu cầu đã lưu trên máy chủ. Mã',
+    'Demande enregistrée sur le serveur. N°',
+    'O pedido foi salvo no servidor. N.º',
+    'Запрос сохранён на сервере. Номер',
+    'Permintaan tersimpan di server. Nomor'
+  ],
+  saveFailed: [
+    '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    'Could not save. Please try again in a moment.',
+    '保存失败，请稍后再试。',
+    '保存できませんでした。少し後で再試行を。',
+    'No se pudo guardar. Inténtelo en un momento.',
+    'Không lưu được. Vui lòng thử lại sau.',
+    'Échec de l’enregistrement. Réessayez dans un instant.',
+    'Não foi possível salvar. Tente de novo em instantes.',
+    'Не удалось сохранить. Повторите чуть позже.',
+    'Gagal menyimpan. Coba lagi sebentar.'
+  ],
+  saveLoginHint: [
+    'π KYC 로그인 후 서버 원장에 저장됩니다.',
+    'Sign in with π KYC to save it in the server ledger.',
+    'π KYC 登录后存入服务器账本。',
+    'π KYC ログイン後にサーバー台帳へ保存されます。',
+    'Inicie sesión con π KYC para guardarlo en el servidor.',
+    'Đăng nhập π KYC để lưu trên máy chủ.',
+    'Connectez-vous avec π KYC pour l’enregistrer sur le serveur.',
+    'Entre com π KYC para salvar no servidor.',
+    'Войдите через π KYC, чтобы сохранить на сервере.',
+    'Masuk dengan π KYC untuk menyimpan di server.'
+  ],
+  cooldownWait: [
+    '잠시 후 다시 시도해 주세요(연속 저장 방지).',
+    'Please wait a moment before trying again.',
+    '请稍后再试（防重复提交）。',
+    '少し待ってから再試行してください（連投防止）。',
+    'Espere un momento antes de reintentar.',
+    'Vui lòng đợi một chút rồi thử lại.',
+    'Patientez un instant avant de réessayer.',
+    'Aguarde um instante antes de tentar de novo.',
+    'Подождите немного и повторите.',
+    'Tunggu sebentar lalu coba lagi.'
+  ],
+  serverLedger: [
+    '서버 원장 저장', 'server ledger', '服务器账本', 'サーバー台帳', 'registro del servidor', 'máy chủ lưu trữ', 'registre serveur', 'registro do servidor', 'серверный реестр', 'catatan server'
+  ],
   heroTag1: [
     '7개 권역 · 서울~제주',
     '7 regions · Seoul to Jeju',

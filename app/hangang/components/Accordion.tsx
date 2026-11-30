@@ -42,6 +42,7 @@ export default function AccRow({
   children: React.ReactNode;
 }) {
   const panelId = `acc-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  const buttonId = `accbtn-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   return (
     <div
       className={`bg-white border rounded-xl overflow-hidden transition-colors ${
@@ -56,10 +57,12 @@ export default function AccRow({
     >
       <button
         type="button"
+        id={buttonId}
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left active:bg-neutral-50"
+        aria-label={title}
+        className="w-full flex items-center gap-2 px-3 py-2.5 text-left active:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-inset"
       >
         {icon && (
           <span
@@ -88,11 +91,16 @@ export default function AccRow({
         </span>
       </button>
 
-      {open && (
-        <div id={panelId} className="px-3 pb-3 pt-2 border-t border-neutral-100 space-y-1.5 text-left">
-          {children}
-        </div>
-      )}
+      {/* 접혀 있어도 DOM에는 남기고 hidden 으로 가린다 — aria-controls가 가리키는 대상이 항상 존재한다. */}
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={buttonId}
+        hidden={!open}
+        className="px-3 pb-3 pt-2 border-t border-neutral-100 space-y-1.5 text-left"
+      >
+        {children}
+      </div>
     </div>
   );
 }

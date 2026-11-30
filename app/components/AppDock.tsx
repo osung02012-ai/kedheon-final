@@ -47,6 +47,14 @@ export default function AppDock({
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [edge, setEdge] = useState({ left: false, right: false });
+  /** 준비 중 앱 안내 — alert 팝업 대신 독 위 한 줄로 알리고 4초 뒤 지운다. */
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const measure = useCallback(() => {
     const el = rowRef.current;
@@ -96,6 +104,13 @@ export default function AppDock({
 
   return (
     <footer className="fixed bottom-3 sm:bottom-4 left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
+      <p
+        role="status"
+        aria-live="polite"
+        className={`t-tag text-center text-neutral-600 px-2 transition-all ${notice ? 'py-1 mb-1 border-b border-neutral-100' : 'py-0 mb-0 border-b-0 border-transparent'}`}
+      >
+        {notice}
+      </p>
       <div className="relative">
         <div ref={rowRef} className="no-scrollbar flex items-center gap-0.5 md:gap-1.5 overflow-x-auto">
           {DOCK_ITEMS.map(app => {
@@ -109,7 +124,7 @@ export default function AppDock({
                 style={{ fontSize: 'calc(clamp(10px, 2.6vw, 11.5px) * var(--pi-scale))' }}
                 onClick={() => {
                   if (app.path === '#') {
-                    alert(app.name + soonMessage);
+                    setNotice(app.name + soonMessage);
                   } else if (!isActive) {
                     window.location.href = appHref(app.path);
                   }

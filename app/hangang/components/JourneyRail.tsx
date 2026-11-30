@@ -4,33 +4,39 @@ import React from 'react';
 import { STEP_RAIL, JLABEL } from '../lib/journey';
 import { tr, type Lang } from '../lib/i18n';
 
-/** 6단계 여정 레일 — 칸을 누르면 해당 섹션으로 이동(앵커 스크롤).
- *  인증 뱃지 범례는 바깥에 두지 않는다(각 항목을 열었을 때 안쪽에서만 보인다). */
+/**
+ * 여정 스텝 레일 — 01~08 + 💜 팬심방.
+ *  - 버튼이 아니라 실제 앵커(`<a href="#id">`)로 만든다: 키보드 Tab·Enter와
+ *    화면낭독기의 링크 목록에 그대로 잡히고, 자바스크립트 없이도 이동한다.
+ *  - 각 섹션은 `section id=... scroll-mt-3` 이라 헤더에 가리지 않는다.
+ */
 export default function JourneyRail({ lang }: { lang: Lang }) {
-  const jump = (id: string) => {
-    const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
-    <div className="mt-2.5">
-      <p className="t-tag text-gray-400 text-left mb-1">{tr(JLABEL.railHint, lang)}</p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+    <nav className="mt-2.5" aria-label={tr(JLABEL.railHint, lang)}>
+      <p className="t-tag text-gray-400 text-left mb-1" aria-hidden>
+        {tr(JLABEL.railHint, lang)}
+      </p>
+      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="list">
         {STEP_RAIL.map(s => (
-          <button
+          <a
             key={s.id}
-            type="button"
-            onClick={() => jump(s.id)}
-            className="shrink-0 bg-neutral-100 hover:bg-black hover:text-white text-neutral-700 rounded-xl px-3 py-2 text-left transition-colors active:scale-95"
+            href={`#${s.id}`}
+            role="listitem"
+            aria-label={`${s.no} ${tr(s.label, lang)}`}
+            className="shrink-0 bg-neutral-100 hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] text-neutral-700 rounded-xl px-3 py-2 text-left transition-colors active:scale-95"
           >
-            <span className="block t-tag text-[#dc2626]">{s.no}</span>
+            <span className="block t-tag text-[#dc2626]" aria-hidden>
+              {s.no}
+            </span>
             <span className="block t-tag mt-0.5 whitespace-nowrap">
-              <span className="mr-1">{s.icon}</span>
+              <span className="mr-1" aria-hidden>
+                {s.icon}
+              </span>
               {tr(s.label, lang)}
             </span>
-          </button>
+          </a>
         ))}
       </div>
-    </div>
+    </nav>
   );
 }

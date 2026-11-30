@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------------
  * Hangang — 순수 관광객 맛집 지도 (No Ads · No Influencer)
  * 국내 인플루언서·광고성 리뷰가 아니라, 관광객 눈높이의 평가만 담는다.
- * 관광객이 직접 등록한 항목은 localStorage에만 남는다(서버 전송 없음).
+ * 관광객이 직접 등록한 항목은 서버 원장(public.hangang_food_spots)에 남는다 —
+ * 로그인한 방문자가 남긴 한 곳을 모든 방문자가 같은 목록으로 본다.
  * 10-tuple order: KR EN CN JP ES VN FR PT RU ID
  * ------------------------------------------------------------------ */
 
@@ -180,16 +181,16 @@ export const FOOD_LABEL = {
   visitor: ['방문객 등록', 'Visitor entry', '游客登记', '旅行者の登録', 'Aportado por viajero', 'Du khách đăng', 'Ajout d’un voyageur', 'Enviado por viajante', 'От путешественника', 'Dari pelancong'],
   delete: ['삭제', 'Delete', '删除', '削除', 'Eliminar', 'Xóa', 'Supprimer', 'Excluir', 'Удалить', 'Hapus'],
   saved: [
-    '이 브라우저에만 저장됩니다(로그인·서버 전송 없음).',
-    'Saved in this browser only — no sign-in, nothing sent to a server.',
-    '仅保存在本浏览器（无需登录，不上传服务器）。',
-    'このブラウザにのみ保存（ログイン・送信なし）。',
-    'Solo se guarda en este navegador (sin cuenta ni envío).',
-    'Chỉ lưu trong trình duyệt này (không đăng nhập, không gửi đi).',
-    'Enregistré dans ce navigateur uniquement (sans compte ni envoi).',
-    'Salvo só neste navegador (sem login nem envio).',
-    'Сохраняется только в этом браузере (без входа и отправки).',
-    'Hanya tersimpan di peramban ini (tanpa login, tanpa kirim).'
+    '모든 방문자가 함께 보는 서버 원장에 저장됩니다(π KYC 로그인 필요).',
+    'Saved to the shared server ledger every visitor sees (π KYC sign-in required).',
+    '保存到所有访客共享的服务器账本（需 π KYC 登录）。',
+    '全訪問者が共有するサーバー台帳に保存されます（π KYC ログインが必要）。',
+    'Se guarda en el registro compartido del servidor (requiere π KYC).',
+    'Lưu vào máy chủ dùng chung cho mọi người (cần đăng nhập π KYC).',
+    'Enregistré dans le registre partagé du serveur (connexion π KYC requise).',
+    'Salvo no registro compartilhado do servidor (requer π KYC).',
+    'Сохраняется в общем реестре на сервере (нужен вход π KYC).',
+    'Tersimpan di catatan server bersama (perlu masuk π KYC).'
   ],
   empty: [
     '아직 이 지역에 등록된 곳이 없습니다. 첫 한 곳을 남겨 주세요.',
