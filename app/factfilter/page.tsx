@@ -488,11 +488,11 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 (2026-11-27) — CEX.io 상장폐지 & GCV($314,159) 도래 루머 반박
- *  · 1차 원문 대조: CEX.IO Help Centre 공지 · Pi 공식 KYB 명단 · 서밋 리캡 공식 블로그
- *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 거래소 시세 언급 배제
+ * 최신 팩트체크 (2026-11-30) — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files
+ *  · 1차 원문 대조: CEX.IO Help Centre 공지 · The Block 온체인 보도 · FactCheck.org · usaid.gov
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세 언급 배제
  */
-const LATEST_CHECK_DATE = '2026.11.27';
+const LATEST_CHECK_DATE = '2026.11.30';
 
 interface LatestFact {
   tag: string;
@@ -502,32 +502,34 @@ interface LatestFact {
 }
 
 const LATEST_RUMORS: string[] = [
-  '“파이코인이 주요 거래소에서 줄줄이 상장폐지되며 생태계가 붕괴하고 있다”',
-  '“기존 거래소가 모두 사라지고 곧바로 $314,159 고정가(GCV) 체제로 전환된다”'
+  '“CEX.IO 상장폐지 공지로 파이 네트워크 전체가 중단되고 전 거래소에서 퇴출된다”',
+  '“WLFI 급락은 단순한 시장 약세일 뿐이고, USD1은 영구히 붕괴했다”',
+  '“USAID가 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다”'
 ];
 const LATEST_RUMORS_EN: string[] = [
-  '“Pi is being delisted from major exchanges one after another and the ecosystem is collapsing.”',
-  '“Every existing exchange disappears and the market switches straight to a fixed $314,159 (GCV) price.”'
+  '“CEX.IO’s Pi delisting notice means the whole Pi Network stops and Pi is kicked off every exchange.”',
+  '“The WLFI drop is just a broad market decline, and USD1 has collapsed for good.”',
+  '“USAID paid Reuters, AP, the NYT and other mainstream outlets millions directly to buy coverage.”'
 ];
 
 const LATEST_FACTS: LatestFact[] = [
   {
-    tag: '비(非) KYB 거래소 1곳의 정리',
-    tagEn: 'One non-KYB exchange tidying up',
-    text: 'CEX.io는 파이 공식 KYB 명단(minepi.com/kyb-list)에 없는 비 KYB 거래소입니다. 자체 심사에 따라 2026년 11월 26일 매수·현물 거래를 중단하고, 12월 24일 거래를 종료한 뒤 2027년 1월 11일 최종 상장폐지합니다. 12월 28일부터 1월 11일 사이에 남은 잔액은 시장가로 USDC로 자동 전환됩니다.',
-    textEn: 'CEX.io is not on Pi’s official KYB list (minepi.com/kyb-list) — it is a non-KYB exchange. Under its own review it suspended purchases and spot trading on Nov 26, 2026, ends trading on Dec 24, and completes delisting on Jan 11, 2027. Any balance left between Dec 28 and Jan 11 is automatically converted to USDC at the prevailing market rate.'
+    tag: 'CEX.IO — 거래소 1곳의 자체 심사',
+    tagEn: 'CEX.IO — one exchange’s own review',
+    text: 'CEX.IO는 유동성·규제 준수·플랫폼 품질 기준에 따른 자체 자산 재심사 결과 파이를 2027년 1월 11일 상장폐지한다고 공지했습니다. 일정은 2026년 11월 26일 신규 매수·현물 거래 중단(매도·출금·주문 취소만 가능), 12월 24일 거래 종료와 미체결 주문 자동 취소, 12월 28일~2027년 1월 11일 잔여 물량 시장가 USDC 자동 전환 후 최종 제거입니다. 파이 메인넷 운영이나 다른 거래소, 생태계 로드맵과는 무관한 그 거래소 한 곳의 조치입니다.',
+    textEn: 'CEX.IO announced that, following its own asset review against liquidity, regulatory compliance and platform-quality standards, it will delist Pi on 11 January 2027. Its timeline: purchases and spot trading suspended on 26 November 2026 (sell, withdraw and cancel only), trading ends with all open orders cancelled on 24 December, and balances left between 28 December and 11 January are converted to USDC at the prevailing market rate before final removal. This is one exchange’s step; Pi Mainnet, other exchanges and the ecosystem roadmap are unaffected.'
   },
   {
-    tag: 'KYB 공식 인증 거래소 정상 가동',
-    tagEn: 'KYB-verified exchanges keep running',
-    text: 'OKX, Kraken, Bitget, Gate, MEXC 등 파이 공식 KYB 인증 거래소들은 정상 운영 중입니다. 공식 KYB 명단에 오른 사업자만 파이 메인넷 지갑을 두고 계속 서비스합니다.',
-    textEn: 'Pi’s officially KYB-verified exchanges — OKX, Kraken, Bitget, Gate, MEXC and others — are operating as usual. Only businesses on the official KYB list hold a Pi Mainnet wallet and keep serving Pioneers.'
+    tag: 'WLFI — 레버리지가 겹친 급락',
+    tagEn: 'WLFI — a crash built on leverage',
+    text: '단순한 시장 약세가 아니라 구조적 레버리지가 겹친 급락입니다. 월드리버티파이낸셜은 4월 자체 발행 WLFI를 담보로 디파이 대출 프로토콜에서 7,500만 달러 규모 스테이블코인을 차입했습니다. 11월 27~28일에는 담보 방어를 위해 보유 ETH 약 2,000만 달러어치를 손실을 감수하고 매도해 부채를 상환했고, 같은 시기 바이낸스 무기한 선물 시장의 자동청산(ADL)이 겹치며 WLFI가 하루 만에 절반 넘게 밀렸습니다. USD1은 한때 1달러를 6%가량 밑돌았다가 수 시간 만에 1달러 부근으로 회복했으며, 발행사는 준비자산이 별도 보관된 1:1 담보이고 담보·부채 축소를 진행 중이라고 밝혔습니다.',
+    textEn: 'This was not a plain market slide but structural leverage unwinding. In April, World Liberty Financial borrowed 75 million dollars in stablecoins against WLFI it issues, using a DeFi lending protocol. On 27–28 November it sold about 20 million dollars of treasury ETH at a loss to pay down debt and defend that collateral, while auto-deleveraging (ADL) hit Binance perpetual futures at the same time — WLFI fell by more than half in a day. USD1 briefly traded about 6% below one dollar and recovered to around par within hours; the issuer says its reserves are held separately as 1:1 backing and that it is cutting collateral and debt.'
   },
   {
-    tag: 'Q1 2027 메인넷 로드맵 재확인',
-    tagEn: 'Q1 2027 Mainnet roadmap restated',
-    text: '파이 코어팀은 서밋 리캡 공식 블로그(11-24)와 공식 계정(@PiCoreTeam)을 통해 2027년 1분기 메인넷 Pi Launchpad·DEX·AMM 출시를 다시 확인했습니다. 강제 고정가(GCV)가 아니라 온체인 유동성과 실사용 유틸리티가 시장을 형성합니다.',
-    textEn: 'Through the official Summit recap (Nov 24) and its official account (@PiCoreTeam), the Pi Core Team restated that Pi Launchpad, DEX and AMM will launch on Mainnet in Q1 2027. Prices are formed by on-chain liquidity and real utility — not by an enforced fixed price (GCV).'
+    tag: 'USAID Files — 248건 공개, 결론은 따로',
+    tagEn: 'USAID Files — 248 files, a different conclusion',
+    text: '재개설된 usaid.gov 최상단에 2021~2024년 해외 허위정보 대응 사업 문서, 메타·유튜브·구글 등 기술기업 접촉 기록, FOIA 대응용 내부 법무 코칭 자료 등 248개 파일(문서 242·영상 3·스프레드시트 3)이 실제로 공개된 것은 사실입니다. 그러나 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다는 주장은 별개 예산이 섞인 과장입니다. 로이터 관련 900만 달러는 국방부 DARPA가 뉴스 부문이 아닌 자회사 TRSS에 지급한 계약이고, NYT·AP·폴리티코 등으로 흘러간 돈은 각 부처가 산 구독료 계약입니다. USAID가 언론사에 여론을 만들 목적의 직접 자금을 줬다는 근거는 이 파일들에 없습니다.',
+    textEn: 'It is true that the reopened usaid.gov now publishes 248 files — 242 documents, three videos and three spreadsheets — covering 2021–2024 counter-disinformation programmes, contacts with Meta, YouTube and Google, and internal legal coaching for FOIA responses. The viral claim that USAID paid millions directly to Reuters, AP, the NYT and others to buy coverage is an overstatement stitched from separate budgets: the 9 million dollars around Reuters is a Defense Department (DARPA) contract with its subsidiary TRSS, not its newsroom, and the money reaching the NYT, AP and Politico is subscription purchasing by individual agencies. The files contain no evidence of USAID direct funding to shape coverage.'
   }
 ];
 
@@ -547,13 +549,13 @@ const LatestFactCheck = ({ ko }: { ko: boolean }) => (
     <div className="px-3 py-2.5 md:p-4">
       <h2 className="t-section text-black">
         {ko
-          ? 'CEX.io 상장폐지 & GCV($314,159) 도래 루머 반박'
-          : 'FACT CHECK: CEX.io Delisting & $314,159 GCV Rumors'}
+          ? 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조'
+          : 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files'}
       </h2>
       <p className="t-sub text-neutral-500 mt-0.5">
         {ko
-          ? '거래소 한 곳의 정리와 생태계 전체의 붕괴는 다릅니다. 공지·KYB 명단·공식 로드맵 원문으로 대조했습니다.'
-          : 'One exchange winding down is not an ecosystem collapse. Checked against the notice, the KYB list and the official roadmap.'}
+          ? '거래소 한 곳의 정리, 토큰 하나의 급락, 사이트 하나의 공개. 셋 다 “전체 붕괴”나 “언론 매수”로 읽히지만 1차 원문은 다릅니다.'
+          : 'One exchange winding down, one token crashing, one site publishing its files. Each reads as a total collapse or a bought press — the primary documents say otherwise.'}
       </p>
 
       <div className="mt-2 space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
@@ -581,12 +583,26 @@ const LatestFactCheck = ({ ko }: { ko: boolean }) => (
         <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
         {[
           {
-            label: 'CEX.IO 공지(1-11-2027 상장폐지)',
+            label: 'CEX.IO 공지(2027-01-11 상폐)',
             labelEn: 'CEX.IO notice (delisting Jan 11, 2027)',
             url: 'https://support.cex.io/en/articles/18594237-pi-delisting-notice-january-11-2027'
           },
-          { label: '파이 공식 KYB 명단', labelEn: 'Pi official KYB list', url: 'https://minepi.com/kyb-list/' },
-          { label: '파이 생태계 서밋 리캡', labelEn: 'Pi Ecosystem Summit recap', url: 'https://minepi.com/blog/ecosystem-summit-recap/' }
+          {
+            label: '더블록 WLFI 급락·USD1 이탈(11-28)',
+            labelEn: 'The Block on the WLFI crash (Nov 28)',
+            url: 'https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602'
+          },
+          { label: 'USAID Files 공개 페이지', labelEn: 'USAID Files page', url: 'https://www.usaid.gov/' },
+          {
+            label: '보스턴리포트 248건 집계',
+            labelEn: 'The Boston Report file count',
+            url: 'https://thebostonreport.com/2026/11/24/usaid-files-disinformation-meta-youtube-google/'
+          },
+          {
+            label: 'FactCheck.org 정부 구독료 검증',
+            labelEn: 'FactCheck.org on the subscriptions',
+            url: 'https://www.factcheck.org/2025/02/trump-online-posts-misrepresent-government-subscriptions-to-news-services/'
+          }
         ].map(s => (
           <a
             key={s.url}
@@ -1423,7 +1439,7 @@ export default function FactFilterPage() {
         {/* TAB 1: AI FACT CHECK */}
         {activeTab === 'CHECK' && (
           <div className="space-y-3">
-            {/* 최상단 — 최신 팩트체크(11-27) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
+            {/* 최상단 — 최신 팩트체크(11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
             <LatestFactCheck ko={ko} />
             <SpecialAgenda
               ko={ko}
