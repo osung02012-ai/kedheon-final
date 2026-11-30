@@ -1845,8 +1845,8 @@ export default function FactFilterPage() {
               </h2>
               <p className="text-gray-500 t-sub mt-1">
                 {ko
-                  ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장 최상단에 등재됩니다.'
-                  : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reviewed by KYC citizens, then posted to the top of that country’s ledger.'}
+                  ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
+                  : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
               </p>
             </div>
 
@@ -2102,8 +2102,8 @@ export default function FactFilterPage() {
                     </p>
                     <p className="text-gray-500 t-sub">
                       {ko
-                        ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장 최상단에 등재됩니다. KYC 실명 시민이면 누구나 첫 제보자가 될 수 있습니다.`
-                        : `Report a fabricated or distorted story from ${viewInfo.en} and it appears at the top of this ledger right away.`}
+                        ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장에 접수됩니다. KYC 실명 시민이면 누구나 첫 제보자가 될 수 있습니다.`
+                        : `Report a fabricated or distorted story from ${viewInfo.en} and it is filed to this ledger right away.`}
                     </p>
                     <div className="flex flex-col md:flex-row gap-2 justify-center pt-1">
                       <button
