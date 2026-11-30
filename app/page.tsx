@@ -12,108 +12,91 @@ import AppHeader from './components/AppHeader';
 import LangSelect from './components/LangSelect';
 import { trackEvent } from './components/analytics';
 
-/** * [KEDHEON MASTER V271.0 - FINANCE CORE / TURBOPACK OPTIMIZATION PATCH]
+/**
+ * Kedheon 메인 앱 (kedheon.com) — KEDHEON.PI PORTAL
  * -----------------------------------------------------------
- * 패치 내역:
- * 1. Turbopack 컴파일러 과부하 방지를 위한 소스 코드 내 특수 공백 문자 정규화
- * 2. 다국어 사전 데이터 내부 구문 무결성 확보 및 이스크레이프 문자 정지 결함 제거
- * 3. 부동소수점 오차 방지용 고정소수점 마이크론(μPi) 연산 모듈 최적화
- * 4. 파이 브라우저 해상도 방어용 수직 Dropdown 및 노드 최고점수 19.02 유지
- * -----------------------------------------------------------
+ *  · 보유 자산(BEOM)은 서버 원장(/api/beom)만 표시한다. 미로그인이면 0 BEOM + 안내.
+ *  · 기본 탭은 PIONEER — 접속 즉시 자산·Kedheon.pi Pass·출석 리워드·연계 앱 허브.
+ *  · ROOKIE 8단계 가이드·초대코드 클릭 공개·가입 퍼널(trackEvent)은 그대로 유지.
+ *  · 03 팬심 보상 / 04 굿즈 장터(동작하지 않던 데모)는 제거. 보안 QR 은 샘플 미리보기.
+ *  · 글로벌 파트너십은 /api/partnerships → kedheon-db 실저장(접수번호 PTN-YYMMDD-XXXX).
  */
-
-// --- Core Finance Math Logic (BigInt Precision Engine) ---
-const toMicron = (piAmount: number | string): bigint => {
-  const parts = piAmount.toString().split('.');
-  const integerPart = parts[0];
-  let decimalPart = parts[1] || '';
-  decimalPart = decimalPart.padEnd(6, '0').slice(0, 6);
-  return BigInt(integerPart + decimalPart);
-};
-
-const toStandardPi = (micronAmount: bigint): string => {
-  const micronStr = micronAmount.toString().padStart(7, '0');
-  const integerPart = micronStr.slice(0, -6) || '0';
-  const decimalPart = micronStr.slice(-6).replace(/0+$/, '');
-  return decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
-};
-
-const executeSafeConversion = (
-  currentPiBalance: number,
-  convertAmountPi: number
-): { success: boolean; nextPi: number; addedBeom: number } => {
-  if (currentPiBalance < convertAmountPi) {
-    return { success: false, nextPi: currentPiBalance, addedBeom: 0 };
-  }
-  const balanceMicrons = toMicron(currentPiBalance);
-  const convertMicrons = toMicron(convertAmountPi);
-  const remainingMicrons = balanceMicrons - convertMicrons;
-  const nextPiStr = toStandardPi(remainingMicrons);
-  const addedBeomTokens = convertAmountPi * 1000;
-
-  return {
-    success: true,
-    nextPi: Number(nextPiStr),
-    addedBeom: addedBeomTokens
-  };
-};
 
 // --- Types ---
 type Lang = 'KR' | 'EN' | 'CN' | 'JP' | 'ES' | 'VN' | 'FR' | 'PT' | 'RU' | 'ID';
-interface Step { t: string; d: string; links?: { AOS: string; iOS: string; }; warning?: boolean; }
-interface GoodsItem { id: number; name: string; price: number; img: string; desc: string; seller: string; }
+interface Step { t: string; d: string; links?: { AOS: string; iOS: string }; warning?: boolean }
+interface HubApp { name: string; role: string; url: string; }
 interface Dictionary {
-  rookie: string; pioneer: string; exchange: string; auth: string; creative: string;
-  market: string; partnership: string; invitation: string; procedure: string;
-  assets: string; activate: string; convert: string; post: string; buy: string;
-  register: string; submit: string; downloadAOS: string; downloadiOS: string; buyBeom: string;
-  piJoinDesc: string; steps: Step[]; 
-  corpName: string; email: string; contact: string; manager: string; vision: string;
-  itemName: string; itemPrice: string; itemDesc: string; itemImg: string; bizPlaceholder: string;
-  portalStatus: string;
-  exList: string[];
-  exchangeDesc: string; authDesc: string; creativeDesc: string; fanRoomDesc: string;
-  marketDesc: string; partnershipDesc: string;
+  rookie: string; pioneer: string;
+  assets: string; accountHint: string;
+  rookieBanner: string;
+  hubTitle: string; hubDesc: string; apps: HubApp[];
+  exchange: string; exchangeDesc: string; exList: string[];
   convertTitle: string; convertBtn: string;
-  walletType: string; personal: string; corporate: string; encodedQR: string;
-  feedTitle: string; feedLink: string; feedDesc: string; postBtn: string;
-  marketBuyTab: string; marketSellTab: string; buyReqBtn: string; sellDoneBtn: string;
-  copyPrompt: string; copiedAlert: string; inviteReveal: string; piLackAlert: string; convDoneAlert: string;
-  beomLackAlert: string; buyDoneAlert: string; regDoneAlert: string; propDoneAlert: string;
+  convDoneAlert: string; convAlreadyAlert: string; convFailAlert: string;
+  auth: string; authDesc: string; authSample: string; authNote: string;
+  walletType: string; personal: string; corporate: string; bizPlaceholder: string; encodedQR: string; activate: string;
+  partnership: string; partnershipDesc: string; partnerLead: string;
+  corpName: string; manager: string; email: string; contact: string; vision: string; submit: string;
+  ticketLabel: string; propRequired: string; propDoneAlert: string; propFailAlert: string;
+  procedure: string; piJoinDesc: string; steps: Step[];
   devRecruitTitle: string; devRecruitDesc: string; devRecruitBtn: string;
-  cats: string[];
-  fans: string[];
-  goodsMock: GoodsItem[];
+  copyPrompt: string; inviteReveal: string; copiedAlert: string;
 }
 
 const PI_INVITE_CODE = 'ohsangjo';
 
+const HUB_LINKS = {
+  civil: 'https://civil.kedheon.com',
+  factfilter: 'https://factfilter.kedheon.com',
+  hangang: 'https://hangang.kedheon.com',
+  xaea12: 'https://xaea12.kedheon.com',
+  vendor: 'https://vendor.kedheon.com'
+} as const;
+
 const DICT: Record<Lang, Dictionary> = {
   KR: {
-    rookie: "ROOKIE", pioneer: "PIONEER", exchange: "01. 파이 결제 & 생태계 기여 리워드 (BEOM Rewards)", auth: "02. 스마트 보안 큐알 (Smart Security QR)",
-    creative: "03. 팬심 토큰 보상 시스템", market: "04. 굿즈 판매 및 구입", partnership: "05. 글로벌 파트너십",
-    invitation: "Web3 초대장", procedure: "파이네트워크 시작하기", assets: "보유 자산",
-    activate: "스마트 보안 QR 생성 (안심 결제)", convert: "출석 포인트 받기", post: "피드 등록 (10 BEOM)",
-    buy: "구매하기", register: "판매 등록", submit: "제안 제출하기", 
-    downloadAOS: "안드로이드 다운로드", downloadiOS: "아이폰 다운로드", buyBeom: "BEOM 구매",
-    corpName: "기업/단체명", email: "메일 주소", contact: "연락처", manager: "담당자명", vision: "제안 내용 (상세)",
-    itemName: "상품명", itemPrice: "가격 (BEOM)", itemDesc: "상품 설명", itemImg: "이미지 URL", bizPlaceholder: "기업명 또는 사업자명을 입력하세요",
-    portalStatus: "현재 하위 각 앱으로의 연동이 진행 중인 통합 포털 앱입니다.",
-    piJoinDesc: "인류 최대의 네트워크 생태계에 합류하십시오.",
-    exchangeDesc: "파이 결제 및 생태계 기여 활동에 참여하고 BEOM 리워드 포인트를 적립받으십시오.",
-    authDesc: "3분 일회용 다이내믹 결제, 스텔스 지갑 안심 보호, 전자 영수증 및 BEOM 리워드가 자동 적립됩니다.",
-    creativeDesc: "팬심을 공유하여 범토큰 보상을 받고 창작 활동을 지원받으십시오.",
-    fanRoomDesc: "※ 🚩 팬룸 개설(500 BEOM): 90% 수익 환원 및 거버넌스 권한 부여.",
-    marketDesc: "굿즈를 안전하게 거래하거나 본인의 아이템을 판매하십시오.",
-    partnershipDesc: "글로벌 파트너십을 위한 비즈니스 제안을 기다립니다.",
-    exList: [
-      "1. 생태계 기여 리워드 (파이 결제 및 활동 시 BEOM 포인트 자동 적립)",
-      "2. 스마트 보안 QR (3분 일회용 다이내믹 결제 & 스텔스 지갑 안심 보호)",
-      "3. 전자 영수증 & POS (결제 즉시 블록체인 영수증 발행 및 가맹점 정산)",
-      "4. 팬덤 보상 (창작 및 팬 활동에 따른 BEOM 리워드 시스템)",
-      "5. 굿즈 장터 (리워드 포인트로 한정 아이템 거래 및 판매)",
-      "6. 파트너십 (기업 간 B2B 협력 및 비즈니스 제안 포털)"
+    rookie: "ROOKIE", pioneer: "PIONEER",
+    assets: "보유 자산",
+    accountHint: "π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다.",
+    rookieBanner: "파이 네트워크가 처음이신가요? 8단계 가입 가이드 & 초대코드",
+    hubTitle: "Kedheon.pi 연계 앱", hubDesc: "Kedheon을 포함한 6대 앱 — 하나의 π 계정으로 이어집니다.",
+    apps: [
+      { name: "Civil", role: "π KYC 1인 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "AI 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "K-실물 경제 · 방한 파이 패스", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · 월남뽕", role: "K-화투 게임 · 명예의 전당", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "인력·당근·B2B 3레일 · 238개국 실물거래", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. 파이 결제 & 생태계 기여 리워드",
+    exchangeDesc: "Pi 결제와 생태계 기여 활동에 참여하고 BEOM 리워드를 서버 원장에 적립하십시오.",
+    exList: [
+      "1. 생태계 기여 리워드 — 하루 1회 출석 적립(+50 BEOM), Kedheon.pi Pass 사용자는 ×1.5",
+      "2. 정확한 집계 — 적립 내역은 서버 원장(beom_logs)에만 기록되고 화면은 그 합계를 보여줍니다",
+      "3. Kedheon.pi Pass (30일) — Kedheon·FactFilter·Hangang 3앱 통합 이용권",
+      "4. Kedheon.pi 연계 앱 — 하나의 π 계정으로 6대 앱을 이어서 사용"
+    ],
+    convertTitle: "생태계 기여 보너스 적립",
+    convertBtn: "출석 & 기여 리워드 받기 (+50 BEOM)",
+    convDoneAlert: "출석 및 생태계 기여 리워드 +50 BEOM 적립 완료!",
+    convAlreadyAlert: "오늘 출석·기여 리워드는 이미 적립되었습니다. 내일 다시 오세요!",
+    convFailAlert: "지금은 적립하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    auth: "02. 스마트 보안 QR",
+    authDesc: "지갑 주소를 노출하지 않는 일회용 결제 QR — 아래는 실제 동작을 보여 주는 샘플 화면입니다.",
+    authSample: "SAMPLE",
+    authNote: "샘플 미리보기입니다. 결제·차감은 일어나지 않으며, 실제 스마트 보안 QR 결제는 준비 중입니다.",
+    walletType: "지갑 보호 타입", personal: "개인용", corporate: "기업용",
+    bizPlaceholder: "기업명 또는 사업자명을 입력하세요", encodedQR: "Encoded QR",
+    activate: "보안 QR 미리보기 열기",
+    partnership: "03. 글로벌 파트너십",
+    partnershipDesc: "글로벌 파트너십을 위한 비즈니스 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
+    partnerLead: "제안은 서버에 접수되며, 접수번호로 진행 상황을 확인할 수 있습니다.",
+    corpName: "기업/단체명", manager: "담당자명", email: "메일 주소", contact: "연락처",
+    vision: "제안 내용 (상세)", submit: "제안 제출하기",
+    ticketLabel: "접수번호", propRequired: "기업/단체명 · 담당자명 · 이메일 또는 연락처 · 제안 내용(10자 이상)을 입력해 주세요.",
+    propDoneAlert: "제안이 접수되었습니다. 접수번호로 진행 상황을 확인할 수 있습니다.",
+    propFailAlert: "접수하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    procedure: "파이네트워크 시작하기", piJoinDesc: "인류 최대의 네트워크 생태계에 합류하십시오.",
     steps: [
       { t: "공식 앱 설치", d: "스마트폰 기기에 맞는 앱을 설치하십시오.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "가입 방식 선택", d: "Phone number(핸드폰) 가입을 권장합니다." },
@@ -124,451 +107,503 @@ const DICT: Record<Lang, Dictionary> = {
       { t: "비밀구절 보관", d: "24개 단어는 반드시 종이에 수기 기록하세요. (디지털 저장 시 해킹 위험: 캡처, 메모장, 이메일 저장 절대 금지. 유출 시 지갑 복구 불가 및 모든 자산 분실 위험.)", warning: true },
       { t: "채굴 시작", d: "매일 한 번 번개 버튼을 눌러 활동을 시작하세요." }
     ],
-    convertTitle: "생태계 기여 보너스 적립", convertBtn: "출석 & 기여 리워드 받기 (+50 BEOM)",
-    walletType: "지갑 보호 타입", personal: "개인용", corporate: "기업용", encodedQR: "Encoded QR",
-    feedTitle: "제목 또는 팬심 공유", feedLink: "이미지/영상 링크 (URL)", feedDesc: "상세 내용을 기록하십시오", postBtn: "피드 등록 (10 BEOM)",
-    marketBuyTab: "굿즈 구매", marketSellTab: "판매 등록", buyReqBtn: "구매 신청", sellDoneBtn: "굿즈 등록 완료",
-    copyPrompt: "복사하려면 클릭", copiedAlert: "추천인 코드가 복사되었습니다!", inviteReveal: "초대 코드 확인 및 복사 (클릭)", piLackAlert: "PI 부족", convDoneAlert: "리워드 적립 완료!",
-    beomLackAlert: "BEOM 부족", buyDoneAlert: "구매 신청이 접수되었습니다.", regDoneAlert: "등록 성공", propDoneAlert: "제안서가 전송되었습니다.",
     devRecruitTitle: "파이 코어팀 개발자 공식 모집", devRecruitDesc: "파이 생태계를 함께 구축할 글로벌 개발자를 모집합니다.", devRecruitBtn: "공지 확인 및 지원하기",
-    cats: ['CCM', '뮤지션', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['케데헌', '헌트릭스', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "기념 골드 뱃지", price: 1000, desc: "한정판 실물 뱃지입니다.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "V23 노드 마스터키", price: 5000, desc: "노드 운영 디지털 마스터키입니다.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "복사하려면 클릭", inviteReveal: "초대 코드 확인 및 복사 (클릭)", copiedAlert: "추천인 코드가 복사되었습니다!"
   },
   EN: {
-    rookie: "ROOKIE", pioneer: "PIONEER", exchange: "01. PI PAY & BEOM REWARDS", auth: "02. SMART SECURITY QR",
-    creative: "03. FANDOM REWARDS", market: "04. GOODS MARKET", partnership: "05. PARTNERSHIP",
-    invitation: "Web3 Invitation", procedure: "Getting Started with Pi Network", assets: "ASSETS",
-    activate: "GENERATE SMART QR (SECURE)", convert: "CONVERT NOW", post: "POST (10 BEOM)",
-    buy: "BUY", register: "SELL", submit: "SUBMIT PROPOSAL",
-    downloadAOS: "Android", downloadiOS: "iPhone", buyBeom: "BUY BEOM",
-    corpName: "Company", email: "Email", contact: "Contact", manager: "Manager", vision: "Proposal Details",
-    itemName: "Item Name", itemPrice: "Price (BEOM)", itemDesc: "Description", itemImg: "Image URL", bizPlaceholder: "Enter Company or Business Name",
-    portalStatus: "Integrated Portal App: Sub-app connectivity in progress.",
-    piJoinDesc: "Join the largest Web3 network ecosystem.",
-    exchangeDesc: "Earn BEOM contribution rewards and explore core ecosystem utilities.",
-    authDesc: "Pay and authenticate safely via QR without exposing address.",
-    creativeDesc: "Get BEOM rewards by sharing spirit and supporting creators.",
-    fanRoomDesc: "※ 🚩 Fan Room (500 BEOM): 90% Return and Governance Rights.",
-    marketDesc: "Trade exclusive goods and register your own items.",
-    partnershipDesc: "Global partnership opportunities and proposals.",
+    rookie: "ROOKIE", pioneer: "PIONEER",
+    assets: "ASSETS",
+    accountHint: "Sign in with π KYC to see your BEOM balance from the server ledger.",
+    rookieBanner: "New to Pi Network? 8-step sign-up guide & invite code",
+    hubTitle: "Kedheon.pi Linked Apps", hubDesc: "Six apps with Kedheon — one π account carries across all of them.",
+    apps: [
+      { name: "Civil", role: "1 person, 1 vote with π KYC · 238 nations", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "K-real economy · Korea visit Pi pass", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "K-Hwatu card game · Hall of Fame", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Labor · local · B2B rails, 238 countries", url: HUB_LINKS.vendor }
+    ],
+    exchange: "01. PI PAYMENTS & CONTRIBUTION REWARDS",
+    exchangeDesc: "Join Pi payments and ecosystem contribution, and accrue BEOM rewards in the server ledger.",
     exList: [
-      "1. Ecosystem Rewards (Earn BEOM points via Pi payment & activity)",
-      "2. QR Code (Secure pay without exposing wallet address)",
-      "3. Fandom Rewards (System to earn BEOM via activities)",
-      "4. Goods Market (Selling and buying limited items)",
-      "5. Partnership (B2B collaboration and proposal portal)"
+      "1. Contribution rewards — one attendance credit a day (+50 BEOM), ×1.5 with Kedheon.pi Pass",
+      "2. Exact accounting — rewards are recorded only in the server ledger (beom_logs); the screen shows that total",
+      "3. Kedheon.pi Pass (30 days) — one pass for Kedheon · FactFilter · Hangang",
+      "4. Kedheon.pi linked apps — carry one π account across six apps"
     ],
+    convertTitle: "Ecosystem contribution bonus",
+    convertBtn: "CLAIM ATTENDANCE & REWARD (+50 BEOM)",
+    convDoneAlert: "Attendance & contribution reward +50 BEOM credited.",
+    convAlreadyAlert: "Today's attendance reward is already credited. Come back tomorrow!",
+    convFailAlert: "Reward could not be credited now. Please try again shortly.",
+    auth: "02. SMART SECURITY QR",
+    authDesc: "A one-time payment QR that never exposes your wallet address — the screen below is a sample preview.",
+    authSample: "SAMPLE",
+    authNote: "Sample preview. No payment or deduction happens here; live smart-QR payment is in preparation.",
+    walletType: "Wallet protection type", personal: "Personal", corporate: "Corporate",
+    bizPlaceholder: "Enter company or business name", encodedQR: "Encoded QR",
+    activate: "OPEN QR PREVIEW",
+    partnership: "03. GLOBAL PARTNERSHIP",
+    partnershipDesc: "Submit a business proposal for global partnership. Sign in with π KYC to submit.",
+    partnerLead: "Your proposal is stored on our server; use the receipt number to follow up.",
+    corpName: "Company", manager: "Manager", email: "Email", contact: "Phone",
+    vision: "Proposal details", submit: "SUBMIT PROPOSAL",
+    ticketLabel: "Receipt No.", propRequired: "Please fill in company, manager, email or phone, and details (10+ characters).",
+    propDoneAlert: "Your proposal has been received. Keep the receipt number for follow-up.",
+    propFailAlert: "Submission failed. Please try again shortly.",
+    procedure: "Getting Started with Pi Network", piJoinDesc: "Join the largest Web3 network ecosystem.",
     steps: [
-      { t: "Install", d: "Download the official app.", links: { AOS: "#", iOS: "#" } },
+      { t: "Install", d: "Download the official app for your phone.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Method", d: "Select 'Continue with phone number'." },
-      { t: "Country", d: "Select +82 and enter your number." },
-      { t: "Password", d: "Combine Upper/Lower case and Numbers." },
-      { t: "Profile", d: "Enter passport name and ID." },
-      { t: "Invite Code", d: "Click the invite code box below to reveal and enter." },
-      { t: "Passphrase", d: "Handwrite 24 words on paper and store safely. (Do NOT save digitally due to hacking risks.)", warning: true },
-      { t: "Mining", d: "Tap lightning bolt every 24h." }
+      { t: "Country", d: "Select South Korea (+82) and enter your number." },
+      { t: "Password", d: "Combine upper/lower case letters and numbers." },
+      { t: "Profile", d: "Enter your passport name and ID." },
+      { t: "Invite Code", d: "Tap the invite code box below to reveal and enter it." },
+      { t: "Passphrase", d: "Handwrite the 24 words on paper. (Digital copies are a hacking risk: never capture, note or email them.)", warning: true },
+      { t: "Mining", d: "Tap the lightning bolt once every 24 hours." }
     ],
-    convertTitle: "Ecosystem Contribution Rewards", convertBtn: "EARN REWARDS (+50 BEOM)",
-    walletType: "Wallet Protection Type", personal: "Personal", corporate: "Corporate", encodedQR: "Encoded QR",
-    feedTitle: "Title or Share Spirit", feedLink: "Image/Video Link (URL)", feedDesc: "Describe your activity in detail", postBtn: "POST (10 BEOM)",
-    marketBuyTab: "BUY GOODS", marketSellTab: "SELL ITEMS", buyReqBtn: "BUY REQUEST", sellDoneBtn: "COMPLETE REGISTRATION",
-    copyPrompt: "Click to Copy", copiedAlert: "Invite Code Copied!", inviteReveal: "Reveal & copy invite code (tap)", piLackAlert: "Not enough PI", convDoneAlert: "Conversion Complete!",
-    beomLackAlert: "Not enough BEOM", buyDoneAlert: "Purchase request received.", regDoneAlert: "Registration Successful", propDoneAlert: "Proposal Submitted.",
-    devRecruitTitle: "Pi Core Team Developer Recruitment", devRecruitDesc: "Join the official global developers building the Pi ecosystem.", devRecruitBtn: "CHECK & APPLY",
-    cats: ['CCM', 'MUSICIAN', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Gold Badge", price: 1000, desc: "Limited physical badge.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "V23 Node Key", price: 5000, desc: "Node digital master key.", img: "/node-icon.png", seller: "System" }
-    ]
+    devRecruitTitle: "Pi Core Team Developer Recruitment", devRecruitDesc: "Join the global developers building the Pi ecosystem.", devRecruitBtn: "CHECK & APPLY",
+    copyPrompt: "Click to copy", inviteReveal: "Reveal & copy invite code (tap)", copiedAlert: "Invite code copied!"
   },
   CN: {
-    rookie: "新手", pioneer: "先锋", exchange: "01. PI 支付与生态贡献奖励", auth: "02. 安全二维码",
-    creative: "03. 粉丝奖励系统", market: "04. 商品市场", partnership: "05. 全球合作伙伴",
-    invitation: "Web3 邀请函", procedure: "开始使用 Pi Network", assets: "我的资产",
-    activate: "生成智能安全二维码", convert: "领取奖励", post: "发布 (10 BEOM)",
-    buy: "购买", register: "出售注册", submit: "提交提案",
-    downloadAOS: "Android 下载", downloadiOS: "iPhone 下载", buyBeom: "购买 BEOM",
-    corpName: "公司名称", email: "电子邮件", contact: "联系方式", manager: "负责人", vision: "提案详情",
-    itemName: "商品名称", itemPrice: "价格 (BEOM)", itemDesc: "商品描述", itemImg: "图片链接", bizPlaceholder: "输入公司或企业名称",
-    portalStatus: "集成门户应用：子应用连接进行中。",
-    piJoinDesc: "加入全球最大的 Web3 网络生态系统。",
-    exchangeDesc: "通过生态贡献与 Pi 支付积累 BEOM 奖励积分，探索核心功能。",
-    authDesc: "通过安全二维码完成支付与身份验证，无需暴露钱包地址。",
-    creativeDesc: "分享热情并支持创作者以获得 BEOM 奖励。",
-    fanRoomDesc: "※ 🚩 粉丝房间 (500 BEOM): 90% 回报和治理权。",
-    marketDesc: "交易独家商品并注册您自己的物品。",
-    partnershipDesc: "全球合作伙伴机会与商业提案。",
-    exList: [
-      "1. 生态贡献奖励 (Pi 支付与活动自动获得 BEOM 积分)",
-      "2. 二维码 (安全支付功能)",
-      "3. 粉丝奖励 (活动获取 BEOM 奖励)",
-      "4. 商品市场 (买卖独家物品)",
-      "5. 合作伙伴 (B2B 协作门户)"
+    rookie: "新手", pioneer: "先锋",
+    assets: "我的资产",
+    accountHint: "通过 π KYC 登录后显示服务器账本中的 BEOM 余额。",
+    rookieBanner: "初次接触 Pi Network？8 步注册指南与邀请码",
+    hubTitle: "Kedheon.pi 关联应用", hubDesc: "包含 Kedheon 的 6 大应用 — 一个 π 账号全部通用。",
+    apps: [
+      { name: "Civil", role: "π KYC 一人一票 · 238 国主权投票", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "AI 事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "K-实体经济 · 访韩 Pi 通行证", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "K-花牌游戏 · 名人堂", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "人力·本地·B2B 三轨 · 238 国实物交易", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. PI 支付与生态贡献奖励",
+    exchangeDesc: "参与 Pi 支付与生态贡献，奖励 BEOM 记入服务器账本。",
+    exList: [
+      "1. 生态贡献奖励 — 每天一次签到（+50 BEOM），Kedheon.pi Pass 用户 ×1.5",
+      "2. 精确统计 — 只记录在服务器账本（beom_logs），画面显示合计",
+      "3. Kedheon.pi Pass（30 天）— Kedheon·FactFilter·Hangang 三应用通行证",
+      "4. Kedheon.pi 关联应用 — 一个 π 账号使用 6 大应用"
+    ],
+    convertTitle: "生态贡献奖励积分",
+    convertBtn: "领取签到奖励 (+50 BEOM)",
+    convDoneAlert: "签到与贡献奖励 +50 BEOM 已到账。",
+    convAlreadyAlert: "今天的签到奖励已经领取，明天再来！",
+    convFailAlert: "暂时无法发放。请稍后再试。",
+    auth: "02. 智能安全 QR",
+    authDesc: "不暴露钱包地址的一次性支付 QR — 下方为示例预览。",
+    authSample: "示例",
+    authNote: "示例预览，不会发生支付或扣减。真正的安全 QR 支付正在准备中。",
+    walletType: "钱包保护类型", personal: "个人", corporate: "企业",
+    bizPlaceholder: "请输入公司或企业名称", encodedQR: "加密二维码",
+    activate: "打开 QR 预览",
+    partnership: "03. 全球合作伙伴",
+    partnershipDesc: "接收全球合作商业提案。通过 π KYC 登录后可提交。",
+    partnerLead: "提案将保存到服务器，可用受理编号查询进度。",
+    corpName: "公司名称", manager: "负责人", email: "电子邮件", contact: "联系方式",
+    vision: "提案内容", submit: "提交提案",
+    ticketLabel: "受理编号", propRequired: "请填写公司名、负责人、邮箱或电话、提案内容（10 字以上）。",
+    propDoneAlert: "提案已受理，请保存受理编号以便查询。",
+    propFailAlert: "提交失败，请稍后再试。",
+    procedure: "开始使用 Pi Network", piJoinDesc: "加入全球最大的 Web3 网络生态。",
     steps: [
-      { t: "安装", d: "下载官方应用程序。", links: { AOS: "#", iOS: "#" } },
+      { t: "安装", d: "下载官方应用程序。", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "方式", d: "选择使用手机号码继续。" },
-      { t: "国家", d: "选择 +82 并输入您的号码。" },
+      { t: "国家", d: "选择 South Korea(+82) 并输入号码。" },
       { t: "密码", d: "结合大小写字母与数字。" },
       { t: "个人资料", d: "输入护照姓名与用户 ID。" },
       { t: "邀请码", d: "点击下方邀请码框查看并输入。" },
-      { t: "助记词", d: "在纸上手写 24 个单词并妥善保存。(请勿数字保存，以防黑客攻击)", warning: true },
+      { t: "助记词", d: "在纸上手写 24 个单词。（禁止数字化保存，以防黑客攻击）", warning: true },
       { t: "挖矿", d: "每 24 小时点击一次闪电图标。" }
     ],
-    convertTitle: "生态贡献奖励积分", convertBtn: "领取签到奖励 (+50 BEOM)",
-    walletType: "钱包保护类型", personal: "个人", corporate: "企业", encodedQR: "加密二维码",
-    feedTitle: "标题或分享热情", feedLink: "图片/视频链接 (URL)", feedDesc: "详细描述您的活动", postBtn: "发布 (10 BEOM)",
-    marketBuyTab: "购买商品", marketSellTab: "出售物品", buyReqBtn: "购买请求", sellDoneBtn: "完成注册",
-    copyPrompt: "点击复制", copiedAlert: "邀请码已复制！", inviteReveal: "查看并复制邀请码（点击）", piLackAlert: "PI 余额不足", convDoneAlert: "奖励领取成功！",
-    beomLackAlert: "BEOM 余额不足", buyDoneAlert: "购买申请已提交。", regDoneAlert: "注册成功", propDoneAlert: "提案已提交。",
     devRecruitTitle: "Pi 核心团队开发者招募", devRecruitDesc: "加入官方全球开发者团队，共同构建 Pi 生态系统。", devRecruitBtn: "查看并申请",
-    cats: ['CCM', '音乐家', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "纪念金徽章", price: 1000, desc: "限量版实体徽章。", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "V23 节点主密钥", price: 5000, desc: "节点运行数字主密钥。", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "点击复制", inviteReveal: "查看并复制邀请码（点击）", copiedAlert: "邀请码已复制！"
   },
   JP: {
-    rookie: "ルーキー", pioneer: "パイオニア", exchange: "01. Pi 決済＆貢献リワード", auth: "02. セキュリティ QR",
-    creative: "03. ファン報酬システム", market: "04. グッズ市場", partnership: "05. パートナーシップ",
-    invitation: "Web3 招待状", procedure: "Pi Network 参加ガイド", assets: "資産",
-    activate: "スマートセキュリティ QR 生成", convert: "リワード受取", post: "投稿 (10 BEOM)",
-    buy: "購入", register: "販売登録", submit: "提案を送信",
-    downloadAOS: "Android", downloadiOS: "iPhone", buyBeom: "BEOM を購入",
-    corpName: "会社名", email: "メールアドレス", contact: "連絡先", manager: "担当者", vision: "提案内容",
-    itemName: "商品名", itemPrice: "価格 (BEOM)", itemDesc: "商品説明", itemImg: "画像 URL", bizPlaceholder: "会社名を入力してください",
-    portalStatus: "統合ポータルアプリ: サブアプリの接続が進行中です。",
-    piJoinDesc: "最大の Web3 ネットワークエコシステムに参加してください。",
-    exchangeDesc: "Pi を BEOM に変換し、コア機能を探索します。",
-    authDesc: "アドレスを公開せずに、QR で安全に支払いと認証を行います。",
-    creativeDesc: "スピリットを共有し、クリエイターを支援して BEOM 報酬を獲得します。",
-    fanRoomDesc: "※ 🚩 ファンルーム (500 BEOM): 90% の還元とガバナンス権。",
-    marketDesc: "限定グッズを取引し、独自のアイテムを登録します。",
-    partnershipDesc: "グローバルパートナーシップの機会とビジネス提案。",
-    exList: [
-      "1. エコシステム貢献リワード (決済・活動で BEOM 獲得)",
-      "2. QR コード (アドレスを公开しない安全な支払い)",
-      "3. ファン報酬 (活動による BEOM 獲得システム)",
-      "4. グッズ市場 (限定アイテムの売買)",
-      "5. パートナーシップ (B2B コラボレーションポータル)"
+    rookie: "ルーキー", pioneer: "パイオニア",
+    assets: "資産",
+    accountHint: "π KYC ログイン後にサーバー台帳の BEOM 残高が表示されます。",
+    rookieBanner: "Pi Network は初めてですか？8ステップ登録ガイド＆招待コード",
+    hubTitle: "Kedheon.pi 連携アプリ", hubDesc: "Kedheon を含む 6 アプリ — ひとつの π アカウントでつながります。",
+    apps: [
+      { name: "Civil", role: "π KYC で 1人1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "AI ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "K-リアル経済 · 訪韓 Pi パス", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "K-花札ゲーム · 名誉の殿堂", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "人材·地域·B2B 3レール · 238 か国", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. Pi 決済＆エコシステム貢献リワード",
+    exchangeDesc: "Pi 決済とエコシステムへの貢献で BEOM リワードをサーバー台帳に積み立てます。",
+    exList: [
+      "1. 貢献リワード — 1日1回の出席で +50 BEOM、Kedheon.pi Pass は ×1.5",
+      "2. 正確な集計 — 記録はサーバー台帳(beom_logs)のみ、画面は合計を表示",
+      "3. Kedheon.pi Pass（30日）— Kedheon·FactFilter·Hangang の3アプリ共通",
+      "4. Kedheon.pi 連携アプリ — ひとつの π アカウントで6アプリ"
+    ],
+    convertTitle: "エコシステム貢献リワード獲得",
+    convertBtn: "出席リワードを受け取る (+50 BEOM)",
+    convDoneAlert: "出席・貢献リワード +50 BEOM を加算しました。",
+    convAlreadyAlert: "本日の出席リワードは受け取り済みです。明日またどうぞ！",
+    convFailAlert: "いまは加算できませんでした。しばらくしてからお試しください。",
+    auth: "02. スマートセキュリティ QR",
+    authDesc: "ウォレットアドレスを公開しない一回限りの決済 QR — 下は動作を示すサンプル画面です。",
+    authSample: "サンプル",
+    authNote: "サンプルプレビューです。決済・減算は起こりません。本番の QR 決済は準備中です。",
+    walletType: "ウォレット保護タイプ", personal: "個人", corporate: "法人",
+    bizPlaceholder: "会社名を入力してください", encodedQR: "エンコードQR",
+    activate: "QR プレビューを開く",
+    partnership: "03. グローバルパートナーシップ",
+    partnershipDesc: "グローバルパートナーシップのご提案を受け付けます。π KYC ログイン後に送信できます。",
+    partnerLead: "提案はサーバーに保存され、受付番号で確認できます。",
+    corpName: "会社名", manager: "担当者", email: "メールアドレス", contact: "連絡先",
+    vision: "提案内容", submit: "提案を送信",
+    ticketLabel: "受付番号", propRequired: "会社名・担当者・メールまたは電話・提案内容（10文字以上）を入力してください。",
+    propDoneAlert: "提案を受け付けました。受付番号でお問い合わせください。",
+    propFailAlert: "送信できませんでした。しばらくしてからお試しください。",
+    procedure: "Pi Network 参加ガイド", piJoinDesc: "最大の Web3 ネットワークエコシステムに参加してください。",
     steps: [
-      { t: "インストール", d: "公式アプリをダウンロードします。", links: { AOS: "#", iOS: "#" } },
+      { t: "インストール", d: "公式アプリをダウンロードします。", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "方法", d: "電話番号で続行を選択します。" },
-      { t: "国", d: "+82 を選択し、番号を入力します。" },
-      { t: "パスワード", d: "大文字、小文字、数字を組み合わせます。" },
+      { t: "国", d: "South Korea(+82) を選択し、番号を入力します。" },
+      { t: "パスワード", d: "大文字・小文字・数字を組み合わせます。" },
       { t: "プロフィール", d: "パスポートの名前と ID を入力します。" },
       { t: "招待コード", d: "下の招待コード欄をタップして確認し、入力してください。" },
-      { t: "パスフレーズ", d: "24個の単語を紙に手書きして安全に保管してください。(デジタル保存禁止)", warning: true },
+      { t: "パスフレーズ", d: "24個の単語を紙に手書きして保管してください。(デジタル保存禁止)", warning: true },
       { t: "マイニング", d: "24時間ごとに雷のアイコンをタップします。" }
     ],
-    convertTitle: "エコシステム貢献リワード獲得", convertBtn: "出席リワードを受け取る (+50 BEOM)",
-    walletType: "保護タイプ", personal: "個人", corporate: "企業", encodedQR: "エンコードQR",
-    feedTitle: "タイトルまたはスピリットを共有", feedLink: "画像/動画リンク (URL)", feedDesc: "活動の詳細を説明してください", postBtn: "投稿 (10 BEOM)",
-    marketBuyTab: "グッズ購入", marketSellTab: "販売登録", buyReqBtn: "購入リクエスト", sellDoneBtn: "登録完了",
-    copyPrompt: "クリックしてコピー", copiedAlert: "招待コードがコピーされました！", inviteReveal: "招待コードを表示してコピー（タップ）", piLackAlert: "PI が不足しています", convDoneAlert: "変換が完了しました！",
-    beomLackAlert: "BEOM が不足しています", buyDoneAlert: "購入リクエストを受け付けました。", regDoneAlert: "登録成功", propDoneAlert: "提案が送信されました。",
     devRecruitTitle: "Pi コアチーム開発者募集", devRecruitDesc: "Pi エコシステムを構築する公式グローバル開発者に参加してください。", devRecruitBtn: "確認して応募",
-    cats: ['CCM', 'ミュージシャン', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "記念ゴールドバッジ", price: 1000, desc: "限定の物理バッジ。", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "V23 ノードマスターキー", price: 5000, desc: "ノード運用のデジタルマスターキー。", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "クリックしてコピー", inviteReveal: "招待コードを表示してコピー（タップ）", copiedAlert: "招待コードがコピーされました！"
   },
   ES: {
-    rookie: "NOVATO", pioneer: "PIONERO", exchange: "01. PAGOS PI Y RECOMPENSAS BEOM", auth: "02. CÓDIGO QR SEGURO",
-    creative: "03. RECOMPENSAS FANDOM", market: "04. MERCADO DE BIENES", partnership: "05. ASOCIACIÓN",
-    invitation: "Invitación Web3", procedure: "Comenzar con Pi Network", assets: "ASSETS",
-    activate: "GENERAR QR DE SEGURIDAD", convert: "OBTENER", post: "PUBLICAR (10 BEOM)",
-    buy: "COMPRAR", register: "VENDER", submit: "ENVIAR PROPUESTA",
-    downloadAOS: "Android", downloadiOS: "iPhone", buyBeom: "COMPRAR BEOM",
-    corpName: "Empresa", email: "Correo", contact: "Contacto", manager: "Gerente", vision: "Detalles",
-    itemName: "Nombre", itemPrice: "Precio (BEOM)", itemDesc: "Descripción", itemImg: "URL de Imagen", bizPlaceholder: "Ingrese Nombre de Empresa",
-    portalStatus: "Portal Integrado: Conexión de sub-aplicaciones en curso.",
-    piJoinDesc: "Únete al mayor ecosistema de red Web3.",
-    exchangeDesc: "Gana recompensas BEOM por tu contribución y explora las utilidades principales.",
-    authDesc: "Paga y autentica de forma segura mediante QR sin exponer la dirección.",
-    creativeDesc: "Obtén recompensas BEOM compartiendo tu espíritu.",
-    fanRoomDesc: "※ 🚩 Sala de Fans (500 BEOM): 90% de retorno y derechos de gobernanza.",
-    marketDesc: "Comercializa bienes exclusivos y registra tus propios artículos.",
-    partnershipDesc: "Oportunidades de asociación global y propuestas comerciales.",
+    rookie: "NOVATO", pioneer: "PIONERO",
+    assets: "ACTIVOS",
+    accountHint: "Inicia sesión con π KYC para ver tu saldo BEOM del libro mayor del servidor.",
+    rookieBanner: "¿Nuevo en Pi Network? Guía de registro en 8 pasos y código de invitación",
+    hubTitle: "Apps vinculadas a Kedheon.pi", hubDesc: "Seis apps con Kedheon — una sola cuenta π las conecta.",
+    apps: [
+      { name: "Civil", role: "1 persona, 1 voto con π KYC · 238 países", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "Verificación de datos con IA · registro de medios distorsionados", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Economía real K · pase Pi para visitar Corea", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Juego de cartas K-Hwatu · Salón de la Fama", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Trabajo · local · B2B, 238 países", url: HUB_LINKS.vendor }
+    ],
+    exchange: "01. PAGOS PI Y RECOMPENSAS POR CONTRIBUCIÓN",
+    exchangeDesc: "Participa en pagos Pi y contribución al ecosistema y acumula BEOM en el libro mayor del servidor.",
     exList: [
-      "1. Recompensas del Ecosistema (Gana puntos BEOM con pagos Pi y actividad)",
-      "2. Código QR (Pago seguro sin exponer la dirección de la billetera)",
-      "3. Recompensas (Sistema para ganar BEOM a través de actividades)",
-      "4. Mercado (Venta y compra de artículos limitados)",
-      "5. Asociación (Portal de colaboración B2B)"
+      "1. Recompensas por contribución — una asistencia al día (+50 BEOM), ×1.5 con Kedheon.pi Pass",
+      "2. Registro exacto — solo se guarda en el libro del servidor (beom_logs); la pantalla muestra el total",
+      "3. Kedheon.pi Pass (30 días) — un pase para Kedheon · FactFilter · Hangang",
+      "4. Apps vinculadas — una cuenta π en seis apps"
     ],
+    convertTitle: "Bono de contribución al ecosistema",
+    convertBtn: "RECLAMAR ASISTENCIA (+50 BEOM)",
+    convDoneAlert: "Recompensa de asistencia +50 BEOM acreditada.",
+    convAlreadyAlert: "La recompensa de hoy ya está acreditada. ¡Vuelve mañana!",
+    convFailAlert: "No se pudo acreditar ahora. Inténtalo de nuevo en un momento.",
+    auth: "02. QR DE SEGURIDAD INTELIGENTE",
+    authDesc: "QR de pago de un solo uso que no expone tu dirección — abajo hay una vista de muestra.",
+    authSample: "MUESTRA",
+    authNote: "Vista de muestra. No se realiza ningún pago ni descuento; el pago QR real está en preparación.",
+    walletType: "Tipo de protección", personal: "Personal", corporate: "Empresa",
+    bizPlaceholder: "Nombre de la empresa", encodedQR: "QR Codificado",
+    activate: "ABRIR VISTA QR",
+    partnership: "03. ALIANZA GLOBAL",
+    partnershipDesc: "Envía una propuesta de negocio para alianzas globales. Inicia sesión con π KYC para enviarla.",
+    partnerLead: "La propuesta se guarda en el servidor; usa el número de recibo para seguimiento.",
+    corpName: "Empresa", manager: "Responsable", email: "Correo", contact: "Teléfono",
+    vision: "Detalles de la propuesta", submit: "ENVIAR PROPUESTA",
+    ticketLabel: "N.º de recibo", propRequired: "Completa empresa, responsable, correo o teléfono y detalles (10+ caracteres).",
+    propDoneAlert: "Propuesta recibida. Conserva el número de recibo.",
+    propFailAlert: "No se pudo enviar. Inténtalo de nuevo en un momento.",
+    procedure: "Comenzar con Pi Network", piJoinDesc: "Únete al mayor ecosistema de red Web3.",
     steps: [
-      { t: "Instalar", d: "Descarga la aplicación oficial.", links: { AOS: "#", iOS: "#" } },
+      { t: "Instalar", d: "Descarga la aplicación oficial.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Método", d: "Selecciona 'Continuar con número'." },
-      { t: "País", d: "Selecciona +82 e ingresa tu número." },
+      { t: "País", d: "Selecciona South Korea (+82) e ingresa tu número." },
       { t: "Contraseña", d: "Combina mayúsculas, minúsculas y números." },
-      { t: "Perfil", d: "Ingresa nombre del pasaporte e ID." },
+      { t: "Perfil", d: "Ingresa el nombre del pasaporte y el ID." },
       { t: "Código", d: "Toca el cuadro del código abajo para verlo e ingresarlo." },
-      { t: "Frase", d: "Escribe 24 palabras en papel y guárdalas. (NO digital por hackeos)", warning: true },
-      { t: "Minería", d: "Toca el rayo cada 24h." }
+      { t: "Frase", d: "Escribe 24 palabras en papel. (NO guardar en digital por riesgo de hackeo)", warning: true },
+      { t: "Minería", d: "Toca el rayo cada 24 h." }
     ],
-    convertTitle: "Ecosystem Contribution Rewards", convertBtn: "RECIBIR RECOMPENSA (+50 BEOM)",
-    walletType: "Tipo de Billetera", personal: "Personal", corporate: "Corporativo", encodedQR: "QR Codificado",
-    feedTitle: "Título o Espíritu", feedLink: "Enlace (URL)", feedDesc: "Describe tu actividad", postBtn: "PUBLICAR (10 BEOM)",
-    marketBuyTab: "COMPRAR", marketSellTab: "VENDER", buyReqBtn: "SOLICITAR COMPRA", sellDoneBtn: "REGISTRO COMPLETO",
-    copyPrompt: "Clic para Copiar", copiedAlert: "¡Código copiado!", inviteReveal: "Ver y copiar el código (toca aquí)", piLackAlert: "Falta PI", convDoneAlert: "¡Recompensa Recibida!",
-    beomLackAlert: "Falta BEOM", buyDoneAlert: "Solicitud de compra recibida.", regDoneAlert: "Registro Exitoso", propDoneAlert: "Propuesta Enviada.",
     devRecruitTitle: "Reclutamiento del Core Team", devRecruitDesc: "Únete a los desarrolladores oficiales de Pi.", devRecruitBtn: "REVISAR Y APLICAR",
-    cats: ['CCM', 'MÚSICA', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Insignia de Oro", price: 1000, desc: "Insignia física limitada.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Llave de Nodo V23", price: 5000, desc: "Llave maestra digital.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Clic para copiar", copiedAlert: "¡Código copiado!", inviteReveal: "Ver y copiar el código (toca aquí)"
   },
   VN: {
-    rookie: "NGƯỜI MỚI", pioneer: "TIÊN PHONG", exchange: "01. THANH TOÁN PI & PHẦN THƯỞNG BEOM", auth: "02. MÃ QR BẢO MẬT",
-    creative: "03. PHẦN THƯỞNG FANDOM", market: "04. THỊ TRƯỜNG", partnership: "05. ĐỐI TÁC",
-    invitation: "Lời mời Web3", procedure: "Bắt đầu với Pi Network", assets: "TÀI SẢN",
-    activate: "TẠO MÃ QR BẢO MẬT", convert: "NHẬN THƯỞNG", post: "ĐĂNG BÀI (10 BEOM)",
-    buy: "MUA", register: "BÁN", submit: "GỬI ĐỀ XUẤT",
-    downloadAOS: "Tải Android", downloadiOS: "Tải iPhone", buyBeom: "MUA BEOM",
-    corpName: "Công ty", email: "Email", contact: "Liên hệ", manager: "Người quản lý", vision: "Chi tiết",
-    itemName: "Tên sản phẩm", itemPrice: "Giá (BEOM)", itemDesc: "Mô tả", itemImg: "URL hình ảnh", bizPlaceholder: "Nhập tên công ty",
-    portalStatus: "Cổng thông tin tích hợp: Đang kết nối các ứng dụng thành viên.",
-    piJoinDesc: "Tham gia hệ sinh thái Web3 lớn nhất.",
-    exchangeDesc: "Tích lũy điểm thưởng BEOM qua đóng góp hệ sinh thái và khám phá các tiện ích.",
-    authDesc: "Thanh toán an toàn qua QR không lộ địa chỉ ví.",
-    creativeDesc: "Nhận BEOM bằng cách chia sẻ tinh thần.",
-    fanRoomDesc: "※ 🚩 Phòng Fan (500 BEOM): 90% Lợi nhuận và Quyền quản trị.",
-    marketDesc: "Giao dịch hàng hóa độc quyền và đăng ký bán.",
-    partnershipDesc: "Cơ hội hợp tác toàn cầu và đề xuất kinh doanh.",
-    exList: [
-      "1. Phần thưởng Hệ sinh thái (Nhận điểm BEOM qua thanh toán Pi và hoạt động)",
-      "2. Mã QR (Thanh toán an toàn không lộ ví)",
-      "3. Phần thưởng (Hệ thống kiếm BEOM qua hoạt động)",
-      "4. Thị trường (Mua bán các vật phẩm giới hạn)",
-      "5. Đối tác (Cổng hợp tác B2B)"
+    rookie: "NGƯỜI MỚI", pioneer: "TIÊN PHONG",
+    assets: "TÀI SẢN",
+    accountHint: "Đăng nhập bằng π KYC để xem số dư BEOM từ sổ cái máy chủ.",
+    rookieBanner: "Lần đầu dùng Pi Network? Hướng dẫn đăng ký 8 bước & mã mời",
+    hubTitle: "Ứng dụng liên kết Kedheon.pi", hubDesc: "Sáu ứng dụng cùng Kedheon — một tài khoản π dùng chung.",
+    apps: [
+      { name: "Civil", role: "1 người 1 phiếu với π KYC · 238 quốc gia", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "Kiểm chứng bằng AI · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Kinh tế thực K · thẻ Pi du lịch Hàn", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Game bài K-Hwatu · Bảng danh dự", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Nhân lực · địa phương · B2B, 238 quốc gia", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. THANH TOÁN PI & THƯỞNG ĐÓNG GÓP",
+    exchangeDesc: "Tham gia thanh toán Pi và đóng góp hệ sinh thái, tích lũy BEOM trong sổ cái máy chủ.",
+    exList: [
+      "1. Thưởng đóng góp — một lần điểm danh mỗi ngày (+50 BEOM), ×1.5 với Kedheon.pi Pass",
+      "2. Ghi nhận chính xác — chỉ lưu trong sổ cái máy chủ (beom_logs); màn hình hiển thị tổng",
+      "3. Kedheon.pi Pass (30 ngày) — một thẻ cho Kedheon · FactFilter · Hangang",
+      "4. Ứng dụng liên kết — một tài khoản π cho sáu ứng dụng"
+    ],
+    convertTitle: "Thưởng đóng góp hệ sinh thái",
+    convertBtn: "NHẬN THƯỞNG ĐIỂM DANH (+50 BEOM)",
+    convDoneAlert: "Đã cộng thưởng điểm danh +50 BEOM.",
+    convAlreadyAlert: "Hôm nay đã nhận thưởng điểm danh. Mai quay lại nhé!",
+    convFailAlert: "Chưa thể cộng thưởng. Vui lòng thử lại sau.",
+    auth: "02. MÃ QR BẢO MẬT",
+    authDesc: "QR thanh toán dùng một lần, không lộ địa chỉ ví — dưới đây là màn hình mẫu.",
+    authSample: "MẪU",
+    authNote: "Bản xem trước mẫu. Không có thanh toán hay trừ tiền; QR thanh toán thật đang được chuẩn bị.",
+    walletType: "Loại bảo vệ ví", personal: "Cá nhân", corporate: "Doanh nghiệp",
+    bizPlaceholder: "Nhập tên công ty", encodedQR: "QR Mã hóa",
+    activate: "MỞ XEM TRƯỚC QR",
+    partnership: "03. ĐỐI TÁC TOÀN CẦU",
+    partnershipDesc: "Gửi đề xuất kinh doanh cho hợp tác toàn cầu. Đăng nhập bằng π KYC để gửi.",
+    partnerLead: "Đề xuất được lưu trên máy chủ; dùng mã tiếp nhận để theo dõi.",
+    corpName: "Công ty", manager: "Người phụ trách", email: "Email", contact: "Điện thoại",
+    vision: "Nội dung đề xuất", submit: "GỬI ĐỀ XUẤT",
+    ticketLabel: "Mã tiếp nhận", propRequired: "Vui lòng nhập công ty, người phụ trách, email hoặc điện thoại, nội dung (10+ ký tự).",
+    propDoneAlert: "Đã tiếp nhận đề xuất. Hãy giữ mã tiếp nhận.",
+    propFailAlert: "Gửi không thành công. Vui lòng thử lại sau.",
+    procedure: "Bắt đầu với Pi Network", piJoinDesc: "Tham gia hệ sinh thái Web3 lớn nhất.",
     steps: [
-      { t: "Cài đặt", d: "Tải ứng dụng chính thức.", links: { AOS: "#", iOS: "#" } },
+      { t: "Cài đặt", d: "Tải ứng dụng chính thức.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Phương thức", d: "Chọn 'Tiếp tục với số điện thoại'." },
-      { t: "Quốc gia", d: "Chọn +82 và nhập số điện thoại." },
-      { t: "Mật khẩu", d: "Kết hợp chữ Hoa, thường và Số." },
+      { t: "Quốc gia", d: "Chọn South Korea (+82) và nhập số." },
+      { t: "Mật khẩu", d: "Kết hợp chữ hoa, chữ thường và số." },
       { t: "Hồ sơ", d: "Nhập tên hộ chiếu và ID." },
       { t: "Mã mời", d: "Nhấn vào ô mã mời bên dưới để xem và nhập." },
       { t: "Cụm mật khẩu", d: "Ghi 24 từ ra giấy. (Không lưu kỹ thuật số để tránh bị hack)", warning: true },
       { t: "Khai thác", d: "Nhấn nút tia sét mỗi 24 giờ." }
     ],
-    convertTitle: "Ecosystem Contribution Rewards", convertBtn: "NHẬN THƯỞNG (+50 BEOM)",
-    walletType: "Loại bảo vệ ví", personal: "Cá nhân", corporate: "Doanh nghiệp", encodedQR: "QR Mã hóa",
-    feedTitle: "Tiêu đề", feedLink: "Liên kết Ảnh/Video", feedDesc: "Mô tả hoạt động của bạn", postBtn: "ĐĂNG BÀI (10 BEOM)",
-    marketBuyTab: "MUA HÀNG", marketSellTab: "BÁN HÀNG", buyReqBtn: "YÊU CẦU MUA", sellDoneBtn: "HOÀN TẤT ĐĂNG KÝ",
-    copyPrompt: "Nhấn để sao chép", copiedAlert: "Đã sao chép mã mời!", inviteReveal: "Xem và sao chép mã mời (nhấn)", piLackAlert: "Không đủ PI", convDoneAlert: "Chuyển đổi thành công!",
-    beomLackAlert: "Không đủ BEOM", buyDoneAlert: "Đã nhận yêu cầu mua.", regDoneAlert: "Đăng ký thành công", propDoneAlert: "Đã gửi đề xuất.",
     devRecruitTitle: "Tuyển dụng Nhà phát triển Pi", devRecruitDesc: "Tham gia nhóm phát triển xây dựng hệ sinh thái Pi.", devRecruitBtn: "KIỂM TRA & ỨNG TUYỂN",
-    cats: ['CCM', 'NHẠC SĨ', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Huy hiệu vàng", price: 1000, desc: "Huy hiệu vật lý giới hạn.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Khóa Node V23", price: 5000, desc: "Khóa chủ kỹ thuật số Node.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Nhấn để sao chép", inviteReveal: "Xem và sao chép mã mời (nhấn)", copiedAlert: "Đã sao chép mã mời!"
   },
   FR: {
-    rookie: "NOVICE", pioneer: "PIONNIER", exchange: "01. PAIEMENT PI & RÉCOMPENSES BEOM", auth: "02. QR SÉCURISÉ",
-    creative: "03. RÉCOMPENSES", market: "04. MARCHÉ", partnership: "05. PARTENARIAT",
-    invitation: "Invitation Web3", procedure: "Débuter avec Pi Network", assets: "ACTIFS",
-    activate: "GÉNÉRER QR SÉCURISÉ", convert: "RÉCUPÉRER", post: "PUBLIER (10 BEOM)",
-    buy: "ACHETER", register: "VENDRE", submit: "SOUMETTRE",
-    downloadAOS: "Télécharger Android", downloadiOS: "Télécharger iPhone", buyBeom: "ACHETER BEOM",
-    corpName: "Entreprise", email: "E-mail", contact: "Contact", manager: "Gérant", vision: "Détails",
-    itemName: "Nom", itemPrice: "Prix (BEOM)", itemDesc: "Description", itemImg: "URL de l'image", bizPlaceholder: "Nom de l'entreprise",
-    portalStatus: "Portail intégré: Connexion en cours.",
-    piJoinDesc: "Rejoignez le plus grand écosystème Web3.",
-    exchangeDesc: "Gagnez des récompenses BEOM et explorez les utilités principales de l'écosystème.",
-    authDesc: "Payez en toute sécurité via QR sans exposer l'adresse.",
-    creativeDesc: "Obtenez des récompenses BEOM en partageant votre esprit.",
-    fanRoomDesc: "※ 🚩 Fan Room (500 BEOM): 90% de retour et droits de gouvernance.",
-    marketDesc: "Échangez des biens exclusifs et enregistrez les vôtres.",
-    partnershipDesc: "Opportunités de partenariat mondial.",
-    exList: [
-      "1. Récompenses d'Écosystème (Gagnez des points BEOM via paiement Pi et activité)",
-      "2. QR Code (Paiement sécurisé)",
-      "3. Récompenses (Gagnez des BEOM)",
-      "4. Marché (Achetez et vendez)",
-      "5. Partenariat (Portail B2B)"
+    rookie: "NOVICE", pioneer: "PIONNIER",
+    assets: "ACTIFS",
+    accountHint: "Connectez-vous avec π KYC pour voir votre solde BEOM du registre serveur.",
+    rookieBanner: "Nouveau sur Pi Network ? Guide d'inscription en 8 étapes et code d'invitation",
+    hubTitle: "Applications liées à Kedheon.pi", hubDesc: "Six applications avec Kedheon — un seul compte π les relie.",
+    apps: [
+      { name: "Civil", role: "1 personne, 1 vote avec π KYC · 238 pays", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "Vérification par IA · registre des médias déformés", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Économie réelle K · pass Pi pour la Corée", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Jeu de cartes K-Hwatu · Panthéon", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Travail · local · B2B, 238 pays", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. PAIEMENTS PI & RÉCOMPENSES DE CONTRIBUTION",
+    exchangeDesc: "Participez aux paiements Pi et à la contribution à l'écosystème, et cumulez des BEOM dans le registre serveur.",
+    exList: [
+      "1. Récompenses de contribution — une présence par jour (+50 BEOM), ×1,5 avec Kedheon.pi Pass",
+      "2. Comptage exact — enregistré uniquement dans le registre serveur (beom_logs) ; l'écran affiche le total",
+      "3. Kedheon.pi Pass (30 jours) — un pass pour Kedheon · FactFilter · Hangang",
+      "4. Applications liées — un compte π sur six applications"
+    ],
+    convertTitle: "Bonus de contribution",
+    convertBtn: "RÉCUPÉRER LA RÉCOMPENSE (+50 BEOM)",
+    convDoneAlert: "Récompense de présence +50 BEOM créditée.",
+    convAlreadyAlert: "La récompense du jour est déjà créditée. Revenez demain !",
+    convFailAlert: "Crédit impossible pour l'instant. Réessayez bientôt.",
+    auth: "02. QR DE SÉCURITÉ",
+    authDesc: "QR de paiement à usage unique sans exposer votre adresse — ci-dessous un aperçu d'exemple.",
+    authSample: "EXEMPLE",
+    authNote: "Aperçu d'exemple. Aucun paiement ni débit ; le paiement QR réel est en préparation.",
+    walletType: "Type de protection", personal: "Personnel", corporate: "Entreprise",
+    bizPlaceholder: "Nom de l'entreprise", encodedQR: "QR Encodé",
+    activate: "OUVRIR L'APERÇU QR",
+    partnership: "03. PARTENARIAT MONDIAL",
+    partnershipDesc: "Déposez une proposition commerciale de partenariat mondial. Connectez-vous avec π KYC pour envoyer.",
+    partnerLead: "La proposition est enregistrée sur notre serveur ; gardez le numéro de reçu.",
+    corpName: "Entreprise", manager: "Responsable", email: "E-mail", contact: "Téléphone",
+    vision: "Détails de la proposition", submit: "SOUMETTRE",
+    ticketLabel: "N° de reçu", propRequired: "Renseignez entreprise, responsable, e-mail ou téléphone et détails (10+ caractères).",
+    propDoneAlert: "Proposition reçue. Conservez le numéro de reçu.",
+    propFailAlert: "Envoi impossible. Réessayez bientôt.",
+    procedure: "Débuter avec Pi Network", piJoinDesc: "Rejoignez le plus grand écosystème Web3.",
     steps: [
-      { t: "Installer", d: "Téléchargez l'application officielle.", links: { AOS: "#", iOS: "#" } },
+      { t: "Installer", d: "Téléchargez l'application officielle.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Méthode", d: "Sélectionnez 'Continuer avec le numéro'." },
-      { t: "Pays", d: "Sélectionnez +82 et entrez votre numéro." },
+      { t: "Pays", d: "Sélectionnez South Korea (+82) et entrez votre numéro." },
       { t: "Mot de passe", d: "Combinez majuscules, minuscules et chiffres." },
       { t: "Profil", d: "Entrez votre nom et ID." },
       { t: "Code d'invitation", d: "Touchez la case du code ci-dessous pour l'afficher et le saisir." },
       { t: "Phrase secrète", d: "Écrivez 24 mots sur papier. (Ne pas sauvegarder numériquement)", warning: true },
-      { t: "Minage", d: "Appuyez sur l'éclair toutes les 24h." }
+      { t: "Minage", d: "Appuyez sur l'éclair toutes les 24 h." }
     ],
-    convertTitle: "BEOM Rewards (+50 BEOM)", convertBtn: "RÉCUPÉRER RÉCOMPENSE (+50 BEOM)",
-    walletType: "Type de portefeuille", personal: "Personnel", corporate: "Entreprise", encodedQR: "QR Encodé",
-    feedTitle: "Titre", feedLink: "Lien Image/Vidéo", feedDesc: "Décrivez votre activité", postBtn: "PUBLIER (10 BEOM)",
-    marketBuyTab: "ACHETER", marketSellTab: "VENDRE", buyReqBtn: "DEMANDER", sellDoneBtn: "TERMINÉ",
-    copyPrompt: "Cliquez pour copier", copiedAlert: "Code copié !", inviteReveal: "Afficher et copier le code (toucher)", piLackAlert: "PI insuffisant", convDoneAlert: "Récompense reçue !",
-    beomLackAlert: "BEOM insuffisant", buyDoneAlert: "Demande d’achat reçue.", regDoneAlert: "Succès", propDoneAlert: "Proposition soumise.",
     devRecruitTitle: "Recrutement Core Team Pi", devRecruitDesc: "Rejoignez les développeurs mondiaux officiels.", devRecruitBtn: "POSTULER",
-    cats: ['CCM', 'MUSICIEN', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Badge en or", price: 1000, desc: "Badge physique limité.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Clé de nœud V23", price: 5000, desc: "Clé numérique maître.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Cliquez pour copier", inviteReveal: "Afficher et copier le code (toucher)", copiedAlert: "Code copié !"
   },
   PT: {
-    rookie: "NOVATO", pioneer: "PIONEIRO", exchange: "01. PAGAMENTO PI & RECOMPENSAS BEOM", auth: "02. QR SEGURO",
-    creative: "03. RECOMPENSAS", market: "04. MERCADO", partnership: "05. PARCERIA",
-    invitation: "Convite Web3", procedure: "Começar com Pi Network", assets: "ATIVOS",
-    activate: "GERAR QR SEGURO", convert: "RECEBER", post: "PUBLICAR (10 BEOM)",
-    buy: "COMPRAR", register: "VENDER", submit: "ENVIAR",
-    downloadAOS: "Baixar Android", downloadiOS: "Baixar iPhone", buyBeom: "COMPRAR BEOM",
-    corpName: "Empresa", email: "E-mail", contact: "Contato", manager: "Gerente", vision: "Detalhes",
-    itemName: "Nome", itemPrice: "Preço (BEOM)", itemDesc: "Descrição", itemImg: "URL da Imagem", bizPlaceholder: "Nome da Empresa",
-    portalStatus: "Portal Integrado: Conexão em andamento.",
-    piJoinDesc: "Junte-se ao maior ecossistema Web3.",
-    exchangeDesc: "Ganhe recompensas BEOM por sua contribuição e explore as utilidades principais.",
-    authDesc: "Pague com segurança via QR.",
-    creativeDesc: "Obtenha recompensas BEOM.",
-    fanRoomDesc: "※ 🚩 Sala de Fãs (500 BEOM): 90% de retorno.",
-    marketDesc: "Troque bens exclusivos.",
-    partnershipDesc: "Oportunidades de parceria global.",
-    exList: [
-      "1. Conversão BEOM (BEOM Rewards (+50 BEOM))",
-      "2. Código QR (Pagamento seguro)",
-      "3. Recomputas (Ganhe BEOM)",
-      "4. Mercado (Compre e venda)",
-      "5. Parceria (Portal B2B)"
+    rookie: "NOVATO", pioneer: "PIONEIRO",
+    assets: "ATIVOS",
+    accountHint: "Entre com π KYC para ver seu saldo BEOM do livro-razão do servidor.",
+    rookieBanner: "Novo no Pi Network? Guia de cadastro em 8 passos e código de convite",
+    hubTitle: "Apps vinculados ao Kedheon.pi", hubDesc: "Seis apps com Kedheon — uma conta π conecta todas.",
+    apps: [
+      { name: "Civil", role: "1 pessoa, 1 voto com π KYC · 238 países", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "Checagem por IA · registro de mídia distorcida", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Economia real K · passe Pi para a Coreia", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Jogo de cartas K-Hwatu · Hall da Fama", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Trabalho · local · B2B, 238 países", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. PAGAMENTOS PI & RECOMPENSAS DE CONTRIBUIÇÃO",
+    exchangeDesc: "Participe de pagamentos Pi e contribuição ao ecossistema e acumule BEOM no livro-razão do servidor.",
+    exList: [
+      "1. Recompensas de contribuição — uma presença por dia (+50 BEOM), ×1,5 com Kedheon.pi Pass",
+      "2. Contagem exata — só no livro do servidor (beom_logs); a tela mostra o total",
+      "3. Kedheon.pi Pass (30 dias) — um passe para Kedheon · FactFilter · Hangang",
+      "4. Apps vinculados — uma conta π em seis apps"
+    ],
+    convertTitle: "Bônus de contribuição",
+    convertBtn: "RESGATAR PRESENÇA (+50 BEOM)",
+    convDoneAlert: "Recompensa de presença +50 BEOM creditada.",
+    convAlreadyAlert: "A recompensa de hoje já foi creditada. Volte amanhã!",
+    convFailAlert: "Não foi possível creditar agora. Tente novamente em breve.",
+    auth: "02. QR DE SEGURANÇA",
+    authDesc: "QR de pagamento de uso único que não expõe seu endereço — abaixo uma prévia de exemplo.",
+    authSample: "EXEMPLO",
+    authNote: "Prévia de exemplo. Não há pagamento nem desconto; o QR real está em preparação.",
+    walletType: "Tipo de proteção", personal: "Pessoal", corporate: "Empresa",
+    bizPlaceholder: "Nome da empresa", encodedQR: "QR Codificado",
+    activate: "ABRIR PRÉVIA DO QR",
+    partnership: "03. PARCERIA GLOBAL",
+    partnershipDesc: "Envie uma proposta comercial de parceria global. Entre com π KYC para enviar.",
+    partnerLead: "A proposta é guardada no servidor; use o número de recibo para acompanhar.",
+    corpName: "Empresa", manager: "Responsável", email: "E-mail", contact: "Telefone",
+    vision: "Detalhes da proposta", submit: "ENVIAR PROPOSTA",
+    ticketLabel: "N.º do recibo", propRequired: "Preencha empresa, responsável, e-mail ou telefone e detalhes (10+ caracteres).",
+    propDoneAlert: "Proposta recebida. Guarde o número do recibo.",
+    propFailAlert: "Não foi possível enviar. Tente novamente em breve.",
+    procedure: "Começar com Pi Network", piJoinDesc: "Junte-se ao maior ecossistema Web3.",
     steps: [
-      { t: "Instalar", d: "Baixe o aplicativo oficial.", links: { AOS: "#", iOS: "#" } },
+      { t: "Instalar", d: "Baixe o aplicativo oficial.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Método", d: "Selecione 'Continuar com número'." },
-      { t: "País", d: "Selecione +82 e insira seu número." },
+      { t: "País", d: "Selecione South Korea (+82) e insira seu número." },
       { t: "Senha", d: "Combine maiúsculas, minúsculas e números." },
       { t: "Perfil", d: "Insira nome e ID." },
-      { t: "Código", d: "Insira o código do quadro abaixo para entrar." },
+      { t: "Código", d: "Toque no quadro do código abaixo para ver e inserir." },
       { t: "Frase secreta", d: "Escreva 24 palavras no papel.", warning: true },
-      { t: "Mineração", d: "Toque no raio a cada 24h." }
+      { t: "Mineração", d: "Toque no raio a cada 24 h." }
     ],
-    convertTitle: "BEOM Rewards (+50 BEOM)", convertBtn: "RECEBER RECOMPENSA (+50 BEOM)",
-    walletType: "Tipo de Carteira", personal: "Pessoal", corporate: "Corporativo", encodedQR: "QR Codificado",
-    feedTitle: "Título", feedLink: "Link da Imagem", feedDesc: "Descreva sua atividade", postBtn: "PUBLICAR",
-    marketBuyTab: "COMPRAR", marketSellTab: "VENDER", buyReqBtn: "SOLICITAR", sellDoneBtn: "CONCLUÍDO",
-    copyPrompt: "Clique para copiar", copiedAlert: "Copiado!", inviteReveal: "Ver e copiar o código (toque)", piLackAlert: "PI insuficiente", convDoneAlert: "Recompensa recebida!",
-    beomLackAlert: "BEOM insuficiente", buyDoneAlert: "Pedido de compra recebido.", regDoneAlert: "Sucesso", propDoneAlert: "Proposta enviada.",
     devRecruitTitle: "Recrutamento Core Team", devRecruitDesc: "Junte-se aos desenvolvedores globais.", devRecruitBtn: "CANDIDATAR-SE",
-    cats: ['CCM', 'MÚSICO', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Emblema de Ouro", price: 1000, desc: "Emblema físico limitado.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Chave Node V23", price: 5000, desc: "Chave digital mestre.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Clique para copiar", inviteReveal: "Ver e copiar o código (toque)", copiedAlert: "Código copiado!"
   },
   RU: {
-    rookie: "НОВИЧОК", pioneer: "ПИОНЕР", exchange: "01. ОПЛАТА PI И НАГРАДЫ BEOM", auth: "02. БЕЗОПАСНЫЙ QR",
-    creative: "03. НАГРАДЫ FANDOM", market: "04. РЫНОК", partnership: "05. ПАРТНЕРСТВО",
-    invitation: "Приглашение Web3", procedure: "Начало работы с Pi Network", assets: "АКТИВЫ",
-    activate: "СОЗДАТЬ БЕЗОПАСНЫЙ QR", convert: "ПОЛУЧИТЬ", post: "ОПУБЛИКОВАТЬ",
-    buy: "КУПИТЬ", register: "ПРОДАТЬ", submit: "ОТПРАВИТЬ",
-    downloadAOS: "Скачать Android", downloadiOS: "Скачать iPhone", buyBeom: "КУПИТЬ BEOM",
-    corpName: "Компания", email: "E-mail", contact: "Контакт", manager: "Менеджер", vision: "Детали",
-    itemName: "Название", itemPrice: "Цена (BEOM)", itemDesc: "Описание", itemImg: "URL картинки", bizPlaceholder: "Название компании",
-    portalStatus: "Интегрированный портал: подключение.",
-    piJoinDesc: "Присоединяйтесь к крупнейшей экосистеме Web3.",
-    exchangeDesc: "Получайте награды BEOM за вклад в экосистему и используйте ключевые сервисы.",
-    authDesc: "Безопасная оплата через QR.",
-    creativeDesc: "Получайте награды BEOM.",
-    fanRoomDesc: "※ 🚩 Fan Room (500 BEOM): 90% возврата.",
-    marketDesc: "Торгуйте эксклюзивными товарами.",
-    partnershipDesc: "Глобальное партнерство.",
+    rookie: "НОВИЧОК", pioneer: "ПИОНЕР",
+    assets: "АКТИВЫ",
+    accountHint: "Войдите через π KYC, чтобы увидеть баланс BEOM из серверного реестра.",
+    rookieBanner: "Впервые в Pi Network? Пошаговая инструкция из 8 шагов и код приглашения",
+    hubTitle: "Приложения Kedheon.pi", hubDesc: "Шесть приложений с Kedheon — один аккаунт π связывает все.",
+    apps: [
+      { name: "Civil", role: "1 человек — 1 голос с π KYC · 238 стран", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "ИИ-проверка фактов · реестр искажений", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Реальная экономика К · пропуск Pi в Корею", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Карточная игра K-Hwatu · Зал славы", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Труд · локально · B2B, 238 стран", url: HUB_LINKS.vendor }
+    ],
+    exchange: "01. ПЛАТЕЖИ PI И НАГРАДЫ ЗА ВКЛАД",
+    exchangeDesc: "Участвуйте в платежах Pi и вкладе в экосистему — награды BEOM пишутся в серверный реестр.",
     exList: [
-      "1. Награды экосистемы (Получайте баллы BEOM за платежи Pi и активность)",
-      "2. QR-код (Безопасная оплата)",
-      "3. Награды (Заработайте BEOM)",
-      "4. Рынок (Покупка и продажа)",
-      "5. Партнерство (B2B портал)"
+      "1. Награды за вклад — одно посещение в день (+50 BEOM), ×1,5 с Kedheon.pi Pass",
+      "2. Точный учёт — только в серверном реестре (beom_logs); экран показывает итог",
+      "3. Kedheon.pi Pass (30 дней) — пропуск в Kedheon · FactFilter · Hangang",
+      "4. Приложения Kedheon.pi — один аккаунт π на шесть приложений"
     ],
+    convertTitle: "Бонус за вклад в экосистему",
+    convertBtn: "ПОЛУЧИТЬ НАГРАДУ (+50 BEOM)",
+    convDoneAlert: "Награда за посещение +50 BEOM начислена.",
+    convAlreadyAlert: "Награда за сегодня уже начислена. Вернитесь завтра!",
+    convFailAlert: "Сейчас начислить не удалось. Повторите позже.",
+    auth: "02. БЕЗОПАСНЫЙ QR",
+    authDesc: "Одноразовый платёжный QR без раскрытия адреса кошелька — ниже пример.",
+    authSample: "ПРИМЕР",
+    authNote: "Пример предпросмотра. Платёж и списание не происходят; настоящий QR готовится.",
+    walletType: "Тип защиты кошелька", personal: "Личный", corporate: "Корпоративный",
+    bizPlaceholder: "Название компании", encodedQR: "Закодированный QR",
+    activate: "ОТКРЫТЬ ПРЕДПРОСМОТР QR",
+    partnership: "03. ГЛОБАЛЬНОЕ ПАРТНЁРСТВО",
+    partnershipDesc: "Отправьте деловое предложение о глобальном партнёрстве. Войдите через π KYC.",
+    partnerLead: "Предложение сохраняется на сервере; используйте номер для связи.",
+    corpName: "Компания", manager: "Ответственный", email: "E-mail", contact: "Телефон",
+    vision: "Детали предложения", submit: "ОТПРАВИТЬ",
+    ticketLabel: "Номер заявки", propRequired: "Заполните компанию, ответственного, e-mail или телефон и детали (10+ символов).",
+    propDoneAlert: "Предложение получено. Сохраните номер заявки.",
+    propFailAlert: "Отправить не удалось. Повторите позже.",
+    procedure: "Начало работы с Pi Network", piJoinDesc: "Присоединяйтесь к крупнейшей экосистеме Web3.",
     steps: [
-      { t: "Установка", d: "Скачайте приложение.", links: { AOS: "#", iOS: "#" } },
+      { t: "Установка", d: "Скачайте официальное приложение.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Метод", d: "Выберите 'Продолжить с номером'." },
-      { t: "Страна", d: "Выберите +82 и введите номер." },
-      { t: "Пароль", d: "Смешайте буквы и цифры." },
-      { t: "Профиль", d: "Введите имя и ID." },
-      { t: "Код", d: "Нажмите на поле кода ниже, чтобы увидеть его и ввести." },
+      { t: "Страна", d: "Выберите South Korea (+82) и введите номер." },
+      { t: "Пароль", d: "Смешайте заглавные, строчные буквы и цифры." },
+      { t: "Профиль", d: "Введите имя по паспорту и ID." },
+      { t: "Код", d: "Нажмите на поле кода ниже, чтобы увидеть и ввести его." },
       { t: "Фраза", d: "Запишите 24 слова на бумаге.", warning: true },
-      { t: "Майнинг", d: "Нажимайте молнию каждые 24ч." }
+      { t: "Майнинг", d: "Нажимайте молнию каждые 24 ч." }
     ],
-    convertTitle: "Ecosystem Contribution Rewards", convertBtn: "ПОЛУЧИТЬ НАГРАДУ (+50 BEOM)",
-    walletType: "Тип кошелька", personal: "Личный", corporate: "Корпоративный", encodedQR: "Закодированный QR",
-    feedTitle: "Заголовок", feedLink: "Ссылка URL", feedDesc: "Описание активности", postBtn: "ОПУБЛИКОВАТЬ",
-    marketBuyTab: "КУПИТЬ", marketSellTab: "ПРОДАТЬ", buyReqBtn: "ЗАПРОСИТЬ", sellDoneBtn: "ГОТОВО",
-    copyPrompt: "Копировать", copiedAlert: "Скопировано!", inviteReveal: "Показать и скопировать код (нажмите)", piLackAlert: "Недостаточно PI", convDoneAlert: "Готово!",
-    beomLackAlert: "Недостаточно BEOM", buyDoneAlert: "Заявка на покупку принята.", regDoneAlert: "Успех", propDoneAlert: "Отправлено.",
     devRecruitTitle: "Набор Core Team", devRecruitDesc: "Присоединяйтесь к разработчикам.", devRecruitBtn: "ПОДАТЬ ЗАЯВКУ",
-    cats: ['CCM', 'МУЗЫКАНТ', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Золотой значок", price: 1000, desc: "Лимитированный значок.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Ключ Node V23", price: 5000, desc: "Цифровой мастер-ключ.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Копировать", inviteReveal: "Показать и скопировать код (нажмите)", copiedAlert: "Скопировано!"
   },
   ID: {
-    rookie: "PEMULA", pioneer: "PELOPOR", exchange: "01. PEMBAYARAN PI & HADIAH BEOM", auth: "02. QR AMAN",
-    creative: "03. HADIAH FANDOM", market: "04. PASAR", partnership: "05. KEMITRAAN",
-    invitation: "Undangan Web3", procedure: "Mulai dengan Pi Network", assets: "ASET",
-    activate: "BUAT QR AMAN", convert: "KLAIM", post: "POSTING (10 BEOM)",
-    buy: "BELI", register: "JUAL", submit: "KIRIM",
-    downloadAOS: "Unduh Android", downloadiOS: "Unduh iPhone", buyBeom: "BELI BEOM",
-    corpName: "Perusahaan", email: "Email", contact: "Kontak", manager: "Manajer", vision: "Detail",
-    itemName: "Nama", itemPrice: "Harga (BEOM)", itemDesc: "Deskripsi", itemImg: "URL Gambar", bizPlaceholder: "Nama Perusahaan",
-    portalStatus: "Portal Terintegrasi: Koneksi sedang berlangsung.",
-    piJoinDesc: "Bergabunglah dengan ekosistem Web3 terbesar.",
-    exchangeDesc: "Kumpulkan hadiah kontribusi BEOM dan jelajahi utilitas utama ekosistem.",
-    authDesc: "Bayar aman via QR.",
-    creativeDesc: "Dapatkan hadiah BEOM.",
-    fanRoomDesc: "※ 🚩 Ruang Penggemar (500 BEOM): 90% pengembalian.",
-    marketDesc: "Perdagangkan barang eksklusif.",
-    partnershipDesc: "Peluang kemitraan global.",
-    exList: [
-      "1. Konversi BEOM (BEOM Rewards (+50 BEOM))",
-      "2. Kode QR (Pembayaran aman)",
-      "3. Hadiah (Dapatkan BEOM)",
-      "4. Pasar (Beli dan jual)",
-      "5. Kemitraan (Portal B2B)"
+    rookie: "PEMULA", pioneer: "PELOPOR",
+    assets: "ASET",
+    accountHint: "Masuk dengan π KYC untuk melihat saldo BEOM dari buku besar server.",
+    rookieBanner: "Baru di Pi Network? Panduan daftar 8 langkah & kode undangan",
+    hubTitle: "Aplikasi Terhubung Kedheon.pi", hubDesc: "Enam aplikasi bersama Kedheon — satu akun π menghubungkan semuanya.",
+    apps: [
+      { name: "Civil", role: "1 orang, 1 suara dengan π KYC · 238 negara", url: HUB_LINKS.civil },
+      { name: "FactFilter", role: "Cek fakta AI · catatan media menyimpang", url: HUB_LINKS.factfilter },
+      { name: "Hangang", role: "Ekonomi nyata K · pas Pi untuk Korea", url: HUB_LINKS.hangang },
+      { name: "XAEA12 · K-Hwatu", role: "Permainan kartu K-Hwatu · Hall of Fame", url: HUB_LINKS.xaea12 },
+      { name: "Vendor", role: "Tenaga kerja · lokal · B2B, 238 negara", url: HUB_LINKS.vendor }
     ],
+    exchange: "01. PEMBAYARAN PI & HADIAH KONTRIBUSI",
+    exchangeDesc: "Ikut pembayaran Pi dan kontribusi ekosistem, kumpulkan BEOM di buku besar server.",
+    exList: [
+      "1. Hadiah kontribusi — satu kehadiran per hari (+50 BEOM), ×1,5 dengan Kedheon.pi Pass",
+      "2. Pencatatan tepat — hanya di buku server (beom_logs); layar menampilkan total",
+      "3. Kedheon.pi Pass (30 hari) — satu pas untuk Kedheon · FactFilter · Hangang",
+      "4. Aplikasi terhubung — satu akun π untuk enam aplikasi"
+    ],
+    convertTitle: "Bonus kontribusi ekosistem",
+    convertBtn: "KLAIM HADIAH KEHADIRAN (+50 BEOM)",
+    convDoneAlert: "Hadiah kehadiran +50 BEOM sudah ditambahkan.",
+    convAlreadyAlert: "Hadiah hari ini sudah diklaim. Kembali besok!",
+    convFailAlert: "Belum bisa menambahkan. Coba lagi nanti.",
+    auth: "02. QR AMAN",
+    authDesc: "QR pembayaran sekali pakai tanpa membuka alamat dompet — di bawah ini pratinjau contoh.",
+    authSample: "CONTOH",
+    authNote: "Pratinjau contoh. Tidak ada pembayaran atau pemotongan; QR asli sedang disiapkan.",
+    walletType: "Jenis perlindungan", personal: "Pribadi", corporate: "Perusahaan",
+    bizPlaceholder: "Nama perusahaan", encodedQR: "QR Enkode",
+    activate: "BUKA PRATINJAU QR",
+    partnership: "03. KEMITRAAN GLOBAL",
+    partnershipDesc: "Kirim proposal bisnis untuk kemitraan global. Masuk dengan π KYC untuk mengirim.",
+    partnerLead: "Proposal disimpan di server; gunakan nomor tanda terima untuk menindaklanjuti.",
+    corpName: "Perusahaan", manager: "Penanggung jawab", email: "Email", contact: "Telepon",
+    vision: "Detail proposal", submit: "KIRIM PROPOSAL",
+    ticketLabel: "No. tanda terima", propRequired: "Isi perusahaan, penanggung jawab, email atau telepon, dan detail (10+ karakter).",
+    propDoneAlert: "Proposal diterima. Simpan nomor tanda terima.",
+    propFailAlert: "Gagal mengirim. Coba lagi nanti.",
+    procedure: "Mulai dengan Pi Network", piJoinDesc: "Bergabunglah dengan ekosistem Web3 terbesar.",
     steps: [
-      { t: "Instal", d: "Unduh aplikasi resmi.", links: { AOS: "#", iOS: "#" } },
+      { t: "Instal", d: "Unduh aplikasi resmi.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "Metode", d: "Pilih 'Lanjutkan dengan nomor'." },
-      { t: "Negara", d: "Pilih +82 dan masukkan nomor." },
-      { t: "Sandi", d: "Gabungkan huruf dan angka." },
-      { t: "Profil", d: "Masukkan nama dan ID." },
+      { t: "Negara", d: "Pilih South Korea (+82) dan masukkan nomor." },
+      { t: "Sandi", d: "Gabungkan huruf besar, kecil dan angka." },
+      { t: "Profil", d: "Masukkan nama paspor dan ID." },
       { t: "Kode", d: "Ketuk kotak kode di bawah untuk melihat dan memasukkannya." },
       { t: "Frasa", d: "Tulis 24 kata di kertas.", warning: true },
       { t: "Menambang", d: "Ketuk petir setiap 24 jam." }
     ],
-    convertTitle: "BEOM Rewards (+50 BEOM)", convertBtn: "KLAIM HADIAH (+50 BEOM)",
-    walletType: "Jenis Dompet", personal: "Pribadi", corporate: "Perusahaan", encodedQR: "QR Enkode",
-    feedTitle: "Judul", feedLink: "Tautan URL", feedDesc: "Deskripsikan aktivitas", postBtn: "POSTING",
-    marketBuyTab: "BELI", marketSellTab: "JUAL", buyReqBtn: "MINTA", sellDoneBtn: "SELESAI",
-    copyPrompt: "Klik untuk menyalin", copiedAlert: "Tersalin!", inviteReveal: "Lihat & salin kode (ketuk)", piLackAlert: "PI tidak cukup", convDoneAlert: "Konversi selesai!",
-    beomLackAlert: "BEOM tidak cukup", buyDoneAlert: "Permintaan pembelian diterima.", regDoneAlert: "Sukses", propDoneAlert: "Proposal terkirim.",
     devRecruitTitle: "Rekrutmen Core Team", devRecruitDesc: "Bergabunglah dengan pengembang.", devRecruitBtn: "DAFTAR",
-    cats: ['CCM', 'MUSISI', 'MUSIC', 'TECH', 'ART', 'FOOD', 'TRAVEL', 'GAME', 'NEWS', 'MOVIE'],
-    fans: ['KEDHEON', 'HUNTRIX', 'BTS'],
-    goodsMock: [
-      { id: 1, name: "Lencana Emas", price: 1000, desc: "Lencana fisik terbatas.", img: "/beom-token.png", seller: "System" },
-      { id: 2, name: "Kunci Node V23", price: 5000, desc: "Kunci master digital.", img: "/node-icon.png", seller: "System" }
-    ]
+    copyPrompt: "Klik untuk menyalin", inviteReveal: "Lihat & salin kode (ketuk)", copiedAlert: "Kode tersalin!"
   }
 };
 
@@ -578,7 +613,7 @@ const DICT: Record<Lang, Dictionary> = {
 const LANG_TAG: Record<Lang, string> = {
   KR: 'ko', EN: 'en', CN: 'zh', JP: 'ja', ES: 'es', VN: 'vi', FR: 'fr', PT: 'pt', RU: 'ru', ID: 'id'
 };
-const NO_TRANSLATE_TOKENS = ['ohsangjo', 'KEDHEON', 'CIVIL', 'FACTFILTER', 'HANGANG', 'XAEA12', 'NEXUS', 'VENDOR', 'BEOM', 'KYC', 'PI', 'Pi', 'ROOKIE', 'PIONEER'];
+const NO_TRANSLATE_TOKENS = ['ohsangjo', 'KEDHEON', 'CIVIL', 'FACTFILTER', 'HANGANG', 'XAEA12', 'VENDOR', 'BEOM', 'KYC', 'PI', 'Pi', 'ROOKIE', 'PIONEER'];
 const NO_TRANSLATE_RE = new RegExp(`\\b(${NO_TRANSLATE_TOKENS.join('|')})\\b`, 'g');
 
 const SafeText = ({ text }: { text: string }) => (
@@ -593,15 +628,12 @@ const SafeText = ({ text }: { text: string }) => (
   </>
 );
 
-const SectionHeader = ({ title, desc }: { title: string; desc: string; }) => (
+const SectionHeader = ({ title, desc }: { title: string; desc: string }) => (
   <div className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left">
-    <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2">{title}</h2>
-    <p className="t-sub text-neutral-500 pl-3 mt-1">{desc}</p>
+    <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2"><SafeText text={title} /></h2>
+    <p className="t-sub text-neutral-500 pl-3 mt-1"><SafeText text={desc} /></p>
   </div>
 );
-
-/** 체험 시작 잔액. 로그인(Pi KYC) 후에는 여기에 서버(pi_users.beom_total) 누적분이 더해진다. */
-const BEOM_DEMO_BASE = 7891.88;
 
 /** BEOM 서버 호출 공통 (Authorization: Bearer accessToken) */
 async function beomFetch(action: 'GET' | 'POST', token: string, body?: Record<string, unknown>) {
@@ -624,17 +656,13 @@ export default function KedheonDesignSystemFinal() {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const [hasMounted, setHasMounted] = useState(false);
   const [lang, setLang] = useState<Lang>('KR');
-  const [tab, setTab] = useState<'ROOKIE' | 'PIONEER'>('ROOKIE');
-  const [beomToken, setBeomToken] = useState(BEOM_DEMO_BASE);
-  const [piBalance, setPiBalance] = useState(124.55);
-  const [hubTab, setHubTab] = useState<'HUB' | 'SPIRIT'>('HUB');
-  const [category, setCategory] = useState('CCM');
-  const [feed, setFeed] = useState({ title: '', link: '', desc: '' });
+  const [tab, setTab] = useState<'ROOKIE' | 'PIONEER'>('PIONEER');
+  /** 보유 BEOM — 서버 원장(/api/beom)의 합계만 쓴다. 미로그인은 0. */
+  const [beomToken, setBeomToken] = useState(0);
   const [qrState, setQrState] = useState({ type: 'PERSONAL', biz: '', active: false });
-  const [marketMode, setMarketMode] = useState<'BUY' | 'SELL'>('BUY');
-  const [sellItem, setSellItem] = useState({ name: '', price: '', desc: '', img: '' });
-  const [userGoods, setUserGoods] = useState<GoodsItem[]>([]);
-  const [partner, setPartner] = useState({ corp: '', email: '', contact: '', manager: '', msg: '' });
+  const [partner, setPartner] = useState({ corp: '', manager: '', email: '', contact: '', msg: '' });
+  const [partnerTicket, setPartnerTicket] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const [showInviteCode, setShowInviteCode] = useState(false);
 
   useEffect(() => { setHasMounted(true); }, []);
@@ -648,16 +676,18 @@ export default function KedheonDesignSystemFinal() {
     setGateLang(lang);
   }, [lang, setGateLang]);
 
-  // 로그인(Pi KYC) 후에는 서버 원장(beom_logs)의 누적분을 BEOM 잔액에 반영한다.
-  // DB가 아직 없거나 실패하면 조용히 체험 잔액만 유지한다(localStorage 동작 보존).
+  // 로그인(Pi KYC) 후 서버 원장(beom_logs)의 누적분만 보여 준다. 실패하면 0 그대로 둔다.
   useEffect(() => {
-    if (!accessToken) return;
+    if (!accessToken) {
+      setBeomToken(0);
+      return;
+    }
     let alive = true;
     beomFetch('GET', accessToken)
       .then(({ ok, data }) => {
         if (!alive || !ok || !data?.ok) return;
         const total = Number(data.beomTotal ?? 0);
-        if (Number.isFinite(total)) setBeomToken(BEOM_DEMO_BASE + total);
+        if (Number.isFinite(total)) setBeomToken(total);
       })
       .catch(() => undefined);
     return () => {
@@ -666,7 +696,6 @@ export default function KedheonDesignSystemFinal() {
   }, [accessToken]);
 
   const L = DICT[lang];
-  const displayGoods = [...userGoods, ...L.goodsMock];
 
   const handleDownload = useCallback((url: string | undefined) => {
     if (typeof window !== 'undefined' && url) window.open(url, '_blank');
@@ -698,42 +727,67 @@ export default function KedheonDesignSystemFinal() {
   const handleFinanceConversion = useCallback(async () => {
     // Daily attendance & contribution reward (+50 BEOM) — 실행 권한 게이트
     if (!requireAuth(L.convertBtn)) return;
-
-    // 로그인 사용자는 서버 원장에 기록한다(하루 1회). 실패하면 기존 로컬 적립으로 이어 간다.
-    if (accessToken) {
-      try {
-        const { ok, data } = await beomFetch('POST', accessToken, { app: 'kedheon', action: 'attendance' });
-        if (ok && data?.ok && data.recorded) {
-          setBeomToken(BEOM_DEMO_BASE + (Number(data.beomTotal) || 0));
-          alert("출석 및 생태계 기여 리워드 +50 BEOM 적립 완료!");
-          return;
-        }
-        if (ok && data?.ok && data.already) {
-          setBeomToken(BEOM_DEMO_BASE + (Number(data.beomTotal) || 0));
-          alert("오늘 출석·기여 리워드는 이미 적립되었습니다. 내일 다시 오세요!");
-          return;
-        }
-      } catch {
-        /* 네트워크 실패 → 로컬 적립으로 폴백 */
+    if (!accessToken) return;
+    try {
+      const { ok, data } = await beomFetch('POST', accessToken, { app: 'kedheon', action: 'attendance' });
+      if (ok && data?.ok && typeof data.beomTotal === 'number') {
+        setBeomToken(Number(data.beomTotal) || 0);
+        alert(data.recorded ? L.convDoneAlert : L.convAlreadyAlert);
+        return;
       }
+    } catch {
+      /* 네트워크 실패 → 아래 안내 */
     }
+    alert(L.convFailAlert);
+  }, [requireAuth, L, accessToken]);
 
-    setBeomToken(p => p + 50);
-    alert("출석 및 생태계 기여 리워드 +50 BEOM 적립 완료!");
-  }, [requireAuth, L.convertBtn, accessToken]);
+  const handlePartnerSubmit = useCallback(async () => {
+    if (!requireAuth(L.submit)) return;
+    if (!accessToken) return;
+    const corp = partner.corp.trim();
+    const manager = partner.manager.trim();
+    const email = partner.email.trim();
+    const contact = partner.contact.trim();
+    const msg = partner.msg.trim();
+    if (corp.length < 2 || manager.length < 2 || (!email && !contact) || msg.length < 10) {
+      alert(L.propRequired);
+      return;
+    }
+    setSending(true);
+    try {
+      const res = await fetch('/api/partnerships', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ corp, manager, email, contact, body: msg, lang: lang === 'KR' ? 'kr' : 'en' }),
+        cache: 'no-store'
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; ticket?: string } | null;
+      if (res.ok && data?.ok && data.ticket) {
+        setPartnerTicket(data.ticket);
+        setPartner({ corp: '', manager: '', email: '', contact: '', msg: '' });
+        trackEvent('partnership_submit', { lang });
+        return;
+      }
+    } catch {
+      /* 아래 안내 */
+    } finally {
+      setSending(false);
+    }
+    alert(L.propFailAlert);
+  }, [requireAuth, L, accessToken, partner, lang]);
 
   if (!hasMounted) return <div className="bg-white min-h-screen" />;
 
   return (
     <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden">
-      
+
       <AppHeader
         brand={
           <>
             <img src="/kedheon-character.png" className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black shrink-0" alt="K" />
             <div className="text-left leading-tight font-bold min-w-0">
               <h1 className="notranslate t-brand text-black italic uppercase" translate="no">Kedheon</h1>
-              <span className="block text-gray-400 t-tag font-mono uppercase whitespace-nowrap">MASTER V271.0</span>
+              <span className="notranslate block text-gray-400 t-tag font-mono uppercase whitespace-nowrap" translate="no">KEDHEON.PI PORTAL</span>
             </div>
           </>
         }
@@ -768,8 +822,8 @@ export default function KedheonDesignSystemFinal() {
               <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
               <img src="/kedheon-character.png" className="w-[76px] h-[76px] md:w-52 md:h-52 object-contain drop-shadow-xl shrink-0" alt="K" />
               <div className="min-w-0 text-left md:px-4 md:text-center md:leading-none">
-                <h1 className="t-hero text-black uppercase mb-1">{L.procedure}</h1>
-                <p className="t-sub text-[#dc2626]">{L.piJoinDesc}</p>
+                <h1 className="t-hero text-black uppercase mb-1"><SafeText text={L.procedure} /></h1>
+                <p className="t-sub text-[#dc2626]"><SafeText text={L.piJoinDesc} /></p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -791,15 +845,15 @@ export default function KedheonDesignSystemFinal() {
                 </div>
               ))}
             </div>
-            
+
             <div className="w-full bg-black rounded-2xl p-4 md:p-6 text-left flex flex-col md:flex-row items-center gap-4 relative overflow-hidden mt-2">
                 <div className="absolute -right-4 -top-4 w-16 h-16 bg-[#dc2626] rotate-45 opacity-20"></div>
                 <div className="flex-1 z-10">
                     <h3 className="text-white t-card uppercase border-l-4 border-[#dc2626] pl-2">
-                      {L.devRecruitTitle}
+                      <SafeText text={L.devRecruitTitle} />
                     </h3>
                     <p className="text-neutral-500 t-sub mt-2">
-                      {L.devRecruitDesc}
+                      <SafeText text={L.devRecruitDesc} />
                     </p>
                 </div>
                 <button onClick={() => handleDownload("https://minepi.com/developers/")} className="w-full md:w-auto bg-[#dc2626] text-white px-5 py-3 rounded-xl t-tag uppercase whitespace-nowrap active:scale-95 shadow-md hover:bg-white hover:text-black transition-all z-10 border border-transparent hover:border-black">
@@ -811,10 +865,14 @@ export default function KedheonDesignSystemFinal() {
                <p className="t-sub text-gray-500 mb-1">{showInviteCode ? L.copyPrompt : L.inviteReveal}</p>
                <div translate="no" className="notranslate t-code text-white">{showInviteCode ? PI_INVITE_CODE : '••••••••'}</div>
             </div>
+
+            <button onClick={() => setTab('PIONEER')} className="w-full t-tag text-neutral-500 hover:text-black py-2 transition-colors">
+              PIONEER →
+            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-4 py-1 animate-in slide-in-from-bottom-5 duration-700 text-left">
-            
+
             <div className="w-full bg-white p-3.5 md:p-5 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden group">
                 <div className="min-w-0 relative z-10 leading-none text-left">
                     <h3 className="text-gray-400 t-tag uppercase mb-1.5">{L.assets}</h3>
@@ -823,11 +881,7 @@ export default function KedheonDesignSystemFinal() {
                       <span className="t-card opacity-20">.{beomToken.toFixed(2).split('.')[1]}</span>
                       <span translate="no" className="notranslate t-card ml-2 uppercase text-[#dc2626]">BEOM</span>
                     </p>
-                    <p className="text-neutral-500 t-sub mt-1">≈ {piBalance.toLocaleString()} <span translate="no" className="notranslate">PI</span></p>
-                    <div className="flex flex-wrap items-center gap-1 mt-2 pr-16 md:pr-0">
-                      <div className="bg-black text-white px-1.5 py-0.5 rounded t-tag font-mono whitespace-nowrap shadow-sm">NODE: 19.02 SCORE</div>
-                      <div className="bg-[#dc2626] text-white px-1.5 py-0.5 rounded t-tag font-mono whitespace-nowrap shadow-sm">RT: 15,080</div>
-                    </div>
+                    <p className="text-neutral-500 t-sub mt-1.5">{L.accountHint}</p>
                 </div>
                 {/* 모바일: 동전은 글 옆에 작게 두어 배지를 가리지 않는다 / 데스크톱: 오른쪽 큰 장식 */}
                 <div className="pointer-events-none absolute top-3 right-3 md:right-4 md:top-1/2 md:-translate-y-1/2 transition-transform group-hover:scale-105">
@@ -838,18 +892,41 @@ export default function KedheonDesignSystemFinal() {
             {/* Kedheon.pi Pass — 보유 자산 바로 아래(만료일·D-day·3앱 사용 현황·갱신) */}
             <PassCard lang={lang} />
 
-            <div className="w-full bg-neutral-900 py-1.5 px-4 rounded-lg flex items-center justify-center gap-2">
-               <span className="w-1.5 h-1.5 bg-red-600 rounded-full animate-ping"></span>
-               <p className="text-white t-tag uppercase">
-                 {L.portalStatus}
-               </p>
+            {/* ROOKIE 진입 배너 — 한 번 눌러 8단계 가이드로 */}
+            <button
+              onClick={() => { trackEvent('rookie_banner_click', { lang }); setTab('ROOKIE'); }}
+              className="w-full flex items-center justify-between gap-2 text-left px-3.5 py-2.5 bg-white rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)] hover:border-black transition-colors group"
+            >
+              <span className="t-body text-neutral-800 leading-snug"><SafeText text={L.rookieBanner} /></span>
+              <span className="shrink-0 t-tag text-[#dc2626] group-hover:translate-x-0.5 transition-transform">→</span>
+            </button>
+
+            {/* Kedheon.pi 연계 앱 허브 */}
+            <SectionHeader title={L.hubTitle} desc={L.hubDesc} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {L.apps.map(a => (
+                <a
+                  key={a.url}
+                  href={a.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('hub_click', { app: a.name, lang })}
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white rounded-xl border border-[#E5E7EB] hover:border-black transition-colors group"
+                >
+                  <div className="min-w-0">
+                    <h3 className="t-card text-black uppercase leading-snug"><SafeText text={a.name} /></h3>
+                    <p className="t-sub text-neutral-500 mt-0.5 leading-snug"><SafeText text={a.role} /></p>
+                  </div>
+                  <span className="shrink-0 t-tag text-[#dc2626] group-hover:translate-x-0.5 transition-transform">↗</span>
+                </a>
+              ))}
             </div>
 
             <SectionHeader title={L.exchange} desc={L.exchangeDesc} />
             <div className="bg-white p-4 md:p-5 rounded-2xl border border-neutral-200 space-y-4 text-left">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1 border-r border-neutral-200 pr-2">
-                     {L.exList.map((txt, idx) => <p key={idx} className="t-body text-neutral-800 border-b border-neutral-100 pb-1">▶ {txt}</p>)}
+                  <div className="space-y-1 md:border-r md:border-neutral-200 md:pr-2">
+                     {L.exList.map((txt, idx) => <p key={idx} className="t-body text-neutral-800 border-b border-neutral-100 pb-1"><SafeText text={txt} /></p>)}
                   </div>
                   <div className="flex flex-col items-center justify-center p-3 bg-neutral-50 border border-neutral-200 rounded-lg text-center">
                      <p className="text-black t-card mb-2">{L.convertTitle}</p>
@@ -860,95 +937,52 @@ export default function KedheonDesignSystemFinal() {
 
             <SectionHeader title={L.auth} desc={L.authDesc} />
             <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-neutral-200 flex flex-col md:flex-row items-center gap-5 text-left">
-               <div className={`bg-white border rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-56 md:h-56 transition-all ${qrState.active ? 'border-[#dc2626]' : 'border-neutral-200 opacity-10 grayscale blur-sm'}`}>
-                  {qrState.active ? (
-                    <>
-                      <img src={qrState.type === 'PERSONAL' ? "/qr-personal.png" : "/qr-business.png"} className="w-full h-full p-3 object-contain" alt="QR" />
-                      <p className="t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-1 uppercase text-center">{qrState.biz || (qrState.type === 'PERSONAL' ? L.personal : L.corporate)}</p>
-                    </>
-                  ) : <p className="text-black t-card uppercase animate-pulse">{L.encodedQR}</p>}
+               <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52">
+                  <span className="absolute top-1.5 left-1.5 t-tag bg-black text-white px-1.5 py-0.5 rounded uppercase">{L.authSample}</span>
+                  <img
+                    src={qrState.type === 'PERSONAL' ? '/qr-personal.png' : '/qr-business.png'}
+                    className={`w-full h-full p-4 object-contain transition-all ${qrState.active ? 'opacity-100' : 'opacity-30 grayscale'}`}
+                    alt="QR sample"
+                  />
+                  <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
+                    {qrState.biz || (qrState.type === 'PERSONAL' ? L.personal : L.corporate)}
+                  </p>
                </div>
                <div className="flex-1 w-full space-y-3">
                   <div className="bg-white p-4 rounded-xl border border-neutral-200">
                      <p className="text-black t-tag uppercase mb-3 border-l-2 border-black pl-2">{L.walletType}</p>
                      <div className="flex gap-2 mb-3">
-                        <button onClick={() => setQrState({...qrState, type:'PERSONAL'})} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
-                        <button onClick={() => setQrState({...qrState, type:'BUSINESS'})} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+                        <button onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
+                        <button onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
                      </div>
                      {qrState.type === 'BUSINESS' && (
-                        <input value={qrState.biz} onChange={e=>setQrState({...qrState, biz:e.target.value.toUpperCase()})} placeholder={L.bizPlaceholder} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2 mb-2" />
+                        <input value={qrState.biz} onChange={e => setQrState({ ...qrState, biz: e.target.value.toUpperCase() })} placeholder={L.bizPlaceholder} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2 mb-2" />
                      )}
                   </div>
-                  <button onClick={() => {if (!requireAuth(L.activate)) return; if(beomToken<50) return alert(L.beomLackAlert); setBeomToken(p=>p-50); setQrState({...qrState, active:true});}} className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md">{L.activate}{!authenticated && ' 🔒'}</button>
+                  <button onClick={() => { if (!requireAuth(L.activate)) return; setQrState(s => ({ ...s, active: true })); }} className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md">{L.activate}{!authenticated && ' 🔒'}</button>
+                  <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-2 rounded-r-lg">{L.authNote}</p>
                </div>
-            </div>
-
-            <SectionHeader title={L.creative} desc={L.creativeDesc} />
-            <div className="bg-white p-4 md:p-6 rounded-2xl border border-neutral-200 space-y-4 text-left">
-              <div className="flex gap-6 border-b border-neutral-200 pb-1.5 overflow-x-auto no-scrollbar">
-                <button onClick={() => setHubTab('HUB')} className={`shrink-0 whitespace-nowrap t-btn uppercase ${hubTab === 'HUB' ? 'text-black border-b-2 border-black' : 'text-gray-300'}`}>HUB</button>
-                <button onClick={() => setHubTab('SPIRIT')} className={`shrink-0 whitespace-nowrap t-btn uppercase ${hubTab === 'SPIRIT' ? 'text-black border-b-2 border-black' : 'text-gray-300'}`}>FAN SPIRIT</button>
-              </div>
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                {L.cats.map(c => <button key={c} onClick={() => setCategory(c)} className={`shrink-0 px-3 py-1 rounded-full t-btn transition-all whitespace-nowrap ${category === c ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500 hover:text-black'}`}>{c}</button>)}
-              </div>
-              <div className="flex gap-2 flex-wrap">{L.fans.map(f => <button key={f} translate="no" className="notranslate px-3 py-1 bg-neutral-100 rounded-full t-btn text-[#dc2626] hover:bg-neutral-200 transition-colors">🚩 {f}</button>)}</div>
-              <div className="space-y-2">
-                <input value={feed.title} onChange={e => setFeed({...feed, title: e.target.value})} placeholder={L.feedTitle} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3" />
-                <input value={feed.link} onChange={e => setFeed({...feed, link: e.target.value})} placeholder={L.feedLink} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3" />
-                <textarea value={feed.desc} onChange={e => setFeed({...feed, desc: e.target.value})} placeholder={L.feedDesc} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3 h-24" />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <button onClick={() => {if (!requireAuth(L.postBtn)) return; if(!feed.title) return; setBeomToken(p=>p-10); alert(L.regDoneAlert); setFeed({title:'', link:'', desc:''});}} className="md:col-span-2 bg-black text-white py-3 rounded-xl t-btn hover:bg-[#dc2626] transition-all shadow-lg active:scale-95">{L.postBtn}{!authenticated && ' 🔒'}</button>
-                <button className="bg-neutral-100 text-neutral-800 py-3 rounded-lg t-btn flex items-center justify-center gap-1.5 hover:bg-neutral-200 active:scale-95">🚩 FAN ROOM</button>
-              </div>
-              <div className="space-y-1 bg-neutral-50 p-3 rounded-lg border-l-[3px] border-[#dc2626] text-left"><p className="text-neutral-500 t-sub">{L.fanRoomDesc}</p></div>
-            </div>
-
-            <SectionHeader title={L.market} desc={L.marketDesc} />
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-neutral-200 space-y-4 text-left">
-                <div className="flex gap-4 border-b border-neutral-200 pb-1.5">
-                    <button onClick={() => setMarketMode('BUY')} className={`t-btn ${marketMode === 'BUY' ? 'text-black border-b-2 border-black' : 'text-gray-300'}`}>{L.marketBuyTab}</button>
-                    <button onClick={() => setMarketMode('SELL')} className={`t-btn ${marketMode === 'SELL' ? 'text-black border-b-2 border-black' : 'text-gray-300'}`}>{L.marketSellTab}</button>
-                </div>
-                {marketMode === 'BUY' ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {displayGoods.map(g => (
-                            <div key={g.id} className="bg-neutral-50 p-3 rounded-xl border border-neutral-200 flex gap-3 items-center group transition-all hover:border-neutral-400">
-                                <div className="w-20 h-20 md:w-28 md:h-28 bg-white rounded-lg flex items-center justify-center overflow-hidden shrink-0 shadow-inner"><img src={g.img} className="w-14 h-14 object-contain group-hover:scale-110 transition-transform" alt="G" /></div>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="t-card uppercase mb-0.5 leading-snug">{g.name}</h4>
-                                    <p className="text-neutral-500 t-sub mb-1 line-clamp-2">{g.desc}</p>
-                                    <p className="text-[#dc2626] t-card mb-2">{g.price.toLocaleString()} <span className="notranslate t-tag" translate="no">BEOM</span></p>
-                                    <button onClick={() => {if (!requireAuth(L.buyReqBtn)) return; alert(L.buyDoneAlert);}} className="w-full py-1.5 bg-black text-white rounded-lg t-tag uppercase active:scale-95">{L.buyReqBtn}{!authenticated && ' 🔒'}</button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="space-y-2">
-                        <input value={sellItem.name} onChange={e => setSellItem({...sellItem, name:e.target.value})} placeholder={L.itemName} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3" />
-                        <div className="grid grid-cols-2 gap-2">
-                            <input type="number" value={sellItem.price} onChange={e => setSellItem({...sellItem, price:e.target.value})} placeholder={L.itemPrice} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3" />
-                            <input value={sellItem.img} onChange={e => setSellItem({...sellItem, img:e.target.value})} placeholder={L.itemImg} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3" />
-                        </div>
-                        <textarea value={sellItem.desc} onChange={e => setSellItem({...sellItem, desc:e.target.value})} placeholder={L.itemDesc} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3 h-20" />
-                        <button onClick={() => {if (!requireAuth(L.sellDoneBtn)) return; if(!sellItem.name) return; setUserGoods([{id:Date.now(), ...sellItem, price:Number(sellItem.price), seller:"User"}, ...userGoods]); alert(L.regDoneAlert); setMarketMode('BUY');}} className="w-full bg-[#dc2626] text-white py-3 rounded-xl t-btn shadow-lg">{L.sellDoneBtn}{!authenticated && ' 🔒'}</button>
-                    </div>
-                )}
             </div>
 
             <SectionHeader title={L.partnership} desc={L.partnershipDesc} />
             <div className="bg-black p-5 md:p-6 rounded-2xl space-y-4 relative overflow-hidden">
                 <h3 className="text-white t-section border-l-4 border-white pl-3 uppercase z-10 relative">PARTNERSHIP B2B</h3>
-                <div className="grid grid-cols-2 gap-2 z-10 relative">
-                    <input value={partner.corp} onChange={e=>setPartner({...partner, corp: e.target.value})} placeholder={L.corpName} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.manager} onChange={e=>setPartner({...partner, manager: e.target.value})} placeholder={L.manager} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.email} onChange={e=>setPartner({...partner, email: e.target.value})} placeholder={L.email} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.contact} onChange={e=>setPartner({...partner, contact: e.target.value})} placeholder={L.contact} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
+                <p className="text-neutral-400 t-sub z-10 relative"><SafeText text={L.partnerLead} /></p>
+                {partnerTicket && (
+                  <div className="bg-white/10 border border-white/30 rounded-xl p-4 z-10 relative">
+                    <p className="text-neutral-400 t-tag uppercase">{L.ticketLabel}</p>
+                    <p translate="no" className="notranslate text-white t-card font-mono mt-1">{partnerTicket}</p>
+                    <p className="text-neutral-300 t-sub mt-1"><SafeText text={L.propDoneAlert} /></p>
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 z-10 relative">
+                    <input value={partner.corp} onChange={e => setPartner({ ...partner, corp: e.target.value })} placeholder={L.corpName} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
+                    <input value={partner.manager} onChange={e => setPartner({ ...partner, manager: e.target.value })} placeholder={L.manager} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
+                    <input value={partner.email} onChange={e => setPartner({ ...partner, email: e.target.value })} type="email" inputMode="email" placeholder={L.email} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
+                    <input value={partner.contact} onChange={e => setPartner({ ...partner, contact: e.target.value })} type="tel" inputMode="tel" placeholder={L.contact} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
                 </div>
-                <textarea value={partner.msg} onChange={e=>setPartner({...partner, msg: e.target.value})} placeholder={L.vision} className="w-full bg-white/10 border border-white/25 rounded-lg p-4 t-body text-white placeholder-white/40 h-24 outline-none focus:bg-white/15 focus:border-white/60 z-10 relative text-left" />
-                <button onClick={()=>{if (!requireAuth(L.submit)) return; alert(L.propDoneAlert);}} className="w-full bg-[#dc2626] text-white py-3.5 rounded-full t-btn hover:bg-white hover:text-black transition-all uppercase z-10 relative active:scale-95 shadow-xl">{L.submit}{!authenticated && ' 🔒'}</button>
+                <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-white/10 border border-white/25 rounded-lg p-4 t-body text-white placeholder-white/40 h-24 outline-none focus:bg-white/15 focus:border-white/60 z-10 relative text-left" />
+                <button onClick={handlePartnerSubmit} disabled={sending} className="w-full bg-[#dc2626] text-white py-3.5 rounded-full t-btn hover:bg-white hover:text-black transition-all uppercase z-10 relative active:scale-95 shadow-xl disabled:opacity-60">{L.submit}{!authenticated && ' 🔒'}</button>
             </div>
           </div>
         )}
