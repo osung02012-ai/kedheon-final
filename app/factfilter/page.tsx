@@ -536,10 +536,10 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 (2026-12-01) — FlappyPi 개발 중단 · Pi 생태계 빌더 선별
- *  · 1차 원문 대조: @flappypi_com 공식 공지(11-30 13:05 KST) · BSCNews 보도 · minepi.com/pi-next/ · @SK_devStudios 자체 집계
- *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세 언급 배제
- *  · 바로 아래 카드(11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
+ * 최신 팩트체크 블록 (2026-12-01 신규 최상단: 162조 미래대응기금)
+ *  · 그 아래로 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
+ *  · 1차 원문 대조 원칙: 언론 보도가 아니라 예결위·예정처·정부안 수치를 기준으로 삼는다
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 여야 양측 주장 병기
  */
 interface LatestFact {
   tag: string;
@@ -567,7 +567,53 @@ interface CheckBlock {
   sources: CheckSource[];
 }
 
-/** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 */
+/**
+ * 2026-12-01 — 162조 미래대응기금 여야 공방 (한국 정치·재정, 진영 무관 수치·원문 대조)
+ *  · 1차 원문 대조: 연합뉴스 예결소위(11-27) · 뉴스핌 예정처 분석(11-30) · 뉴시스 여야 공방(11-29)
+ *    · 세계일보 예정처 토론회(11-02) · 매일경제 30% 조항(11-27)
+ *  · 수치 정합성: 104.4조(적립) + 45.3625조(사업비) + 12.5조(국채 발행 축소) = 162.3조
+ *    (사업비 45.3625조 중 26.4959조=58.4% 기존 이관·통폐합 / 예정처 순수 신규 18.9조 / 야당 집계 신규 79개 20.8조)
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 여야 양측 주장 병기
+ *  · 바로 아래 카드(12-01 FlappyPi, 11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
+ */
+const BUDGET_CHECK: CheckBlock = {
+  date: '2026.12.01',
+  title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
+  titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
+  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 쟁점은 12월 2일 본회의로 넘어갔습니다.',
+  subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The budget bill went to the plenary automatically on 1 December; the dispute now runs to the 2 December vote.',
+  rumors: ['“162조 미래대응기금, 전액 백지 깜깜이 예산 vs 과거에도 다 하던 관행?”'],
+  rumorsEn: ['“The 162 trillion won Future Response Fund: a blank-check budget from top to bottom — or just the usual practice?”'],
+  facts: [
+    {
+      tag: '규모·구성 — 숫자부터',
+      tagEn: 'The size and the make-up, first',
+      text: '정부안 162조3,000억 원은 세 덩어리입니다. 내년 사업비 45조3,625억 원(청년 13조3,296억·성장동력 14조1,638억·지방 10조2,662억·교육·인재 7조6,029억), 국채 신규 발행 축소 12조5,000억 원, 여유자금 적립·운용 104조4,000억 원입니다. 사업비 가운데 26조4,959억 원(58.4%)은 다른 회계·기금에서 옮겨오거나 통폐합한 기존 사업으로, 16개 부처가 집행합니다. 국회예산정책처는 순수 신규사업을 18조9,000억 원으로 분석했고, 국민의힘은 신규 79개 사업 규모를 20조8,000억 원으로 집계합니다. 기획예산처는 104조4,000억 원을 적립하지 않으면 내년 지출 증가율이 27%를 넘는다고 설명합니다.',
+      textEn: 'The government’s 162.3 trillion won plan has three parts: 45.36 trillion won of project spending next year (13.33 trillion for youth, 14.16 trillion for growth engines, 10.27 trillion for regions, 7.60 trillion for education and talent), 12.5 trillion won to cut new bond issuance, and 104.4 trillion won set aside as reserve funds. Of that project spending, 26.50 trillion won — 58.4% — is existing work moved over or merged in from other accounts and funds, carried out by 16 ministries. The National Assembly Budget Office puts genuinely new projects at 18.9 trillion won; the People Power Party counts 79 new projects worth 20.8 trillion won. The Ministry of Strategy and Finance says that without setting aside the 104.4 trillion, next year’s spending growth would exceed 27%.'
+    },
+    {
+      tag: '야당 지적 중 확인된 사실',
+      tagEn: 'What the opposition alleges — and what checks out',
+      text: '11월 27일 예결위 예산소위에서 유상범 의원이 “예타 대상인데 예타를 받은 사업이 있나”라고 묻자 조용범 기획예산처 차관이 “없다”고 답했습니다. 국민의힘 예결소위 간사단은 신규 79개 중 51개 사업에 총사업비가 제시되지 않았고(내년 편성액 16조329억 원), 예타를 면제한 신규사업이 24개, 법률 제·개정이 먼저 필요한 사업이 13개(8조753억 원)라고 밝혔습니다. 국가재정법 개정안이 주요 항목 지출금액의 30%까지 국회 의결 없이 바꿀 수 있게 한 조항(사업비 기준 13조6,200억 원, 일반 사업성 기금은 20%)도 실제 조문입니다. 여당 안에서도 유사·중복 지적이 나왔습니다 — 김성회 의원은 “거의 겹치는, 그게 그거 같은 사업”이라고 했습니다.',
+      textEn: 'At the budget subcommittee on 27 November, MP Yoo Sang-beom asked whether any project subject to a preliminary feasibility study had actually been through one; Vice Minister Cho Yong-beom of the Ministry of Strategy and Finance answered “none.” The People Power Party’s subcommittee members say 51 of the 79 new projects give no total project cost at all (16.03 trillion won budgeted next year), 24 new projects were exempted from the feasibility study, and 13 need a law passed or amended first (807.5 billion won). The clause in the National Finance Act amendment letting the government shift up to 30% of a major line item without a parliamentary vote — 13.62 trillion won of project spending, where ordinary project funds are capped at 20% — is real text. Criticism of overlapping projects also came from inside the ruling party: MP Kim Seong-hoi called them “almost the same project, one and the same.”'
+    },
+    {
+      tag: '여당 반박 중 확인된 사실 — 그리고 남는 것',
+      tagEn: 'What the ruling party says in reply — and what is left over',
+      text: '민주당 전은수 원내대변인은 2014년도 예산에 먼저 반영되고 기초연금법이 그해 5월에야 통과된 기초연금, 2022년도 예산안의 지방소멸대응기금을 선 예산·후 입법 전례로 들었습니다. 두 사례 모두 실제로 있었던 일입니다. 162조 전체가 백지 지출이라는 표현도 104조4,000억 원 적립분과 26조5,000억 원 기존 사업 이관분을 감안하면 과장입니다. 다만 두 전례는 제도 하나에 대한 예산이었고, 이번은 130여 개 사업을 한 기금에 담는 구조입니다. 남은 쟁점은 셋 — 줄어든 지방교부세 보전, 초과세수·여유자금의 국채 상환 근거, 정부 자체 변경 한도(30%→20% 절충 검토) — 이고, 여야 원내대표 담판으로 넘어갔습니다.',
+      textEn: 'Democratic Party spokesperson Chun Eun-soo cited two precedents for budgeting first and legislating later: the basic pension, funded in the 2014 budget while its law passed only in May 2014, and the 2022 regional-extinction response fund. Both did happen. Reading the whole 162 trillion as blank-check spending is also an overstatement once the 104.4 trillion reserve and the 26.5 trillion of transferred existing work are counted. The difference is that each precedent was one scheme, while this is about 130-odd projects inside a single fund. Three issues remain — compensating the cut in local government grants, a legal basis for using surplus tax and reserves to repay debt, and the government’s own 30% change limit (a 20% compromise is under discussion) — and they have moved to the two floor leaders.'
+    }
+  ],
+  sources: [
+    { label: '연합뉴스 예결소위(11-27)', labelEn: 'Yonhap, budget subcommittee (Nov 27)', url: 'https://www.yna.co.kr/view/AKR20261127134751001' },
+    { label: '뉴스핌 예산정책처 분석(11-30)', labelEn: 'Newspim on the budget office analysis (Nov 30)', url: 'https://www.newspim.com/news/view/20261130001097' },
+    { label: '뉴시스 여야 공방(11-29)', labelEn: 'Newsis on the two parties’ clash (Nov 29)', url: 'https://www.newsis.com/view/NISX20261129_0003887763' },
+    { label: '세계일보 예정처 토론회(11-02)', labelEn: 'Segye Ilbo, budget office forum (Nov 2)', url: 'https://www.segye.com/newsView/20261102516200' },
+    { label: '매일경제 30% 조항(11-27)', labelEn: 'Maeil Business on the 30% clause (Nov 27)', url: 'https://www.mk.co.kr/news/economy/12220443' }
+  ]
+};
+
+/** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 (바로 아래 카드로 유지) */
 const FLAPPYPI_CHECK: CheckBlock = {
   date: '2026.12.01',
   title: 'FlappyPi 개발 중단 · Pi 생태계 빌더 선별 — 원문 대조',
@@ -675,7 +721,7 @@ const CEXIO_CHECK: CheckBlock = {
 };
 
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /** 팩트체크 카드 1장 — primary면 흑색 헤더(최상단), 아니면 회색 헤더(이전 건) */
 const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; primary: boolean }) => (
@@ -756,7 +802,7 @@ const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; pri
 const LatestFactCheck = ({ ko }: { ko: boolean }) => (
   <div className="space-y-3">
     {LATEST_CHECKS.map((c, i) => (
-      <CheckCard key={c.date} check={c} ko={ko} primary={i === 0} />
+      <CheckCard key={`${c.date}-${i}`} check={c} ko={ko} primary={i === 0} />
     ))}
   </div>
 );
