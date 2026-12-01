@@ -536,12 +536,11 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 (2026-11-30) — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files
- *  · 1차 원문 대조: CEX.IO Help Centre 공지 · The Block 온체인 보도 · FactCheck.org · usaid.gov
+ * 최신 팩트체크 (2026-12-01) — FlappyPi 개발 중단 · Pi 생태계 빌더 선별
+ *  · 1차 원문 대조: @flappypi_com 공식 공지(11-30 13:05 KST) · BSCNews 보도 · minepi.com/pi-next/ · @SK_devStudios 자체 집계
  *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세 언급 배제
+ *  · 바로 아래 카드(11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
  */
-const LATEST_CHECK_DATE = '2026.11.30';
-
 interface LatestFact {
   tag: string;
   tagEn: string;
@@ -549,74 +548,182 @@ interface LatestFact {
   textEn: string;
 }
 
-const LATEST_RUMORS: string[] = [
-  '“CEX.IO 상장폐지 공지로 파이 네트워크 전체가 중단되고 전 거래소에서 퇴출된다”',
-  '“WLFI 급락은 단순한 시장 약세일 뿐이고, USD1은 영구히 붕괴했다”',
-  '“USAID가 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다”'
-];
-const LATEST_RUMORS_EN: string[] = [
-  '“CEX.IO’s Pi delisting notice means the whole Pi Network stops and Pi is kicked off every exchange.”',
-  '“The WLFI drop is just a broad market decline, and USD1 has collapsed for good.”',
-  '“USAID paid Reuters, AP, the NYT and other mainstream outlets millions directly to buy coverage.”'
-];
+interface CheckSource {
+  label: string;
+  labelEn: string;
+  url: string;
+}
 
-const LATEST_FACTS: LatestFact[] = [
-  {
-    tag: 'CEX.IO — 거래소 1곳의 자체 심사',
-    tagEn: 'CEX.IO — one exchange’s own review',
-    text: 'CEX.IO는 유동성·규제 준수·플랫폼 품질 기준에 따른 자체 자산 재심사 결과 파이를 2027년 1월 11일 상장폐지한다고 공지했습니다. 일정은 2026년 11월 26일 신규 매수·현물 거래 중단(매도·출금·주문 취소만 가능), 12월 24일 거래 종료와 미체결 주문 자동 취소, 12월 28일~2027년 1월 11일 잔여 물량 시장가 USDC 자동 전환 후 최종 제거입니다. 파이 메인넷 운영이나 다른 거래소, 생태계 로드맵과는 무관한 그 거래소 한 곳의 조치입니다.',
-    textEn: 'CEX.IO announced that, following its own asset review against liquidity, regulatory compliance and platform-quality standards, it will delist Pi on 11 January 2027. Its timeline: purchases and spot trading suspended on 26 November 2026 (sell, withdraw and cancel only), trading ends with all open orders cancelled on 24 December, and balances left between 28 December and 11 January are converted to USDC at the prevailing market rate before final removal. This is one exchange’s step; Pi Mainnet, other exchanges and the ecosystem roadmap are unaffected.'
-  },
-  {
-    tag: 'WLFI — 레버리지가 겹친 급락',
-    tagEn: 'WLFI — a crash built on leverage',
-    text: '단순한 시장 약세가 아니라 구조적 레버리지가 겹친 급락입니다. 월드리버티파이낸셜은 4월 자체 발행 WLFI를 담보로 디파이 대출 프로토콜에서 7,500만 달러 규모 스테이블코인을 차입했습니다. 11월 27~28일에는 담보 방어를 위해 보유 ETH 약 2,000만 달러어치를 손실을 감수하고 매도해 부채를 상환했고, 같은 시기 바이낸스 무기한 선물 시장의 자동청산(ADL)이 겹치며 WLFI가 하루 만에 절반 넘게 밀렸습니다. USD1은 한때 1달러를 6%가량 밑돌았다가 수 시간 만에 1달러 부근으로 회복했으며, 발행사는 준비자산이 별도 보관된 1:1 담보이고 담보·부채 축소를 진행 중이라고 밝혔습니다.',
-    textEn: 'This was not a plain market slide but structural leverage unwinding. In April, World Liberty Financial borrowed 75 million dollars in stablecoins against WLFI it issues, using a DeFi lending protocol. On 27–28 November it sold about 20 million dollars of treasury ETH at a loss to pay down debt and defend that collateral, while auto-deleveraging (ADL) hit Binance perpetual futures at the same time — WLFI fell by more than half in a day. USD1 briefly traded about 6% below one dollar and recovered to around par within hours; the issuer says its reserves are held separately as 1:1 backing and that it is cutting collateral and debt.'
-  },
-  {
-    tag: 'USAID Files — 248건 공개, 결론은 따로',
-    tagEn: 'USAID Files — 248 files, a different conclusion',
-    text: '재개설된 usaid.gov 최상단에 2021~2024년 해외 허위정보 대응 사업 문서, 메타·유튜브·구글 등 기술기업 접촉 기록, FOIA 대응용 내부 법무 코칭 자료 등 248개 파일(문서 242·영상 3·스프레드시트 3)이 실제로 공개된 것은 사실입니다. 그러나 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다는 주장은 별개 예산이 섞인 과장입니다. 로이터 관련 900만 달러는 국방부 DARPA가 뉴스 부문이 아닌 자회사 TRSS에 지급한 계약이고, NYT·AP·폴리티코 등으로 흘러간 돈은 각 부처가 산 구독료 계약입니다. USAID가 언론사에 여론을 만들 목적의 직접 자금을 줬다는 근거는 이 파일들에 없습니다.',
-    textEn: 'It is true that the reopened usaid.gov now publishes 248 files — 242 documents, three videos and three spreadsheets — covering 2021–2024 counter-disinformation programmes, contacts with Meta, YouTube and Google, and internal legal coaching for FOIA responses. The viral claim that USAID paid millions directly to Reuters, AP, the NYT and others to buy coverage is an overstatement stitched from separate budgets: the 9 million dollars around Reuters is a Defense Department (DARPA) contract with its subsidiary TRSS, not its newsroom, and the money reaching the NYT, AP and Politico is subscription purchasing by individual agencies. The files contain no evidence of USAID direct funding to shape coverage.'
-  }
-];
+/** 하루치 팩트체크 블록 — 날짜·제목·루머·팩트·출처를 한 덩어리로 묶는다 */
+interface CheckBlock {
+  date: string;
+  title: string;
+  titleEn: string;
+  sub: string;
+  subEn: string;
+  rumors: string[];
+  rumorsEn: string[];
+  facts: LatestFact[];
+  sources: CheckSource[];
+}
 
-/** 최신 팩트체크 카드 — 최상단 배치 */
-const LatestFactCheck = ({ ko }: { ko: boolean }) => (
+/** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 */
+const FLAPPYPI_CHECK: CheckBlock = {
+  date: '2026.12.01',
+  title: 'FlappyPi 개발 중단 · Pi 생태계 빌더 선별 — 원문 대조',
+  titleEn: 'FACT CHECK: FlappyPi Stops Building — and Who Keeps Building on Pi',
+  sub: '게임 하나가 개발을 접었습니다. 생태계 전체가 멈춘 것은 아니고, 남는 프로젝트와 접는 프로젝트를 유저와 실사용이 갈랐습니다.',
+  subEn: 'One game team walked away. The ecosystem did not stop — real users and real use decided which projects stay.',
+  rumors: ['“FlappyPi 개발 중단 = Pi 생태계 전체 붕괴 및 빌더 이탈?”'],
+  rumorsEn: ['“FlappyPi shutting down means the whole Pi ecosystem is collapsing and builders are leaving.”'],
+  facts: [
+    {
+      tag: 'FlappyPi — 팀이 직접 밝힌 중단 사유',
+      tagEn: 'FlappyPi — the team’s own reasons',
+      text: 'FlappyPi 팀(@flappypi_com)이 2026년 11월 30일 13시 5분(KST) “FlappyPi: It’s Time to Say Goodbye” 공지를 올리고 개발 중단을 알렸습니다. 팀이 밝힌 사유는 세 가지입니다 — ① 커뮤니티가 이런 종류의 앱·게임에 꾸준하고 진짜인 관심을 보이지 않았다 ② Pi 생태계 안에서 공식 승인과 통합으로 가는 경로가 보이지 않는다 ③ 독립 개발자의 성장 기회에 대한 불확실성이 크다. 채택 가능성이 없는 프로젝트에 시간·비용·노력을 계속 넣는 것은 더 이상 의미가 없다고 마무리했습니다. 지난 9월 테스트넷 베타로 공개된 뒤 메인넷 앱 목록 승인을 기다리던 단계의 결정입니다.',
+      textEn: 'The FlappyPi team (@flappypi_com) posted “FlappyPi: It’s Time to Say Goodbye” on 30 November 2026 at 13:05 KST and announced it is discontinuing development. Its stated reasons are three: (1) it has not seen genuine, sustained community interest in this kind of app or game; (2) it sees no clear path to official approval and integration within the Pi ecosystem; (3) there is significant uncertainty about growth opportunities for independent developers. It concluded that investing more time, money and effort in a project with no realistic prospect of adoption no longer makes sense. The app had been public as a Testnet beta since September and was waiting on a Mainnet app-listing decision.'
+    },
+    {
+      tag: '같은 시기, 계속 돌아가는 쪽',
+      tagEn: 'Meanwhile, the ones still running',
+      text: '같은 생태계에서 실사용과 유저 순환이 붙은 앱들은 그대로 돌아갑니다. BNPi는 자체 집계로 BoPi World 이용자 약 15,000명, 이용자 간 집·가구 거래 600여 건, NFT 거래 993건에 34,000+ Pi가 오갔다고 밝혔고 2026년 11월 초 테스트넷에서 파이 메인넷으로 옮겼습니다. Pi 재단의 Pi Next 해커톤도 예정대로 진행 중입니다 — 상금 200,000 USDT, 최대 2,000만 Pi 규모의 마케팅 지원, 접수 마감은 2027년 1월 5일 오후 11시 59분(PST)입니다.',
+      textEn: 'In the same ecosystem, apps carrying real usage and user circulation keep running. BNPi reports about 15,000 BoPi World players in its own count, roughly 600 player-to-player home and furniture trades, and 993 NFT sales with 34,000+ Pi exchanged, and it moved from Testnet to Pi Mainnet in early November 2026. The Pi Foundation’s Pi Next hackathon is running as planned: a 200,000 USDT prize pool, up to 20 million Pi of marketing support, and a submission deadline of 11:59 PM PST on 5 January 2027.'
+    },
+    {
+      tag: '결론 — 전체 중단이 아니라 선별',
+      tagEn: 'The conclusion — a sorting, not a shutdown',
+      text: '정리하면 FlappyPi 한 팀의 개발 중단을 “Pi 생태계 전체 붕괴 · 빌더 이탈”로 읽는 것은 과장입니다. 지금 벌어지는 일은 유저 리텐션과 실질 유틸리티가 붙은 프로젝트와 그렇지 않은 프로젝트가 갈리는 옥석 가리기입니다. 다만 FlappyPi가 남긴 지적 — 독립 개발자에게 승인 경로와 피드백이 불투명하다 — 은 팀 하나의 불만이 아니라 생태계가 답해야 할 과제입니다.',
+      textEn: 'In short, reading one team’s decision as “the whole Pi ecosystem is collapsing and builders are leaving” is an overstatement. What is happening is a sorting: projects with real users and real utility carry on, the rest do not. Still, the point FlappyPi leaves behind — that approval paths and feedback for independent developers are opaque — is not one team’s complaint but a question the ecosystem has to answer.'
+    }
+  ],
+  sources: [
+    {
+      label: 'FlappyPi 공식 공지(11-30)',
+      labelEn: 'FlappyPi notice (Nov 30)',
+      url: 'https://x.com/flappypi_com/status/2127252771355168940'
+    },
+    { label: 'BSCNews 보도(11-30)', labelEn: 'BSCNews report (Nov 30)', url: 'https://x.com/BSCNews/status/2127408398698258727' },
+    { label: 'Pi Next 공식 요강', labelEn: 'Pi Next official page', url: 'https://minepi.com/pi-next/' },
+    {
+      label: 'BNPi 자체 집계(@SK_devStudios)',
+      labelEn: 'BNPi’s own figures (@SK_devStudios)',
+      url: 'https://x.com/SK_devStudios'
+    }
+  ]
+};
+
+/** 2026-11-30 — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files (바로 아래 카드로 유지) */
+const CEXIO_CHECK: CheckBlock = {
+  date: '2026.11.30',
+  title: 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조',
+  titleEn: 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
+  sub: '거래소 한 곳의 정리, 토큰 하나의 급락, 사이트 하나의 공개. 셋 다 “전체 붕괴”나 “언론 매수”로 읽히지만 1차 원문은 다릅니다.',
+  subEn: 'One exchange winding down, one token crashing, one site publishing its files. Each reads as a total collapse or a bought press — the primary documents say otherwise.',
+  rumors: [
+    '“CEX.IO 상장폐지 공지로 파이 네트워크 전체가 중단되고 전 거래소에서 퇴출된다”',
+    '“WLFI 급락은 단순한 시장 약세일 뿐이고, USD1은 영구히 붕괴했다”',
+    '“USAID가 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다”'
+  ],
+  rumorsEn: [
+    '“CEX.IO’s Pi delisting notice means the whole Pi Network stops and Pi is kicked off every exchange.”',
+    '“The WLFI drop is just a broad market decline, and USD1 has collapsed for good.”',
+    '“USAID paid Reuters, AP, the NYT and other mainstream outlets millions directly to buy coverage.”'
+  ],
+  facts: [
+    {
+      tag: 'CEX.IO — 거래소 1곳의 자체 심사',
+      tagEn: 'CEX.IO — one exchange’s own review',
+      text: 'CEX.IO는 유동성·규제 준수·플랫폼 품질 기준에 따른 자체 자산 재심사 결과 파이를 2027년 1월 11일 상장폐지한다고 공지했습니다. 일정은 2026년 11월 26일 신규 매수·현물 거래 중단(매도·출금·주문 취소만 가능), 12월 24일 거래 종료와 미체결 주문 자동 취소, 12월 28일~2027년 1월 11일 잔여 물량 시장가 USDC 자동 전환 후 최종 제거입니다. 파이 메인넷 운영이나 다른 거래소, 생태계 로드맵과는 무관한 그 거래소 한 곳의 조치입니다.',
+      textEn: 'CEX.IO announced that, following its own asset review against liquidity, regulatory compliance and platform-quality standards, it will delist Pi on 11 January 2027. Its timeline: purchases and spot trading suspended on 26 November 2026 (sell, withdraw and cancel only), trading ends with all open orders cancelled on 24 December, and balances left between 28 December and 11 January are converted to USDC at the prevailing market rate before final removal. This is one exchange’s step; Pi Mainnet, other exchanges and the ecosystem roadmap are unaffected.'
+    },
+    {
+      tag: 'WLFI — 레버리지가 겹친 급락',
+      tagEn: 'WLFI — a crash built on leverage',
+      text: '단순한 시장 약세가 아니라 구조적 레버리지가 겹친 급락입니다. 월드리버티파이낸셜은 4월 자체 발행 WLFI를 담보로 디파이 대출 프로토콜에서 7,500만 달러 규모 스테이블코인을 차입했습니다. 11월 27~28일에는 담보 방어를 위해 보유 ETH 약 2,000만 달러어치를 손실을 감수하고 매도해 부채를 상환했고, 같은 시기 바이낸스 무기한 선물 시장의 자동청산(ADL)이 겹치며 WLFI가 하루 만에 절반 넘게 밀렸습니다. USD1은 한때 1달러를 6%가량 밑돌았다가 수 시간 만에 1달러 부근으로 회복했으며, 발행사는 준비자산이 별도 보관된 1:1 담보이고 담보·부채 축소를 진행 중이라고 밝혔습니다.',
+      textEn: 'This was not a plain market slide but structural leverage unwinding. In April, World Liberty Financial borrowed 75 million dollars in stablecoins against WLFI it issues, using a DeFi lending protocol. On 27–28 November it sold about 20 million dollars of treasury ETH at a loss to pay down debt and defend that collateral, while auto-deleveraging (ADL) hit Binance perpetual futures at the same time — WLFI fell by more than half in a day. USD1 briefly traded about 6% below one dollar and recovered to around par within hours; the issuer says its reserves are held separately as 1:1 backing and that it is cutting collateral and debt.'
+    },
+    {
+      tag: 'USAID Files — 248건 공개, 결론은 따로',
+      tagEn: 'USAID Files — 248 files, a different conclusion',
+      text: '재개설된 usaid.gov 최상단에 2021~2024년 해외 허위정보 대응 사업 문서, 메타·유튜브·구글 등 기술기업 접촉 기록, FOIA 대응용 내부 법무 코칭 자료 등 248개 파일(문서 242·영상 3·스프레드시트 3)이 실제로 공개된 것은 사실입니다. 그러나 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다는 주장은 별개 예산이 섞인 과장입니다. 로이터 관련 900만 달러는 국방부 DARPA가 뉴스 부문이 아닌 자회사 TRSS에 지급한 계약이고, NYT·AP·폴리티코 등으로 흘러간 돈은 각 부처가 산 구독료 계약입니다. USAID가 언론사에 여론을 만들 목적의 직접 자금을 줬다는 근거는 이 파일들에 없습니다.',
+      textEn: 'It is true that the reopened usaid.gov now publishes 248 files — 242 documents, three videos and three spreadsheets — covering 2021–2024 counter-disinformation programmes, contacts with Meta, YouTube and Google, and internal legal coaching for FOIA responses. The viral claim that USAID paid millions directly to Reuters, AP, the NYT and others to buy coverage is an overstatement stitched from separate budgets: the 9 million dollars around Reuters is a Defense Department (DARPA) contract with its subsidiary TRSS, not its newsroom, and the money reaching the NYT, AP and Politico is subscription purchasing by individual agencies. The files contain no evidence of USAID direct funding to shape coverage.'
+    }
+  ],
+  sources: [
+    {
+      label: 'CEX.IO 공지(2027-01-11 상폐)',
+      labelEn: 'CEX.IO notice (delisting Jan 11, 2027)',
+      url: 'https://support.cex.io/en/articles/18594237-pi-delisting-notice-january-11-2027'
+    },
+    {
+      label: '더블록 WLFI 급락·USD1 이탈(11-28)',
+      labelEn: 'The Block on the WLFI crash (Nov 28)',
+      url: 'https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602'
+    },
+    { label: 'USAID Files 공개 페이지', labelEn: 'USAID Files page', url: 'https://www.usaid.gov/' },
+    {
+      label: '보스턴리포트 248건 집계',
+      labelEn: 'The Boston Report file count',
+      url: 'https://thebostonreport.com/2026/11/24/usaid-files-disinformation-meta-youtube-google/'
+    },
+    {
+      label: 'FactCheck.org 정부 구독료 검증',
+      labelEn: 'FactCheck.org on the subscriptions',
+      url: 'https://www.factcheck.org/2025/02/trump-online-posts-misrepresent-government-subscriptions-to-news-services/'
+    }
+  ]
+};
+
+/** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
+const LATEST_CHECKS: CheckBlock[] = [FLAPPYPI_CHECK, CEXIO_CHECK];
+
+/** 팩트체크 카드 1장 — primary면 흑색 헤더(최상단), 아니면 회색 헤더(이전 건) */
+const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; primary: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
-    <div className="flex items-center justify-between gap-2 bg-black px-3 py-1.5">
-      <span className="flex items-center gap-1.5 t-tag font-bold uppercase text-white">
+    <div
+      className={`flex items-center justify-between gap-2 px-3 py-1.5 ${
+        primary ? 'bg-black' : 'bg-neutral-50 border-b border-[#E5E7EB]'
+      }`}
+    >
+      <span
+        className={`flex items-center gap-1.5 t-tag font-bold uppercase ${
+          primary ? 'text-white' : 'text-[#dc2626]'
+        }`}
+      >
         <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
-        {ko ? '최신 팩트체크 · 1차 원문 대조' : 'Latest fact check · primary sources'}
+        {primary
+          ? ko
+            ? '최신 팩트체크 · 1차 원문 대조'
+            : 'Latest fact check · primary sources'
+          : ko
+            ? '팩트체크 · 1차 원문 대조'
+            : 'Fact check · primary sources'}
       </span>
-      <span translate="no" className="notranslate t-tag text-white/60 whitespace-nowrap">
-        {LATEST_CHECK_DATE}
+      <span
+        translate="no"
+        className={`notranslate t-tag whitespace-nowrap ${primary ? 'text-white/60' : 'text-neutral-500'}`}
+      >
+        {check.date}
       </span>
     </div>
 
     <div className="px-3 py-2.5 md:p-4">
-      <h2 className="t-section text-black">
-        {ko
-          ? 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조'
-          : 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files'}
-      </h2>
-      <p className="t-sub text-neutral-500 mt-0.5">
-        {ko
-          ? '거래소 한 곳의 정리, 토큰 하나의 급락, 사이트 하나의 공개. 셋 다 “전체 붕괴”나 “언론 매수”로 읽히지만 1차 원문은 다릅니다.'
-          : 'One exchange winding down, one token crashing, one site publishing its files. Each reads as a total collapse or a bought press — the primary documents say otherwise.'}
-      </p>
+      <h2 className="t-section text-black">{ko ? check.title : check.titleEn}</h2>
+      <p className="t-sub text-neutral-500 mt-0.5">{ko ? check.sub : check.subEn}</p>
 
       <div className="mt-2 space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
-        {(ko ? LATEST_RUMORS : LATEST_RUMORS_EN).map(r => (
+        {(ko ? check.rumors : check.rumorsEn).map(r => (
           <p key={r} className="t-sub text-neutral-500 flex items-start gap-1.5">
-            <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag">{ko ? '루머' : 'RUMOR'}</span>
+            <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag">
+              {ko ? '루머' : 'RUMOR'}
+            </span>
             <span className="min-w-0">{r}</span>
           </p>
         ))}
       </div>
 
       <div className="mt-2 space-y-2">
-        {(ko ? LATEST_FACTS : LATEST_FACTS.map(f => ({ ...f, tag: f.tagEn, text: f.textEn }))).map(f => (
+        {(ko ? check.facts : check.facts.map(f => ({ ...f, tag: f.tagEn, text: f.textEn }))).map(f => (
           <div key={f.tag} className="border-t border-neutral-200 pt-2">
             <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
               <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ FACT'}</span>
@@ -629,29 +736,7 @@ const LatestFactCheck = ({ ko }: { ko: boolean }) => (
 
       <div className="flex flex-wrap items-center gap-1.5 mt-2">
         <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
-        {[
-          {
-            label: 'CEX.IO 공지(2027-01-11 상폐)',
-            labelEn: 'CEX.IO notice (delisting Jan 11, 2027)',
-            url: 'https://support.cex.io/en/articles/18594237-pi-delisting-notice-january-11-2027'
-          },
-          {
-            label: '더블록 WLFI 급락·USD1 이탈(11-28)',
-            labelEn: 'The Block on the WLFI crash (Nov 28)',
-            url: 'https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602'
-          },
-          { label: 'USAID Files 공개 페이지', labelEn: 'USAID Files page', url: 'https://www.usaid.gov/' },
-          {
-            label: '보스턴리포트 248건 집계',
-            labelEn: 'The Boston Report file count',
-            url: 'https://thebostonreport.com/2026/11/24/usaid-files-disinformation-meta-youtube-google/'
-          },
-          {
-            label: 'FactCheck.org 정부 구독료 검증',
-            labelEn: 'FactCheck.org on the subscriptions',
-            url: 'https://www.factcheck.org/2025/02/trump-online-posts-misrepresent-government-subscriptions-to-news-services/'
-          }
-        ].map(s => (
+        {check.sources.map(s => (
           <a
             key={s.url}
             href={s.url}
@@ -665,6 +750,15 @@ const LatestFactCheck = ({ ko }: { ko: boolean }) => (
       </div>
     </div>
   </section>
+);
+
+/** 최신 팩트체크 — 최상단 배치 (오늘 건 → 바로 아래 최근 건) */
+const LatestFactCheck = ({ ko }: { ko: boolean }) => (
+  <div className="space-y-3">
+    {LATEST_CHECKS.map((c, i) => (
+      <CheckCard key={c.date} check={c} ko={ko} primary={i === 0} />
+    ))}
+  </div>
 );
 
 /** 피처드 2 — 오늘의 가짜뉴스 박제 카드 (3건) */
@@ -1686,7 +1780,7 @@ export default function FactFilterPage() {
         {/* TAB 1: AI FACT CHECK */}
         {activeTab === 'CHECK' && (
           <div className="space-y-3">
-            {/* 최상단 — 최신 팩트체크(11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
+            {/* 최상단 — 최신 팩트체크(12-01: FlappyPi 개발 중단·빌더 선별 → 11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
             <LatestFactCheck ko={ko} />
             <SpecialAgenda
               ko={ko}
