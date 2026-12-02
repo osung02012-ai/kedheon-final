@@ -536,10 +536,11 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 블록 (2026-12-01 신규 최상단: 162조 미래대응기금 / 2026-12-02 오전 여야 합의로 진행 경과 갱신)
- *  · 그 아래로 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
- *  · 1차 원문 대조 원칙: 언론 보도가 아니라 예결위·예정처·정부안 수치를 기준으로 삼는다
- *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 여야 양측 주장 병기
+ * 최신 팩트체크 블록 (2026-12-02 신규 최상단: 파이 재단 App Growth Initiative 최대 2,000만 Pi 공식 발표)
+ *  · 그 아래로 12-02 162조 미래대응기금 → 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
+ *  · 1차 원문 대조 원칙: 언론 보도가 아니라 재단 공식 블로그·코어팀 공지를 기준으로 삼는다
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 미확정 사항은 미확정으로 적는다
+ *  · 거래소 시세·가격 전망은 넣지 않는다(파이 카페 시세 무언급 원칙).
  */
 interface LatestFact {
   tag: string;
@@ -566,6 +567,71 @@ interface CheckBlock {
   facts: LatestFact[];
   sources: CheckSource[];
 }
+
+/**
+ * 2026-12-02 — 파이 재단 App Growth Initiative · 최대 2,000만 Pi (공식 발표, 최상단)
+ *  · 원문: minepi.com 에코시스템 서밋 Day 1(11-17) 공지 = “marketing budget of up to 20 million Pi,
+ *    sponsored by the Pi Foundation” · 적격 KYC 파이오니어가 참여 앱 사용·초대 시 Pi 보상
+ *    (초대한 사람·초대받은 사람 모두 가능, 재단 예산) · 개발사 자체 보상 재원 부담 없음
+ *    · 앱 품질·유틸리티·실측 참여도 기준 배분 · 정확한 자격 요건·보상 단가는 추후 공지
+ *  · 2,000만 Pi는 상한액(ceiling)이며 전원 지급·청구(claim)·에어드랍이 아니다.
+ *  · 12-02 09:50 KST bsc.news → cryptonews.net 재보도로 확산, 코어팀 X 재강조로 재점화.
+ *  · 로드맵 맥락: 2027 Q1 메인넷 Launchpad·DEX·AMM(11-27 코어팀 재확인), Pi Next 마감 2027-01-05 23:59 PST.
+ *  · 시세·가격 전망은 싣지 않는다.
+ */
+const PI_GROWTH_CHECK: CheckBlock = {
+  date: '2026.12.02',
+  title: '[공식] 파이 재단 ‘App Growth Initiative’ 최대 2,000만 Pi 예산 배정',
+  titleEn: '[Official] Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
+  sub: '파이 재단이 생태계 앱 활성화를 위해 최대 2,000만 Pi 규모의 마케팅 예산을 걸었습니다. KYC 인증 파이오니어가 적격 앱을 쓰고 친구를 초대하면 재단 예산에서 직접 Pi 보상을 받는 구조이고, 개발사는 그 보상 재원을 자체 부담하지 않습니다. 다만 세부 자격 요건과 보상 단가는 아직 공지 전입니다 — “전원 지급”도 “청구 링크”도 아닙니다.',
+  subEn: 'The Pi Foundation has put up a marketing budget of up to 20 million Pi to grow ecosystem apps. KYC-verified Pioneers can receive Pi directly from the Foundation-sponsored budget for using eligible apps and inviting others, and developers do not have to fund those rewards themselves. Exact eligibility rules and reward amounts are not announced yet — this is neither a payout to everyone nor a “claim” link.',
+  rumors: [
+    '“파이 재단이 2,000만 Pi를 파이오니어 전원에게 에어드랍한다 / 청구 링크로 받을 수 있다”',
+    '“앱 보상금은 결국 개발사가 자기 Pi를 털어서 대주는 것”'
+  ],
+  rumorsEn: [
+    '“The Pi Foundation is airdropping 20 million Pi to every Pioneer — you can claim it from a link.”',
+    '“These app rewards are really the developer paying out of their own Pi.”'
+  ],
+  facts: [
+    {
+      tag: '공식 발표 — 규모와 배분 기준',
+      tagEn: 'The official announcement — size and allocation',
+      text: '파이 네트워크는 2026년 11월 17일 에코시스템 서밋 Day 1에서 ‘앱 성장 이니셔티브(App Growth Initiative)’를 발표했습니다. 재단(Pi Foundation)이 후원하는 최대 2,000만 Pi 규모의 마케팅 예산으로, 적격 개발사가 자기 앱의 완성도와 성과에 따라 이 예산의 일부를 지원받는 구조입니다. 배분은 앱 품질·유틸리티·실측 사용자 참여도를 기준으로 하고, 성과가 좋은 앱이 더 많은 지원을 받을 수 있습니다. 2,000만 Pi는 상한액이지 확정 지급액이 아니고, 개별 앱이나 개인에게 미리 배정된 금액도 아닙니다.',
+      textEn: 'Pi Network announced the App Growth Initiative on Day 1 of the Ecosystem Summit, 17 November 2026. It is a marketing budget of up to 20 million Pi sponsored by the Pi Foundation, under which eligible developers can qualify for a portion of the budget based on the merit and performance of their apps. Allocation is based on app quality, utility and demonstrated user engagement, and stronger-performing apps may qualify for more support. The 20 million Pi is a ceiling, not a fixed payout, and not an amount pre-assigned to any app or person.'
+    },
+    {
+      tag: '파이오니어 보상 — 구조는 정해졌고 단가는 미정',
+      tagEn: 'Pioneer rewards — the structure is set, the amounts are not',
+      text: '보상은 KYC 인증 파이오니어의 ‘적격 참여’에 붙습니다. 참여 앱을 쓰거나 다른 적격 KYC 파이오니어를 초대할 때, 초대한 사람과 초대받은 사람 모두 재단이 대는 예산에서 Pi를 받을 수 있습니다(재단이 든 공식 예시). 핵심은 개발사가 보상 재원을 자체 조달하지 않아도 된다는 점입니다 — 재단이 사용자 확보 비용을 대신 대고, 개발사는 이미 인증·메인넷 이전을 마친 실사용자에게 닿습니다. 다만 정확한 자격 요건, 1인당 보상 단가, 참여 앱 목록, 지급 일정은 모두 “추후 공지”입니다. 전원 지급 에어드랍도, 지갑을 연결해 받는 청구(claim) 구조도 아니므로 그런 페이지는 사기로 봐야 합니다.',
+      textEn: 'Rewards attach to qualifying participation by KYC-verified Pioneers. When an eligible KYC-verified Pioneer uses a participating app or invites another eligible KYC-verified Pioneer, both the referrer and the new user can receive Pi from the Foundation-sponsored budget — the Foundation’s own example. The key point is that developers do not have to fund the rewards themselves: the Foundation covers user-acquisition costs, and developers reach already-verified, Mainnet-migrated users. Exact eligibility requirements, per-user reward amounts, the list of participating apps and the payout schedule are all “announced later.” This is not an airdrop to everyone and not a wallet-connect claim, so any page promising that is a scam.'
+    },
+    {
+      tag: '왜 지금인가 — 실사용·유틸리티 기준으로 자원을 몰아준다',
+      tagEn: 'Why now — resources go where usage and utility are',
+      text: '같은 서밋에서 AI 보조 개발(개발자 웹 콘솔·MCP), Pi 구독 스마트컨트랙트, Pi 앱 디렉터리 개편(북마크·스테이킹 기반 노출 확대)이 함께 나왔고, Pi Next 해커톤(상금 20만 USDT, 접수 마감 2027년 1월 5일 오후 11시 59분 PST)이 진행 중입니다. 코어팀이 재확인한 2027년 1분기 메인넷 Launchpad·DEX·AMM 로드맵까지 놓고 보면 방향은 하나입니다 — 유저 리텐션과 실질 유틸리티가 붙은 앱에 생태계 자원을 몰아주는 것. 보상이 참여도에 연동되므로, 앱을 등록만 해 두는 것으로는 배분되지 않습니다.',
+      textEn: 'The same summit introduced AI-assisted development (Developer Web Console and MCP), Pi subscription smart contracts and a redesigned Pi App Directory with more discovery surfaces (bookmarks, staking-based visibility), and the Pi Next hackathon is running (200,000 USDT prize pool, submissions close 5 January 2027, 11:59 PM PST). Set against the Q1 2027 Mainnet Launchpad, DEX and AMM roadmap the core team has reconfirmed, the direction is one: push ecosystem resources toward apps with real retention and real utility. Because rewards are tied to participation, merely having an app listed does not earn an allocation.'
+    }
+  ],
+  sources: [
+    {
+      label: '파이 코어팀 X 공지(2,000만 Pi)',
+      labelEn: 'Pi Core Team on X (20M Pi)',
+      url: 'https://x.com/PiCoreTeam/status/2127808119908503828'
+    },
+    {
+      label: '재단 공식 블로그 — 서밋 Day 1(11-17)',
+      labelEn: 'Official blog — Summit Day 1 (Nov 17)',
+      url: 'https://minepi.com/blog/ecosystem-summit-begins/'
+    },
+    {
+      label: '재단 공식 블로그 — 서밋 총정리(11-24)',
+      labelEn: 'Official blog — Summit recap (Nov 24)',
+      url: 'https://minepi.com/blog/ecosystem-summit-recap/'
+    },
+    { label: 'Pi Next 공식 요강', labelEn: 'Pi Next official page', url: 'https://minepi.com/pi-next/' }
+  ]
+};
 
 /**
  * 2026-12-01 — 162조 미래대응기금 여야 공방 (한국 정치·재정, 진영 무관 수치·원문 대조)
@@ -727,7 +793,7 @@ const CEXIO_CHECK: CheckBlock = {
 };
 
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /** 팩트체크 카드 1장 — primary면 흑색 헤더(최상단), 아니면 회색 헤더(이전 건) */
 const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; primary: boolean }) => (
