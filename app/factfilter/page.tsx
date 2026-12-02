@@ -536,7 +536,7 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 블록 (2026-12-01 신규 최상단: 162조 미래대응기금)
+ * 최신 팩트체크 블록 (2026-12-01 신규 최상단: 162조 미래대응기금 / 2026-12-02 오전 여야 합의로 진행 경과 갱신)
  *  · 그 아래로 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
  *  · 1차 원문 대조 원칙: 언론 보도가 아니라 예결위·예정처·정부안 수치를 기준으로 삼는다
  *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 여야 양측 주장 병기
@@ -569,6 +569,10 @@ interface CheckBlock {
 
 /**
  * 2026-12-01 — 162조 미래대응기금 여야 공방 (한국 정치·재정, 진영 무관 수치·원문 대조)
+ *  · 2026-12-02 오전 갱신: 여야 원내대표 합의 — 정부안 대비 4.1조 순증(6.2조 감액·10.3조 증액),
+ *    추가 국채 없이 미래대응기금 재원 충당 · 자체변경한도 30%→20% · 여유자금 국채상환 근거 신설
+ *    · 지방재정 15.8조 지원 · 국고채 순증 발행 17.5조 축소 · 오늘 오후 6시 본회의 처리 예정
+ *    (연합뉴스TV 속보 09:33 · 중앙일보 합의문 09:23 · 연합뉴스 속보 09:24·09:25)
  *  · 1차 원문 대조: 연합뉴스 예결소위(11-27) · 뉴스핌 예정처 분석(11-30) · 뉴시스 여야 공방(11-29)
  *    · 세계일보 예정처 토론회(11-02) · 매일경제 30% 조항(11-27)
  *  · 수치 정합성: 104.4조(적립) + 45.3625조(사업비) + 12.5조(국채 발행 축소) = 162.3조
@@ -577,11 +581,11 @@ interface CheckBlock {
  *  · 바로 아래 카드(12-01 FlappyPi, 11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
  */
 const BUDGET_CHECK: CheckBlock = {
-  date: '2026.12.01',
+  date: '2026.12.02',
   title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
   titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
-  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 쟁점은 12월 2일 본회의로 넘어갔습니다.',
-  subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The budget bill went to the plenary automatically on 1 December; the dispute now runs to the 2 December vote.',
+  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 12월 2일 오전 여야가 극적 합의했습니다 — 정부안 대비 4조1,000억 원 순증(6조2,000억 원 감액·10조3,000억 원 증액)이고, 증액분은 추가 국채 발행 없이 미래대응기금 재원으로 충당하며 오늘 오후 6시 본회의에서 처리할 예정입니다. (미래대응기금 자체변경한도는 30%→20%로 축소·여유자금 국채 상환 근거 신설에 합의했고, 사업별 세부 조정 내역은 본회의 상정안 공개 후 확정됩니다.)',
+  subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The bill was automatically tabled at the 1 December plenary; on the morning of 2 December the ruling and opposition parties reached a bipartisan deal — a net increase of 4.1 trillion won over the government draft (6.2 trillion cut, 10.3 trillion added), covered by Future Response Fund resources with no additional bond issuance — set for a 6 PM plenary vote today. (The fund’s self-adjustment limit is cut from 30% to 20% and a legal basis for using surplus funds to repay debt is created; line-item details will be fixed when the bill text is tabled at the plenary.)',
   rumors: ['“162조 미래대응기금, 전액 백지 깜깜이 예산 vs 과거에도 다 하던 관행?”'],
   rumorsEn: ['“The 162 trillion won Future Response Fund: a blank-check budget from top to bottom — or just the usual practice?”'],
   facts: [
@@ -600,11 +604,13 @@ const BUDGET_CHECK: CheckBlock = {
     {
       tag: '여당 반박 중 확인된 사실 — 그리고 남는 것',
       tagEn: 'What the ruling party says in reply — and what is left over',
-      text: '민주당 전은수 원내대변인은 2014년도 예산에 먼저 반영되고 기초연금법이 그해 5월에야 통과된 기초연금, 2022년도 예산안의 지방소멸대응기금을 선 예산·후 입법 전례로 들었습니다. 두 사례 모두 실제로 있었던 일입니다. 162조 전체가 백지 지출이라는 표현도 104조4,000억 원 적립분과 26조5,000억 원 기존 사업 이관분을 감안하면 과장입니다. 다만 두 전례는 제도 하나에 대한 예산이었고, 이번은 130여 개 사업을 한 기금에 담는 구조입니다. 남은 쟁점은 셋 — 줄어든 지방교부세 보전, 초과세수·여유자금의 국채 상환 근거, 정부 자체 변경 한도(30%→20% 절충 검토) — 이고, 여야 원내대표 담판으로 넘어갔습니다.',
-      textEn: 'Democratic Party spokesperson Chun Eun-soo cited two precedents for budgeting first and legislating later: the basic pension, funded in the 2014 budget while its law passed only in May 2014, and the 2022 regional-extinction response fund. Both did happen. Reading the whole 162 trillion as blank-check spending is also an overstatement once the 104.4 trillion reserve and the 26.5 trillion of transferred existing work are counted. The difference is that each precedent was one scheme, while this is about 130-odd projects inside a single fund. Three issues remain — compensating the cut in local government grants, a legal basis for using surplus tax and reserves to repay debt, and the government’s own 30% change limit (a 20% compromise is under discussion) — and they have moved to the two floor leaders.'
+      text: '민주당 전은수 원내대변인은 2014년도 예산에 먼저 반영되고 기초연금법이 그해 5월에야 통과된 기초연금, 2022년도 예산안의 지방소멸대응기금을 선 예산·후 입법 전례로 들었습니다. 두 사례 모두 실제로 있었던 일입니다. 162조 전체가 백지 지출이라는 표현도 104조4,000억 원 적립분과 26조5,000억 원 기존 사업 이관분을 감안하면 과장입니다. 다만 두 전례는 제도 하나에 대한 예산이었고, 이번은 130여 개 사업을 한 기금에 담는 구조입니다. 남은 쟁점은 셋이었습니다 — 줄어든 지방교부세 보전, 초과세수·여유자금의 국채 상환 근거, 정부 자체 변경 한도. 12월 2일 오전 원내대표 합의문에서 셋 다 절충점이 잡혔습니다: 지방재정 보강 15조8,000억 원 지원(정부안 5조 원+올해 초과세수 10조8,000억 원, 교부세로 배분), 여유자금 국채 상환 근거 신설, 자체변경한도 30%→20% 축소. 국고채 순증 발행도 정부안 12조5,000억 원 감축에 5조 원을 더해 17조5,000억 원 줄이기로 했습니다. 사업별 세부 조정 내역은 본회의 상정안에서 확정됩니다.',
+      textEn: 'Democratic Party spokesperson Chun Eun-soo cited two precedents for budgeting first and legislating later: the basic pension, funded in the 2014 budget while its law passed only in May 2014, and the 2022 regional-extinction response fund. Both did happen. Reading the whole 162 trillion as blank-check spending is also an overstatement once the 104.4 trillion reserve and the 26.5 trillion of transferred existing work are counted. The difference is that each precedent was one scheme, while this is about 130-odd projects inside a single fund. Three issues remained — compensating the cut in local government grants, a legal basis for using surplus tax and reserves to repay debt, and the government’s own change limit. All three found a compromise in the floor leaders’ agreement on the morning of 2 December: 15.8 trillion won of support for local finances (5 trillion in the government draft plus 10.8 trillion of this year’s excess tax revenue, distributed as grants), a legal basis for using surplus funds to repay debt, and the self-adjustment limit cut from 30% to 20%. Net government bond issuance is also to fall by 17.5 trillion won — the 12.5 trillion already in the draft plus 5 trillion more. Line-item details will be fixed in the bill tabled at the plenary.'
     }
   ],
   sources: [
+    { label: '연합뉴스TV 여야 합의 속보(12-02)', labelEn: 'Yonhap News TV, budget deal (Dec 2)', url: 'https://www.yonhapnewstv.co.kr/news/MYH20261202093315lIl' },
+    { label: '중앙일보 합의문(12-02)', labelEn: 'JoongAng Ilbo, agreement (Dec 2)', url: 'https://www.joongang.co.kr/article/25483816' },
     { label: '연합뉴스 예결소위(11-27)', labelEn: 'Yonhap, budget subcommittee (Nov 27)', url: 'https://www.yna.co.kr/view/AKR20261127134751001' },
     { label: '뉴스핌 예산정책처 분석(11-30)', labelEn: 'Newspim on the budget office analysis (Nov 30)', url: 'https://www.newspim.com/news/view/20261130001097' },
     { label: '뉴시스 여야 공방(11-29)', labelEn: 'Newsis on the two parties’ clash (Nov 29)', url: 'https://www.newsis.com/view/NISX20261129_0003887763' },
