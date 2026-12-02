@@ -545,6 +545,7 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
  *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 전망 없음
  */
 const MRPOOL_CHECK: CheckBlock = {
+  slug: 'mrpool',
   date: '2026.12.02',
   title: '[루머 팩트체크] “12월 7일 미 연준·국세청 폐쇄 & 12월 3일 EBS 긴급방송” 주장은 거짓',
   titleEn: '[Fact-Check] Claims of Dec 7 Fed/IRS Shutdown & Dec 3 EBS Blackout Are False',
@@ -617,6 +618,8 @@ interface CheckSource {
 
 /** 하루치 팩트체크 블록 — 날짜·제목·루머·팩트·출처를 한 덩어리로 묶는다 */
 interface CheckBlock {
+  /** 공유·확대용 주제 키 — `?topic=<slug>` / `#<slug>` 로 들어오면 이 카드가 확대된다. */
+  slug: string;
   date: string;
   title: string;
   titleEn: string;
@@ -640,6 +643,7 @@ interface CheckBlock {
  *  · 시세·가격 전망은 싣지 않는다.
  */
 const PI_GROWTH_CHECK: CheckBlock = {
+  slug: 'pi-growth',
   date: '2026.12.02',
   title: '[공식] 파이 재단 ‘App Growth Initiative’ 최대 2,000만 Pi 예산 배정',
   titleEn: '[Official] Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
@@ -707,6 +711,7 @@ const PI_GROWTH_CHECK: CheckBlock = {
  *  · 바로 아래 카드(12-01 FlappyPi, 11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
  */
 const BUDGET_CHECK: CheckBlock = {
+  slug: 'budget',
   date: '2026.12.02',
   title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
   titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
@@ -747,6 +752,7 @@ const BUDGET_CHECK: CheckBlock = {
 
 /** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 (바로 아래 카드로 유지) */
 const FLAPPYPI_CHECK: CheckBlock = {
+  slug: 'flappypi',
   date: '2026.12.01',
   title: 'FlappyPi 개발 중단 · Pi 생태계 빌더 선별 — 원문 대조',
   titleEn: 'FACT CHECK: FlappyPi Stops Building — and Who Keeps Building on Pi',
@@ -792,6 +798,7 @@ const FLAPPYPI_CHECK: CheckBlock = {
 
 /** 2026-11-30 — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files (바로 아래 카드로 유지) */
 const CEXIO_CHECK: CheckBlock = {
+  slug: 'cexio',
   date: '2026.11.30',
   title: 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조',
   titleEn: 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
@@ -855,37 +862,110 @@ const CEXIO_CHECK: CheckBlock = {
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
 const LATEST_CHECKS: CheckBlock[] = [MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
-/** 팩트체크 카드 1장 — primary면 흑색 헤더(최상단), 아니면 회색 헤더(이전 건) */
-const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; primary: boolean }) => (
-  <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
+/** 슬러그 표기 흔들림 흡수 — `PI Growth`, `pi_growth`, `topic-pi-growth` 모두 같은 주제로 본다. */
+const normalizeTopicSlug = (raw: string): string =>
+  raw
+    .trim()
+    .toLowerCase()
+    .replace(/^#/, '')
+    .replace(/^topic-/, '')
+    .replace(/[_\s]+/g, '-');
+
+/** URL에서 확대할 주제를 읽는다 — `?topic=<slug>` 우선, 없으면 `#<slug>`·`#topic-<slug>`. 모르는 값이면 null(일반 레이아웃). */
+const readFocusSlug = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  let candidate = '';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    candidate = params.get('topic') || params.get('t') || '';
+  } catch {
+    candidate = '';
+  }
+  if (!candidate) candidate = window.location.hash || '';
+  const slug = normalizeTopicSlug(candidate);
+  if (!slug) return null;
+  return LATEST_CHECKS.some(c => c.slug === slug) ? slug : null;
+};
+
+/**
+ * 팩트체크 카드 1장
+ *  - focus: `?topic=<slug>` 진입 시 최상단 슬롯에서 확대·강조(레드 링·🎯 배지·살짝 확대)
+ *  - primary: 흑색 헤더(최신 건) · dimmed: 다른 주제를 보는 중인 카드는 살짝 톤다운
+ */
+const CheckCard = ({
+  check,
+  ko,
+  primary,
+  focus = false,
+  dimmed = false,
+  onFocus
+}: {
+  check: CheckBlock;
+  ko: boolean;
+  primary: boolean;
+  focus?: boolean;
+  dimmed?: boolean;
+  onFocus?: () => void;
+}) => (
+  <section
+    id={`topic-${check.slug}`}
+    className={`relative bg-white rounded-2xl overflow-hidden text-left scroll-mt-24 transition-all duration-300 ${
+      focus
+        ? 'border-2 border-[#dc2626] ring-2 ring-[#dc2626]/40 shadow-2xl md:scale-[1.012] z-10'
+        : dimmed
+          ? 'border border-[#E5E7EB] shadow-none opacity-75 hover:opacity-100'
+          : 'border border-[#E5E7EB] shadow-[var(--card-shadow)]'
+    }`}
+  >
     <div
       className={`flex items-center justify-between gap-2 px-3 py-1.5 ${
-        primary ? 'bg-black' : 'bg-neutral-50 border-b border-[#E5E7EB]'
+        focus ? 'bg-[#dc2626]' : primary ? 'bg-black' : 'bg-neutral-50 border-b border-[#E5E7EB]'
       }`}
     >
       <span
-        className={`flex items-center gap-1.5 t-tag font-bold uppercase ${
-          primary ? 'text-white' : 'text-[#dc2626]'
+        className={`flex items-center gap-1.5 t-tag font-bold uppercase min-w-0 ${
+          focus || primary ? 'text-white' : 'text-[#dc2626]'
         }`}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
-        {primary
-          ? ko
-            ? '최신 팩트체크 · 1차 원문 대조'
-            : 'Latest fact check · primary sources'
-          : ko
-            ? '팩트체크 · 1차 원문 대조'
-            : 'Fact check · primary sources'}
+        <span
+          className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${
+            focus || primary ? 'bg-white' : 'bg-[#dc2626]'
+          }`}
+        />
+        <span className="truncate">
+          {focus
+            ? ko
+              ? '🎯 FOCUS TOPIC · 선택된 팩트체크'
+              : '🎯 FOCUS TOPIC · SELECTED FACT CHECK'
+            : primary
+              ? ko
+                ? '최신 팩트체크 · 1차 원문 대조'
+                : 'Latest fact check · primary sources'
+              : ko
+                ? '팩트체크 · 1차 원문 대조'
+                : 'Fact check · primary sources'}
+        </span>
       </span>
-      <span
-        translate="no"
-        className={`notranslate t-tag whitespace-nowrap ${primary ? 'text-white/60' : 'text-neutral-500'}`}
-      >
-        {check.date}
+      <span className="flex items-center gap-1.5 shrink-0">
+        {dimmed && onFocus && (
+          <button
+            type="button"
+            onClick={onFocus}
+            className="t-tag px-1.5 py-0.5 rounded bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+          >
+            🎯 {ko ? '크게 보기' : 'Focus'}
+          </button>
+        )}
+        <span
+          translate="no"
+          className={`notranslate t-tag whitespace-nowrap ${focus || primary ? 'text-white/70' : 'text-neutral-500'}`}
+        >
+          {check.date}
+        </span>
       </span>
     </div>
 
-    <div className="px-3 py-2.5 md:p-4">
+    <div className={`px-3 py-2.5 ${focus ? 'md:p-5' : 'md:p-4'}`}>
       <h2 className="t-section text-black">{ko ? check.title : check.titleEn}</h2>
       <p className="t-sub text-neutral-500 mt-0.5">{ko ? check.sub : check.subEn}</p>
 
@@ -930,14 +1010,65 @@ const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; pri
   </section>
 );
 
-/** 최신 팩트체크 — 최상단 배치 (오늘 건 → 바로 아래 최근 건) */
-const LatestFactCheck = ({ ko }: { ko: boolean }) => (
-  <div className="space-y-3">
-    {LATEST_CHECKS.map((c, i) => (
-      <CheckCard key={`${c.date}-${i}`} check={c} ko={ko} primary={i === 0} />
-    ))}
-  </div>
-);
+/**
+ * 최신 팩트체크 — 최상단 배치 (오늘 건 → 바로 아래 최근 건)
+ *  · focusSlug가 있으면 그 주제를 맨 위 확대 슬롯으로 끌어올리고, 나머지는 톤다운해 아래에 둔다.
+ *  · focusSlug가 없으면 기존 레이아웃 그대로(일반 접속).
+ */
+const LatestFactCheck = ({
+  ko,
+  focusSlug,
+  onClearFocus,
+  onFocusTopic
+}: {
+  ko: boolean;
+  focusSlug?: string | null;
+  onClearFocus?: () => void;
+  onFocusTopic?: (slug: string) => void;
+}) => {
+  const focused = focusSlug ? LATEST_CHECKS.find(c => c.slug === focusSlug) : undefined;
+  const rest = focused ? LATEST_CHECKS.filter(c => c.slug !== focused.slug) : LATEST_CHECKS;
+  return (
+    <div className="space-y-3">
+      {focused && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dc2626]/30 bg-[#dc2626]/5 px-2.5 py-1.5">
+            <span className="t-tag font-bold uppercase text-[#dc2626]">
+              🎯 {ko ? '선택한 주제 확대 보기' : 'Selected topic · focused view'}
+            </span>
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="t-tag px-2 py-1 rounded-lg bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {ko ? '전체 목록 보기 ✕' : 'Show all topics ✕'}
+            </button>
+          </div>
+
+          <CheckCard check={focused} ko={ko} primary={false} focus />
+
+          <div className="flex items-center gap-2 pt-1">
+            <span className="h-px flex-1 bg-neutral-200" />
+            <span className="t-tag uppercase text-neutral-400">
+              {ko ? '다른 팩트체크' : 'Other fact checks'}
+            </span>
+            <span className="h-px flex-1 bg-neutral-200" />
+          </div>
+        </div>
+      )}
+      {rest.map((c, i) => (
+        <CheckCard
+          key={`${c.date}-${c.slug}`}
+          check={c}
+          ko={ko}
+          primary={!focused && i === 0}
+          dimmed={Boolean(focused)}
+          onFocus={focused && onFocusTopic ? () => onFocusTopic(c.slug) : undefined}
+        />
+      ))}
+    </div>
+  );
+};
 
 /** 피처드 2 — 오늘의 가짜뉴스 박제 카드 (3건) */
 const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
@@ -1332,6 +1463,51 @@ export default function FactFilterPage() {
   const [reportCountry, setReportCountry] = useState('KR');
   const [picker, setPicker] = useState<'VIEW' | 'REPORT' | null>(null);
   const chipBarRef = useRef<HTMLDivElement>(null);
+
+  // 주제 확대 — `?topic=<slug>` / `#<slug>` 로 들어오면 해당 팩트체크를 맨 위 확대 슬롯으로 끌어올린다.
+  const [focusSlug, setFocusSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setFocusSlug(readFocusSlug());
+    sync();
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  // 확대된 카드가 헤더 아래에 오도록 부드럽게 스크롤(일반 접속은 그대로 그대로).
+  useEffect(() => {
+    if (!focusSlug) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(`topic-${focusSlug}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [focusSlug]);
+
+  /** 포커스 해제 — URL에서 topic·해시를 지우고 기존 목록 레이아웃으로 돌아간다. */
+  const clearFocus = () => {
+    setFocusSlug(null);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('topic');
+    url.searchParams.delete('t');
+    url.hash = '';
+    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+  };
+
+  /** 다른 주제로 포커스 이동 — URL에 topic을 써 두어 새로고침·공유해도 같은 카드가 확대된다. */
+  const focusTopic = (slug: string) => {
+    setFocusSlug(slug);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('topic', slug);
+    url.hash = '';
+    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+  };
 
   // 언어 선택에 맞춰 실제 문서 언어를 알려 브라우저 자동번역 오작동을 막는다.
   useEffect(() => {
@@ -1959,7 +2135,7 @@ export default function FactFilterPage() {
         {activeTab === 'CHECK' && (
           <div className="space-y-3">
             {/* 최상단 — 최신 팩트체크(12-01: FlappyPi 개발 중단·빌더 선별 → 11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
-            <LatestFactCheck ko={ko} />
+            <LatestFactCheck ko={ko} focusSlug={focusSlug} onClearFocus={clearFocus} onFocusTopic={focusTopic} />
             <SpecialAgenda
               ko={ko}
               counts={serverVerdicts[SPECIAL_AGENDA_ID] || {}}
