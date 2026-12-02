@@ -546,6 +546,7 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
  */
 const MRPOOL_CHECK: CheckBlock = {
   slug: 'mrpool',
+  country: 'GLOBAL',
   date: '2026.12.02',
   title: '[루머 팩트체크] “12월 7일 미 연준·국세청 폐쇄 & 12월 3일 EBS 긴급방송” 주장은 거짓',
   titleEn: '[Fact-Check] Claims of Dec 7 Fed/IRS Shutdown & Dec 3 EBS Blackout Are False',
@@ -620,6 +621,8 @@ interface CheckSource {
 interface CheckBlock {
   /** 공유·확대용 주제 키 — `?topic=<slug>` / `#<slug>` 로 들어오면 이 카드가 확대된다. */
   slug: string;
+  /** 이 주제의 국가 — 포커스되면 상단 국가 탭도 이 값으로 맞춘다(글로벌 웹3 주제 = 'GLOBAL'). */
+  country?: string;
   date: string;
   title: string;
   titleEn: string;
@@ -644,6 +647,7 @@ interface CheckBlock {
  */
 const PI_GROWTH_CHECK: CheckBlock = {
   slug: 'pi-growth',
+  country: 'GLOBAL',
   date: '2026.12.02',
   title: '[공식] 파이 재단 ‘App Growth Initiative’ 최대 2,000만 Pi 예산 배정',
   titleEn: '[Official] Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
@@ -712,6 +716,7 @@ const PI_GROWTH_CHECK: CheckBlock = {
  */
 const BUDGET_CHECK: CheckBlock = {
   slug: 'budget',
+  country: 'KR',
   date: '2026.12.02',
   title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
   titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
@@ -753,6 +758,7 @@ const BUDGET_CHECK: CheckBlock = {
 /** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 (바로 아래 카드로 유지) */
 const FLAPPYPI_CHECK: CheckBlock = {
   slug: 'flappypi',
+  country: 'GLOBAL',
   date: '2026.12.01',
   title: 'FlappyPi 개발 중단 · Pi 생태계 빌더 선별 — 원문 대조',
   titleEn: 'FACT CHECK: FlappyPi Stops Building — and Who Keeps Building on Pi',
@@ -799,6 +805,7 @@ const FLAPPYPI_CHECK: CheckBlock = {
 /** 2026-11-30 — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files (바로 아래 카드로 유지) */
 const CEXIO_CHECK: CheckBlock = {
   slug: 'cexio',
+  country: 'GLOBAL',
   date: '2026.11.30',
   title: 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조',
   titleEn: 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
@@ -1459,8 +1466,8 @@ export default function FactFilterPage() {
   const [myVotes, setMyVotes] = useState<Record<string, string>>({});
 
   // 국가 축 — 조회 국가(원장·검증 사례) / 제보 국가
-  const [viewCountry, setViewCountry] = useState('KR');
-  const [reportCountry, setReportCountry] = useState('KR');
+  const [viewCountry, setViewCountry] = useState('GLOBAL');
+  const [reportCountry, setReportCountry] = useState('GLOBAL');
   const [picker, setPicker] = useState<'VIEW' | 'REPORT' | null>(null);
   const chipBarRef = useRef<HTMLDivElement>(null);
 
@@ -1477,6 +1484,14 @@ export default function FactFilterPage() {
       window.removeEventListener('popstate', sync);
     };
   }, []);
+
+  // 주제 포커스에 국가를 동기화 — 글로벌 웹3 주제(파이·미스터풀·FlappyPi·CEX.IO)면 🌍 글로벌,
+  // 한국 이슈(162조 미래대응기금)면 🇰🇷 대한민국 탭이 상단에서 즉시 선택된다.
+  useEffect(() => {
+    if (!focusSlug) return;
+    const block = LATEST_CHECKS.find(c => c.slug === focusSlug);
+    if (block?.country) setViewCountry(block.country);
+  }, [focusSlug]);
 
   // 확대된 카드가 헤더 아래에 오도록 부드럽게 스크롤(일반 접속은 그대로 그대로).
   useEffect(() => {
