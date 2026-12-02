@@ -536,7 +536,67 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
- * 최신 팩트체크 블록 (2026-12-02 신규 최상단: 파이 재단 App Growth Initiative 최대 2,000만 Pi 공식 발표)
+ * 2026-12-02 — X @MrPool_QQ “12월 7일 Fed·IRS 폐쇄 / 12월 3일 EBS 긴급방송” 루머 (최상단)
+ *  · 검증 대상 원글: x.com/MrPool_QQ/status/2127926904975937719 (12-02 09:44 KST 게시, 조회 3만 회대)
+ *  · 1차 원문 대조: 31 U.S.C. § 1102 — 미 재무부 회계연도는 10월 1일 시작·9월 30일 종료
+ *  · EBS는 QFS·NESARA 서사에서 미국 비상방송시스템(Emergency Broadcast System)을 가리킨다.
+ *    1990년대 종료 후 EAS로 대체 · 한국 EBS 편성표(12-03)에도 특별 편성 없음
+ *  · 바젤 III·ILA·블랙록은 실재하는 키워드이나, NESARA/GESARA 서사에 얹어 날짜만 갈아 끼운 것
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 전망 없음
+ */
+const MRPOOL_CHECK: CheckBlock = {
+  date: '2026.12.02',
+  title: '[루머 팩트체크] “12월 7일 미 연준·국세청 폐쇄 & 12월 3일 EBS 긴급방송” 주장은 거짓',
+  titleEn: '[Fact-Check] Claims of Dec 7 Fed/IRS Shutdown & Dec 3 EBS Blackout Are False',
+  sub: '“12월 7일 회계연도 종료 → 연준·국세청 폐쇄, 12월 3일 EBS 긴급방송 → QFS·134개국 1:1 금본위제 전환”이라는 글이 X에서 3만 회 넘게 조회됐습니다. 결론부터: 날짜가 틀렸습니다. 미국 연방 회계연도는 9월 30일에 끝나고, EBS 방송이나 연준·국세청 폐쇄를 예고한 공식 발표는 어디에도 없습니다. 실재하는 용어(바젤 III·ILA·블랙록)를 NESARA/GESARA 서사에 끼워 넣은 전형적인 날짜 바꿔치기입니다.',
+  subEn: 'A post claiming that “the fiscal year ends on 7 December, so the Fed and IRS shut down, a 3 December EBS broadcast starts QFS, and 134 countries move to a 1:1 gold standard” has passed 30,000 views on X. The date is simply wrong: the U.S. federal fiscal year ends on 30 September, and no official body has announced an EBS broadcast or a Fed/IRS shutdown. It is the familiar NESARA/GESARA narrative with real terms — Basel III, the ILA, BlackRock — bolted on.',
+  rumors: [
+    '“12월 7일 월요일, 미국 회계연도가 끝나며 연준(Fed)·국세청(IRS)이 폐쇄된다. 12월 3일 EBS 긴급방송이 시작되고, QFS 가동과 134개국 1:1 금본위제 전환이 이어진다” — X @MrPool_QQ(12-02)'
+  ],
+  rumorsEn: [
+    '“Monday 7 December: the fiscal year closes, so the Fed and IRS shut down. A 3 December EBS broadcast begins, QFS goes live, and 134 countries move to a 1:1 gold standard.” — @MrPool_QQ on X (2 Dec)'
+  ],
+  facts: [
+    {
+      tag: '회계연도 — 9월 30일 종료, 12월 7일이 아니다',
+      tagEn: 'The fiscal year ends 30 September — not 7 December',
+      text: '미국 연방정부의 회계연도는 매년 10월 1일에 시작해 다음 해 9월 30일에 끝납니다(31 U.S.C. § 1102). 2026 회계연도는 2026년 9월 30일에 이미 끝났고, 12월 7일은 회계연도 경계가 아닙니다. 연방정부 예산 미통과로 인한 셧다운도 회계연도가 바뀌는 10월 1일 전후에 벌어지는 일입니다. 연준은 1913년 연방준비법에 따라 의회가 설립한 중앙은행이고, 국세청은 재무부 산하 기관입니다. 둘 다 회계연도가 끝난다고 문을 닫는 구조가 아닙니다.',
+      textEn: 'The U.S. federal fiscal year begins on 1 October and ends on 30 September (31 U.S.C. § 1102). Fiscal 2026 ended on 30 September 2026; 7 December is not a fiscal boundary. Federal shutdowns happen around 1 October, when the new fiscal year starts without an enacted budget. The Fed is a central bank created by Congress under the Federal Reserve Act of 1913, and the IRS is an agency of the Treasury. Neither closes because a fiscal year ends.'
+    },
+    {
+      tag: 'EBS·QFS·금본위제 — 공식 발표도, 근거도 없다',
+      tagEn: 'EBS, QFS, the gold reset — no announcement, no evidence',
+      text: '12월 3일 EBS 긴급방송, 연준·국세청 폐쇄, 50만 명 엘리트 체포, 134개국 1:1 금본위제 전환 가운데 공식 발표나 1차 자료로 확인되는 것은 하나도 없습니다. 여기서 EBS는 QFS·NESARA 서사가 말하는 미국 비상방송시스템(Emergency Broadcast System)으로, 1990년대에 종료되고 지금은 EAS(긴급경보시스템)가 그 역할을 합니다. 한국 EBS도 12월 3일 특별 편성을 예고한 바 없습니다(편성표는 평소와 같습니다). 134개국 통화를 같은 날 1:1로 금에 고정한다는 계획은 어떤 중앙은행·국제기구 문서에도 없습니다.',
+      textEn: 'Of the 3 December EBS broadcast, the Fed/IRS shutdown, the arrest of 500,000 elites and a 1:1 gold standard across 134 countries, not one is confirmed by an official announcement or a primary document. “EBS” here is the Emergency Broadcast System of QFS/NESARA lore, which ended in the 1990s; the Emergency Alert System fills that role today. Korea’s EBS has announced no special broadcast for 3 December either — its schedule is ordinary. No central-bank or international-body document contains a plan to fix 134 currencies to gold at 1:1 on one day.'
+    },
+    {
+      tag: '실제 키워드에 날짜만 갈아 끼운 NESARA/GESARA 서사',
+      tagEn: 'The NESARA/GESARA story with real terms and a new date',
+      text: '바젤 III, ILA(국제항만노동자협회) 파업, 블랙록은 실제로 존재하는 말입니다. 문제는 이런 실제 키워드를 NESARA/GESARA 음모론에 얹고 날짜만 바꿔 끼운다는 점입니다. NESARA는 1990년대 미국의 사적 정책 제안이었을 뿐 의회에 제출된 법안이 아니고, GESARA 역시 어느 나라에서도 법으로 통과된 적이 없습니다. 항만 노사협상이나 은행 자본규제는 해당 기관 공지와 1차 보도로 확인할 일이고, “코드 12.07” 같은 암호문은 근거가 아닙니다.',
+      textEn: 'Basel III, an ILA (longshoremen’s union) strike and BlackRock are all real things. What the post does is bolt those real terms onto the NESARA/GESARA conspiracy and swap in a new date. NESARA was a private U.S. policy proposal in the 1990s that was never introduced in Congress, and GESARA has never passed into law anywhere. Port labor talks and bank capital rules are checked against the agencies’ own notices and primary reporting; a “code 12.07” is not evidence.'
+    }
+  ],
+  sources: [
+    {
+      label: '검증 대상 원글 — @MrPool_QQ(12-02)',
+      labelEn: 'The post being checked — @MrPool_QQ (Dec 2)',
+      url: 'https://x.com/MrPool_QQ/status/2127926904975937719'
+    },
+    {
+      label: '미 연방 회계연도 10-01~09-30 (31 U.S.C. § 1102)',
+      labelEn: 'U.S. fiscal year, 1 Oct–30 Sep (31 U.S.C. § 1102)',
+      url: 'https://www.law.cornell.edu/uscode/text/31/1102'
+    },
+    {
+      label: 'EBS 편성표(12-03)',
+      labelEn: 'EBS schedule (3 Dec)',
+      url: 'https://www.ebs.co.kr/schedule?channelCd=tv&date=20261203&onor=tv'
+    }
+  ]
+};
+
+/**
+ * 최신 팩트체크 블록 (2026-12-02 그 아래: 파이 재단 App Growth Initiative 최대 2,000만 Pi 공식 발표)
  *  · 그 아래로 12-02 162조 미래대응기금 → 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
  *  · 1차 원문 대조 원칙: 언론 보도가 아니라 재단 공식 블로그·코어팀 공지를 기준으로 삼는다
  *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 미확정 사항은 미확정으로 적는다
@@ -793,7 +853,7 @@ const CEXIO_CHECK: CheckBlock = {
 };
 
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /** 팩트체크 카드 1장 — primary면 흑색 헤더(최상단), 아니면 회색 헤더(이전 건) */
 const CheckCard = ({ check, ko, primary }: { check: CheckBlock; ko: boolean; primary: boolean }) => (
