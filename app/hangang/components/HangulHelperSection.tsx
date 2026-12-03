@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SectionHead from './SectionHead';
 import type { Lang } from '../lib/i18n';
 import {
-  HANGUL_WORDS, OS_GUIDES, CULTURE_CATS, CULTURE_CARDS, MIX_PRESETS,
+  HANGUL_WORDS, OS_GUIDES, CULTURE_CATS, CULTURE_CARDS, MIX_PRESETS, REGION_TIPS,
+  NAME_SAMPLES, cardPoliteness, romanToHangul,
   composeSyllable, jamoPieces, isKo, pick,
   type Bilingual, type CultureCat
 } from '../lib/hangul';
@@ -23,7 +24,8 @@ const STEPS: { id: string; no: string; label: Bilingual }[] = [
   { id: 'hangul-lab', no: '01', label: { ko: '레고 한글', en: 'Block lab' } },
   { id: 'hangul-keyboard', no: '02', label: { ko: '자판 10초', en: '10-sec keyboard' } },
   { id: 'hangul-culture', no: '03', label: { ko: '문화 문구', en: 'Culture phrases' } },
-  { id: 'hangul-mix', no: '04', label: { ko: '섞어 쓰기', en: 'Live mix' } }
+  { id: 'hangul-name', no: '04', label: { ko: '내 이름', en: 'Name in Hangul' } },
+  { id: 'hangul-mix', no: '05', label: { ko: '섞어 쓰기', en: 'Live mix' } }
 ];
 
 /** 클립보드 복사 — https가 아니거나 권한이 막히면 옛 방식으로 한 번 더. */
@@ -106,26 +108,33 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
     setSplit(prev => prev.map((v, idx) => (idx === i ? !v : v)));
   };
 
-  const speak = (text: string) => {
+  /** 한국어 발음 — Web Speech API(ko-KR). 비용 0, 미지원 브라우저는 문구로만 알린다. */
+  const speak = (text: string, onFail: (msg: string) => void) => {
     try {
-      const synth = window.speechSynthesis;
-      if (!synth) {
-        setLabMsg(pick({ ko: '이 브라우저에는 음성 듣기가 없어요.', en: 'This browser has no voice playback.' }, lang));
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        onFail(pick({
+          ko: '이 브라우저에는 음성 듣기가 없어요. 자판 앱의 듣기 기능을 써 보세요.',
+          en: 'This browser has no voice playback — try your keyboard app’s listen feature.'
+        }, lang));
         return;
       }
+      const synth = window.speechSynthesis;
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR';
       u.rate = 0.85;
+      const koVoice = synth.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('ko'));
+      if (koVoice) u.voice = koVoice;
       synth.cancel();
       synth.speak(u);
     } catch {
-      setLabMsg(pick({ ko: '음성을 재생하지 못했어요.', en: 'Could not play the voice.' }, lang));
+      onFail(pick({ ko: '음성을 재생하지 못했어요.', en: 'Could not play the voice.' }, lang));
     }
   };
 
-  /* ── ② OS 탭 ─────────────────────────────────────────────────── */
+  /* ── ② OS 탭 + 권역별 팁 ───────────────────────────────────────── */
   const [osId, setOsId] = useState(OS_GUIDES[0].id);
   const osGuide = OS_GUIDES.find(g => g.id === osId) ?? OS_GUIDES[0];
+  const [regionId, setRegionId] = useState<string>(REGION_TIPS[0].id);
 
   /* ── ③ 문화 카드 ─────────────────────────────────────────────── */
   const [cat, setCat] = useState<CultureCat>('minhwa');
@@ -133,7 +142,13 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
   const [cardMsg, setCardMsg] = useState('');
   const cards = CULTURE_CARDS.filter(c => c.cat === cat);
 
-  /* ── ④ 조합기 ────────────────────────────────────────────────── */
+  /* ── ④ 내 이름 한글 변환기 ───────────────────────────────────── */
+  const [name, setName] = useState('');
+  const [nameMsg, setNameMsg] = useState('');
+  const [copiedName, setCopiedName] = useState(false);
+  const hangulName = useMemo(() => romanToHangul(name), [name]);
+
+  /* ── ⑤ 조합기 ────────────────────────────────────────────────── */
   const [mix, setMix] = useState('');
   const [mixMsg, setMixMsg] = useState('');
   const [copiedAll, setCopiedAll] = useState(false);
@@ -173,9 +188,19 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
   const addToComment = (text: string) => {
     insertAtCursor(text);
     setCardMsg(pick({
-      ko: `‘${text}’를 댓글 입력창(04)에 넣었어요.`,
-      en: `Added ‘${text}’ to the comment box (04).`
+      ko: `‘${text}’를 댓글 입력창(05)에 넣었어요.`,
+      en: `Added ‘${text}’ to the comment box (05).`
     }, lang));
+  };
+
+  const copyName = async () => {
+    if (!hangulName) return;
+    const ok = await copyText(hangulName);
+    setCopiedName(ok);
+    setNameMsg(ok
+      ? pick({ ko: `‘${hangulName}’ 복사됨`, en: `Copied ‘${hangulName}’` }, lang)
+      : pick({ ko: '복사가 막혔어요. 글자를 길게 눌러 직접 복사해 주세요.', en: 'Copy was blocked — long-press the text to copy it yourself.' }, lang));
+    if (ok) window.setTimeout(() => setCopiedName(false), 2000);
   };
 
   const copyAll = async () => {
@@ -191,22 +216,31 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
     if (ok) window.setTimeout(() => setCopiedAll(false), 2000);
   };
 
-  /* ── #hangul · ?tab=hangul 진입 시 이 섹션으로 ─────────────────── */
+  /* ── #hangul · ?tab=hangul 진입 시 이 섹션으로 ───────────────────
+   * 페이지가 클라이언트에서 그려지므로 브라우저 기본 앵커 이동이 먹지 않는다.
+   * 첫 진입은 즉시(딥링크가 반드시 도착하도록), 늦게 붙는 이미지로 위치가
+   * 밀리면 한 번 더 부드럽게 맞춘다. 주소 해시가 바뀌면 그때는 부드럽게. */
   useEffect(() => {
-    const go = () => {
+    const wantsHangul = () => {
       const hash = window.location.hash.replace('#', '').toLowerCase();
       const tab = new URLSearchParams(window.location.search).get('tab')?.toLowerCase() ?? '';
-      if (hash !== 'hangul' && tab !== 'hangul') return;
+      return hash === 'hangul' || tab === 'hangul';
+    };
+    const go = (smooth: boolean) => {
+      if (!wantsHangul()) return;
       const el = document.getElementById('hangul');
       if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
       el.focus({ preventScroll: true });
     };
-    const timer = window.setTimeout(go, 260);
-    window.addEventListener('hashchange', go);
+    const onHash = () => go(true);
+    const first = window.setTimeout(() => go(false), 200);
+    const settle = window.setTimeout(() => go(true), 1000);
+    window.addEventListener('hashchange', onHash);
     return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('hashchange', go);
+      window.clearTimeout(first);
+      window.clearTimeout(settle);
+      window.removeEventListener('hashchange', onHash);
     };
   }, []);
 
@@ -216,12 +250,12 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         no="09"
         title={ko ? '한글 자판 · K-팬 도우미' : 'Hangul keyboard · K-fan helper'}
         desc={ko
-          ? '레고처럼 자모를 합쳐 한 글자를 만들고, 10초 만에 휴대폰·PC에 한글 자판을 더하고, K-컬처 문구를 댓글에 섞어 씁니다.'
-          : 'Snap jamo together into real letters, add a Korean keyboard in 10 seconds, and mix K-culture phrases into your comments.'}
+          ? '레고처럼 자모를 합쳐 한 글자를 만들고, 10초 만에 휴대폰·PC에 한글 자판을 더하고, K-컬처 문구와 내 이름을 한글로 바꿔 댓글에 섞어 씁니다.'
+          : 'Snap jamo into real letters, add a Korean keyboard in 10 seconds, and mix K-culture phrases — even your own name in Hangul — into your comments.'}
       />
 
       {/* 4단계 미니 안내 */}
-      <nav aria-label={ko ? '한글 도우미 4단계' : 'Hangul helper, 4 steps'} className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+      <nav aria-label={ko ? '한글 도우미 5단계' : 'Hangul helper, 5 steps'} className="grid grid-cols-2 md:grid-cols-5 gap-1.5">
         {STEPS.map(s => (
           <a
             key={s.id}
@@ -425,7 +459,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
             <div className="flex items-center gap-2 mt-2">
               <button
                 type="button"
-                onClick={() => speak(word.label)}
+                onClick={() => speak(word.label, setLabMsg)}
                 className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
               >
                 🔊 {ko ? '발음 듣기' : 'Hear it'}
@@ -527,6 +561,49 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
           <p className="t-tag text-neutral-600 mt-1">{T(osGuide.toggle)}</p>
           <p className="t-tag text-gray-400 mt-1">💡 {T(osGuide.tip)}</p>
         </div>
+
+        {/* 권역별 맞춤 팁 — 중국어권 · 일본어권 · 아랍권 */}
+        <div className="mt-2">
+          <p className="t-tag uppercase text-gray-400 text-left mb-1">
+            {ko ? '권역별 맞춤 팁' : 'TIPS BY REGION'}
+          </p>
+          <div className="space-y-1">
+            {REGION_TIPS.map(tip => {
+              const open = regionId === tip.id;
+              return (
+                <div key={tip.id} className={`rounded-xl border bg-white transition-colors ${open ? 'border-black' : 'border-neutral-200'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setRegionId(open ? '' : tip.id)}
+                    aria-expanded={open}
+                    aria-controls={`hangul-region-${tip.id}`}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span aria-hidden>{tip.icon}</span>
+                      <span className="t-tag text-black truncate">{tip.label}</span>
+                    </span>
+                    <span aria-hidden className={`t-tag text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+                  {open && (
+                    <div id={`hangul-region-${tip.id}`} className="px-3 pb-2.5">
+                      <p className="t-body text-[#dc2626]">{T(tip.headline)}</p>
+                      <ul className="mt-1 space-y-1">
+                        {tip.lines.map((line, i) => (
+                          <li key={i} className="t-tag text-neutral-600 leading-snug">· {T(line)}</li>
+                        ))}
+                      </ul>
+                      <p className="t-tag text-gray-400 mt-1.5">
+                        {ko ? '키' : 'KEY'}:{' '}
+                        <kbd translate="no" className="notranslate font-mono bg-neutral-100 rounded px-1 py-0.5 text-neutral-600">{tip.key}</kbd>
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* ══ ③ K-컬처 문구 카드 ════════════════════════════════════ */}
@@ -537,8 +614,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
           {ko
-            ? '한글 + 로마자 발음 + 뉘앙스 한 줄. [복사]하거나 [댓글에 넣기]로 04 입력창에 바로 넣으세요.'
-            : 'Hangul + romanization + one line of nuance. Copy it, or drop it into the composer in 04.'}
+            ? '한글 + 로마자 발음 + 뉘앙스 + 존댓말/반말 한 줄. 🔊로 발음을 듣고, [복사]하거나 [댓글에 넣기]로 05 입력창에 바로 넣으세요.'
+            : 'Hangul + romanization + nuance + one line on polite vs casual. Tap 🔊 to hear it, copy it, or drop it into the composer in 05.'}
         </p>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1 mt-2 no-scrollbar" role="group" aria-label={ko ? '문구 카테고리' : 'Phrase categories'}>
@@ -570,7 +647,18 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                 <p translate="no" className="notranslate t-tag font-mono text-gray-400 shrink-0">{card.roman}</p>
               </div>
               <p className="t-tag text-neutral-600 mt-1 leading-snug">{T(card.nuance)}</p>
+              <p className="t-tag text-gray-500 mt-1 leading-snug border-t border-neutral-100 pt-1">
+                <span aria-hidden>💬 </span>{T(cardPoliteness(card.id))}
+              </p>
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                <button
+                  type="button"
+                  onClick={() => speak(card.ko, setCardMsg)}
+                  aria-label={ko ? `‘${card.ko}’ 발음 듣기` : `Hear ‘${card.ko}’`}
+                  className="t-tag rounded-lg border border-neutral-300 px-2 py-1 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                >
+                  <span aria-hidden>🔊</span> {ko ? '듣기' : 'Hear'}
+                </button>
                 <button
                   type="button"
                   onClick={() => void copyCard(card)}
@@ -601,9 +689,106 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      {/* ══ ④ 한·영 믹스 댓글 조합기 ═══════════════════════════════ */}
+      {/* ══ ④ 내 이름 한글 변환기 ══════════════════════════════════ */}
+      <div id="hangul-name" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
+        <p className="t-tag uppercase text-[#dc2626] text-left">04 · NAME IN HANGUL</p>
+        <h3 className="t-card text-black text-left mt-0.5">
+          {ko ? '내 이름, 한글로' : 'Your name, in Hangul'}
+        </h3>
+        <p className="t-sub text-gray-500 text-left mt-0.5">
+          {ko
+            ? '로마자 이름을 넣으면 한글 음차로 바꿔 줍니다. 인터넷 없이 바로 동작하고, 복사하거나 05 조합기에 넣어 첫 댓글에 쓸 수 있어요.'
+            : 'Type your name in Latin letters and get its Hangul reading — works offline. Copy it, or drop it into the composer below for your first comment.'}
+        </p>
+
+        <label className="block mt-2">
+          <span className="block t-tag uppercase text-gray-400 text-left mb-1">
+            {ko ? '이름 (로마자)' : 'YOUR NAME (LATIN)'}
+          </span>
+          <input
+            value={name}
+            onChange={e => { setName(e.target.value.slice(0, 30)); setNameMsg(''); setCopiedName(false); }}
+            maxLength={30}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={ko ? '예: Hans' : 'e.g. Hans'}
+            aria-label={ko ? '한글로 바꿀 이름 입력' : 'Name to convert into Hangul'}
+            className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none px-2.5 py-2.5 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+          />
+        </label>
+
+        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+          <span className="t-tag uppercase text-gray-400">{ko ? '예시' : 'TRY'}</span>
+          {NAME_SAMPLES.map(n => (
+            <button
+              key={n}
+              type="button"
+              translate="no"
+              onClick={() => { setName(n); setNameMsg(''); setCopiedName(false); }}
+              className="notranslate t-tag rounded-full bg-neutral-100 text-neutral-600 px-2.5 py-1 hover:bg-black hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-3 min-h-[64px] grid place-items-center text-center">
+          {hangulName ? (
+            <p translate="no" className="notranslate text-black font-bold text-[length:calc(26px*var(--pi-scale))] leading-tight break-all">
+              {hangulName}
+            </p>
+          ) : (
+            <p className="t-body text-neutral-400">
+              {ko ? '이름을 입력하면 여기에 한글로 나옵니다.' : 'Type a name — its Hangul reading appears here.'}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+          <button
+            type="button"
+            onClick={() => speak(hangulName, setNameMsg)}
+            disabled={!hangulName}
+            aria-label={ko ? '이름 발음 듣기' : 'Hear the name'}
+            className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+          >
+            <span aria-hidden>🔊</span> {ko ? '발음 듣기' : 'Hear it'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void copyName()}
+            disabled={!hangulName}
+            aria-label={ko ? '한글 이름 복사' : 'Copy the Hangul name'}
+            className={`t-tag rounded-lg border px-2.5 py-1.5 disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${copiedName ? 'bg-black text-white border-black' : 'border-neutral-300 text-neutral-600 hover:border-black hover:text-black'}`}
+          >
+            {copiedName ? (ko ? '복사됨' : 'Copied!') : (ko ? '복사' : 'Copy')}
+          </button>
+          <button
+            type="button"
+            onClick={() => { addToComment(hangulName); setNameMsg(pick({ ko: `‘${hangulName}’를 댓글 입력창(05)에 넣었어요.`, en: `Added ‘${hangulName}’ to the comment box (05).` }, lang)); }}
+            disabled={!hangulName}
+            aria-label={ko ? '한글 이름을 댓글에 넣기' : 'Add the Hangul name to the comment'}
+            className="t-tag rounded-lg bg-[#dc2626] text-white px-2.5 py-1.5 hover:bg-black disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          >
+            {ko ? '댓글에 넣기' : 'Add to comment'}
+          </button>
+        </div>
+
+        <div aria-live="polite" role="status" className="min-h-[18px]">
+          {nameMsg && <p className="t-tag text-[#dc2626] text-left mt-1">{nameMsg}</p>}
+        </div>
+
+        <p className="t-tag text-gray-400 text-left mt-0.5">
+          {ko
+            ? '규칙 기반 근사 변환입니다 — 같은 이름도 표기가 갈릴 수 있어요(예: Sofia → 소피아/소피야).'
+            : 'A rule-based approximation — spellings can vary (Sofia → 소피아 / 소피야).'}
+        </p>
+      </div>
+
+      {/* ══ ⑤ 한·영 믹스 댓글 조합기 ══════════════════════════════ */}
       <div id="hangul-mix" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">04 · LIVE MIX COMPOSER</p>
+        <p className="t-tag uppercase text-[#dc2626] text-left">05 · LIVE MIX COMPOSER</p>
         <h3 className="t-card text-black text-left mt-0.5">
           {ko ? '한·영 믹스 댓글 조합기' : 'English + Korean comment composer'}
         </h3>

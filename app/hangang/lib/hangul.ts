@@ -422,9 +422,340 @@ export const CULTURE_CARDS: CultureCard[] = [
   }
 ];
 
+/** 카드별 존댓말/반말 한 줄 팁 — 채널 주인·아티스트에게 실수 없이 쓰기. */
+export const CARD_POLITENESS: Record<string, Bilingual> = {
+  minhwa: {
+    ko: '개념어라 높임이 없습니다. 동사를 존댓말로: “민화 좋아해요”.',
+    en: 'A concept noun with no honorific form — make the verb polite: “민화 좋아해요”.'
+  },
+  horangi: {
+    ko: '동물 이름은 그대로. “호랑이 같아요”는 칭찬, 이름만 던지면 무뚝뚝해요.',
+    en: 'Animal names stay as-is; “호랑이 같아요” praises, a bare “호랑이” sounds blunt.'
+  },
+  kkachi: {
+    ko: '“까치가 울었어요”처럼 서술은 존댓말로. 반말 “까치 울었어”는 친구에게만.',
+    en: 'Describe it politely: “까치가 울었어요”; drop 요 only with close friends.'
+  },
+  bok: {
+    ko: '“복 많이 받으세요”가 정답. 새해 인사는 항상 존댓말입니다.',
+    en: '“복 많이 받으세요” is the safe form — New Year greetings are always polite.'
+  },
+  daebak: {
+    ko: '감탄사라 반말처럼 들립니다. 아티스트·채널 주인에겐 “대박이에요!”.',
+    en: 'A shout that reads casual — to an artist or channel owner write “대박이에요!”.'
+  },
+  meotjyeo: {
+    ko: '이미 존댓말(요). 반말 “진짜 멋져”는 가까운 친구에게만.',
+    en: 'Already polite (요); “진짜 멋져” without 요 is for close friends only.'
+  },
+  choego: {
+    ko: '“최고야”는 반말. 처음 보는 사람에겐 “최고예요”.',
+    en: '“최고야” is casual; use “최고예요” with strangers.'
+  },
+  gamsa: {
+    ko: '가장 격식 있는 감사. 가까우면 “고마워요”, 아주 가까우면 “고마워”.',
+    en: 'The most formal thanks; “고마워요” is warmer, “고마워” only for close friends.'
+  },
+  hangang: {
+    ko: '지명이라 높임이 없습니다. “한강 좋아해요”처럼 동사만 존댓말로.',
+    en: 'A place name with no honorific form — keep the verb polite: “한강 좋아해요”.'
+  },
+  yagyeong: {
+    ko: '“야경이 예뻐요”가 안전. “예뻐”는 반말입니다.',
+    en: '“야경이 예뻐요” is safe; “예뻐” on its own is casual.'
+  },
+  chimaek: {
+    ko: '속어라 반말처럼 들립니다. “치맥 하러 가요?”처럼 권유형이 자연스러워요.',
+    en: 'Slang that reads casual — invite instead: “치맥 하러 가요?”.'
+  },
+  seoul: {
+    ko: '지명은 그대로. “서울에 가 봤어요?”처럼 동사를 존댓말로.',
+    en: 'Place names stay as-is; keep the verb polite: “서울에 가 봤어요?”.'
+  }
+};
+
+/** 카드의 예절 팁(없으면 기본 한 줄). */
+export function cardPoliteness(id: string): Bilingual {
+  return CARD_POLITENESS[id] ?? {
+    ko: '처음 보는 사람에게는 문장 끝을 “~요”로 맺으세요.',
+    en: 'With a stranger, end the line with the polite “~요”.'
+  };
+}
+
 /* ── 4. 한·영 믹스 댓글 조합기 ──────────────────────────────────── */
 export const MIX_PRESETS: { id: string; text: string }[] = [
   { id: 'stage', text: 'This stage was 대박! 진짜 멋져요 🙌' },
   { id: 'night', text: '한강 야경 + 치맥 = perfect night in 서울' },
   { id: 'thanks', text: '감사합니다! See you in Seoul ✈️' }
 ];
+
+/* ── 5. 권역별 맞춤 키보드 팁 ─────────────────────────────────────
+ * 중국어권·일본어권·아랍권에서 한글 자판을 처음 만질 때 걸리는 지점만 짚는다.
+ * ------------------------------------------------------------------ */
+export type RegionTip = {
+  id: 'cn' | 'jp' | 'ar';
+  label: string;
+  icon: string;
+  /** 한 줄 원리 */
+  headline: Bilingual;
+  lines: Bilingual[];
+  /** 키 표기(번역 안 함) */
+  key: string;
+};
+
+export const REGION_TIPS: RegionTip[] = [
+  {
+    id: 'cn',
+    label: '중국어권 CN · TW',
+    icon: '🇨🇳',
+    headline: {
+      ko: '병음은 “후보 고르기”, 한글은 “조각 조립”',
+      en: 'Pinyin picks a candidate — Hangul snaps pieces together'
+    },
+    lines: [
+      {
+        ko: '병음은 로마자를 친 뒤 한자 후보를 고릅니다. 한글은 ㅎ → ㅏ → ㄴ을 누르면 그 자리에서 ‘한’ 한 글자로 합쳐져 후보 목록이 없습니다. 입력이 빨라 보이는 이유입니다.',
+        en: 'With pinyin you type letters, then choose a character candidate. Hangul fuses ㅎ → ㅏ → ㄴ into 한 on the spot — no candidate list, which is why it feels faster.'
+      },
+      {
+        ko: '중국 본토 안드로이드(소고우 搜狗 · 바이두 百度)는 입력기 설정 → 多语言/언어 → 한국어를 내려받아 추가합니다. 전환은 키보드의 中/한 또는 🌐.',
+        en: 'On mainland Android (Sogou 搜狗, BaiDu 百度) open the IME settings → 多语言 / Languages → download Korean. Switch with 中/한 or 🌐.'
+      }
+    ],
+    key: '中/한'
+  },
+  {
+    id: 'jp',
+    label: '일본어권 JP',
+    icon: '🇯🇵',
+    headline: {
+      ko: '12키 플릭에 익숙하면 26키 쿼티보다 천지인 10키가 빠릅니다',
+      en: 'Used to 12-key flick? Ten-key Cheonjiin beats QWERTY'
+    },
+    lines: [
+      {
+        ko: '일본어 입력은 変換(변환) 키로 후보를 고르지만, 한글은 변환 키가 없습니다. 자음을 누르고 모음을 누르는 순간 글자가 확정됩니다 — 후보 선택 단계가 통째로 빠집니다.',
+        en: 'Japanese input uses the 変換 key to pick candidates; Hangul has no convert key. The letter is fixed the moment you press consonant then vowel.'
+      },
+      {
+        ko: '천지인은 ㅏㅓㅣ / ㅗㅜㅡ 여섯 모음만 배치해 한 손으로 조립합니다. Android는 설정 → 언어 및 입력 → 화상 키보드에서 천지인 계열을 추가하고, iOS는 서드파티 천지인 앱을 씁니다.',
+        en: 'Cheonjiin lays out just six vowels (ㅏㅓㅣ / ㅗㅜㅡ) for one-thumb assembly — add a Cheonjiin keyboard in Android’s on-screen keyboard settings, or a Cheonjiin app on iOS.'
+      }
+    ],
+    key: '10키 · 12키'
+  },
+  {
+    id: 'ar',
+    label: '아랍권 AR',
+    icon: '🇸🇦',
+    headline: {
+      ko: '아랍어(RTL) 옆에 한글(LTR)을 붙이면 커서와 ! ?가 반대로 튑니다',
+      en: 'Arabic (RTL) beside Hangul (LTR) flips the cursor and ! ?'
+    },
+    lines: [
+      {
+        ko: '아랍어는 오른쪽→왼쪽, 한글·영어는 왼쪽→오른쪽입니다. 한 줄에 섞으면 문장부호(! ?)가 시각적으로 반대편에 붙고 커서가 엉뚱한 곳에 서기 쉽습니다.',
+        en: 'Arabic runs right-to-left; Hangul and English run left-to-right. On one line the punctuation (! ?) lands visually at the wrong end and the cursor jumps.'
+      },
+      {
+        ko: '해결 ① 아랍어 문장과 한글 문장을 줄로 나눈다 ② 이 조합기(05)에 한글을 먼저 넣고 [전체 복사]해 붙여넣는다 ③ 문장부호는 줄이 끝나는 쪽(시각적 왼쪽)에 한 번만.',
+        en: 'Fix it: ① put Arabic and Korean on separate lines ② build the Korean part here in 05 and paste it ③ keep punctuation once, at the visual end of the line.'
+      }
+    ],
+    key: 'RTL ↔ LTR'
+  }
+];
+
+/* ── 6. 내 이름 한글 변환기 (오프라인 규칙 기반) ───────────────────
+ * 1) 흔한 이름은 사전에서 바로(정확도 우선)
+ * 2) 그 밖에는 로마자 → 자모 규칙 조합으로 근사 변환
+ * ------------------------------------------------------------------ */
+export const NAME_SAMPLES = ['Hans', 'Yuki', 'Emma', 'Omar', 'Wei', 'Sofia', 'Kenji', 'Mei'];
+
+/** 흔한 서구·아시아 이름과 한국 성씨의 관용 표기. */
+export const NAME_DICT: Record<string, string> = {
+  hans: '한스', yuki: '유키', emma: '엠마', omar: '오마르', wei: '웨이',
+  sofia: '소피아', sophia: '소피아', kenji: '겐지', mei: '메이',
+  john: '존', michael: '마이클', david: '데이비드', sarah: '사라', jane: '제인',
+  peter: '피터', paul: '폴', anna: '안나', maria: '마리아', lucas: '루카스',
+  leo: '레오', nina: '니나', ali: '알리', aisha: '아이샤', ahmed: '아흐메드',
+  fatima: '파티마', chen: '첸', wang: '왕', li: '리', zhang: '장', liu: '류',
+  yamada: '야마다', tanaka: '다나카', sato: '사토', nguyen: '응우옌', minh: '민',
+  ravi: '라비', priya: '프리야', diego: '디에고', chiara: '키아라', lena: '레나',
+  kim: '김', park: '박', lee: '이', choi: '최', jung: '정', jeong: '정', kang: '강',
+  cho: '조', yoon: '윤', jang: '장', lim: '임', im: '임', han: '한', oh: '오',
+  seo: '서', shin: '신', kwon: '권', hwang: '황', ahn: '안', song: '송', yoo: '유',
+  hong: '홍', moon: '문', baek: '백', nam: '남', sim: '심', noh: '노'
+};
+
+/** 모음 규칙 — 긴 것부터(2글자 → 1글자) */
+const VOWEL_RULES: [string, string][] = [
+  ['woo', 'ㅜ'], ['ee', 'ㅣ'], ['ea', 'ㅣ'], ['oo', 'ㅜ'], ['ou', 'ㅗ'], ['ow', 'ㅗ'], ['oa', 'ㅗ'],
+  ['oe', 'ㅚ'], ['oi', 'ㅚ'], ['oy', 'ㅚ'], ['ai', 'ㅐ'], ['ay', 'ㅔ'], ['ey', 'ㅔ'],
+  ['ei', 'ㅔ'], ['au', 'ㅗ'], ['aw', 'ㅗ'], ['ae', 'ㅐ'], ['ue', 'ㅠ'], ['ui', 'ㅟ'],
+  ['ie', 'ㅣ'], ['uo', 'ㅝ'], ['ya', 'ㅑ'], ['yo', 'ㅛ'], ['yu', 'ㅠ'], ['ye', 'ㅖ'],
+  ['wa', 'ㅘ'], ['we', 'ㅞ'], ['wi', 'ㅟ'], ['wo', 'ㅝ'], ['w', 'ㅜ'],
+  ['a', 'ㅏ'], ['e', 'ㅔ'], ['i', 'ㅣ'], ['o', 'ㅗ'], ['u', 'ㅜ']
+];
+
+/** 자음 규칙 — 긴 것부터 */
+const CONSONANT_RULES: [string, string][] = [
+  ['sch', 'ㅅ'], ['tch', 'ㅊ'], ['ch', 'ㅊ'], ['sh', 'ㅅ'], ['th', 'ㅅ'], ['ph', 'ㅍ'],
+  ['wh', 'ㅎ'], ['ck', 'ㄲ'], ['ng', 'ㅇ'], ['qu', 'ㅋ'], ['gh', 'ㄱ'], ['kn', 'ㄴ'],
+  ['wr', 'ㄹ'], ['b', 'ㅂ'], ['c', 'ㅋ'], ['d', 'ㄷ'], ['f', 'ㅍ'], ['g', 'ㄱ'],
+  ['h', 'ㅎ'], ['j', 'ㅈ'], ['k', 'ㅋ'], ['l', 'ㄹ'], ['m', 'ㅁ'], ['n', 'ㄴ'],
+  ['p', 'ㅍ'], ['q', 'ㅋ'], ['r', 'ㄹ'], ['s', 'ㅅ'], ['t', 'ㅌ'], ['v', 'ㅂ'],
+  ['x', 'ㅅ'], ['z', 'ㅈ']
+];
+
+/** 초성 자모를 받침으로 쓸 수 있는 형태로(ㄸ·ㅃ·ㅉ → ㄷ·ㅂ·ㅈ). */
+const CODA_OF: Record<string, string> = {
+  'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅉ': 'ㅈ', 'ㅋ': 'ㄱ', 'ㅍ': 'ㅂ'
+};
+
+/** 받침 두 개(ㄹ+ㅋ 등)를 피하려고 한 글자 받침만 쓴다. */
+function codaOf(jamo: string): string {
+  const j = CODA_OF[jamo] ?? jamo;
+  return 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.includes(j) ? j : '';
+}
+
+/** ㅗ+ㅏ=ㅘ처럼 두 모음을 한 모음으로 접을 수 있으면 접는다. */
+function mergeVowel(a: string, b: string): string {
+  const table: Record<string, string> = {
+    'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
+    'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ',
+    'ㅡㅣ': 'ㅢ'
+  };
+  return table[`${a}${b}`] ?? '';
+}
+
+type Piece = { kind: 'c' | 'v'; j: string };
+
+/** 로마자 문자열을 자모 조각 열로 토큰화한다. */
+function tokenize(s: string): Piece[] {
+  const out: Piece[] = [];
+  let i = 0;
+  const all: { g: string; kind: 'c' | 'v'; j: string }[] = [
+    ...VOWEL_RULES.map(([g, j]) => ({ g, kind: 'v' as const, j })),
+    ...CONSONANT_RULES.map(([g, j]) => ({ g, kind: 'c' as const, j }))
+  ].sort((a, b) => b.g.length - a.g.length);
+
+  while (i < s.length) {
+    // c 뒤에 e·i·y가 오면 ㅅ (Celine → 셀린)
+    if (s[i] === 'c' && /[eiy]/.test(s[i + 1] ?? '')) {
+      out.push({ kind: 'c', j: 'ㅅ' });
+      i += 1;
+      continue;
+    }
+    const hit = all.find(r => s.startsWith(r.g, i));
+    if (!hit) {
+      i += 1;
+      continue;
+    }
+    out.push({ kind: hit.kind, j: hit.j });
+    i += hit.g.length;
+  }
+  return out;
+}
+
+/** 한 단어(공백·하이픈 없이)를 한글로 근사 변환. */
+function translitWord(raw: string): string {
+  const s = raw.toLowerCase().replace(/[^a-z]/g, '');
+  if (!s) return '';
+  if (NAME_DICT[s]) return NAME_DICT[s];
+
+  const pieces = tokenize(s);
+  // 단어 끝의 묵음 h는 버린다(Borah → 보라).
+  while (pieces.length > 1 && s.endsWith('h') && pieces[pieces.length - 1].j === 'ㅎ') pieces.pop();
+  // 단어 끝의 겹자음은 한 번만 친다(Bill → 빌).
+  if (/([bcdfgklmnprstz])\1$/.test(s) && pieces.length > 1) pieces.pop();
+
+  type Block = { cho: string; jung: string; jong: string };
+  const blocks: Block[] = [];
+  let cur: Partial<Block> = {};
+
+  const flush = () => {
+    if (!cur.jung && !cur.cho) return;
+    blocks.push({
+      cho: cur.cho ?? 'ㅇ',
+      jung: cur.jung ?? 'ㅡ',
+      jong: cur.jong ?? ''
+    });
+    cur = {};
+  };
+
+  for (let i = 0; i < pieces.length; i++) {
+    const p = pieces[i];
+    if (p.kind === 'v') {
+      if (!cur.jung) {
+        cur.jung = p.j;
+      } else if (!cur.jong) {
+        const merged = mergeVowel(cur.jung, p.j);
+        if (merged) {
+          cur.jung = merged;
+        } else {
+          flush();
+          cur.jung = p.j;
+        }
+      } else {
+        flush();
+        cur.jung = p.j;
+      }
+    } else if (!cur.cho && !cur.jung) {
+      cur.cho = p.j;
+    } else if (cur.jung && !cur.jong) {
+      const next = pieces[i + 1];
+      if (next && next.kind === 'v') {
+        // 다음이 모음이면 이 자음은 다음 글자의 첫소리
+        flush();
+        cur.cho = p.j;
+      } else {
+        cur.jong = codaOf(p.j);
+      }
+    } else {
+      flush();
+      cur.cho = p.j;
+    }
+  }
+  flush();
+
+  // 단어 끝 r → 르 (Omar → 오마르, Karl → 카를)
+  const last = blocks[blocks.length - 1];
+  if (last && last.jong === 'ㄹ' && s.endsWith('r')) {
+    last.jong = '';
+    blocks.push({ cho: 'ㄹ', jung: 'ㅡ', jong: '' });
+  }
+  // 단어 끝 s → 스 (Lukas → 루카스)
+  if (last && last.jong === 'ㅅ' && s.endsWith('s')) {
+    last.jong = '';
+    blocks.push({ cho: 'ㅅ', jung: 'ㅡ', jong: '' });
+  }
+  // 단어 끝 f/ph → 프 (Yusuf → 유수프)
+  if (last && last.jong === 'ㅂ' && (s.endsWith('f') || s.endsWith('ph'))) {
+    last.jong = '';
+    blocks.push({ cho: 'ㅍ', jung: 'ㅡ', jong: '' });
+  }
+
+  return blocks
+    .map(b => {
+      const cho = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.indexOf(b.cho);
+      const jung = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'.indexOf(b.jung);
+      const jong = b.jong ? ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'.indexOf(b.jong) : 0;
+      if (cho < 0 || jung < 0 || jong < 0) return '';
+      return String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong);
+    })
+    .join('');
+}
+
+/** 로마자 이름 → 한글 음차. 공백·하이픈은 그대로 둔다. */
+export function romanToHangul(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return '';
+  const whole = NAME_DICT[trimmed.toLowerCase()];
+  if (whole) return whole;
+  return trimmed
+    .split(/[\s\-_.]+/)
+    .filter(Boolean)
+    .map(translitWord)
+    .join(' ');
+}
