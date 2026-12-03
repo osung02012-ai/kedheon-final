@@ -10,12 +10,13 @@ import type { Metadata } from 'next';
 const SITE_URL = 'https://factfilter.kedheon.com';
 const OG_IMAGE = '/factfilter-og.png';
 
-const TITLE = 'FactFilter — 허위·왜곡 보도 팩트체크 원장';
+// 검색 결과에서 '케데헌' 한글 키워드와 앱 이름이 함께 읽히도록 한국어 제목을 앞세운다.
+const TITLE = 'FactFilter · 케데헌 AI 팩트체크 원장';
 const DESCRIPTION =
-  'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 — 1차 원문으로 대조한 최신 팩트체크와 238개국 언론 책임 원장. 악성 채널·기자 제보와 공익제보 증거 SHA-256 봉인까지. Kedheon.pi 연계 앱.';
-const OG_TITLE = 'FactFilter — 허위·왜곡 보도가 숨을 곳은 없다';
+  '케데헌(Kedheon)의 팩트체크 앱 FactFilter — CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 등 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
+const OG_TITLE = 'FactFilter · 케데헌 AI 팩트체크 — 허위·왜곡 보도가 숨을 곳은 없다';
 const OG_DESCRIPTION =
-  'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 1차 원문 대조. 제보는 실DB 원장에 남고, 증거는 SHA-256 지문으로 봉인됩니다.';
+  '케데헌(Kedheon) FactFilter — CEX.IO 파이 상폐 · WLFI 급락 · USAID Files 248건 1차 원문 대조. 제보는 실DB 원장에 남고, 증거는 SHA-256 지문으로 봉인됩니다.';
 
 export const metadata: Metadata = {
   title: TITLE,

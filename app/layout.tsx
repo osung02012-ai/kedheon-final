@@ -17,21 +17,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kedheon | Web3 Infrastructure & Pi Ecosystem Portal",
-  description: "Global standard for verifiable KYC voting, smart security QR, and Web3 ecosystem rewards. Powered by Kedheon.",
+  // 검색 결과·브라우저 탭에 한글 '케데헌'이 먼저 읽히도록 제목·설명을 한국어 우선으로 둔다.
+  //  · 제목 형식: 케데헌 (Kedheon) — 한글 키워드 + 영문 표기 + 사이트 성격
+  //  · 각 앱(/civil · /factfilter · /hangang · /xaea12 · /vendor)은 자기 layout에서 제목·설명을 덮어쓴다.
+  title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
+  description:
+    "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), XAEA12, 월남뽕과 Pi 결제·보안 QR·BEOM 리워드까지.",
   metadataBase: new URL("https://kedheon.com"),
   openGraph: {
-    title: "Kedheon | Web3 Infrastructure & Pi Ecosystem Portal",
-    description: "Global standard for verifiable KYC voting, smart security QR, and Web3 ecosystem rewards. Powered by Kedheon.",
+    title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
+    description:
+      "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12 · 월남뽕.",
     url: "https://kedheon.com",
-    siteName: "Kedheon",
+    siteName: "케데헌 (Kedheon)",
     locale: "ko_KR",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kedheon | Web3 Infrastructure & Pi Ecosystem Portal",
-    description: "Global standard for verifiable KYC voting, smart security QR, and Web3 ecosystem rewards.",
+    title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
+    description:
+      "케데헌(Kedheon) — Pi Network 기반 Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12 · 월남뽕을 한곳에서.",
   },
   robots: {
     index: true,

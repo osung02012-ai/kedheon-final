@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "XAEA12 | Short by N Pi · Pi ecosystem wish & gift playground",
+  // 검색 결과에서 '케데헌' 한글 키워드와 앱 이름이 함께 읽히도록 한국어 제목을 앞세운다.
+  title: "XAEA12 · 케데헌 N Pi 모자람 채우기",
   description:
-    "When a BNPi home, a Hangang trip, an ecosystem order or a daily emergency is a few Pi short, pioneers chip in 1 Pi or finish it in one tap. Two-stage roadmap (Test-Pi rehearsal → Mainnet), 10 languages, and three safety rails: zero celebrities, zero personal data, zero draws.",
+    "케데헌(Kedheon)의 XAEA12 — BNPi 집·한강 여행·생태계 주문이 N Pi 모자랄 때 파이오니어가 1 Pi씩 채우거나 한 번에 마무리합니다. Test-Pi 리허설 → 메인넷 2단계, 10개 언어, 유명인·개인정보·추첨 없는 3대 안전장치.",
   metadataBase: new URL("https://xaea12.kedheon.com"),
   openGraph: {
-    title: "XAEA12 | Short by N Pi",
+    title: "XAEA12 · 케데헌 N Pi 모자람 채우기",
     description:
-      "The mutual-aid playground of the Kedheon ecosystem: stories that are N Pi short, filled by pioneers — 1 Pi at a time or in one full rescue. @username and pure Pi only, no prizes and no draws.",
+      "케데헌(Kedheon) 생태계의 상호부조 놀이터: N Pi 모자란 이야기를 파이오니어들이 1 Pi씩, 또는 한 번에 채웁니다. @사용자명과 순수 Pi만, 상품·추첨 없음.",
     url: "https://xaea12.kedheon.com",
     siteName: "XAEA12",
     locale: "ko_KR",
@@ -24,9 +25,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "XAEA12 | Short by N Pi",
+    title: "XAEA12 · 케데헌 N Pi 모자람 채우기",
     description:
-      "Stories that are N Pi short — pioneers add 1 Pi or finish the gap in one tap. Test-Pi rehearsal now, on-chain Pi next.",
+      "N Pi 모자란 이야기를 1 Pi씩 또는 한 번에. 지금은 Test-Pi 리허설, 다음은 온체인 Pi.",
     images: ["/xaea12-hero.jpg"],
   },
   robots: { index: true, follow: true },
