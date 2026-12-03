@@ -1,48 +1,78 @@
 /* ------------------------------------------------------------------
  * Hangang — 💜 K-컬처 팬심방 (Fan Room)
- * 권역·주제 태그로 응원 글을 남기고 서로 공감(♥)한다. 글·공감은 실DB에 남는다.
+ * 6대 K-팬 주제로 응원 글을 남기고 서로 공감(♥)한다. 글·공감은 실DB에 남는다.
+ * 권역(zone)은 화면에서 뺐다 — DB 컬럼은 옛 글 호환을 위해 'ALL'로 조용히 채운다.
  * 10-tuple order: KR EN CN JP ES VN FR PT RU ID
  * ------------------------------------------------------------------ */
 
 import type { L10 } from './i18n';
 
 /** 주제 태그 — 라우트가 이 키만 받는다. */
-export type FanTopic = 'concert' | 'drama' | 'idol' | 'food' | 'goods' | 'travel';
+export type FanTopic = 'idol' | 'kdh' | 'drama' | 'concert' | 'culture' | 'beauty';
 
-export const FAN_TOPIC_ORDER: FanTopic[] = ['concert', 'drama', 'idol', 'food', 'goods', 'travel'];
+export const FAN_TOPIC_ORDER: FanTopic[] = ['idol', 'kdh', 'drama', 'concert', 'culture', 'beauty'];
+
+/** 주제별 표식(언어 공통) */
+export const FAN_TOPIC_EMOJI: Record<FanTopic, string> = {
+  idol: '🎤',
+  kdh: '🐆',
+  drama: '🎬',
+  concert: '🎵',
+  culture: '🇰🇷',
+  beauty: '✨'
+};
 
 export const FAN_TOPICS: Record<FanTopic, L10> = {
-  concert: [
-    '콘서트·공연', 'Concerts & shows', '演唱会·演出', 'コンサート・公演',
-    'Conciertos y shows', 'Concert & biểu diễn', 'Concerts et spectacles', 'Shows e concertos',
-    'Концерты и шоу', 'Konser & pertunjukan'
+  idol: [
+    '아이돌·팬덤', 'Idols & fandom', '偶像·粉丝团', 'アイドル・ファンダム',
+    'Idols y fandom', 'Idol & fandom', 'Idols et fandom', 'Ídolos e fandom',
+    'Айдолы и фандом', 'Idol & fandom'
+  ],
+  kdh: [
+    '케데헌', 'K-Pop Demon Hunters', 'K-Pop Demon Hunters', 'K-Pop Demon Hunters',
+    'K-Pop Demon Hunters', 'K-Pop Demon Hunters', 'K-Pop Demon Hunters', 'K-Pop Demon Hunters',
+    'K-Pop Demon Hunters', 'K-Pop Demon Hunters'
   ],
   drama: [
     '드라마·영화', 'Dramas & films', '电视剧·电影', 'ドラマ・映画',
     'Series y películas', 'Phim truyền hình & điện ảnh', 'Séries et films', 'Séries e filmes',
     'Сериалы и фильмы', 'Drama & film'
   ],
-  idol: [
-    '아이돌·팬덤', 'Idols & fandom', '偶像·粉丝团', 'アイドル・ファンダム',
-    'Idols y fandom', 'Idol & fandom', 'Idols et fandom', 'Ídolos e fandom',
-    'Айдолы и фандом', 'Idol & fandom'
+  concert: [
+    '콘서트·공연', 'Concerts & shows', '演唱会·演出', 'コンサート・公演',
+    'Conciertos y shows', 'Concert & biểu diễn', 'Concerts et spectacles', 'Shows e concertos',
+    'Концерты и шоу', 'Konser & pertunjukan'
   ],
-  food: [
-    '맛집·카페', 'Food & cafés', '美食·咖啡', 'グルメ・カフェ',
-    'Comida y cafés', 'Quán ăn & cà phê', 'Restos et cafés', 'Comida e cafés',
-    'Еда и кафе', 'Kuliner & kafe'
+  culture: [
+    '한글·한국 문화', 'Hangul & K-culture', '韩文·韩国文化', 'ハングル・韓国文化',
+    'Hangul y cultura coreana', 'Hangul & văn hóa Hàn', 'Hangul et culture coréenne', 'Hangul e cultura coreana',
+    'Хангыль и корейская культура', 'Hangul & budaya Korea'
   ],
-  goods: [
-    '굿즈·한복', 'Goods & hanbok', '周边·韩服', 'グッズ・韓服',
-    'Souvenirs y hanbok', 'Quà & hanbok', 'Goodies et hanbok', 'Souvenirs e hanbok',
-    'Мерч и ханбок', 'Suvenir & hanbok'
-  ],
-  travel: [
-    '여행·권역', 'Travel & regions', '旅行·地区', '旅・エリア',
-    'Viajes y regiones', 'Du lịch & vùng', 'Voyage et régions', 'Viagem e regiões',
-    'Путешествия и регионы', 'Jalan-jalan & wilayah'
+  beauty: [
+    'K-뷰티·성형·패션', 'K-Beauty, Aesthetics & Fashion', 'K-美妆·整形·时尚', 'Kビューティー・整形・ファッション',
+    'K-Beauty, estética y moda', 'K-Beauty, thẩm mỹ & thời trang', 'K-Beauty, esthétique et mode', 'K-Beauty, estética e moda',
+    'K-Beauty, эстетика и мода', 'K-Beauty, estetika & mode'
   ]
 };
+
+/** 옛 DB 글의 레거시 topic 키 → 새 주제. (권역·여행·맛집·굿즈는 한국 문화로 모은다) */
+export const FAN_LEGACY_TOPICS = ['travel', 'food', 'goods'] as const;
+
+const LEGACY_TOPIC: Record<string, FanTopic> = {
+  travel: 'culture',
+  food: 'culture',
+  goods: 'culture'
+};
+
+/**
+ * 어떤 topic 값이 와도 화면이 깨지지 않게 새 6개 키로 정규화한다.
+ * 모르는 값·빈 값은 'culture'로 조용히 폴백한다.
+ */
+export function normalizeFanTopic(key: string | null | undefined): FanTopic {
+  const k = (key ?? '').trim().toLowerCase();
+  if ((FAN_TOPIC_ORDER as string[]).includes(k)) return k as FanTopic;
+  return LEGACY_TOPIC[k] ?? 'culture';
+}
 
 export const FAN_LABEL = {
   title: [
@@ -51,21 +81,19 @@ export const FAN_LABEL = {
     'Фан-комната K-культуры', 'Fan room K-Culture'
   ],
   desc: [
-    '권역과 주제를 고르고 응원 한 줄을 남기세요. 글과 공감은 서버 원장에 남아 모든 방문자가 함께 봅니다.',
-    'Pick a region and a topic, leave a cheer. Posts and likes stay in the server ledger for every visitor.',
-    '选择地区和主题，留下一句应援。帖子和点赞都保存在服务器账本，所有访客共享。',
-    'エリアとトピックを選んで応援をひとこと。投稿と共感はサーバー台帳に残り、全訪問者が共有します。',
-    'Elige región y tema y deja un mensaje. Publicaciones y apoyos quedan en el registro del servidor para todos.',
-    'Chọn vùng và chủ đề rồi để lại một lời cổ vũ. Bài viết và lượt thích lưu trên máy chủ cho mọi người.',
-    'Choisissez une région et un thème, laissez un message. Posts et soutiens restent sur le serveur pour tous.',
-    'Escolha região e tema e deixe um recado. Posts e apoios ficam no servidor para todos.',
-    'Выберите регион и тему и оставьте пару слов. Записи и лайки хранятся на сервере для всех.',
-    'Pilih wilayah dan topik, lalu tinggalkan pesan. Postingan dan dukungan tersimpan di server untuk semua.'
+    '주제를 고르고 응원 한 줄을 남기세요. 글과 공감은 서버 원장에 남아 모든 방문자가 함께 봅니다.',
+    'Pick a topic and leave a cheer. Posts and likes stay in the server ledger for every visitor.',
+    '选一个主题，留下一句应援。帖子和点赞都保存在服务器账本，所有访客共享。',
+    'トピックを選んで応援をひとこと。投稿と共感はサーバー台帳に残り、全訪問者が共有します。',
+    'Elige un tema y deja un mensaje. Publicaciones y apoyos quedan en el registro del servidor para todos.',
+    'Chọn một chủ đề rồi để lại một lời cổ vũ. Bài viết và lượt thích lưu trên máy chủ cho mọi người.',
+    'Choisissez un thème et laissez un message. Posts et soutiens restent sur le serveur pour tous.',
+    'Escolha um tema e deixe um recado. Posts e apoios ficam no servidor para todos.',
+    'Выберите тему и оставьте пару слов. Записи и лайки хранятся на сервере для всех.',
+    'Pilih topik, lalu tinggalkan pesan. Postingan dan dukungan tersimpan di server untuk semua.'
   ],
   topic: ['주제', 'Topic', '主题', 'トピック', 'Tema', 'Chủ đề', 'Thème', 'Tema', 'Тема', 'Topik'],
-  zone: ['권역', 'Region', '地区', 'エリア', 'Región', 'Vùng', 'Région', 'Região', 'Регион', 'Wilayah'],
-  allZones: ['전체 권역', 'All regions', '全部地区', 'すべてのエリア', 'Todas las regiones', 'Tất cả vùng', 'Toutes les régions', 'Todas as regiões', 'Все регионы', 'Semua wilayah'],
-  allTopics: ['전체 주제', 'All topics', '全部主题', 'すべてのトピック', 'Todos los temas', 'Tất cả chủ đề', 'Tous les thèmes', 'Todos os temas', 'Все темы', 'Semua topik'],
+  allTopics: ['전체 보기', 'Show all', '查看全部', 'すべて表示', 'Ver todo', 'Xem tất cả', 'Tout voir', 'Ver tudo', 'Показать все', 'Lihat semua'],
   mine: ['내 글', 'My post', '我的帖子', '自分の投稿', 'Mi mensaje', 'Bài của tôi', 'Mon post', 'Meu post', 'Моя запись', 'Postingan saya'],
   write: ['응원 한 줄', 'Your cheer', '一句应援', '応援ひとこと', 'Tu mensaje', 'Lời cổ vũ', 'Votre message', 'Seu recado', 'Пара слов', 'Pesan dukungan'],
   writePh: [

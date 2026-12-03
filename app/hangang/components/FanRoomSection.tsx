@@ -3,20 +3,28 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionHead from './SectionHead';
 import { usePi } from '../../components/PiProvider';
-import { FAN_LABEL, FAN_LOGIN_HINT, FAN_TOPICS, FAN_TOPIC_ORDER, type FanTopic } from '../lib/fanroom';
-import { ZONES } from '../lib/zones';
+import {
+  FAN_LABEL,
+  FAN_LOGIN_HINT,
+  FAN_TOPIC_EMOJI,
+  FAN_TOPIC_ORDER,
+  FAN_TOPICS,
+  normalizeFanTopic,
+  type FanTopic
+} from '../lib/fanroom';
 import { tr, ui, type Lang } from '../lib/i18n';
 
 /**
- * 💜 K-컬처 팬심방 — 권역·주제 태그로 응원 글을 남기고 공감(♥)한다.
+ * 💜 K-컬처 팬심방 — 6대 K-팬 주제로 응원 글을 남기고 공감(♥)한다.
  *  - 글·공감은 `/api/hangang/fanroom`(실DB hangang_fan_posts)에 남는다. 새로고침해도 유지된다.
+ *  - 권역(지역) 필터는 화면에서 뺐다. 옛 글의 zone 값은 API가 'ALL'로 조용히 채운다.
  *  - 쓰기·공감은 π KYC 로그인(requireAuth) 뒤에만. 읽기는 누구나.
  *  - 공감은 같은 글에 한 번 더 누르면 풀리고, 같은 uid 60초 쿨타임이 있다(서버 판정).
  */
 type FanPost = {
   id: number;
-  zone: string;
-  topic: FanTopic;
+  zone?: string;
+  topic: string;
   body: string;
   likes: number;
   username: string;
@@ -27,28 +35,22 @@ type FanPost = {
 
 type FanResponse = { ok?: boolean; posts?: FanPost[]; error?: string; post?: FanPost };
 
-function zoneLabel(key: string, lang: Lang): string {
-  const z = ZONES.find(x => x.key === key);
-  return z ? z.code : key;
-}
-
 export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: (action: 'fanpost') => void }) {
   const { accessToken, requireAuth } = usePi();
-  const [zone, setZone] = useState('ALL');
-  const [topic, setTopic] = useState<string>('');
+  const [topic, setTopic] = useState<FanTopic | ''>('');
   const [posts, setPosts] = useState<FanPost[]>([]);
   const [loaded, setLoaded] = useState(false);
 
-  const [fZone, setFZone] = useState('SEOUL');
-  const [fTopic, setFTopic] = useState<FanTopic>('concert');
+  const [fTopic, setFTopic] = useState<FanTopic>('idol');
   const [body, setBody] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const topicChips = useMemo(() => FAN_TOPIC_ORDER, []);
+
   const load = useCallback(async () => {
     const params = new URLSearchParams();
-    if (zone !== 'ALL') params.set('zone', zone);
     if (topic) params.set('topic', topic);
     const qs = params.toString();
     try {
@@ -63,7 +65,7 @@ export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: 
     } finally {
       setLoaded(true);
     }
-  }, [zone, topic, accessToken]);
+  }, [topic, accessToken]);
 
   useEffect(() => {
     void load();
@@ -85,7 +87,7 @@ export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: 
       const res = await fetch('/api/hangang/fanroom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify({ zone: fZone, topic: fTopic, body: text.slice(0, 300) })
+        body: JSON.stringify({ zone: 'ALL', topic: fTopic, body: text.slice(0, 300) })
       });
       const data = (await res.json().catch(() => null)) as FanResponse | null;
       if (res.ok && data?.ok && data.post) {
@@ -127,93 +129,55 @@ export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: 
     }
   };
 
-  const topicChips = useMemo(() => FAN_TOPIC_ORDER, []);
-
   return (
     <section id="journey-fanroom" className="scroll-mt-3">
       <SectionHead no="💜" title={tr(FAN_LABEL.title, lang)} desc={tr(FAN_LABEL.desc, lang)} />
 
-      {/* 권역 필터 */}
-      <p className="t-tag uppercase text-gray-400 text-left mb-1" id="fan-zone-label">
-        {tr(FAN_LABEL.zone, lang)}
-      </p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="group" aria-labelledby="fan-zone-label">
-        <button
-          type="button"
-          onClick={() => setZone('ALL')}
-          aria-pressed={zone === 'ALL'}
-          className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${zone === 'ALL' ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
-        >
-          {tr(FAN_LABEL.allZones, lang)}
-        </button>
-        {ZONES.map(z => (
+      {/* 주제 필터 — 6대 K-팬 주제. 같은 칩을 한 번 더 누르면 전체로 돌아간다. */}
+      <div className="flex items-end justify-between gap-2 mb-1">
+        <p className="t-tag uppercase text-gray-400 text-left" id="fan-topic-label">
+          {tr(FAN_LABEL.topic, lang)}
+        </p>
+        {topic && (
           <button
-            key={z.key}
             type="button"
-            translate="no"
-            onClick={() => setZone(z.key)}
-            aria-pressed={zone === z.key}
-            className={`notranslate shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${zone === z.key ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
+            onClick={() => setTopic('')}
+            className="shrink-0 t-tag text-gray-400 hover:text-black underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
           >
-            {z.code}
+            {tr(FAN_LABEL.allTopics, lang)}
           </button>
-        ))}
+        )}
       </div>
-
-      {/* 주제 필터 */}
-      <p className="t-tag uppercase text-gray-400 text-left mt-2 mb-1" id="fan-topic-label">
-        {tr(FAN_LABEL.topic, lang)}
-      </p>
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="group" aria-labelledby="fan-topic-label">
-        <button
-          type="button"
-          onClick={() => setTopic('')}
-          aria-pressed={topic === ''}
-          className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${topic === '' ? 'bg-[#dc2626] text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
-        >
-          {tr(FAN_LABEL.allTopics, lang)}
-        </button>
         {topicChips.map(t => (
           <button
             key={t}
             type="button"
-            onClick={() => setTopic(t)}
+            onClick={() => setTopic(prev => (prev === t ? '' : t))}
             aria-pressed={topic === t}
             className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${topic === t ? 'bg-[#dc2626] text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
           >
-            {tr(FAN_TOPICS[t], lang)}
+            <span aria-hidden>{FAN_TOPIC_EMOJI[t]}</span> {tr(FAN_TOPICS[t], lang)}
           </button>
         ))}
       </div>
 
       {/* 글쓰기 — 실DB 저장 */}
       <div className="mt-2 bg-white border border-neutral-200 rounded-2xl p-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          <label className="block">
-            <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FAN_LABEL.zone, lang)}</span>
-            <select
-              value={fZone}
-              onChange={e => setFZone(e.target.value)}
-              className="w-full bg-white border border-neutral-300 rounded-lg px-2.5 py-2 t-tag text-black outline-none cursor-pointer focus:border-black focus:ring-2 focus:ring-black/10"
-            >
-              {ZONES.map(z => (
-                <option key={z.key} value={z.key} translate="no" className="notranslate">{z.code}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FAN_LABEL.topic, lang)}</span>
-            <select
-              value={fTopic}
-              onChange={e => setFTopic(e.target.value as FanTopic)}
-              className="w-full bg-white border border-neutral-300 rounded-lg px-2.5 py-2 t-tag text-black outline-none cursor-pointer focus:border-black focus:ring-2 focus:ring-black/10"
-            >
-              {FAN_TOPIC_ORDER.map(t => (
-                <option key={t} value={t}>{tr(FAN_TOPICS[t], lang)}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <label className="block">
+          <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FAN_LABEL.topic, lang)}</span>
+          <select
+            value={fTopic}
+            onChange={e => setFTopic(normalizeFanTopic(e.target.value))}
+            className="w-full bg-white border border-neutral-300 rounded-lg px-2.5 py-2 t-tag text-black outline-none cursor-pointer focus:border-black focus:ring-2 focus:ring-black/10"
+          >
+            {FAN_TOPIC_ORDER.map(t => (
+              <option key={t} value={t}>
+                {FAN_TOPIC_EMOJI[t]} {tr(FAN_TOPICS[t], lang)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="block mt-1.5">
           <span className="block t-tag uppercase text-gray-400 mb-1">{tr(FAN_LABEL.write, lang)}</span>
@@ -248,39 +212,39 @@ export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: 
 
       {/* 응원 글 목록 */}
       <div className="space-y-1.5 mt-2">
-        {posts.map(p => (
-          <article key={p.id} className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-left">
-            <div className="flex flex-wrap items-center gap-1">
-              <span translate="no" className="notranslate t-tag bg-black text-white rounded-full px-1.5 py-0.5">
-                {zoneLabel(p.zone, lang)}
-              </span>
-              <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
-                {tr(FAN_TOPICS[p.topic] ?? FAN_TOPICS.concert, lang)}
-              </span>
-              {p.username && (
-                <span translate="no" className="notranslate t-tag text-gray-400">π {p.username}</span>
-              )}
-              {p.mine && <span className="t-tag text-[#dc2626]">{tr(FAN_LABEL.mine, lang)}</span>}
-            </div>
-            <p className="t-body text-black mt-1.5 whitespace-pre-line break-words">{p.body}</p>
-            <div className="flex items-center justify-between gap-2 mt-1.5">
-              <span className="t-tag text-gray-400">
-                {p.createdAt ? new Date(p.createdAt).toLocaleString(lang === 'KR' ? 'ko-KR' : 'en-US', {
-                  month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-                }) : ''}
-              </span>
-              <button
-                type="button"
-                onClick={() => void toggleLike(p)}
-                aria-pressed={p.liked}
-                aria-label={`${tr(p.liked ? FAN_LABEL.liked : FAN_LABEL.like, lang)} ${p.likes}`}
-                className={`shrink-0 t-tag rounded-full px-2.5 py-1 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${p.liked ? 'bg-[#dc2626] text-white border-[#dc2626]' : 'bg-white text-neutral-600 border-neutral-200 hover:border-[#dc2626] hover:text-[#dc2626]'}`}
-              >
-                <span aria-hidden>♥</span> <span translate="no" className="notranslate">{p.likes}</span>
-              </button>
-            </div>
-          </article>
-        ))}
+        {posts.map(p => {
+          const t = normalizeFanTopic(p.topic);
+          return (
+            <article key={p.id} className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-left">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
+                  <span aria-hidden>{FAN_TOPIC_EMOJI[t]}</span> {tr(FAN_TOPICS[t], lang)}
+                </span>
+                {p.username && (
+                  <span translate="no" className="notranslate t-tag text-gray-400">π {p.username}</span>
+                )}
+                {p.mine && <span className="t-tag text-[#dc2626]">{tr(FAN_LABEL.mine, lang)}</span>}
+              </div>
+              <p className="t-body text-black mt-1.5 whitespace-pre-line break-words">{p.body}</p>
+              <div className="flex items-center justify-between gap-2 mt-1.5">
+                <span className="t-tag text-gray-400">
+                  {p.createdAt ? new Date(p.createdAt).toLocaleString(lang === 'KR' ? 'ko-KR' : 'en-US', {
+                    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+                  }) : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void toggleLike(p)}
+                  aria-pressed={p.liked}
+                  aria-label={`${tr(p.liked ? FAN_LABEL.liked : FAN_LABEL.like, lang)} ${p.likes}`}
+                  className={`shrink-0 t-tag rounded-full px-2.5 py-1 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${p.liked ? 'bg-[#dc2626] text-white border-[#dc2626]' : 'bg-white text-neutral-600 border-neutral-200 hover:border-[#dc2626] hover:text-[#dc2626]'}`}
+                >
+                  <span aria-hidden>♥</span> <span translate="no" className="notranslate">{p.likes}</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {loaded && posts.length === 0 && (
