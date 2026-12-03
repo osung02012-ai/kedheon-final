@@ -237,8 +237,8 @@ const FAQS: Faq[] = [
     app: 'hangang',
     q: { ko: '교통카드는 어떻게 사고 충전하나요?', en: 'How do I buy and load a transit card?' },
     a: {
-      ko: '공항에서 여권만으로 T-money를 5,000원에 발급하고, 전국 키오스크 446대에서 외화를 원화로 충전할 수 있습니다. 기후동행카드 단기권·KTX·따릉이의 요금과 제외 구간은 \'02 교통·결제\'에 정리했습니다.',
-      en: 'A T-money card is issued for ₩5,000 with just a passport, and 446 kiosks nationwide load foreign cash as won. Fares and exclusions for the Climate Card short pass, KTX and Ttareungyi bikes are under "02 Transit & payment".'
+      ko: '여권만으로 WOWPASS를 5,000원에 발급하고, 전국 키오스크 446대에서 외화를 원화로 충전할 수 있습니다. 티머니 학생·어린이 요금이 적용되고 잔액은 환불됩니다. 기후동행카드 단기권·KTX·따릉이는 \'02 교통·결제\'에 정리했습니다.',
+      en: 'WOWPASS is issued for ₩5,000 with just a passport, and 446 kiosks nationwide load foreign cash as won. T-money student and child fares apply and the balance is refundable. The Climate Card short pass, KTX and Ttareungyi are under "02 Transit & payment".'
     },
     kw: ['교통', '카드', '티머니', '충전', '지하철', '버스', 'transit', 'tmoney', 'climate card', '결제'],
     anchor: 'journey-transit'
@@ -248,8 +248,8 @@ const FAQS: Faq[] = [
     app: 'hangang',
     q: { ko: '택스리펀(환급)은 어디서 보나요?', en: 'Where do I find tax refund info?' },
     a: {
-      ko: '택스리펀과 휴관일, 전압까지 도착 전에 알아야 할 것만 \'08 실속팩\'에 모았습니다. 매장 환급 창구와 공항 환급 절차를 순서대로 확인하세요.',
-      en: 'Tax refunds, closing days and voltage — only what you need before landing — are collected under "08 Value packs". Check the in-store refund desk and the airport refund steps in order.'
+      ko: '택스리펀은 영수증 1건 15,000원 이상·여권 필수이고, 즉시환급은 1회 100만원 미만·총 500만원 이하입니다(실환급 5~8%). 전압·교통카드·휴관일까지 \'08 실속팩\'에 모았습니다.',
+      en: 'Tax refund needs a receipt of ₩15,000 or more plus your passport; instant refund is under ₩1M per time and ₩5M in total (5–8% back). Voltage, transit cards and closing days are in "08 Value packs".'
     },
     kw: ['택스리펀', '환급', '면세', 'tax refund', 'refund', 'taxfree', '실속팩', '공항'],
     anchor: 'journey-tips'
