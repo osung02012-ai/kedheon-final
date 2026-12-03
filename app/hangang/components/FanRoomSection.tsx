@@ -142,7 +142,7 @@ export default function FanRoomSection({ lang, onEarn }: { lang: Lang; onEarn?: 
           <button
             type="button"
             onClick={() => setTopic('')}
-            className="shrink-0 t-tag text-gray-400 hover:text-black underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
+            className="shrink-0 whitespace-nowrap t-tag text-gray-400 hover:text-black underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
           >
             {tr(FAN_LABEL.allTopics, lang)}
           </button>
