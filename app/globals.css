@@ -195,3 +195,33 @@ body {
   width: 0;
   height: 0;
 }
+
+/* ── Hangang #hangul · 자모가 한 글자로 합쳐지는 순간 ───────────────
+ *  조각(자모)이 네모 안으로 모여 실제 글자가 될 때 한 번만 튄다.
+ *  움직임을 줄이도록 설정한 기기에서는 애니메이션 없이 바로 보인다.
+ * ------------------------------------------------------------------ */
+@keyframes hangul-fuse {
+  0% { opacity: 0; transform: scale(0.7) rotate(-5deg); filter: blur(2px); }
+  55% { opacity: 1; transform: scale(1.08) rotate(0deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.hangul-fuse {
+  animation: hangul-fuse 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes hangul-tile-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hangul-tile {
+  animation: hangul-tile-in 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangul-fuse,
+  .hangul-tile {
+    animation: none;
+  }
+}

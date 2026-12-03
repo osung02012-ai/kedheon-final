@@ -25,6 +25,7 @@ import TicketsSection from './components/TicketsSection';
 import FoodMapSection from './components/FoodMapSection';
 import QuickStart from './components/QuickStart';
 import FanRoomSection from './components/FanRoomSection';
+import HangulHelperSection from './components/HangulHelperSection';
 import {
   LANGS, LANG_TAG, LANG_INDEX, detectLang, tr, ui,
   type Lang, type L10, type UIKey
@@ -841,6 +842,9 @@ export default function HangangPage() {
           ))}
         </div>
         </section>
+
+        {/* ── 09 한글 자판 · K-팬 도우미 (#hangul) ─────────────── */}
+        <HangulHelperSection lang={lang} />
 
         {/* ── 💜 K-컬처 팬심방 ─────────────────────────────────── */}
         <FanRoomSection lang={lang} />
