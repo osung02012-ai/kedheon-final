@@ -216,6 +216,17 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
     if (ok) window.setTimeout(() => setCopiedAll(false), 2000);
   };
 
+  /* ── 언어를 바꾸면 앞서 남긴 안내 문구는 지운다(다른 언어 문장이 남지 않도록) */
+  useEffect(() => {
+    setLabMsg('');
+    setCardMsg('');
+    setNameMsg('');
+    setMixMsg('');
+    setCopiedId('');
+    setCopiedName(false);
+    setCopiedAll(false);
+  }, [lang]);
+
   /* ── #hangul · ?tab=hangul 진입 시 이 섹션으로 ───────────────────
    * 페이지가 클라이언트에서 그려지므로 브라우저 기본 앵커 이동이 먹지 않는다.
    * 첫 진입은 즉시(딥링크가 반드시 도착하도록), 늦게 붙는 이미지로 위치가
@@ -581,7 +592,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span aria-hidden>{tip.icon}</span>
-                      <span className="t-tag text-black truncate">{tip.label}</span>
+                      <span className="t-tag text-black truncate">{T(tip.label)}</span>
                     </span>
                     <span aria-hidden className={`t-tag text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
                   </button>

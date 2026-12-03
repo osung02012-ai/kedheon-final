@@ -494,7 +494,7 @@ export const MIX_PRESETS: { id: string; text: string }[] = [
  * ------------------------------------------------------------------ */
 export type RegionTip = {
   id: 'cn' | 'jp' | 'ar';
-  label: string;
+  label: Bilingual;
   icon: string;
   /** 한 줄 원리 */
   headline: Bilingual;
@@ -506,7 +506,7 @@ export type RegionTip = {
 export const REGION_TIPS: RegionTip[] = [
   {
     id: 'cn',
-    label: '중국어권 CN · TW',
+    label: { ko: '중국어권 CN · TW', en: 'Chinese · CN / TW' },
     icon: '🇨🇳',
     headline: {
       ko: '병음은 “후보 고르기”, 한글은 “조각 조립”',
@@ -526,7 +526,7 @@ export const REGION_TIPS: RegionTip[] = [
   },
   {
     id: 'jp',
-    label: '일본어권 JP',
+    label: { ko: '일본어권 JP', en: 'Japanese · JP' },
     icon: '🇯🇵',
     headline: {
       ko: '12키 플릭에 익숙하면 26키 쿼티보다 천지인 10키가 빠릅니다',
@@ -546,7 +546,7 @@ export const REGION_TIPS: RegionTip[] = [
   },
   {
     id: 'ar',
-    label: '아랍권 AR',
+    label: { ko: '아랍권 AR', en: 'Arabic · AR' },
     icon: '🇸🇦',
     headline: {
       ko: '아랍어(RTL) 옆에 한글(LTR)을 붙이면 커서와 ! ?가 반대로 튑니다',
