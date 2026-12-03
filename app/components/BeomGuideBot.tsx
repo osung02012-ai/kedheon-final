@@ -1,0 +1,776 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
+
+/* ------------------------------------------------------------------
+ * 🐆 범 도우미 — 6대 앱 공통 스마트 가이드 봇 (API 비용 0원)
+ *
+ *  · AI/외부 API를 한 번도 부르지 않는다. 아래 FAQ 표가 유일한 지식원이고,
+ *    검색은 브라우저 안에서 문자열 매칭으로 끝나므로 0.01초 안에 결과가 뜬다.
+ *  · 현재 앱은 window.location.hostname(서브도메인)과 usePathname()을 모두 보고 판별한다.
+ *    (hangang.kedheon.com 은 미들웨어가 /hangang 으로 리라이트하므로 주소창 경로가 '/'다.
+ *     그래서 호스트 판별이 먼저다.)
+ *  · /privacy · /terms 같은 공통 문서에서는 깔끔하게 아무것도 그리지 않는다.
+ *  · 디자인: White / Black / Red(#DC2626) · 하단 독(z-1000) 위 bottom-24 에 뜬다.
+ *  · 접근성: 44px 이상 터치 영역, aria-label·aria-expanded, Escape 로 닫기,
+ *    alert() 미사용(모든 안내는 화면 안 문장), 스크린리더용 aria-live 안내.
+ * ------------------------------------------------------------------ */
+
+type Lang = 'KR' | 'EN';
+type AppKey = 'kedheon' | 'civil' | 'factfilter' | 'hangang' | 'xaea12' | 'vendor';
+type Bi = { ko: string; en: string };
+
+interface Faq {
+  id: string;
+  app: AppKey;
+  q: Bi;
+  a: Bi;
+  /** 검색 키워드 — 한국어·영어를 함께 둔다 */
+  kw: string[];
+  /** 같은 페이지 안에서 이동할 섹션 id ('top' = 맨 위) */
+  anchor?: string;
+  /** 앱·게임으로 보내는 링크 */
+  href?: string;
+  linkLabel?: Bi;
+}
+
+const APP_META: Record<AppKey, { name: string; role: Bi; home: string }> = {
+  kedheon: { name: 'Kedheon', role: { ko: '계정·포털', en: 'Account · portal' }, home: 'https://kedheon.com' },
+  civil: { name: 'Civil', role: { ko: 'KYC 1인 1표 투표', en: 'KYC one-person-one-vote' }, home: 'https://civil.kedheon.com' },
+  factfilter: { name: 'FactFilter', role: { ko: '팩트체크·언론 책임', en: 'Fact-check · press ledger' }, home: 'https://factfilter.kedheon.com' },
+  hangang: { name: 'Hangang', role: { ko: '방한 K-실물 경제', en: 'K-real economy for visitors' }, home: 'https://hangang.kedheon.com' },
+  xaea12: { name: 'XAEA12', role: { ko: '월남뽕 · 게임 포인트', en: 'Wolnambbong · game points' }, home: 'https://xaea12.kedheon.com' },
+  vendor: { name: 'Vendor', role: { ko: '인력·중고·B2B 실물거래', en: 'Work · local · B2B trade' }, home: 'https://vendor.kedheon.com' }
+};
+
+const APP_KEYS = Object.keys(APP_META) as AppKey[];
+
+/** 앱별 맞춤 질문 — 앱당 5개, 모두 실제 화면의 기능·문구와 맞춘 답이다. */
+const FAQS: Faq[] = [
+  /* ── KEDHEON ───────────────────────────────────────────────── */
+  {
+    id: 'k-apps',
+    app: 'kedheon',
+    q: { ko: '6대 앱에는 무엇이 있나요?', en: 'What are the six apps?' },
+    a: {
+      ko: 'Kedheon(포털·계정) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(월남뽕 화투 게임) · Vendor(인력·중고·B2B 실물거래)입니다. 하나의 π 계정으로 이어집니다.',
+      en: 'Kedheon (portal and account), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the Wolnambbong hwatu game) and Vendor (work, local and B2B trade) — all carried by one π account.'
+    },
+    kw: ['6대', '앱', '소개', '연계', '허브', '어떤', '종류', 'apps', 'six', 'hub', 'kedheon', 'portfolio'],
+    anchor: 'hub'
+  },
+  {
+    id: 'k-login',
+    app: 'kedheon',
+    q: { ko: 'Pi 로그인은 어떻게 하나요?', en: 'How do I sign in with Pi?' },
+    a: {
+      ko: 'Pi Browser 안에서 이 앱을 열면 π 계정으로 자동 인증됩니다. KYC까지 끝난 파이오니어만 투표·결제 같은 실행 버튼이 열리고, 일반 브라우저에서는 읽기 전용으로 보입니다.',
+      en: 'Open the app inside Pi Browser and it authenticates your π account automatically. Only KYC-verified Pioneers get the action buttons (vote, pay); in a normal browser the app stays read-only.'
+    },
+    kw: ['로그인', '인증', '파이', 'pi', 'kyc', 'login', 'sign in', 'connect', '지갑', 'wallet'],
+    anchor: 'top'
+  },
+  {
+    id: 'k-pass',
+    app: 'kedheon',
+    q: { ko: 'Kedheon.pi Pass(구독)가 뭔가요?', en: 'What is the Kedheon.pi Pass?' },
+    a: {
+      ko: '30일 통합 이용권으로 Kedheon·FactFilter·Hangang 3개 앱에 함께 적용됩니다. 회원번호에 따라 갱신가가 0.5 / 0.7 / 1 Pi이고, Genesis(1~3,141번)는 첫 30일이 무료입니다. Hangang 저장은 패스 사용자에게 무제한입니다.',
+      en: 'A 30-day pass that covers three apps at once: Kedheon, FactFilter and Hangang. Renewal is 0.5 / 0.7 / 1 Pi by member number, Genesis (No. 1–3,141) gets the first 30 days free, and Hangang saves are unlimited with the pass.'
+    },
+    kw: ['패스', 'pass', '구독', '이용권', '가격', '무료', 'subscription', '결제', 'pi', 'genesis'],
+    anchor: 'top'
+  },
+  {
+    id: 'k-beom',
+    app: 'kedheon',
+    q: { ko: '🐾 BEOM(발자국)이 뭔가요?', en: 'What is 🐾 BEOM?' },
+    a: {
+      ko: 'BEOM(발자국)은 서버 원장에만 쌓이는 활동 리워드입니다. 출석·기여로 적립되고(출석은 하루 1회 +50), Pass 사용자는 ×1.5가 적용됩니다. 화면은 원장 합계만 보여 주며 브라우저에서 임의로 늘릴 수 없습니다.',
+      en: 'BEOM is an activity reward recorded only in the server ledger. Attendance and contributions earn it (attendance once a day, +50), and Pass holders get ×1.5. The screen shows the ledger total only — it cannot be edited in the browser.'
+    },
+    kw: ['beom', '범', '포인트', '발자국', '리워드', '적립', '출석', 'point', 'reward', 'attendance'],
+    anchor: 'top'
+  },
+  {
+    id: 'k-move',
+    app: 'kedheon',
+    q: { ko: '다른 앱으로 어떻게 이동하나요?', en: 'How do I move to another app?' },
+    a: {
+      ko: '화면 맨 아래 하단 독에서 KEDHEON · CIVIL · FACTFILTER · HANGANG · XAEA12 · VENDOR 로 바로 이동합니다. 서브도메인(civil.kedheon.com 등)으로 열어도 같은 앱이며, 로그인 상태는 앱마다 따로 확인합니다.',
+      en: 'Use the dock at the bottom of the screen to jump between KEDHEON, CIVIL, FACTFILTER, HANGANG, XAEA12 and VENDOR. Opening a subdomain (civil.kedheon.com etc.) is the same app, and sign-in is checked per app.'
+    },
+    kw: ['이동', '독', '메뉴', '전환', 'dock', 'navigate', 'switch', '앱'],
+    anchor: 'hub'
+  },
+
+  /* ── CIVIL ─────────────────────────────────────────────────── */
+  {
+    id: 'c-1p1v',
+    app: 'civil',
+    q: { ko: '1인 1표 KYC 원칙이 뭔가요?', en: 'What is the KYC one-person-one-vote rule?' },
+    a: {
+      ko: 'KYC 실명이 확인된 파이오니어 한 사람이 1표입니다. 봇·중복 계정은 막고, 한 안건에 투표하면 그 표는 원장에 그대로 남습니다. 같은 안건에 두 번 투표할 수 없습니다.',
+      en: 'One KYC-verified Pioneer is one vote. Bots and duplicate accounts are blocked, and once you vote on an agenda that vote stays on the ledger — you cannot vote twice on the same agenda.'
+    },
+    kw: ['1인1표', '1인 1표', 'kyc', '실명', '투표', '원칙', 'one person one vote', 'vote', 'identity'],
+    anchor: 'civil-agenda'
+  },
+  {
+    id: 'c-ledger',
+    app: 'civil',
+    q: { ko: '중립 원장은 어떻게 지켜지나요?', en: 'How is the neutral ledger kept?' },
+    a: {
+      ko: '표와 안건은 서버가 집계해 원장에 남기고, 결과를 조작하거나 지우지 않는 \'정확한 집계\'를 원칙으로 합니다. 화면은 집계된 값만 보여 주고, 표 수를 브라우저에서 바꿀 수 없습니다.',
+      en: 'Votes and agendas are counted on the server and kept on the ledger under a "count exactly" rule: results are not edited or erased. The screen shows only the counted values, and vote counts cannot be changed in the browser.'
+    },
+    kw: ['중립', '원장', '집계', '조작', '정확', 'ledger', 'neutral', 'count', 'tamper'],
+    anchor: 'civil-agenda'
+  },
+  {
+    id: 'c-vote',
+    app: 'civil',
+    q: { ko: '투표는 어떻게 참여하나요?', en: 'How do I take part in a vote?' },
+    a: {
+      ko: '국가를 고르면 그 나라 투표방이 열립니다. 내 KYC 국가와 글로벌 안건에는 1표를 행사할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 안건은 시민이 직접 제안할 수도 있습니다(+10 BEOM).',
+      en: 'Pick a country and its voting room opens. You can cast one vote on your own KYC country and on Global agendas; other countries are view-only. Citizens can also propose an agenda (+10 BEOM).'
+    },
+    kw: ['투표', '참여', '방법', '국가', '참관', '안건', '제안', 'vote', 'propose', 'agenda'],
+    anchor: 'civil-agenda'
+  },
+  {
+    id: 'c-238',
+    app: 'civil',
+    q: { ko: '지원 국가가 몇 개인가요?', en: 'How many countries are supported?' },
+    a: {
+      ko: 'ISO 3166-1 기준 238개국입니다. 어느 나라를 골라도 기본 의제가 자동으로 생겨 빈 화면이 없고, 상단의 🌐 전체 국가에서 이름이나 ISO 코드로 검색할 수 있습니다.',
+      en: '238 countries under ISO 3166-1. Every country opens with a default agenda so no room is empty, and you can search by name or ISO code under 🌐 All countries.'
+    },
+    kw: ['238', '국가', '검색', '목록', 'country', 'iso', '글로벌'],
+    anchor: 'civil-agenda'
+  },
+  {
+    id: 'c-pool',
+    app: 'civil',
+    q: { ko: '1 Pi 시민 검증 풀은 무엇인가요?', en: 'What is the 1 Pi citizen pool?' },
+    a: {
+      ko: '안건 검증·감사 비용을 시민이 1 Pi로 후원하는 풀입니다. 후원한 파이는 238개국 안건의 KYC 검증·감사에만 쓰이고 지출 내역은 온체인에 공개됩니다. 결제는 Pi Browser 안에서만 진행됩니다.',
+      en: 'A pool where citizens support verification and audits with 1 Pi. Contributions are used only for KYC checks and audits of agendas across 238 countries, and every spend is published on-chain. Payment runs inside Pi Browser only.'
+    },
+    kw: ['1pi', '후원', '검증', '풀', '기부', 'pool', 'donate', '결제', '감사'],
+    anchor: 'civil-pool'
+  },
+
+  /* ── FACTFILTER ────────────────────────────────────────────── */
+  {
+    id: 'f-check',
+    app: 'factfilter',
+    q: { ko: '팩트체크는 어떻게 요청하나요?', en: 'How do I request a fact-check?' },
+    a: {
+      ko: '검증할 기사 URL이나 의심 문장을 🔍 팩트체크 검증 요청에 넣으면 검증 큐에 접수되고 대기 순번이 나옵니다. Kedheon.pi Pass 사용자는 우선 큐로 배치됩니다. 판정은 루머/팩트로 원장에 남습니다.',
+      en: 'Paste an article URL or a suspicious claim into 🔍 Fact-check Request and it enters the review queue with a position number. Kedheon.pi Pass holders go to the priority queue. Verdicts stay on the ledger as Rumour or Fact.'
+    },
+    kw: ['팩트체크', '검증', '요청', '큐', 'factcheck', 'verify', 'queue', 'url', '판정'],
+    anchor: 'ff-tools'
+  },
+  {
+    id: 'f-source',
+    app: 'factfilter',
+    q: { ko: '공식 1차 출처는 어떻게 확인하나요?', en: 'How do I check the official primary source?' },
+    a: {
+      ko: '결론보다 원문이 먼저입니다. 코어팀·기관의 공식 페이지(예: minepi.com 공식 공지)와 원문 문서를 직접 열어 날짜와 조항을 확인하세요. 2차 보도만 있는 주장은 \'미확인\'으로 다룹니다.',
+      en: 'The original document comes before the conclusion. Open the official page (for example minepi.com announcements) and the source document to check dates and clauses yourself. A claim that exists only in second-hand reports is treated as unconfirmed.'
+    },
+    kw: ['출처', '원문', '공식', '1차', '확인', 'source', 'official', 'primary', '미확인'],
+    anchor: 'ff-tools'
+  },
+  {
+    id: 'f-topic',
+    app: 'factfilter',
+    q: { ko: '주제 링크(?topic=)는 어떻게 공유하나요?', en: 'How do I share a topic link (?topic=)?' },
+    a: {
+      ko: '팩트체크 카드의 주소 끝에 ?topic=<슬러그>를 붙이면 그 주제가 맨 위에 확대되어 열립니다(#슬러그도 같습니다). 주소창의 링크를 그대로 복사해 공유하면 받는 사람도 같은 카드를 봅니다.',
+      en: 'Add ?topic=<slug> to the page address and that fact-check opens enlarged at the top (#slug works the same). Copy the address bar as it is — the person you send it to sees the same card.'
+    },
+    kw: ['공유', '링크', '주제', 'topic', 'share', 'slug', 'url', '확대'],
+    href: 'https://factfilter.kedheon.com',
+    linkLabel: { ko: 'FactFilter 열기', en: 'Open FactFilter' }
+  },
+  {
+    id: 'f-report',
+    app: 'factfilter',
+    q: { ko: '제보할 때 2 Pi는 돌려받나요?', en: 'Is the 2 Pi report stake refunded?' },
+    a: {
+      ko: '네. 악성 채널·기자 제보는 2 Pi를 예치하면 KYC 시민 검증이 시작되고, 검증을 통과하면 전액 환급됩니다. 허위·보복 제보를 막기 위한 장치이며, 결제는 Pi Browser 안에서만 진행됩니다.',
+      en: 'Yes. Stake 2 Pi on a report about a malicious channel or reporter and KYC citizen review begins; once the report is verified the stake is refunded in full. It exists to deter false or retaliatory reports, and payment runs inside Pi Browser only.'
+    },
+    kw: ['제보', '2pi', '에스크로', '환급', '보증금', 'report', 'refund', 'escrow', 'stake'],
+    anchor: 'ff-tools'
+  },
+  {
+    id: 'f-seal',
+    app: 'factfilter',
+    q: { ko: '증거 봉인은 무엇을 하나요?', en: 'What does sealing evidence do?' },
+    a: {
+      ko: '공익제보 증거를 SHA-256 해시로 봉인해 fact_evidence_seals에 남깁니다. 원문이 나중에 바뀌어도 봉인 시점의 해시가 남아 있어 위·변조 여부를 확인할 수 있습니다.',
+      en: 'It seals evidence with a SHA-256 hash in fact_evidence_seals. Even if the original changes later, the hash from the moment of sealing remains, so tampering can be checked.'
+    },
+    kw: ['증거', '봉인', '해시', 'sha', 'evidence', 'seal', '위변조', '공익제보'],
+    anchor: 'ff-tools'
+  },
+
+  /* ── HANGANG ───────────────────────────────────────────────── */
+  {
+    id: 'h-hangul',
+    app: 'hangang',
+    q: { ko: '한글 자판 도우미는 어디 있나요?', en: 'Where is the Korean keyboard helper?' },
+    a: {
+      ko: '#한글 자판 도우미 한 곳에 OS별 10초 설정, 레고 자모 조합, 내 이름 한글 변환, 카드·이름 발음 듣기(ko-KR)까지 모았습니다. 한국어를 처음 입력하는 팬은 여기서 시작하세요.',
+      en: 'The Korean keyboard helper collects the 10-second OS setup, brick-style jamo assembly, your name in Hangul, and audio for card and name pronunciation (ko-KR). Start here if you are typing Korean for the first time.'
+    },
+    kw: ['자판', '한글', '키보드', 'keyboard', 'hangul', '입력', '이름', '발음', 'keyboard helper'],
+    anchor: 'hangul'
+  },
+  {
+    id: 'h-transit',
+    app: 'hangang',
+    q: { ko: '교통카드는 어떻게 사고 충전하나요?', en: 'How do I buy and load a transit card?' },
+    a: {
+      ko: '공항에서 여권만으로 T-money를 5,000원에 발급하고, 전국 키오스크 446대에서 외화를 원화로 충전할 수 있습니다. 기후동행카드 단기권·KTX·따릉이의 요금과 제외 구간은 \'02 교통·결제\'에 정리했습니다.',
+      en: 'A T-money card is issued for ₩5,000 with just a passport, and 446 kiosks nationwide load foreign cash as won. Fares and exclusions for the Climate Card short pass, KTX and Ttareungyi bikes are under "02 Transit & payment".'
+    },
+    kw: ['교통', '카드', '티머니', '충전', '지하철', '버스', 'transit', 'tmoney', 'climate card', '결제'],
+    anchor: 'journey-transit'
+  },
+  {
+    id: 'h-tax',
+    app: 'hangang',
+    q: { ko: '택스리펀(환급)은 어디서 보나요?', en: 'Where do I find tax refund info?' },
+    a: {
+      ko: '택스리펀과 휴관일, 전압까지 도착 전에 알아야 할 것만 \'08 실속팩\'에 모았습니다. 매장 환급 창구와 공항 환급 절차를 순서대로 확인하세요.',
+      en: 'Tax refunds, closing days and voltage — only what you need before landing — are collected under "08 Value packs". Check the in-store refund desk and the airport refund steps in order.'
+    },
+    kw: ['택스리펀', '환급', '면세', 'tax refund', 'refund', 'taxfree', '실속팩', '공항'],
+    anchor: 'journey-tips'
+  },
+  {
+    id: 'h-fan',
+    app: 'hangang',
+    q: { ko: 'K-컬처 팬심방은 무엇인가요?', en: 'What is the K-culture fan room?' },
+    a: {
+      ko: '아이돌·K-드라마·콘서트·문화·뷰티 등 6개 주제로 나뉜 팬 커뮤니티입니다. π로 로그인하면 글과 좋아요가 서버에 남고, 로그인 없이도 읽을 수 있습니다.',
+      en: 'A fan community split into six topics — idol, K-drama, concert, culture, beauty and more. Sign in with π to save posts and likes on the server; reading needs no sign-in.'
+    },
+    kw: ['팬심방', '팬덤', '커뮤니티', 'fan', 'fanroom', '아이돌', 'kpop', '케이팝'],
+    anchor: 'journey-fanroom'
+  },
+  {
+    id: 'h-ticket',
+    app: 'hangang',
+    q: { ko: '콘서트 티켓은 어디서 예매하나요?', en: 'Where do I book concert tickets?' },
+    a: {
+      ko: '해외 팬은 NOL World · Melon Global · YES24 English · Ticketlink Global · KOPIS 5개 창구를 먼저 보세요. 여권 인증, 현장 수령, 관람 연령 규정을 \'04 콘서트·예매\'의 10단계로 정리했습니다.',
+      en: 'International fans should start with the five global windows: NOL World, Melon Global, YES24 English, Ticketlink Global and KOPIS. Passport checks, on-site pickup and age rules are laid out in 10 steps under "04 Concert tickets".'
+    },
+    kw: ['콘서트', '예매', '티켓', '공연', 'ticket', 'concert', 'booking', 'nolo world', 'interpark'],
+    anchor: 'journey-tickets'
+  },
+
+  /* ── XAEA12 ────────────────────────────────────────────────── */
+  {
+    id: 'x-rule',
+    app: 'xaea12',
+    q: { ko: '월남뽕 룰을 알려 주세요', en: 'How do you play Wolnambbong?' },
+    a: {
+      ko: '화투 48장의 숫자 1~12(1을 A로 읽습니다)로 하는 30초 승부입니다. 두 장을 깔고 세 번째 장이 두 숫자 사이에 들어오면 건 만큼 판돈에서 받고, 경계와 같거나 바깥이면 건 만큼 판돈에 넣습니다.',
+      en: 'A 30-second game with the numbers 1–12 of a 48-card hwatu deck (1 reads as A). Two cards are laid down; if the third falls between them you take your stake from the pot, if it matches an edge or falls outside you pay your stake into the pot.'
+    },
+    kw: ['월남뽕', '룰', '규칙', '화투', '게임', 'hwatu', 'rule', 'game', 'between', '사이'],
+    href: '/wolnambbong.html',
+    linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
+  },
+  {
+    id: 'x-ttaeng',
+    app: 'xaea12',
+    q: { ko: '땡이 나오면 어떻게 거나요?', en: 'What happens when I get a pair?' },
+    a: {
+      ko: '두 장이 같은 숫자(땡)면 업(더 높은 숫자) 또는 다운(더 낮은 숫자)을 골라 겁니다. 세 번째 장이 같은 숫자면 업·다운 모두 패배하고, 배당은 일반 사이값과 같은 1배입니다.',
+      en: 'If the two cards match (a pair) you choose UP (a higher number) or DOWN (a lower one). If the third card is the same number, both UP and DOWN lose, and the payout is 1× like a normal between bet.'
+    },
+    kw: ['땡', '업', '다운', '같은숫자', 'pair', 'up', 'down', 'pair bet'],
+    href: '/wolnambbong.html',
+    linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
+  },
+  {
+    id: 'x-ado',
+    app: 'xaea12',
+    q: { ko: '아도·쇼당이 뭔가요?', en: 'What are ado and shodang?' },
+    a: {
+      ko: '아도는 판에 쌓인 머니 전액을 걸고, 이기면 팟을 통째로 쓸어가는 최대 베팅입니다(영문판 MAX). 고스톱에서 말하는 쇼당(판돈 걸기)은 이 게임에서 \'판돈 올리기\'(2,000~50,000원 단계)와 아도로 표현됩니다.',
+      en: 'Ado stakes the entire pot and sweeps it all on a win — the maximum bet (MAX in English). What go-stop players call shodang (betting into the pot) appears here as "raise the pot" (2,000–50,000 steps) and ado.'
+    },
+    kw: ['아도', '쇼당', '베팅', '판돈', 'ado', 'max', 'bet', 'raise'],
+    href: '/wolnambbong.html',
+    linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
+  },
+  {
+    id: 'x-point',
+    app: 'xaea12',
+    q: { ko: '포인트와 선물하기는 어떻게 쓰나요?', en: 'How do points and gifting work?' },
+    a: {
+      ko: '게임 포인트와 BEOM을 함께 씁니다. 응원 1회 15 BEOM, 선물 기록 +10, 출석 +10(7일 연속 +20)이고, 다른 앱의 선물하기와 매칭해 실물·서비스로 이어집니다.',
+      en: 'Game points work together with BEOM: a cheer costs 15 BEOM, recording a gift earns +10, attendance +10 (7-day streak +20). Gifts match with the gifting boards of the other apps and lead to real goods and services.'
+    },
+    kw: ['포인트', '선물', '선물하기', 'beom', '응원', '출석', 'gift', 'point'],
+    href: '/wolnambbong.html',
+    linkLabel: { ko: '게임 열기', en: 'Open the game' }
+  },
+  {
+    id: 'x-hall',
+    app: 'xaea12',
+    q: { ko: '명예의 전당과 등급은 어떻게 되나요?', en: 'How do the hall of fame and grades work?' },
+    a: {
+      ko: '1등급 풋내기부터 7등급 \'신\'까지 7단계이고, 전 등급을 합쳐 59,058석에 고유 번호가 붙습니다. 등급별로 하루 한 번 시드가 지급되고(미등급 50,000 ~ 7등급 150,000), 최초 달성 기록은 등급이 내려가도 남습니다.',
+      en: 'Seven grades, from grade 1 rookie to grade 7 "God", with 59,058 seats across all grades, each with a unique number. A daily seed is granted by grade (50,000 unranked to 150,000 at grade 7), and the record of first achievement stays even if your grade drops.'
+    },
+    kw: ['명예의전당', '등급', '시드', '순위', 'hall of fame', 'rank', 'grade', 'seed', '좌석'],
+    href: '/wolnambbong.html',
+    linkLabel: { ko: '명예의 전당 보기', en: 'See the hall of fame' }
+  },
+
+  /* ── VENDOR ────────────────────────────────────────────────── */
+  {
+    id: 'v-pay',
+    app: 'vendor',
+    q: { ko: 'Pi 결제는 어떻게 진행되나요?', en: 'How does Pi payment work?' },
+    a: {
+      ko: '정산은 \'Pi 직거래\'와 \'30/70 분할 지급\' 두 가지입니다. 보관형 에스크로(수령 후 정산)는 아직 준비 중이라 화면에도 \'준비 중\'으로만 표시합니다. 결제는 Pi Browser 안에서 진행됩니다.',
+      en: 'There are two settlements: direct in Pi, and a 30/70 split. Held-in-escrow payment (settled on receipt) is not live yet and is labelled "not live yet" on screen. Payment runs inside Pi Browser.'
+    },
+    kw: ['결제', '파이', 'pi', '정산', '에스크로', 'escrow', 'payment', '분할', '정산'],
+    anchor: 'deals'
+  },
+  {
+    id: 'v-post',
+    app: 'vendor',
+    q: { ko: '입점·상품 등록은 어떻게 하나요?', en: 'How do I list an item or job?' },
+    a: {
+      ko: '\'거래·일감 직접 올리기\'에서 분류(👷인력 · 🥕당근 · 🛰️B2B), 국가·도시, 조건(Pi), 설명을 넣고 등록합니다. 0단계라 글은 이 기기에만 저장되고, 서버 원장 연동은 다음 단계입니다.',
+      en: 'Use "Post your own listing": choose a rail (👷 Work, 🥕 Local, 🛰️ B2B), country and city, terms in Pi, and a description. At stage 0 posts are saved on this device only; the server ledger comes next.'
+    },
+    kw: ['입점', '등록', '상품', '올리기', '판매', 'post', 'listing', 'sell', '일감'],
+    anchor: 'post'
+  },
+  {
+    id: 'v-order',
+    app: 'vendor',
+    q: { ko: '주문은 어디서 확인하나요?', en: 'Where do I check my order?' },
+    a: {
+      ko: '지금은 \'내 거래함\'에서 내가 올린 글의 상태(모집중 → 예약중 → 완료)를 확인합니다. 실제 주문·결제 확인은 서버 원장 단계에서 열립니다.',
+      en: 'For now, "My deals" shows the status of your listings (open → reserved → done). Real order and payment tracking opens with the server ledger stage.'
+    },
+    kw: ['주문', '확인', '거래함', '상태', 'order', 'status', 'my deals', '예약중'],
+    anchor: 'deals'
+  },
+  {
+    id: 'v-rail',
+    app: 'vendor',
+    q: { ko: '3개 레일은 무엇인가요?', en: 'What are the three rails?' },
+    a: {
+      ko: '👷인력(일감 ↔ 내 기술·시간), 🥕당근(팔기·구하기·나눔), 🛰️B2B(판매·견적 요청)입니다. 반경은 동네·도시·국가·글로벌 4단계로 좁힐 수 있습니다.',
+      en: '👷 Work (jobs ↔ your skills and time), 🥕 Local (sell, want, give away) and 🛰️ B2B (sell, request a quote). The radius narrows in four steps: neighbourhood, city, country, global.'
+    },
+    kw: ['레일', '인력', '당근', 'b2b', '일감', '중고', '거래', 'rail', 'radius'],
+    anchor: 'deals'
+  },
+  {
+    id: 'v-safe',
+    app: 'vendor',
+    q: { ko: '거래할 때 안전장치는 있나요?', en: 'What keeps a deal safe?' },
+    a: {
+      ko: '만남은 공공장소에서, 대형 실물·B2B는 30/70 분할로 하고 잔금은 인도·검수 후에 지급합니다. 신뢰는 지어낸 완료율 대신 측정값(발자국)만 보여 줍니다.',
+      en: 'Meet in a public place; heavy goods and B2B use a 30/70 split with the balance after delivery and inspection. Trust is shown with measured values (footprints) instead of invented completion rates.'
+    },
+    kw: ['안전', '사기', '신뢰', '검수', 'safety', 'trust', 'scam', 'inspect'],
+    anchor: 'safety'
+  }
+];
+
+const UI = {
+  KR: {
+    open: '범 도우미 열기',
+    close: '닫기',
+    title: '범 도우미',
+    subtitle: '이 앱 안내',
+    intro: '이 앱에 대해 바로 답해 드립니다. AI 호출 없이 앱 안에서 답합니다.',
+    search: '키워드 검색 — 자판, KYC, 결제, 환급…',
+    searchLabel: '질문 키워드 검색',
+    common: '자주 묻는 질문',
+    results: (n: number) => `검색 결과 ${n}개`,
+    noResult: '일치하는 질문이 없습니다. 다른 키워드로 찾아보세요.',
+    answer: '답변',
+    back: '← 질문 목록',
+    goSection: '이 섹션으로 이동',
+    goApp: (name: string) => `${name} 앱 열기`,
+    fromOther: (name: string) => `이 답변은 ${name} 앱의 안내입니다.`,
+    moved: '해당 섹션으로 이동했습니다.',
+    footer: 'API 비용 0원 · 6대 앱 공통',
+    langLabel: '언어 선택',
+    langKr: '한국어',
+    langEn: 'English'
+  },
+  EN: {
+    open: 'Open Beom Guide',
+    close: 'Close',
+    title: 'Beom Guide',
+    subtitle: 'Guide for this app',
+    intro: 'Instant answers about this app — no AI calls, answered inside the app.',
+    search: 'Search — keyboard, KYC, payment, refund…',
+    searchLabel: 'Search questions by keyword',
+    common: 'Common questions',
+    results: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
+    noResult: 'No matching question. Try another keyword.',
+    answer: 'Answer',
+    back: '← All questions',
+    goSection: 'Go to this section',
+    goApp: (name: string) => `Open ${name}`,
+    fromOther: (name: string) => `This answer comes from the ${name} app.`,
+    moved: 'Moved to the section.',
+    footer: 'Zero API cost · shared by all six apps',
+    langLabel: 'Language',
+    langKr: '한국어',
+    langEn: 'English'
+  }
+} as const;
+
+/** 호스트·경로로 현재 앱을 판별한다. 공통 문서(/privacy·/terms)는 null(미노출). */
+function detectApp(hostname: string, pathname: string): AppKey | null {
+  const host = (hostname || '').toLowerCase();
+  const path = (pathname || '/').toLowerCase();
+
+  // 공통 문서에서는 깔끔하게 노출하지 않는다.
+  if (/^\/(privacy|terms)(\/|$)/.test(path)) return null;
+
+  const sub = host.match(/^([a-z0-9-]+)\.kedheon\.com$/)?.[1];
+  if (sub && (APP_KEYS as string[]).includes(sub)) return sub as AppKey;
+  if (sub === 'www') return 'kedheon';
+
+  for (const key of APP_KEYS) {
+    if (path === `/${key}` || path.startsWith(`/${key}/`)) return key;
+  }
+
+  // 미리보기 도메인·로컬 등에서 루트면 Kedheon 기본 안내.
+  if (path === '/' || path === '') return 'kedheon';
+  return null;
+}
+
+/** 검색 점수 — 0이면 결과에서 뺀다. 표가 작아 선형 탐색으로도 즉시 끝난다. */
+function scoreOf(f: Faq, query: string): number {
+  const q = query.toLowerCase().trim();
+  if (!q) return 0;
+  const meta = APP_META[f.app];
+  const hay = [
+    f.q.ko, f.q.en, f.a.ko, f.a.en,
+    f.kw.join(' '), meta.name, meta.role.ko, meta.role.en
+  ].join(' ').toLowerCase();
+
+  let score = 0;
+  if (f.kw.some(k => k.toLowerCase() === q)) score += 8;
+  else if (f.kw.some(k => k.toLowerCase().includes(q))) score += 4;
+  if (f.q.ko.toLowerCase().includes(q)) score += 5;
+  if (f.q.en.toLowerCase().includes(q)) score += 5;
+  if (score === 0 && hay.includes(q)) score += 2;
+  if (score === 0) {
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1 && tokens.every(t => hay.includes(t))) score += 1;
+  }
+  return score;
+}
+
+const noSubscribe = () => () => {};
+const getTrue = () => true;
+const getFalse = () => false;
+const getHost = () => window.location.hostname;
+const getEmpty = () => '';
+
+export default function BeomGuideBot() {
+  const pathname = usePathname() || '/';
+  // 서버 렌더와 어긋나지 않도록 마운트 뒤에만 그린다(호스트는 브라우저에만 있다).
+  const mounted = useSyncExternalStore(noSubscribe, getTrue, getFalse);
+  const host = useSyncExternalStore(noSubscribe, getHost, getEmpty);
+
+  const app = useMemo(() => detectApp(host, pathname), [host, pathname]);
+
+  if (!mounted || !app) return null;
+  return <BotPanel app={app} />;
+}
+
+function BotPanel({ app }: { app: AppKey }) {
+  const [open, setOpen] = useState(false);
+  const [lang, setLang] = useState<Lang>('KR');
+  const [query, setQuery] = useState('');
+  const [answer, setAnswer] = useState<Faq | null>(null);
+  const [status, setStatus] = useState('');
+
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const t = UI[lang];
+  const meta = APP_META[app];
+  const chips = useMemo(() => FAQS.filter(f => f.app === app), [app]);
+
+  const results = useMemo(() => {
+    const q = query.trim();
+    if (!q) return [];
+    return FAQS
+      .map((f, i) => ({ f, i, score: scoreOf(f, q) }))
+      .filter(r => r.score > 0)
+      .sort((a, b) => b.score - a.score || (a.f.app === app ? -1 : b.f.app === app ? 1 : 0) || a.i - b.i)
+      .slice(0, 12)
+      .map(r => r.f);
+  }, [query, app]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    // 포커스는 열었던 버튼으로 돌려준다(키보드 사용자).
+    window.setTimeout(() => launcherRef.current?.focus(), 0);
+  }, []);
+
+  // Escape 로 닫기 — 열려 있을 때만 듣는다.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        close();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, close]);
+
+  // 열릴 때 포커스 — 마우스·키보드 환경에서만 검색창으로 보낸다.
+  // 터치 기기에서 자동 포커스는 소프트 키보드를 띄워 패널을 가리므로 건드리지 않는다.
+  useEffect(() => {
+    if (!open) return;
+    const fine = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+    if (!fine) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  const openAnswer = useCallback((f: Faq) => {
+    setAnswer(f);
+    setQuery('');
+    setStatus(f.a[lang === 'KR' ? 'ko' : 'en']);
+  }, [lang]);
+
+  /** 섹션으로 이동 — 닫고, 고정 헤더(약 84px)를 뺀 위치로 스크롤한다. */
+  const goSection = useCallback((anchor: string) => {
+    setOpen(false);
+    setStatus(t.moved);
+    window.setTimeout(() => {
+      if (anchor === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const el = document.getElementById(anchor);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+      launcherRef.current?.focus({ preventScroll: true });
+    }, 80);
+  }, [t.moved]);
+
+  const otherApp = answer && answer.app !== app ? APP_META[answer.app] : null;
+
+  return (
+    <>
+      {/* 스크린리더 안내 — alert() 대신 화면 밖 라이브 리전 */}
+      <p role="status" aria-live="polite" className="sr-only">{status}</p>
+
+      {/* 런처 — 하단 독(z-1000) 위, bottom-24 */}
+      <button
+        ref={launcherRef}
+        type="button"
+        data-beom-guide="launcher"
+        aria-label={`${t.open} — ${meta.name}`}
+        aria-expanded={open}
+        aria-controls="beom-guide-panel"
+        onClick={() => { setStatus(''); setOpen(v => !v); }}
+        className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-black text-white pl-3 pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-colors active:scale-95 cursor-pointer"
+      >
+        <span aria-hidden className="text-[18px] leading-none">🐆</span>
+        <span className="t-btn whitespace-nowrap">{t.title}</span>
+      </button>
+
+      {open && (
+        <section
+          id="beom-guide-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="beom-guide-title"
+          data-beom-guide="panel"
+          className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] flex w-[min(92vw,360px)] max-h-[min(70dvh,540px)] flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_12px_36px_rgba(16,24,40,0.22)] overflow-hidden"
+        >
+          {/* 헤더 */}
+          <div className="shrink-0 border-b border-[#E5E7EB] px-3 pt-2.5 pb-2">
+            <div className="flex items-start gap-2">
+              <span aria-hidden className="text-[20px] leading-none mt-0.5">🐆</span>
+              <div className="min-w-0 flex-1">
+                <h2 id="beom-guide-title" className="t-card text-black leading-tight">
+                  {t.title}
+                  <span className="ml-1.5 t-tag align-middle text-[#dc2626]">{meta.name}</span>
+                </h2>
+                <p className="t-tag text-neutral-500 mt-0.5 truncate">{meta.role[lang === 'KR' ? 'ko' : 'en']}</p>
+              </div>
+
+              {/* KR / EN 토글 — 44px 터치 영역 */}
+              <div className="shrink-0 flex rounded-lg border border-neutral-300 overflow-hidden" role="group" aria-label={t.langLabel}>
+                <button
+                  type="button"
+                  aria-pressed={lang === 'KR'}
+                  aria-label={t.langKr}
+                  onClick={() => setLang('KR')}
+                  className={`min-h-[44px] min-w-[44px] px-2 t-tag transition-colors ${lang === 'KR' ? 'bg-black text-white' : 'bg-white text-neutral-500 hover:text-black'}`}
+                >
+                  KR
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={lang === 'EN'}
+                  aria-label={t.langEn}
+                  onClick={() => setLang('EN')}
+                  className={`min-h-[44px] min-w-[44px] px-2 t-tag border-l border-neutral-300 transition-colors ${lang === 'EN' ? 'bg-black text-white' : 'bg-white text-neutral-500 hover:text-black'}`}
+                >
+                  EN
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={close}
+                aria-label={t.close}
+                className="shrink-0 -mr-1 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+              >
+                <span aria-hidden className="text-[20px] leading-none">✕</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 검색 */}
+          <div className="shrink-0 px-3 pt-2 pb-2 border-b border-neutral-100">
+            <label htmlFor="beom-guide-search" className="sr-only">{t.searchLabel}</label>
+            <input
+              id="beom-guide-search"
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={e => { setQuery(e.target.value); setAnswer(null); }}
+              placeholder={t.search}
+              autoComplete="off"
+              className="w-full min-h-[44px] rounded-xl border border-neutral-300 bg-neutral-50 px-3 t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+            />
+          </div>
+
+          {/* 본문 */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
+            {answer ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => { setAnswer(null); setStatus(''); inputRef.current?.focus({ preventScroll: true }); }}
+                  className="min-h-[44px] -ml-1 px-1 t-tag text-neutral-500 hover:text-black underline underline-offset-2"
+                >
+                  {t.back}
+                </button>
+
+                {otherApp && (
+                  <p className="t-tag text-[#dc2626] mb-1">{t.fromOther(otherApp.name)}</p>
+                )}
+
+                <p className="t-tag uppercase text-neutral-400 mb-1">{t.answer}</p>
+                <h3 className="t-card text-black leading-snug">{answer.q[lang === 'KR' ? 'ko' : 'en']}</h3>
+                <p className="t-body text-neutral-700 mt-1.5 leading-relaxed">{answer.a[lang === 'KR' ? 'ko' : 'en']}</p>
+
+                <div className="mt-2.5 flex flex-col gap-1.5">
+                  {answer.anchor && (
+                    <button
+                      type="button"
+                      onClick={() => goSection(answer.anchor as string)}
+                      className="w-full min-h-[44px] rounded-xl bg-[#dc2626] text-white t-btn hover:bg-black transition-colors active:scale-[0.99]"
+                    >
+                      {t.goSection}
+                    </button>
+                  )}
+                  {answer.href && (
+                    <a
+                      href={answer.href}
+                      className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-black bg-white text-black t-btn hover:bg-black hover:text-white transition-colors"
+                    >
+                      {answer.linkLabel ? answer.linkLabel[lang === 'KR' ? 'ko' : 'en'] : t.goApp(APP_META[answer.app].name)}
+                    </a>
+                  )}
+                  {otherApp && (
+                    <a
+                      href={otherApp.home}
+                      className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-700 t-btn hover:border-black hover:text-black transition-colors"
+                    >
+                      {t.goApp(otherApp.name)}
+                    </a>
+                  )}
+                </div>
+              </div>
+            ) : query.trim() ? (
+              <div>
+                <p className="t-tag uppercase text-neutral-400 mb-1.5">{t.results(results.length)}</p>
+                {results.length === 0 ? (
+                  <p className="t-body text-neutral-500 py-3">{t.noResult}</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {results.map(f => (
+                      <li key={f.id}>
+                        <button
+                          type="button"
+                          onClick={() => openAnswer(f)}
+                          className="w-full min-h-[44px] rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-2 text-left hover:border-black transition-colors"
+                        >
+                          <span className={`t-tag ${f.app === app ? 'text-[#dc2626]' : 'text-neutral-400'}`}>
+                            {APP_META[f.app].name}
+                          </span>
+                          <span className="block t-body text-black leading-snug mt-0.5">{f.q[lang === 'KR' ? 'ko' : 'en']}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <div>
+                <p className="t-sub text-neutral-500 mb-2">{t.intro}</p>
+                <p className="t-tag uppercase text-neutral-400 mb-1.5">{t.common}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {chips.map(f => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => openAnswer(f)}
+                      className="min-h-[44px] max-w-full rounded-full border border-neutral-300 bg-white px-3 py-2 text-left t-body text-black leading-snug hover:border-[#dc2626] hover:text-[#dc2626] transition-colors"
+                    >
+                      {f.q[lang === 'KR' ? 'ko' : 'en']}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p className="shrink-0 border-t border-neutral-100 px-3 py-1.5 t-tag text-neutral-400 text-center">
+            {t.footer}
+          </p>
+        </section>
+      )}
+    </>
+  );
+}

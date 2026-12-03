@@ -633,7 +633,7 @@ export default function CivilPage() {
         </div>
 
         {/* Country room filter — 주요국 빠른 필터 + 전 세계 238개국 검색 */}
-        <div className="space-y-1.5">
+        <div id="civil-agenda" className="space-y-1.5 scroll-mt-24">
           <div className="flex gap-1.5 overflow-x-auto pb-0.5">
             {tabs.map(code => {
               const info = countryOf(code);
@@ -807,7 +807,7 @@ export default function CivilPage() {
         </div>
 
         {/* 시민 검증 풀 후원 — Pi 결제 */}
-        <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 text-left space-y-2.5">
+        <div id="civil-pool" className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 text-left space-y-2.5 scroll-mt-24">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-black t-card">

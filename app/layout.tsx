@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import PiProvider from "./components/PiProvider";
+import BeomGuideBot from "./components/BeomGuideBot";
 import { PI_TEXT_SCALE_SCRIPT } from "./components/piTextScale";
 
 const geistSans = Geist({
@@ -61,6 +62,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <PiProvider>{children}</PiProvider>
+        {/*
+          🐆 범 도우미 — 6대 앱 공통 가이드 봇(API 비용 0원)
+          · 호스트·경로로 현재 앱을 스스로 판별하고, /privacy·/terms 에서는 스스로 숨는다.
+          · 하단 독(z-1000) 위 bottom-24 에 떠서 독과 겹치지 않는다.
+        */}
+        <BeomGuideBot />
         {/*
           Vercel Web Analytics — 6개 앱(kedheon.com · civil · factfilter · hangang · xaea12 · vendor) 공통
           · 국가별 방문자, 유입 경로(YouTube·X·인스타·검색), 페이지뷰를 Vercel 대시보드에 자동 집계한다.

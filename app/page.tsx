@@ -628,8 +628,8 @@ const SafeText = ({ text }: { text: string }) => (
   </>
 );
 
-const SectionHeader = ({ title, desc }: { title: string; desc: string }) => (
-  <div className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left">
+const SectionHeader = ({ title, desc, id }: { title: string; desc: string; id?: string }) => (
+  <div id={id} className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left scroll-mt-24">
     <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2"><SafeText text={title} /></h2>
     <p className="t-sub text-neutral-500 pl-3 mt-1"><SafeText text={desc} /></p>
   </div>
@@ -901,8 +901,8 @@ export default function KedheonDesignSystemFinal() {
               <span className="shrink-0 t-body text-[#dc2626] font-bold group-hover:translate-x-0.5 transition-transform">›</span>
             </button>
 
-            {/* Kedheon.pi 연계 앱 허브 */}
-            <SectionHeader title={L.hubTitle} desc={L.hubDesc} />
+            {/* Kedheon.pi 연계 앱 허브 — 🐆 범 도우미가 #hub 로 안내한다 */}
+            <SectionHeader id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {L.apps.map(a => (
                 <a

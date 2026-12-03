@@ -2097,8 +2097,8 @@ export default function FactFilterPage() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto">
+        {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다 */}
+        <div id="ff-tools" className="flex gap-1.5 overflow-x-auto scroll-mt-24">
           {[
             { key: 'CHECK', label: ko ? '🔍 팩트체크 검증 요청' : '🔍 Fact-check Request' },
             { key: 'REPORT', label: ko ? '🚨 악성 채널·기자 제보' : '🚨 Report Fake News' },
