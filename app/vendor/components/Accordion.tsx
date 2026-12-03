@@ -48,7 +48,8 @@ export default function AccRow({
   const panelId = `acc-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   return (
     <div
-      className={`bg-white border rounded-xl overflow-hidden transition-colors ${
+      id={id}
+      className={`scroll-mt-24 bg-white border rounded-xl overflow-hidden transition-colors ${
         accent === 'red'
           ? open
             ? 'border-[#dc2626]'
