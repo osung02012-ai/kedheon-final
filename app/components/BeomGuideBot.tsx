@@ -111,8 +111,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '1인 1표 KYC 원칙이 뭔가요?', en: 'What is the KYC one-person-one-vote rule?' },
     a: {
-      ko: 'KYC 실명이 확인된 파이오니어 한 사람이 1표입니다. 봇·중복 계정은 막고, 한 안건에 투표하면 그 표는 원장에 그대로 남습니다. 같은 안건에 두 번 투표할 수 없습니다.',
-      en: 'One KYC-verified Pioneer is one vote. Bots and duplicate accounts are blocked, and once you vote on an agenda that vote stays on the ledger — you cannot vote twice on the same agenda.'
+      ko: 'KYC 실명이 확인된 파이오니어 한 사람이 1표입니다. 한 안건에 투표하면 그 안건에는 다시 투표할 수 없고, 표는 한 사람 1표로만 셉니다.',
+      en: 'One KYC-verified Pioneer is one vote. Once you vote on an agenda you cannot vote on it again, and votes are counted one per person.'
     },
     kw: ['1인1표', '1인 1표', 'kyc', '실명', '투표', '원칙', 'one person one vote', 'vote', 'identity'],
     anchor: 'civil-agenda'
@@ -122,8 +122,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '중립 원장은 어떻게 지켜지나요?', en: 'How is the neutral ledger kept?' },
     a: {
-      ko: '표와 안건은 서버가 집계해 원장에 남기고, 결과를 조작하거나 지우지 않는 \'정확한 집계\'를 원칙으로 합니다. 화면은 집계된 값만 보여 주고, 표 수를 브라우저에서 바꿀 수 없습니다.',
-      en: 'Votes and agendas are counted on the server and kept on the ledger under a "count exactly" rule: results are not edited or erased. The screen shows only the counted values, and vote counts cannot be changed in the browser.'
+      ko: '중립 원장은 표를 한 사람 1표로만 세고, 결과를 조작하거나 지우지 않는 \'정확한 집계\' 원칙입니다. 그래서 한 안건에는 한 번만 투표할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다.',
+      en: 'The neutral ledger is the "count exactly" rule: one vote per person, with results neither edited nor erased. That is why you can vote only once per agenda, and other countries\u2019 agendas are view-only.'
     },
     kw: ['중립', '원장', '집계', '조작', '정확', 'ledger', 'neutral', 'count', 'tamper'],
     anchor: 'civil-agenda'
@@ -287,7 +287,7 @@ const FAQS: Faq[] = [
       en: 'A 30-second game with the numbers 1–12 of a 48-card hwatu deck (1 reads as A). Two cards are laid down; if the third falls between them you take your stake from the pot, if it matches an edge or falls outside you pay your stake into the pot.'
     },
     kw: ['월남뽕', '룰', '규칙', '화투', '게임', 'hwatu', 'rule', 'game', 'between', '사이'],
-    href: '/wolnambbong.html',
+    href: 'https://xaea12.kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
@@ -299,7 +299,7 @@ const FAQS: Faq[] = [
       en: 'If the two cards match (a pair) you choose UP (a higher number) or DOWN (a lower one). If the third card is the same number, both UP and DOWN lose, and the payout is 1× like a normal between bet.'
     },
     kw: ['땡', '업', '다운', '같은숫자', 'pair', 'up', 'down', 'pair bet'],
-    href: '/wolnambbong.html',
+    href: 'https://xaea12.kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
@@ -311,7 +311,7 @@ const FAQS: Faq[] = [
       en: 'Ado stakes the entire pot and sweeps it all on a win — the maximum bet (MAX in English). What go-stop players call shodang (betting into the pot) appears here as "raise the pot" (2,000–50,000 steps) and ado.'
     },
     kw: ['아도', '쇼당', '베팅', '판돈', 'ado', 'max', 'bet', 'raise'],
-    href: '/wolnambbong.html',
+    href: 'https://xaea12.kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
@@ -323,7 +323,7 @@ const FAQS: Faq[] = [
       en: 'Game points work together with BEOM: a cheer costs 15 BEOM, recording a gift earns +10, attendance +10 (7-day streak +20). Gifts match with the gifting boards of the other apps and lead to real goods and services.'
     },
     kw: ['포인트', '선물', '선물하기', 'beom', '응원', '출석', 'gift', 'point'],
-    href: '/wolnambbong.html',
+    href: 'https://xaea12.kedheon.com/wolnambbong.html',
     linkLabel: { ko: '게임 열기', en: 'Open the game' }
   },
   {
@@ -335,7 +335,7 @@ const FAQS: Faq[] = [
       en: 'Seven grades, from grade 1 rookie to grade 7 "God", with 59,058 seats across all grades, each with a unique number. A daily seed is granted by grade (50,000 unranked to 150,000 at grade 7), and the record of first achievement stays even if your grade drops.'
     },
     kw: ['명예의전당', '등급', '시드', '순위', 'hall of fame', 'rank', 'grade', 'seed', '좌석'],
-    href: '/wolnambbong.html',
+    href: 'https://xaea12.kedheon.com/wolnambbong.html',
     linkLabel: { ko: '명예의 전당 보기', en: 'See the hall of fame' }
   },
 
@@ -619,9 +619,9 @@ function BotPanel({ app }: { app: AppKey }) {
             <div className="flex items-start gap-2">
               <span aria-hidden className="text-[20px] leading-none mt-0.5">🐆</span>
               <div className="min-w-0 flex-1">
-                <h2 id="beom-guide-title" className="t-card text-black leading-tight">
+                <h2 id="beom-guide-title" aria-label={`${t.title} — ${meta.name}`} className="t-card text-black leading-tight">
                   {t.title}
-                  <span className="ml-1.5 t-tag align-middle text-[#dc2626]">{meta.name}</span>
+                  <span aria-hidden className="ml-1.5 t-tag align-middle text-[#dc2626]">{meta.name}</span>
                 </h2>
                 <p className="t-tag text-neutral-500 mt-0.5 truncate">{meta.role[lang === 'KR' ? 'ko' : 'en']}</p>
               </div>
