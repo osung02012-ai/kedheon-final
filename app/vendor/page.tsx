@@ -1225,7 +1225,7 @@ export default function VendorPage() {
                         className="w-full flex items-center gap-1.5 text-left bg-neutral-50 border border-neutral-200 rounded-lg px-2 py-1.5"
                       >
                         <span aria-hidden className="shrink-0 t-tag">{TAGS[p.tag].icon}</span>
-                        <span className="truncate t-tag text-black min-w-0 flex-1">{L(p.title)}</span>
+                        <span className="truncate t-body text-black min-w-0 flex-1">{L(p.title)}</span>
                         <StatusChip status={p.status} label={T(STATUS_LABEL[p.status])} />
                       </button>
                     ))}
@@ -1240,7 +1240,7 @@ export default function VendorPage() {
                       if (!target) return null;
                       return (
                         <div key={o.id} className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-lg px-2 py-1.5">
-                          <span className="truncate t-tag text-black min-w-0 flex-1">{L(target.title)}</span>
+                          <span className="truncate t-body text-black min-w-0 flex-1">{L(target.title)}</span>
                           <span translate="no" className="notranslate shrink-0 t-tag text-[#dc2626]">
                             {o.amount ? `${fmtPi(o.amount)} Pi` : T('reqDone')}
                           </span>
@@ -1258,7 +1258,7 @@ export default function VendorPage() {
                       if (!target) return null;
                       return (
                         <div key={id} className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-lg px-2 py-1.5">
-                          <span className="truncate t-tag text-black min-w-0 flex-1">{L(target.title)}</span>
+                          <span className="truncate t-body text-black min-w-0 flex-1">{L(target.title)}</span>
                           <span translate="no" className="notranslate shrink-0 t-tag text-gray-400">{priceLabel(target)}</span>
                         </div>
                       );

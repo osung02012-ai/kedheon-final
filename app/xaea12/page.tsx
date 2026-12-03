@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PiBadge from '../components/PiBadge';
 import { usePi } from '../components/PiProvider';
 import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
+import SectionHead from '../components/SectionHead';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
@@ -72,18 +73,6 @@ const yesterdayKey = () => {
 
 function fmtNum(n: number) {
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2);
-}
-
-function SectionHead({ no, title, desc }: { no: string; title: string; desc: string }) {
-  return (
-    <div className="mt-3 mb-1.5 text-left border-t border-[#dc2626] pt-2">
-      <div className="flex items-baseline gap-2">
-        <span className="t-tag text-[#dc2626] shrink-0">{no}</span>
-        <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2">{title}</h2>
-      </div>
-      <p className="t-sub text-neutral-500 mt-1 pl-[13px]">{desc}</p>
-    </div>
-  );
 }
 
 export default function Xaea12Page() {
@@ -439,18 +428,18 @@ export default function Xaea12Page() {
 
         {/* ── 2. 가이드라인 준수 문구 ──────────────────────────── */}
         <div className="mt-2 bg-neutral-50 border-l-[3px] border-black rounded-lg px-3 py-2.5 text-left">
-          <p className="t-tag uppercase text-[#dc2626]">{T('complianceTitle')}</p>
+          <p className="t-tag text-neutral-500">{T('complianceTitle')}</p>
           <p className="t-body text-gray-600 mt-1">{T('complianceBody')}</p>
         </div>
 
         {/* ── 2.5 K-화토 게임 진입 (월남뽕 · K-Hwatu Between) ─────── */}
-        <SectionHead no="PLAY" title={`🎴 ${T('gameSecTitle')}`} desc={T('gameSecDesc')} />
+        <SectionHead no="01" title={`🎴 ${T('gameSecTitle')}`} desc={T('gameSecDesc')} />
 
         <section className="relative bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" />
           <div className="relative p-3 md:p-4 text-left flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="t-tag uppercase text-[#dc2626]">{T('gameBadge')}</p>
+              <p className="t-tag text-neutral-500">{T('gameBadge')}</p>
               <h3 translate="no" className="notranslate text-black t-card mt-1">
                 {T('gameName')}
               </h3>
@@ -486,13 +475,13 @@ export default function Xaea12Page() {
         </section>
 
         {/* ── 3. 1단계 · 2단계 시나리오 ─────────────────────────── */}
-        <SectionHead no="01" title={T('secStageTitle')} desc={T('secStageDesc')} />
+        <SectionHead no="02" title={T('secStageTitle')} desc={T('secStageDesc')} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {/* 1단계 · 지금 */}
           <div className={`${stageCard} bg-white border border-[#E5E7EB] shadow-[var(--card-shadow)]`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="t-tag uppercase text-[#dc2626]">{T('stage1Label')}</span>
+              <span className="t-tag text-neutral-500">{T('stage1Label')}</span>
               <span className="notranslate t-tag bg-black text-white rounded-full px-2 py-0.5" translate="no">BOPIES · SIGIL · BEOM</span>
             </div>
             <p className="text-black t-card mt-1.5">{T('stage1Title')}</p>
@@ -500,7 +489,7 @@ export default function Xaea12Page() {
             <ul className="mt-2 space-y-1">
               {[T('stage1b1'), T('stage1b2'), T('stage1b3')].map((line, i) => (
                 <li key={i} className="flex gap-1.5">
-                  <span className="shrink-0 t-tag text-[#dc2626]">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="shrink-0 t-tag text-neutral-400">{String(i + 1).padStart(2, '0')}</span>
                   <span className="t-body text-gray-600">{line}</span>
                 </li>
               ))}
@@ -520,7 +509,7 @@ export default function Xaea12Page() {
           {/* 2단계 · Mainnet */}
           <div className={`${stageCard} bg-neutral-50 border-neutral-300 border-dashed`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="t-tag uppercase text-gray-500">{T('stage2Label')}</span>
+              <span className="t-tag text-gray-400">{T('stage2Label')}</span>
               <span className="notranslate t-tag bg-white border border-neutral-300 text-neutral-500 rounded-full px-2 py-0.5" translate="no">MAINNET</span>
             </div>
             <p className="text-black t-card mt-1.5">{T('stage2Title')}</p>
@@ -537,7 +526,7 @@ export default function Xaea12Page() {
         </div>
 
         {/* ── 4. 매일 출석 · 7일 스트릭 ─────────────────────────── */}
-        <SectionHead no="02" title={T('checkinSecTitle')} desc={T('checkinSecDesc')} />
+        <SectionHead no="03" title={T('checkinSecTitle')} desc={T('checkinSecDesc')} />
 
         <div className="bg-white border border-neutral-200 rounded-2xl p-3 md:p-4 text-left">
           <div className="flex items-end justify-between gap-2">
@@ -579,7 +568,7 @@ export default function Xaea12Page() {
           >
             {checkedToday ? `✓ ${T('checkinDone')}` : T('checkinBtn')}
           </button>
-          <p className="t-tag text-[#dc2626] mt-2">{T('checkinBonus')}</p>
+          <p className="t-tag text-neutral-500 mt-2">{T('checkinBonus')}</p>
           <p className="t-sub text-neutral-400 mt-1">{T('checkinNote')}</p>
         </div>
 
@@ -589,7 +578,7 @@ export default function Xaea12Page() {
         </p>
 
         {/* ── 6. 사연 보드 ─────────────────────────────────────── */}
-        <SectionHead no="03" title={T('secBoardTitle')} desc={T('secBoardDesc')} />
+        <SectionHead no="04" title={T('secBoardTitle')} desc={T('secBoardDesc')} />
 
         {/* 앱 필터 */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -757,13 +746,16 @@ export default function Xaea12Page() {
                 key={s.id}
                 className={`text-left bg-white rounded-2xl border p-3 ${done ? 'border-black' : 'border-neutral-200'}`}
               >
+                {/* 사연 제목이 먼저 — 배지·핸들보다 주제가 먼저 읽힌다 */}
+                <p className="text-black t-card">{L(s.title)}</p>
+
                 {/* 앱 배지 + 재화 단위 + @username 복사 */}
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-2 mt-1.5">
                   <div className="flex items-center gap-1 min-w-0">
                     <span translate="no" className="notranslate shrink-0 t-tag font-mono bg-black text-white rounded px-1.5 py-0.5">
                       {APP_MAP[s.app].icon} {s.app === 'ETC' ? T('appOther') : APP_MAP[s.app].name}
                     </span>
-                    <span translate="no" className="notranslate shrink-0 t-tag font-mono bg-red-50 text-[#dc2626] border border-[#dc2626]/30 rounded px-1.5 py-0.5">
+                    <span translate="no" className="notranslate shrink-0 t-tag font-mono bg-neutral-100 text-neutral-600 border border-neutral-200 rounded px-1.5 py-0.5">
                       {s.unit}
                     </span>
                   </div>
@@ -781,11 +773,9 @@ export default function Xaea12Page() {
                   </div>
                 </div>
 
-                <p className="text-black t-card mt-1.5">{L(s.title)}</p>
-
                 <div className="flex flex-wrap items-center gap-1 mt-1.5">
                   {s.local && (
-                    <span className="t-tag bg-red-50 text-[#dc2626] border border-[#dc2626]/30 rounded px-1.5 py-0.5">{T('localBadge')}</span>
+                    <span className="t-tag bg-neutral-100 text-neutral-600 border border-neutral-200 rounded px-1.5 py-0.5">{T('localBadge')}</span>
                   )}
                   {done && (
                     <span className="t-tag bg-black text-white rounded px-1.5 py-0.5">✓ {T('closedBadge')}</span>
@@ -801,7 +791,7 @@ export default function Xaea12Page() {
                 </div>
                 <div className="flex items-center justify-between gap-2 mt-1">
                   <p translate="no" className="notranslate t-tag text-gray-500 min-w-0 truncate">
-                    <span className={`font-black ${done ? 'text-black' : 'text-[#dc2626]'}`}>{fmtNum(s.raised)}</span>
+                    <span className={`font-black ${done ? 'text-neutral-400' : 'text-black'}`}>{fmtNum(s.raised)}</span>
                     {' / '}{fmtNum(s.goal)} {s.unit}
                     <span className="text-gray-300"> · {countText(s.gifters, T('backersUnit'))}</span>
                   </p>
@@ -890,12 +880,12 @@ export default function Xaea12Page() {
           })}
         </div>
 
-        <div className="mt-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-3 py-2.5">
+        <div className="mt-2 bg-neutral-50 border-l-[3px] border-neutral-300 rounded-lg px-3 py-2.5">
           <p className="t-tag text-gray-500 text-left">{T('boardFoot')}</p>
         </div>
 
         {/* ── 7. 선물 명예의 전당 ───────────────────────────────── */}
-        <SectionHead no="04" title={T('hallTitle')} desc={T('hallDesc')} />
+        <SectionHead no="05" title={T('hallTitle')} desc={T('hallDesc')} />
 
         <div className="bg-white border border-neutral-200 rounded-2xl p-3 md:p-4">
           <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -931,7 +921,7 @@ export default function Xaea12Page() {
                   </span>
                   <span translate="no" className="notranslate t-body text-black truncate">@{row.user}</span>
                   {row.mine && (
-                    <span className="shrink-0 t-tag bg-red-50 text-[#dc2626] border border-[#dc2626]/30 rounded px-1.5 py-0.5">
+                    <span className="shrink-0 t-tag bg-neutral-100 text-neutral-600 border border-neutral-200 rounded px-1.5 py-0.5">
                       {T('hallYou')}
                     </span>
                   )}

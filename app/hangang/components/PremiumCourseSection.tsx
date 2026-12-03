@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { tr, LANG_INDEX, type Lang } from '../lib/i18n';
 import { buildIcs, premiumCourseOf } from '../lib/premiumCourses';
 import { passT } from '../../components/pass-i18n';
+import SectionHead from './SectionHead';
 
 /**
  * PremiumCourseSection — Hangang 프리미엄 3일 코스 (패스 전용)
@@ -49,15 +50,7 @@ export default function PremiumCourseSection({
 
   return (
     <section className="mt-4 text-left">
-      <div className="border-t border-[#dc2626] pt-2">
-        <div className="flex items-baseline gap-2">
-          <span translate="no" className="notranslate t-tag text-[#dc2626] shrink-0">PASS</span>
-          <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2">
-            {t('premiumTitle')}
-          </h2>
-        </div>
-        <p className="t-sub text-neutral-500 mt-1 pl-[13px]">{t('premiumDesc')}</p>
-      </div>
+      <SectionHead no="PASS" title={t('premiumTitle')} desc={t('premiumDesc')} />
 
       {!passActive ? (
         <div className="mt-2 border border-dashed border-neutral-300 rounded-2xl bg-neutral-50 p-4 text-center space-y-2">

@@ -10,6 +10,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import SectionHead from '../components/SectionHead';
 
 /**
  * CIVIL — KYC 실명 1인 1표 거버넌스 DApp (전 세계 238개국 지원)
@@ -251,13 +252,6 @@ const defaultAgendas = (cc: string): Agenda[] => {
       `${c.en}: adopt digital-asset payments for public administration fees`)
   ].map(a => ({ ...a, baseVoters: a.baseVoters! + (h % 100) }));
 };
-
-const SectionTitle = ({ title, desc }: { title: string; desc: string }) => (
-  <div className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left">
-    <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2">{title}</h2>
-    <p className="t-sub text-neutral-500 pl-3 mt-1">{desc}</p>
-  </div>
-);
 
 /** 검색 가능한 전 세계 국가 선택 패널 */
 const CountryPicker = ({
@@ -661,7 +655,7 @@ export default function CivilPage() {
 
         {/* Sovereign agendas */}
         <div>
-          <SectionTitle title={T.agenda} desc={T.agendaDesc} />
+          <SectionHead no="01" title={T.agenda} desc={T.agendaDesc} />
 
           {/* 선택 국가 투표방 헤더 */}
           <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2 mb-2">
@@ -741,57 +735,60 @@ export default function CivilPage() {
               const locked = !canVote(a);
               const countryInfo = countryOf(a.country);
               return (
-                <div key={a.id} className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
-                  <div className="flex justify-between items-start gap-2">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="bg-black text-white t-tag px-2 py-0.5 rounded notranslate" translate="no">
-                          {countryInfo.flag} {a.country}
-                        </span>
-                        <span className={`t-tag px-2 py-0.5 rounded ${(a.tag === 'Tax Hunter' || a.proposed) ? 'bg-[#dc2626] text-white' : 'bg-neutral-100 text-neutral-600'}`}>
-                          {ko ? a.tag : a.tagEn}
-                        </span>
-                      </div>
-                      <h3 className="text-black t-card mt-2">{ko ? a.title : a.titleEn}</h3>
-                    </div>
-                    <span className="text-gray-400 t-tag font-mono shrink-0">{T.ends} {a.deadline}</span>
+                <div key={a.id} className="bg-white border border-neutral-200 rounded-2xl px-3.5 py-3 md:p-4 text-left">
+                  {/* ① 안건 제목 — 카드에서 가장 선명하게 (투표 버튼보다 먼저 읽힌다) */}
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="t-subhead text-black min-w-0">{ko ? a.title : a.titleEn}</h3>
+                    <span className="text-gray-400 t-tag font-mono shrink-0 pt-0.5 whitespace-nowrap">{T.ends} {a.deadline}</span>
                   </div>
 
-                  <div className="space-y-1">
-                    {total === 0 ? (
-                      <p className="text-neutral-500 t-sub">{T.noVotesYet}</p>
-                    ) : (
-                      <div className="flex justify-between t-body">
-                        <span className="text-black">{T.yes} {yesPct}%</span>
-                        <span className="text-[#dc2626]">{T.no} {noPct}%</span>
-                      </div>
-                    )}
-                    <div className="w-full bg-neutral-200 h-2 rounded-full overflow-hidden flex">
-                      <div className="bg-black h-full" style={{ width: `${yesPct}%` }}></div>
-                      <div className="bg-[#dc2626] h-full" style={{ width: `${noPct}%` }}></div>
-                    </div>
-                    <p className="text-neutral-500 t-sub">
-                      {(total + (a.baseVoters ?? 0)).toLocaleString()} {T.voters}
-                    </p>
-                  </div>
+                  {/* ② 한 줄 메타 — 국가·태그·참여수. 색 배지 대신 옅은 글자로 내린다 */}
+                  <p className="t-tag text-neutral-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span translate="no" className="notranslate">{countryInfo.flag} {a.country}</span>
+                    <span aria-hidden className="text-neutral-300">·</span>
+                    <span>{ko ? a.tag : a.tagEn}</span>
+                    <span aria-hidden className="text-neutral-300">·</span>
+                    <span>{(total + (a.baseVoters ?? 0)).toLocaleString()} {T.voters}</span>
+                  </p>
 
-                  {locked ? (
-                    <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl px-3 py-2.5 text-center">
-                      <p className="text-gray-500 t-sub">{T.locked}</p>
-                    </div>
+                  {/* ③ 찬반 요약 — 얇은 바 한 줄 */}
+                  {total === 0 ? (
+                    <p className="t-tag text-neutral-400 mt-2">{T.noVotesYet}</p>
                   ) : (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="mt-2">
+                      <div className="flex items-center justify-between t-tag">
+                        <span className="text-black font-bold">{T.yes} {yesPct}%</span>
+                        <span className="text-neutral-500">{T.no} {noPct}%</span>
+                      </div>
+                      <div className="mt-1 w-full bg-neutral-200 h-1.5 rounded-full overflow-hidden flex">
+                        <div className="bg-black h-full" style={{ width: `${yesPct}%` }}></div>
+                        <div className="bg-neutral-400 h-full" style={{ width: `${noPct}%` }}></div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ④ 투표 버튼 — 한 줄 높이로 컴팩트하게 */}
+                  {locked ? (
+                    <p className="t-tag text-neutral-500 mt-2">🔒 {T.locked}</p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-1.5 mt-2">
                       <button
                         onClick={() => handleVote(a, 'YES')}
-                        className={`py-2.5 rounded-lg t-btn transition-all active:scale-95 ${myVote === 'YES' ? 'bg-[#dc2626] text-white' : 'bg-black text-white hover:bg-[#dc2626]'}`}
+                        aria-pressed={myVote === 'YES'}
+                        className={`py-1.5 px-2 rounded-lg t-btn transition-colors active:scale-95 ${
+                          myVote === 'YES' ? 'bg-black text-white' : 'bg-white border border-neutral-300 text-neutral-800 hover:border-black'
+                        }`}
                       >
-                        {T.voteYes}{!authenticated && ' 🔒'}
+                        {T.voteYes}{myVote === 'YES' && ' ✓'}{!authenticated && ' 🔒'}
                       </button>
                       <button
                         onClick={() => handleVote(a, 'NO')}
-                        className={`py-2.5 rounded-lg t-btn transition-all active:scale-95 ${myVote === 'NO' ? 'bg-[#dc2626] text-white' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'}`}
+                        aria-pressed={myVote === 'NO'}
+                        className={`py-1.5 px-2 rounded-lg t-btn transition-colors active:scale-95 ${
+                          myVote === 'NO' ? 'bg-neutral-900 text-white' : 'bg-white border border-neutral-300 text-neutral-600 hover:border-neutral-500'
+                        }`}
                       >
-                        {T.voteNo}{!authenticated && ' 🔒'}
+                        {T.voteNo}{myVote === 'NO' && ' ✓'}{!authenticated && ' 🔒'}
                       </button>
                     </div>
                   )}
@@ -800,8 +797,8 @@ export default function CivilPage() {
             })}
           </div>
           {lockActive && (
-            <p className="text-[#dc2626] t-body mt-2">
-              🔒 {ko ? '내 KYC 국가' : 'My KYC country'}: {myCountryInfo.flag} {ko ? myCountryInfo.ko : myCountryInfo.en} — {ko ? '다른 나라 안건은 참관만 가능합니다.' : 'other countries are view only.'}
+            <p className="text-neutral-500 t-sub mt-2">
+              🔒 {ko ? '내 KYC 국가' : 'My KYC country'}: <span className="text-black font-bold">{myCountryInfo.flag} {ko ? myCountryInfo.ko : myCountryInfo.en}</span> — {ko ? '다른 나라 안건은 참관만 가능합니다.' : 'other countries are view only.'}
             </p>
           )}
         </div>
@@ -836,7 +833,7 @@ export default function CivilPage() {
 
         {/* 10 malls petition */}
         <div>
-          <SectionTitle title={T.malls} desc={T.mallsDesc} />
+          <SectionHead no="02" title={T.malls} desc={T.mallsDesc} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {MALLS.map(m => (
               <div key={m.name} className="bg-white border border-neutral-200 rounded-xl p-3 md:p-4 flex items-start justify-between gap-2 text-left">
@@ -862,7 +859,7 @@ export default function CivilPage() {
 
         {/* Official ballot link generator */}
         <div>
-          <SectionTitle title={T.linkTitle} desc={T.linkDesc} />
+          <SectionHead no="03" title={T.linkTitle} desc={T.linkDesc} />
           <div className="bg-black rounded-2xl p-4 md:p-5 space-y-3 text-left">
             <select
               value={linkAgenda}

@@ -9,6 +9,7 @@ import PiReadOnlyBanner from './components/PiReadOnlyBanner';
 import AppDock from './components/AppDock';
 import LegalLinks from './components/LegalLinks';
 import AppHeader from './components/AppHeader';
+import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
 import { trackEvent } from './components/analytics';
 
@@ -68,7 +69,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · 월남뽕", role: "K-화투 게임 · 명예의 전당", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "인력·당근·B2B 3레일 · 238개국 실물거래", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. 파이 결제 & 생태계 기여 리워드",
+    exchange: "파이 결제 & 생태계 기여 리워드",
     exchangeDesc: "Pi 결제와 생태계 기여 활동에 참여하고 BEOM 리워드를 서버 원장에 적립하십시오.",
     exList: [
       "1. 생태계 기여 리워드 — 하루 1회 출석 적립(+50 BEOM), Kedheon.pi Pass 사용자는 ×1.5",
@@ -81,14 +82,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "출석 및 생태계 기여 리워드 +50 BEOM 적립 완료!",
     convAlreadyAlert: "오늘 출석·기여 리워드는 이미 적립되었습니다. 내일 다시 오세요!",
     convFailAlert: "지금은 적립하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    auth: "02. 스마트 보안 QR",
+    auth: "스마트 보안 QR",
     authDesc: "지갑 주소를 노출하지 않는 일회용 결제 QR — 아래는 실제 동작을 보여 주는 샘플 화면입니다.",
     authSample: "SAMPLE",
     authNote: "샘플 미리보기입니다. 결제·차감은 일어나지 않으며, 실제 스마트 보안 QR 결제는 준비 중입니다.",
     walletType: "지갑 보호 타입", personal: "개인용", corporate: "기업용",
     bizPlaceholder: "기업명 또는 사업자명을 입력하세요", encodedQR: "Encoded QR",
     activate: "보안 QR 미리보기 열기",
-    partnership: "03. 글로벌 파트너십",
+    partnership: "글로벌 파트너십",
     partnershipDesc: "글로벌 파트너십을 위한 비즈니스 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
     partnerLead: "제안은 서버에 접수되며, 접수번호로 진행 상황을 확인할 수 있습니다.",
     corpName: "기업/단체명", manager: "담당자명", email: "메일 주소", contact: "연락처",
@@ -123,7 +124,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Card game · Hall of Fame", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Labor · local · B2B rails, 238 countries", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PI PAYMENTS & CONTRIBUTION REWARDS",
+    exchange: "PI PAYMENTS & CONTRIBUTION REWARDS",
     exchangeDesc: "Join Pi payments and ecosystem contribution, and accrue BEOM rewards in the server ledger.",
     exList: [
       "1. Contribution rewards — one attendance credit a day (+50 BEOM), ×1.5 with Kedheon.pi Pass",
@@ -136,14 +137,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Attendance & contribution reward +50 BEOM credited.",
     convAlreadyAlert: "Today's attendance reward is already credited. Come back tomorrow!",
     convFailAlert: "Reward could not be credited now. Please try again shortly.",
-    auth: "02. SMART SECURITY QR",
+    auth: "SMART SECURITY QR",
     authDesc: "A one-time payment QR that never exposes your wallet address — the screen below is a sample preview.",
     authSample: "SAMPLE",
     authNote: "Sample preview. No payment or deduction happens here; live smart-QR payment is in preparation.",
     walletType: "Wallet protection type", personal: "Personal", corporate: "Corporate",
     bizPlaceholder: "Enter company or business name", encodedQR: "Encoded QR",
     activate: "OPEN QR PREVIEW",
-    partnership: "03. GLOBAL PARTNERSHIP",
+    partnership: "GLOBAL PARTNERSHIP",
     partnershipDesc: "Submit a business proposal for global partnership. Sign in with π KYC to submit.",
     partnerLead: "Your proposal is stored on our server; use the receipt number to follow up.",
     corpName: "Company", manager: "Manager", email: "Email", contact: "Phone",
@@ -178,7 +179,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "花牌游戏 · 名人堂", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人力·本地·B2B 三轨 · 238 国实物交易", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PI 支付与生态贡献奖励",
+    exchange: "PI 支付与生态贡献奖励",
     exchangeDesc: "参与 Pi 支付与生态贡献，奖励 BEOM 记入服务器账本。",
     exList: [
       "1. 生态贡献奖励 — 每天一次签到（+50 BEOM），Kedheon.pi Pass 用户 ×1.5",
@@ -191,14 +192,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "签到与贡献奖励 +50 BEOM 已到账。",
     convAlreadyAlert: "今天的签到奖励已经领取，明天再来！",
     convFailAlert: "暂时无法发放。请稍后再试。",
-    auth: "02. 智能安全 QR",
+    auth: "智能安全 QR",
     authDesc: "不暴露钱包地址的一次性支付 QR — 下方为示例预览。",
     authSample: "示例",
     authNote: "示例预览，不会发生支付或扣减。真正的安全 QR 支付正在准备中。",
     walletType: "钱包保护类型", personal: "个人", corporate: "企业",
     bizPlaceholder: "请输入公司或企业名称", encodedQR: "加密二维码",
     activate: "打开 QR 预览",
-    partnership: "03. 全球合作伙伴",
+    partnership: "全球合作伙伴",
     partnershipDesc: "接收全球合作商业提案。通过 π KYC 登录后可提交。",
     partnerLead: "提案将保存到服务器，可用受理编号查询进度。",
     corpName: "公司名称", manager: "负责人", email: "电子邮件", contact: "联系方式",
@@ -233,7 +234,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "花札ゲーム · 名誉の殿堂", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人材·地域·B2B 3レール · 238 か国", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. Pi 決済＆エコシステム貢献リワード",
+    exchange: "Pi 決済＆エコシステム貢献リワード",
     exchangeDesc: "Pi 決済とエコシステムへの貢献で BEOM リワードをサーバー台帳に積み立てます。",
     exList: [
       "1. 貢献リワード — 1日1回の出席で +50 BEOM、Kedheon.pi Pass は ×1.5",
@@ -246,14 +247,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "出席・貢献リワード +50 BEOM を加算しました。",
     convAlreadyAlert: "本日の出席リワードは受け取り済みです。明日またどうぞ！",
     convFailAlert: "いまは加算できませんでした。しばらくしてからお試しください。",
-    auth: "02. スマートセキュリティ QR",
+    auth: "スマートセキュリティ QR",
     authDesc: "ウォレットアドレスを公開しない一回限りの決済 QR — 下は動作を示すサンプル画面です。",
     authSample: "サンプル",
     authNote: "サンプルプレビューです。決済・減算は起こりません。本番の QR 決済は準備中です。",
     walletType: "ウォレット保護タイプ", personal: "個人", corporate: "法人",
     bizPlaceholder: "会社名を入力してください", encodedQR: "エンコードQR",
     activate: "QR プレビューを開く",
-    partnership: "03. グローバルパートナーシップ",
+    partnership: "グローバルパートナーシップ",
     partnershipDesc: "グローバルパートナーシップのご提案を受け付けます。π KYC ログイン後に送信できます。",
     partnerLead: "提案はサーバーに保存され、受付番号で確認できます。",
     corpName: "会社名", manager: "担当者", email: "メールアドレス", contact: "連絡先",
@@ -288,7 +289,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Juego de cartas · Salón de la Fama", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabajo · local · B2B, 238 países", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PAGOS PI Y RECOMPENSAS POR CONTRIBUCIÓN",
+    exchange: "PAGOS PI Y RECOMPENSAS POR CONTRIBUCIÓN",
     exchangeDesc: "Participa en pagos Pi y contribución al ecosistema y acumula BEOM en el libro mayor del servidor.",
     exList: [
       "1. Recompensas por contribución — una asistencia al día (+50 BEOM), ×1.5 con Kedheon.pi Pass",
@@ -301,14 +302,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Recompensa de asistencia +50 BEOM acreditada.",
     convAlreadyAlert: "La recompensa de hoy ya está acreditada. ¡Vuelve mañana!",
     convFailAlert: "No se pudo acreditar ahora. Inténtalo de nuevo en un momento.",
-    auth: "02. QR DE SEGURIDAD INTELIGENTE",
+    auth: "QR DE SEGURIDAD INTELIGENTE",
     authDesc: "QR de pago de un solo uso que no expone tu dirección — abajo hay una vista de muestra.",
     authSample: "MUESTRA",
     authNote: "Vista de muestra. No se realiza ningún pago ni descuento; el pago QR real está en preparación.",
     walletType: "Tipo de protección", personal: "Personal", corporate: "Empresa",
     bizPlaceholder: "Nombre de la empresa", encodedQR: "QR Codificado",
     activate: "ABRIR VISTA QR",
-    partnership: "03. ALIANZA GLOBAL",
+    partnership: "ALIANZA GLOBAL",
     partnershipDesc: "Envía una propuesta de negocio para alianzas globales. Inicia sesión con π KYC para enviarla.",
     partnerLead: "La propuesta se guarda en el servidor; usa el número de recibo para seguimiento.",
     corpName: "Empresa", manager: "Responsable", email: "Correo", contact: "Teléfono",
@@ -343,7 +344,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Game bài · Bảng danh dự", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Nhân lực · địa phương · B2B, 238 quốc gia", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. THANH TOÁN PI & THƯỞNG ĐÓNG GÓP",
+    exchange: "THANH TOÁN PI & THƯỞNG ĐÓNG GÓP",
     exchangeDesc: "Tham gia thanh toán Pi và đóng góp hệ sinh thái, tích lũy BEOM trong sổ cái máy chủ.",
     exList: [
       "1. Thưởng đóng góp — một lần điểm danh mỗi ngày (+50 BEOM), ×1.5 với Kedheon.pi Pass",
@@ -356,14 +357,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Đã cộng thưởng điểm danh +50 BEOM.",
     convAlreadyAlert: "Hôm nay đã nhận thưởng điểm danh. Mai quay lại nhé!",
     convFailAlert: "Chưa thể cộng thưởng. Vui lòng thử lại sau.",
-    auth: "02. MÃ QR BẢO MẬT",
+    auth: "MÃ QR BẢO MẬT",
     authDesc: "QR thanh toán dùng một lần, không lộ địa chỉ ví — dưới đây là màn hình mẫu.",
     authSample: "MẪU",
     authNote: "Bản xem trước mẫu. Không có thanh toán hay trừ tiền; QR thanh toán thật đang được chuẩn bị.",
     walletType: "Loại bảo vệ ví", personal: "Cá nhân", corporate: "Doanh nghiệp",
     bizPlaceholder: "Nhập tên công ty", encodedQR: "QR Mã hóa",
     activate: "MỞ XEM TRƯỚC QR",
-    partnership: "03. ĐỐI TÁC TOÀN CẦU",
+    partnership: "ĐỐI TÁC TOÀN CẦU",
     partnershipDesc: "Gửi đề xuất kinh doanh cho hợp tác toàn cầu. Đăng nhập bằng π KYC để gửi.",
     partnerLead: "Đề xuất được lưu trên máy chủ; dùng mã tiếp nhận để theo dõi.",
     corpName: "Công ty", manager: "Người phụ trách", email: "Email", contact: "Điện thoại",
@@ -398,7 +399,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Jeu de cartes · Panthéon", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Travail · local · B2B, 238 pays", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PAIEMENTS PI & RÉCOMPENSES DE CONTRIBUTION",
+    exchange: "PAIEMENTS PI & RÉCOMPENSES DE CONTRIBUTION",
     exchangeDesc: "Participez aux paiements Pi et à la contribution à l'écosystème, et cumulez des BEOM dans le registre serveur.",
     exList: [
       "1. Récompenses de contribution — une présence par jour (+50 BEOM), ×1,5 avec Kedheon.pi Pass",
@@ -411,14 +412,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Récompense de présence +50 BEOM créditée.",
     convAlreadyAlert: "La récompense du jour est déjà créditée. Revenez demain !",
     convFailAlert: "Crédit impossible pour l'instant. Réessayez bientôt.",
-    auth: "02. QR DE SÉCURITÉ",
+    auth: "QR DE SÉCURITÉ",
     authDesc: "QR de paiement à usage unique sans exposer votre adresse — ci-dessous un aperçu d'exemple.",
     authSample: "EXEMPLE",
     authNote: "Aperçu d'exemple. Aucun paiement ni débit ; le paiement QR réel est en préparation.",
     walletType: "Type de protection", personal: "Personnel", corporate: "Entreprise",
     bizPlaceholder: "Nom de l'entreprise", encodedQR: "QR Encodé",
     activate: "OUVRIR L'APERÇU QR",
-    partnership: "03. PARTENARIAT MONDIAL",
+    partnership: "PARTENARIAT MONDIAL",
     partnershipDesc: "Déposez une proposition commerciale de partenariat mondial. Connectez-vous avec π KYC pour envoyer.",
     partnerLead: "La proposition est enregistrée sur notre serveur ; gardez le numéro de reçu.",
     corpName: "Entreprise", manager: "Responsable", email: "E-mail", contact: "Téléphone",
@@ -453,7 +454,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Jogo de cartas · Hall da Fama", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabalho · local · B2B, 238 países", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PAGAMENTOS PI & RECOMPENSAS DE CONTRIBUIÇÃO",
+    exchange: "PAGAMENTOS PI & RECOMPENSAS DE CONTRIBUIÇÃO",
     exchangeDesc: "Participe de pagamentos Pi e contribuição ao ecossistema e acumule BEOM no livro-razão do servidor.",
     exList: [
       "1. Recompensas de contribuição — uma presença por dia (+50 BEOM), ×1,5 com Kedheon.pi Pass",
@@ -466,14 +467,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Recompensa de presença +50 BEOM creditada.",
     convAlreadyAlert: "A recompensa de hoje já foi creditada. Volte amanhã!",
     convFailAlert: "Não foi possível creditar agora. Tente novamente em breve.",
-    auth: "02. QR DE SEGURANÇA",
+    auth: "QR DE SEGURANÇA",
     authDesc: "QR de pagamento de uso único que não expõe seu endereço — abaixo uma prévia de exemplo.",
     authSample: "EXEMPLO",
     authNote: "Prévia de exemplo. Não há pagamento nem desconto; o QR real está em preparação.",
     walletType: "Tipo de proteção", personal: "Pessoal", corporate: "Empresa",
     bizPlaceholder: "Nome da empresa", encodedQR: "QR Codificado",
     activate: "ABRIR PRÉVIA DO QR",
-    partnership: "03. PARCERIA GLOBAL",
+    partnership: "PARCERIA GLOBAL",
     partnershipDesc: "Envie uma proposta comercial de parceria global. Entre com π KYC para enviar.",
     partnerLead: "A proposta é guardada no servidor; use o número de recibo para acompanhar.",
     corpName: "Empresa", manager: "Responsável", email: "E-mail", contact: "Telefone",
@@ -508,7 +509,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Карточная игра · Зал славы", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Труд · локально · B2B, 238 стран", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. ПЛАТЕЖИ PI И НАГРАДЫ ЗА ВКЛАД",
+    exchange: "ПЛАТЕЖИ PI И НАГРАДЫ ЗА ВКЛАД",
     exchangeDesc: "Участвуйте в платежах Pi и вкладе в экосистему — награды BEOM пишутся в серверный реестр.",
     exList: [
       "1. Награды за вклад — одно посещение в день (+50 BEOM), ×1,5 с Kedheon.pi Pass",
@@ -521,14 +522,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Награда за посещение +50 BEOM начислена.",
     convAlreadyAlert: "Награда за сегодня уже начислена. Вернитесь завтра!",
     convFailAlert: "Сейчас начислить не удалось. Повторите позже.",
-    auth: "02. БЕЗОПАСНЫЙ QR",
+    auth: "БЕЗОПАСНЫЙ QR",
     authDesc: "Одноразовый платёжный QR без раскрытия адреса кошелька — ниже пример.",
     authSample: "ПРИМЕР",
     authNote: "Пример предпросмотра. Платёж и списание не происходят; настоящий QR готовится.",
     walletType: "Тип защиты кошелька", personal: "Личный", corporate: "Корпоративный",
     bizPlaceholder: "Название компании", encodedQR: "Закодированный QR",
     activate: "ОТКРЫТЬ ПРЕДПРОСМОТР QR",
-    partnership: "03. ГЛОБАЛЬНОЕ ПАРТНЁРСТВО",
+    partnership: "ГЛОБАЛЬНОЕ ПАРТНЁРСТВО",
     partnershipDesc: "Отправьте деловое предложение о глобальном партнёрстве. Войдите через π KYC.",
     partnerLead: "Предложение сохраняется на сервере; используйте номер для связи.",
     corpName: "Компания", manager: "Ответственный", email: "E-mail", contact: "Телефон",
@@ -563,7 +564,7 @@ const DICT: Record<Lang, Dictionary> = {
       { name: "XAEA12 · K-Hwatu", role: "Permainan kartu · Hall of Fame", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Tenaga kerja · lokal · B2B, 238 negara", url: HUB_LINKS.vendor }
     ],
-    exchange: "01. PEMBAYARAN PI & HADIAH KONTRIBUSI",
+    exchange: "PEMBAYARAN PI & HADIAH KONTRIBUSI",
     exchangeDesc: "Ikut pembayaran Pi dan kontribusi ekosistem, kumpulkan BEOM di buku besar server.",
     exList: [
       "1. Hadiah kontribusi — satu kehadiran per hari (+50 BEOM), ×1,5 dengan Kedheon.pi Pass",
@@ -576,14 +577,14 @@ const DICT: Record<Lang, Dictionary> = {
     convDoneAlert: "Hadiah kehadiran +50 BEOM sudah ditambahkan.",
     convAlreadyAlert: "Hadiah hari ini sudah diklaim. Kembali besok!",
     convFailAlert: "Belum bisa menambahkan. Coba lagi nanti.",
-    auth: "02. QR AMAN",
+    auth: "QR AMAN",
     authDesc: "QR pembayaran sekali pakai tanpa membuka alamat dompet — di bawah ini pratinjau contoh.",
     authSample: "CONTOH",
     authNote: "Pratinjau contoh. Tidak ada pembayaran atau pemotongan; QR asli sedang disiapkan.",
     walletType: "Jenis perlindungan", personal: "Pribadi", corporate: "Perusahaan",
     bizPlaceholder: "Nama perusahaan", encodedQR: "QR Enkode",
     activate: "BUKA PRATINJAU QR",
-    partnership: "03. KEMITRAAN GLOBAL",
+    partnership: "KEMITRAAN GLOBAL",
     partnershipDesc: "Kirim proposal bisnis untuk kemitraan global. Masuk dengan π KYC untuk mengirim.",
     partnerLead: "Proposal disimpan di server; gunakan nomor tanda terima untuk menindaklanjuti.",
     corpName: "Perusahaan", manager: "Penanggung jawab", email: "Email", contact: "Telepon",
@@ -628,11 +629,8 @@ const SafeText = ({ text }: { text: string }) => (
   </>
 );
 
-const SectionHeader = ({ title, desc, id }: { title: string; desc: string; id?: string }) => (
-  <div id={id} className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left scroll-mt-24">
-    <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2"><SafeText text={title} /></h2>
-    <p className="t-sub text-neutral-500 pl-3 mt-1"><SafeText text={desc} /></p>
-  </div>
+const SectionHeader = ({ no, title, desc, id }: { no: string; title: string; desc: string; id?: string }) => (
+  <SectionHead id={id} no={no} title={<SafeText text={title} />} desc={<SafeText text={desc} />} />
 );
 
 /** BEOM 서버 호출 공통 (Authorization: Bearer accessToken) */
@@ -902,7 +900,7 @@ export default function KedheonDesignSystemFinal() {
             </button>
 
             {/* Kedheon.pi 연계 앱 허브 — 🐆 범 도우미가 #hub 로 안내한다 */}
-            <SectionHeader id="hub" title={L.hubTitle} desc={L.hubDesc} />
+            <SectionHeader no="01" id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {L.apps.map(a => (
                 <a
@@ -922,7 +920,7 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </div>
 
-            <SectionHeader title={L.exchange} desc={L.exchangeDesc} />
+            <SectionHeader no="02" title={L.exchange} desc={L.exchangeDesc} />
             <div className="bg-white p-4 md:p-5 rounded-2xl border border-neutral-200 space-y-4 text-left">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1 md:border-r md:border-neutral-200 md:pr-2">
@@ -935,7 +933,7 @@ export default function KedheonDesignSystemFinal() {
                </div>
             </div>
 
-            <SectionHeader title={L.auth} desc={L.authDesc} />
+            <SectionHeader no="03" title={L.auth} desc={L.authDesc} />
             <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-neutral-200 flex flex-col md:flex-row items-center gap-5 text-left">
                <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52">
                   <span className="absolute top-1.5 left-1.5 t-tag bg-black text-white px-1.5 py-0.5 rounded uppercase">{L.authSample}</span>
@@ -964,9 +962,9 @@ export default function KedheonDesignSystemFinal() {
                </div>
             </div>
 
-            <SectionHeader title={L.partnership} desc={L.partnershipDesc} />
+            <SectionHeader no="04" title={L.partnership} desc={L.partnershipDesc} />
             <div className="bg-black p-5 md:p-6 rounded-2xl space-y-4 relative overflow-hidden">
-                <h3 className="text-white t-section border-l-4 border-white pl-3 uppercase z-10 relative">PARTNERSHIP B2B</h3>
+                <p className="text-neutral-400 t-tag z-10 relative">PARTNERSHIP · B2B</p>
                 <p className="text-neutral-400 t-sub z-10 relative"><SafeText text={L.partnerLead} /></p>
                 {partnerTicket && (
                   <div className="bg-white/10 border border-white/30 rounded-xl p-4 z-10 relative">

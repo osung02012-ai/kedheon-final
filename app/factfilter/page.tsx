@@ -14,6 +14,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import SectionHead from '../components/SectionHead';
 
 /**
  * FACTFILTER — AI 팩트체크 & 언론 책임 원장
@@ -397,7 +398,7 @@ const FLEET_APPS = [
 const SummitFactCheck = ({ ko }: { ko: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
     <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
-      <span className="flex items-center gap-1.5 t-tag font-bold uppercase text-[#dc2626]">
+      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
         <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
         {ko ? '피처드 · 오늘의 진짜뉴스' : 'Featured · Today’s real news'}
       </span>
@@ -1039,8 +1040,8 @@ const LatestFactCheck = ({
     <div className="space-y-3">
       {focused && (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dc2626]/30 bg-[#dc2626]/5 px-2.5 py-1.5">
-            <span className="t-tag font-bold uppercase text-[#dc2626]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+            <span className="t-tag font-bold text-neutral-600">
               🎯 {ko ? '선택한 주제 확대 보기' : 'Selected topic · focused view'}
             </span>
             <button
@@ -1081,7 +1082,7 @@ const LatestFactCheck = ({
 const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
     <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
-      <span className="flex items-center gap-1.5 t-tag font-bold uppercase text-[#dc2626]">
+      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
         <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
         {ko ? '가짜뉴스 박제 · 오늘' : 'Fake news archived · today'}
       </span>
@@ -1267,23 +1268,24 @@ const SpecialAgenda = ({
 
   return (
     <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
-      <div className="flex items-center justify-between gap-2 bg-black px-3 py-1.5">
-        <span className="flex items-center gap-1.5 t-tag font-bold uppercase text-white">
+      <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
+        <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
           <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
           {ko ? '특별 안건 · 함께 팩트체크' : 'Special agenda · fact-check together'}
         </span>
-        <span translate="no" className="notranslate t-tag text-white/60 whitespace-nowrap">
+        <span translate="no" className="notranslate t-tag text-neutral-400 whitespace-nowrap">
           2026.11.20
         </span>
       </div>
 
       <div className="px-3 py-2.5 md:p-4">
-        <h2 className="t-section text-black">
+        {/* 안건 제목 — 카드에서 가장 먼저·가장 선명하게 */}
+        <h2 className="t-subhead text-black">
           {ko
             ? '앤트로픽 역대 최대 IPO(자금 블랙홀·증시 급락) × 구글 AI 503 장애 × 파이 서밋 MCP — 단순 우연일까, 하나의 흐름일까?'
             : 'Anthropic’s record IPO (a liquidity sink, a market slide) × the Google AI 503 outage × the Pi Summit’s MCP — coincidence, or one current?'}
         </h2>
-        <p className="t-sub text-neutral-500 mt-0.5">
+        <p className="t-sub text-neutral-500 mt-1">
           {ko
             ? '진짜·가짜를 단정하지 않습니다. 확인된 팩트 4개를 나란히 놓고, 판단은 함께 남깁니다.'
             : 'We do not rule it true or false. Four confirmed facts, laid side by side, with the judgement left to you.'}
@@ -1312,8 +1314,8 @@ const SpecialAgenda = ({
           ))}
         </div>
 
-        <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
-          <p className="t-card text-black">
+        <div className="mt-2 border-l-2 border-neutral-300 pl-2.5">
+          <p className="t-body text-neutral-700">
             {ko
               ? '“단순한 시장 일정 우연일까요, 아니면 AI 에이전트·MCP 생태계의 큰 흐름이 맞물린 걸까요? 여러분의 판단(흐름이다 / 우연이다 / 보류)을 남겨 주세요.”'
               : '“A quirk of the market calendar, or a bigger shift in AI agents and the MCP ecosystem? Leave your call (One Current / Coincidence / Hold).”'}
@@ -1329,15 +1331,18 @@ const SpecialAgenda = ({
               <button
                 key={o.key}
                 onClick={() => onVote(o.key)}
-                className={`rounded-xl border px-1.5 py-2 text-center transition-all cursor-pointer active:scale-95 ${
+                aria-pressed={picked}
+                className={`rounded-lg border px-1.5 py-1.5 text-center transition-colors cursor-pointer active:scale-95 ${
                   picked ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-300 hover:border-black'
                 }`}
               >
                 <span className={`block t-tag leading-tight ${picked ? 'text-white' : 'text-neutral-600'}`}>
-                  {ko ? o.label : o.labelEn}
+                  {ko ? o.label : o.labelEn}{picked && ' ✓'}
                 </span>
-                <span translate="no" className="notranslate block t-card mt-0.5">{n}</span>
-                <span className={`block t-tag ${picked ? 'text-white/60' : 'text-neutral-400'}`}>{pct}%</span>
+                <span className="mt-0.5 flex items-baseline justify-center gap-1">
+                  <span translate="no" className="notranslate t-card">{n}</span>
+                  <span className={`t-tag ${picked ? 'text-white/60' : 'text-neutral-400'}`}>{pct}%</span>
+                </span>
               </button>
             );
           })}
@@ -1357,13 +1362,6 @@ const SpecialAgenda = ({
     </section>
   );
 };
-
-const SectionTitle = ({ title, desc }: { title: string; desc: string }) => (
-  <div className="w-full border-t border-[#dc2626] pt-2.5 mt-1 mb-1.5 text-left">
-    <h2 className="t-section text-neutral-900 uppercase border-l-[3px] border-neutral-900 pl-2">{title}</h2>
-    <p className="t-sub text-neutral-500 pl-3 mt-1">{desc}</p>
-  </div>
-);
 
 /** 검색 가능한 전 세계 국가 선택 패널 (Civil과 동일 규격) */
 const CountryPicker = ({
@@ -2258,7 +2256,8 @@ export default function FactFilterPage() {
             </div>
 
             <div>
-              <SectionTitle
+              <SectionHead
+                no="01"
                 title={ko ? `${viewInfo.ko} 최근 시민 팩트체크 검증 사례` : `Recently Verified Claims · ${viewInfo.en}`}
                 desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the KYC citizen panel for the selected country.'}
               />
@@ -2301,18 +2300,15 @@ export default function FactFilterPage() {
 
         {/* TAB 2: REPORT */}
         {activeTab === 'REPORT' && (
+          <div className="space-y-2">
+          <SectionHead
+            no="02"
+            title={ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
+            desc={ko
+              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
+              : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
+          />
           <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-4 text-left">
-            <div>
-              <h2 className="text-black t-card flex items-center gap-2">
-                <span>🚨</span> {ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
-              </h2>
-              <p className="text-gray-500 t-sub mt-1">
-                {ko
-                  ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
-                  : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
-              </p>
-            </div>
-
             {submitted && (
               <div className="bg-black text-white rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <p className="t-body">
@@ -2447,12 +2443,14 @@ export default function FactFilterPage() {
               {reportMsg && <p className="t-tag text-[#dc2626]">{reportMsg}</p>}
             </form>
           </div>
+          </div>
         )}
 
         {/* TAB 3: LEDGER */}
         {activeTab === 'LEDGER' && (
           <div className="text-left">
-            <SectionTitle
+            <SectionHead
+              no="03"
               title={ko ? '왜곡 언론·허위 보도 원장' : 'Disinformation & Media Watchlist'}
               desc={ko
                 ? `${COUNTRIES.length}개국 중 선택한 국가의 원장입니다. KYC 검증이 끝난 사례와 접수 대기 중인 제보를 상태와 함께 보여 줍니다.`
@@ -2522,33 +2520,36 @@ export default function FactFilterPage() {
               {filteredLedgerItems.map(item => {
                 const info = countryOf(item.country);
                 return (
-                  <div key={item.id} className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-2 hover:border-neutral-400 transition-all">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="t-tag px-2 py-0.5 rounded bg-[#dc2626] text-white whitespace-nowrap">
-                          {ko ? item.type : (item.typeEn || item.type)}
-                        </span>
-                        <span className="t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 whitespace-nowrap">
-                          {info.flag} {ko ? info.ko : info.en}
-                        </span>
-                        <span className="t-card text-black truncate">{ko ? item.name : (item.nameEn || item.name)}</span>
-                      </div>
-                      <span className="t-sub text-gray-500">{ko ? item.status : (item.statusEn || item.status)}</span>
-                    </div>
+                  <div key={item.id} className="bg-white border border-neutral-200 rounded-2xl px-3.5 py-3 md:p-4 hover:border-neutral-400 transition-colors">
+                    {/* 제목 먼저 — 원장 항목도 주제가 먼저 읽힌다 */}
+                    <h3 className="t-subhead text-black">{ko ? item.title : (item.titleEn || item.title)}</h3>
+                    <p className="t-tag text-neutral-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="text-black font-bold">{ko ? item.type : (item.typeEn || item.type)}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span className="min-w-0 truncate">{ko ? item.name : (item.nameEn || item.name)}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span>{info.flag} {ko ? info.ko : info.en}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span>{ko ? item.status : (item.statusEn || item.status)}</span>
+                    </p>
 
-                    <div className="t-card text-black">{ko ? item.title : (item.titleEn || item.title)}</div>
-                    <div className="t-sub text-neutral-600 bg-neutral-50 p-2.5 rounded-lg border border-neutral-200 break-all">
+                    <p className="t-sub text-neutral-600 mt-1.5 border-l-2 border-neutral-200 pl-2 break-all">
                       <span className="text-black font-bold">{ko ? '반박 증빙:' : 'Proof:'}</span> {ko ? item.proof : (item.proofEn || item.proof)}
-                    </div>
+                    </p>
 
-                    <div className="flex justify-between items-center pt-1 t-sub text-neutral-500">
+                    <div className="mt-2 flex justify-between items-center t-tag text-neutral-500">
                       <span>👥 {item.votes + (serverVotes[item.id] || 0)} {ko ? '시민 검증 참여' : 'Pioneers Verified'}</span>
                       <button
                         onClick={() => endorse(item.id)}
-                        className="t-btn text-[#dc2626] hover:text-black cursor-pointer"
+                        aria-pressed={myVotes[item.id] === 'endorse'}
+                        className={`t-btn px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                          myVotes[item.id] === 'endorse'
+                            ? 'bg-black text-white border-black'
+                            : 'bg-white text-neutral-800 border-neutral-300 hover:border-black'
+                        }`}
                       >
                         {myVotes[item.id] === 'endorse'
-                          ? (ko ? '👍 지지함' : '👍 Endorsed')
+                          ? (ko ? '👍 지지함 ✓' : '👍 Endorsed ✓')
                           : (ko ? '👍 검증 지지 투표' : '👍 Endorse Proof')}{!authenticated && ' 🔒'}
                       </button>
                     </div>
@@ -2609,17 +2610,15 @@ export default function FactFilterPage() {
 
         {/* TAB 4: VAULT */}
         {activeTab === 'VAULT' && (
+          <div className="space-y-2">
+          <SectionHead
+            no="04"
+            title={ko ? '외압 삭제 불가: 공익제보 증거 지문' : 'Immutable Evidence Vault'}
+            desc={ko
+              ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
+              : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}
+          />
           <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
-            <div>
-              <h2 className="text-black t-card flex items-center gap-2">
-                <span>🛡️</span> {ko ? '외압 삭제 불가: 공익제보 증거 지문' : 'Immutable Evidence Vault'}
-              </h2>
-              <p className="text-gray-500 t-sub mt-1">
-                {ko
-                  ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
-                  : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}
-              </p>
-            </div>
 
             <textarea
               value={vaultText}
@@ -2673,6 +2672,7 @@ export default function FactFilterPage() {
                 )}
               </div>
             )}
+          </div>
           </div>
         )}
         <LegalLinks className="mt-4 mb-2" />
