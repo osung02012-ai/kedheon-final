@@ -37,6 +37,12 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    google: "D7BsMZOx3-TbN9axPAReuljDMgmrwNKYAHvn9oAXfp0",
+    other: {
+      "naver-site-verification": "a1ff0c960e239c97b8dedc5864506199d0eed9cb",
+    },
+  },
 };
 
 export default function RootLayout({
