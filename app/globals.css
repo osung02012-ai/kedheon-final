@@ -34,7 +34,12 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /*
+   * 한글 글꼴을 명시한다. Arial·Helvetica 에는 한글 글리프가 없어, 기기에 한글
+   * 글꼴이 없거나 fallback 이 비면 '팬' 같은 글자가 네모(□)로 보였다.
+   * 라틴은 예전처럼 Arial, 한글만 뒤의 한국어 글꼴이 받아 그린다.
+   */
+  font-family: Arial, Helvetica, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Nanum Gothic", sans-serif;
   /* 한국어는 어절 단위로만 줄바꿈 — '국가 변 / 경' 같은 중간 꺾임 방지 */
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -109,6 +114,35 @@ body {
   line-height: 1.3;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+/* 대주제 머리글 — 번호와 제목을 같은 크기·굵기로(text-xl md:text-2xl font-black 상당) */
+.t-section-lg {
+  font-size: calc(20px * var(--pi-scale));
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+
+@media (min-width: 640px) {
+  .t-section-lg {
+    font-size: calc(24px * var(--pi-scale));
+  }
+}
+
+/* 소주제 제목 — 대주제보다 한 단계 작게(text-base md:text-lg font-bold 상당) */
+.t-subhead {
+  font-size: calc(16px * var(--pi-scale));
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+@media (min-width: 640px) {
+  .t-subhead {
+    font-size: calc(18px * var(--pi-scale));
+  }
 }
 
 .t-card {

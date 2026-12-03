@@ -273,16 +273,16 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
             href={`#${s.id}`}
             className="flex items-center gap-1.5 min-h-[44px] rounded-xl border border-neutral-200 bg-white px-2.5 py-2 hover:border-black hover:bg-black hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
           >
-            <span translate="no" className="notranslate t-tag font-mono text-[#dc2626] shrink-0">{s.no}</span>
-            <span className="t-tag text-left leading-tight">{T(s.label)}</span>
+            <span translate="no" className="notranslate t-tag font-mono text-neutral-900 shrink-0">{s.no}</span>
+            <span className="t-tag text-left leading-tight text-neutral-700">{T(s.label)}</span>
           </a>
         ))}
       </nav>
 
       {/* ══ ① Hangul Block Lab ═══════════════════════════════════ */}
       <div id="hangul-lab" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">01 · HANGUL BLOCK LAB</p>
-        <h3 className="t-card text-black text-left mt-0.5">
+        <p className="t-tag uppercase text-neutral-500 text-left">01 · HANGUL BLOCK LAB</p>
+        <h3 className="t-subhead text-black text-left mt-0.5">
           {ko ? '레고처럼 합쳐지는 한글' : 'Hangul, snapped together like bricks'}
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
@@ -330,7 +330,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                         fused
                           ? 'border-black bg-black'
                           : isActive
-                            ? 'border-[#dc2626] bg-white'
+                            ? 'border-black bg-white'
                             : 'border-neutral-300 bg-white'
                       }`}
                     >
@@ -356,7 +356,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                                   on
                                     ? 'bg-black text-white border-black'
                                     : k === done
-                                      ? 'bg-white text-neutral-300 border-[#dc2626] border-dashed'
+                                      ? 'bg-white text-neutral-400 border-neutral-400 border-dashed'
                                       : 'bg-white text-neutral-200 border-neutral-200 border-dashed'
                                 }`}
                               >
@@ -377,7 +377,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                         type="button"
                         onClick={() => toggleSplit(i)}
                         aria-pressed={isSplit}
-                        className="t-tag text-gray-400 hover:text-[#dc2626] underline decoration-dotted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
+                        className="t-tag text-gray-500 hover:text-black underline decoration-dotted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
                       >
                         {isSplit
                           ? (ko ? '합치기' : 'Join')
@@ -403,7 +403,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                       filled[i] > k
                         ? 'bg-neutral-200 text-neutral-500'
                         : i === activeIdx && k === filled[i]
-                          ? 'bg-[#dc2626] text-white'
+                          ? 'bg-black text-white'
                           : 'bg-white text-neutral-300 border border-neutral-200'
                     }`}
                   >
@@ -453,17 +453,17 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </div>
 
         <div aria-live="polite" role="status" className="min-h-[18px]">
-          {labMsg && <p className="t-tag text-[#dc2626] text-left mt-1">{labMsg}</p>}
+          {labMsg && <p className="t-tag text-neutral-800 text-left mt-1">{labMsg}</p>}
         </div>
 
         {/* 완성 패널 */}
         {complete && (
-          <div className="mt-2 rounded-xl border-l-[3px] border-[#dc2626] bg-neutral-50 px-3 py-2.5 text-left">
+          <div className="mt-2 rounded-xl border-l-[3px] border-black bg-neutral-50 px-3 py-2.5 text-left">
             <div className="flex items-baseline justify-between gap-2">
               <p translate="no" className="notranslate text-black font-bold text-[length:calc(22px*var(--pi-scale))] leading-none">
                 {word.label}
               </p>
-              <p translate="no" className="notranslate t-tag font-mono text-[#dc2626]">{word.roman}</p>
+              <p translate="no" className="notranslate t-tag font-mono text-gray-500">{word.roman}</p>
             </div>
             <p className="t-body text-neutral-700 mt-1.5">{T(word.meaning)}</p>
             <p className="t-tag text-gray-500 mt-1">{T(word.note)}</p>
@@ -471,7 +471,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => speak(word.label, setLabMsg)}
-                className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
               >
                 🔊 {ko ? '발음 듣기' : 'Hear it'}
               </button>
@@ -488,7 +488,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
 
         {/* 한/영 섞어쓰기 원리 */}
         <div className="mt-2 bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-left">
-          <p className="t-tag uppercase text-[#dc2626]">
+          <p className="t-tag uppercase text-neutral-500">
             {ko ? '한국인은 한 문장에 영어와 한글을 어떻게 섞나?' : 'How do Koreans mix English and Hangul in one line?'}
           </p>
           <p className="t-body text-neutral-700 mt-1">
@@ -510,8 +510,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
 
       {/* ══ ② 10초 한글 자판 ══════════════════════════════════════ */}
       <div id="hangul-keyboard" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">02 · KEYBOARD IN 10 SECONDS</p>
-        <h3 className="t-card text-black text-left mt-0.5">
+        <p className="t-tag uppercase text-neutral-500 text-left">02 · KEYBOARD IN 10 SECONDS</p>
+        <h3 className="t-subhead text-black text-left mt-0.5">
           {ko ? '10초 한글 자판 추가 & 전환 키' : 'Add a Korean keyboard in 10 seconds'}
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
@@ -598,7 +598,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   </button>
                   {open && (
                     <div id={`hangul-region-${tip.id}`} className="px-3 pb-2.5">
-                      <p className="t-body text-[#dc2626]">{T(tip.headline)}</p>
+                      <p className="t-body text-black font-semibold">{T(tip.headline)}</p>
                       <ul className="mt-1 space-y-1">
                         {tip.lines.map((line, i) => (
                           <li key={i} className="t-tag text-neutral-600 leading-snug">· {T(line)}</li>
@@ -619,8 +619,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
 
       {/* ══ ③ K-컬처 문구 카드 ════════════════════════════════════ */}
       <div id="hangul-culture" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">03 · CULTURE PHRASE CARDS</p>
-        <h3 className="t-card text-black text-left mt-0.5">
+        <p className="t-tag uppercase text-neutral-500 text-left">03 · CULTURE PHRASE CARDS</p>
+        <h3 className="t-subhead text-black text-left mt-0.5">
           {ko ? 'K-컬처 문구 · 문화 해설 카드' : 'K-culture phrases, explained'}
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
@@ -638,7 +638,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
               aria-pressed={cat === c.id}
               className={`shrink-0 flex items-center gap-1.5 min-h-[44px] rounded-xl px-3 t-tag border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                 cat === c.id
-                  ? 'bg-[#dc2626] text-white border-[#dc2626]'
+                  ? 'bg-black text-white border-black'
                   : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
               }`}
             >
@@ -666,7 +666,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   type="button"
                   onClick={() => speak(card.ko, setCardMsg)}
                   aria-label={ko ? `‘${card.ko}’ 발음 듣기` : `Hear ‘${card.ko}’`}
-                  className="t-tag rounded-lg border border-neutral-300 px-2 py-1 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                  className="t-tag rounded-lg border border-neutral-300 px-2 py-1 text-neutral-600 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                 >
                   <span aria-hidden>🔊</span> {ko ? '듣기' : 'Hear'}
                 </button>
@@ -696,14 +696,14 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </div>
 
         <div aria-live="polite" role="status" className="min-h-[18px]">
-          {cardMsg && <p className="t-tag text-[#dc2626] text-left mt-1">{cardMsg}</p>}
+          {cardMsg && <p className="t-tag text-neutral-800 text-left mt-1">{cardMsg}</p>}
         </div>
       </div>
 
       {/* ══ ④ 내 이름 한글 변환기 ══════════════════════════════════ */}
       <div id="hangul-name" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">04 · NAME IN HANGUL</p>
-        <h3 className="t-card text-black text-left mt-0.5">
+        <p className="t-tag uppercase text-neutral-500 text-left">04 · NAME IN HANGUL</p>
+        <h3 className="t-subhead text-black text-left mt-0.5">
           {ko ? '내 이름, 한글로' : 'Your name, in Hangul'}
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
@@ -762,7 +762,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
             onClick={() => speak(hangulName, setNameMsg)}
             disabled={!hangulName}
             aria-label={ko ? '이름 발음 듣기' : 'Hear the name'}
-            className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+            className="t-tag rounded-lg border border-neutral-300 px-2.5 py-1.5 text-neutral-600 hover:border-black hover:text-black disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
           >
             <span aria-hidden>🔊</span> {ko ? '발음 듣기' : 'Hear it'}
           </button>
@@ -787,7 +787,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </div>
 
         <div aria-live="polite" role="status" className="min-h-[18px]">
-          {nameMsg && <p className="t-tag text-[#dc2626] text-left mt-1">{nameMsg}</p>}
+          {nameMsg && <p className="t-tag text-neutral-800 text-left mt-1">{nameMsg}</p>}
         </div>
 
         <p className="t-tag text-gray-400 text-left mt-0.5">
@@ -799,8 +799,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
 
       {/* ══ ⑤ 한·영 믹스 댓글 조합기 ══════════════════════════════ */}
       <div id="hangul-mix" className="scroll-mt-3 mt-2 rounded-2xl border border-neutral-200 bg-white p-3">
-        <p className="t-tag uppercase text-[#dc2626] text-left">05 · LIVE MIX COMPOSER</p>
-        <h3 className="t-card text-black text-left mt-0.5">
+        <p className="t-tag uppercase text-neutral-500 text-left">05 · LIVE MIX COMPOSER</p>
+        <h3 className="t-subhead text-black text-left mt-0.5">
           {ko ? '한·영 믹스 댓글 조합기' : 'English + Korean comment composer'}
         </h3>
         <p className="t-sub text-gray-500 text-left mt-0.5">
@@ -817,7 +817,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
               translate="no"
               onClick={() => insertAtCursor(c.ko)}
               aria-label={ko ? `‘${c.ko}’ 넣기` : `Insert ‘${c.ko}’`}
-              className="notranslate shrink-0 min-h-[44px] rounded-full border border-neutral-300 bg-white px-3 t-tag text-black hover:border-[#dc2626] hover:text-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+              className="notranslate shrink-0 min-h-[44px] rounded-full border border-neutral-300 bg-white px-3 t-tag text-black hover:border-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
             >
               {c.ko}
             </button>
@@ -883,7 +883,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         </div>
 
         <div aria-live="polite" role="status" className="min-h-[18px]">
-          {mixMsg && <p className="t-tag text-[#dc2626] text-left mt-1">{mixMsg}</p>}
+          {mixMsg && <p className="t-tag text-neutral-800 text-left mt-1">{mixMsg}</p>}
         </div>
       </div>
     </section>

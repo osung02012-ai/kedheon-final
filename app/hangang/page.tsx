@@ -707,13 +707,13 @@ export default function HangangPage() {
 
         {/* 권역 실속 팁 */}
         <div className="mt-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2.5 md:px-4">
-          <p className="t-tag uppercase text-[#dc2626] mb-1.5">
+          <p className="t-tag uppercase text-neutral-500 mb-1.5">
             {T('tipsLabel')}
           </p>
           <ul className="space-y-1">
             {zone.tips.map((tip, i) => (
               <li key={i} className="flex gap-1.5 text-left">
-                <span className="shrink-0 t-tag text-[#dc2626]">{i + 1}</span>
+                <span className="shrink-0 t-tag text-neutral-500">{i + 1}</span>
                 <span className="t-body text-gray-600">{L(tip)}</span>
               </li>
             ))}
