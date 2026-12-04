@@ -974,9 +974,9 @@ export default function KedheonDesignSystemFinal() {
               {/* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */}
               <div className="border-t border-[#E5E7EB] bg-neutral-50 px-4 py-2.5 md:px-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                  <span className="t-tag uppercase text-neutral-500">{H.beom}</span>
                   {authenticated ? (
                     <>
+                      <span className="t-tag uppercase text-neutral-500">{H.beom}</span>
                       <strong translate="no" className="notranslate t-card text-black font-mono leading-none">
                         {Math.floor(beomToken).toLocaleString()}
                       </strong>
