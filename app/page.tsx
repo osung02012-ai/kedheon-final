@@ -11,6 +11,8 @@ import LegalLinks from './components/LegalLinks';
 import AppHeader from './components/AppHeader';
 import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
+import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
+import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
 
 /**
@@ -47,6 +49,48 @@ interface Dictionary {
 
 const PI_INVITE_CODE = 'ohsangjo';
 
+/**
+ * 3단 개편 문구 — KR/EN 두 벌. 나머지 8개 언어는 EN으로 폴백한다.
+ * (패스 등급·혜택·BEOM 표기는 pass-i18n/MapaeRewards가 10개국어를 이미 갖고 있다.)
+ */
+const HERO: Record<'KR' | 'EN', {
+  kicker: string; title: [string, string]; sub: string;
+  beom: string; login: string; noBadge: string; guide: string; core: string;
+  rewardsTitle: string; rewardsDesc: string;
+  partnerToggle: string; partnerHint: string; skip: string;
+}> = {
+  KR: {
+    kicker: 'KEDHEON.PI PORTAL · 6 APPS',
+    title: ['지갑은 보안 QR로 지키고,', '6개 파이 앱을 하나로'],
+    sub: '하나의 π KYC 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
+    beom: '내 BEOM',
+    login: 'π KYC 로그인하면 내 BEOM과 배지가 표시됩니다',
+    noBadge: '배지 발급 전',
+    guide: '초보자 8단계 가이드',
+    core: '핵심',
+    rewardsTitle: '유저 보상 & 범 마패 3종',
+    rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 — 그리고 활동을 증명하는 마패 3종(선착순 3,141명).',
+    partnerToggle: 'B2B 제안서 작성 · 접수번호 발급',
+    partnerHint: '눌러서 펼치기',
+    skip: '본문으로 바로 건너뛰기'
+  },
+  EN: {
+    kicker: 'KEDHEON.PI PORTAL · 6 APPS',
+    title: ['Guard your wallet with a secure QR,', 'six Pi apps as one'],
+    sub: 'One π KYC account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
+    beom: 'MY BEOM',
+    login: 'Sign in with π KYC to see your BEOM and badge',
+    noBadge: 'Badge pending',
+    guide: '8-step starter guide',
+    core: 'CORE',
+    rewardsTitle: 'Rewards & three Bum mapae',
+    rewardsDesc: 'Attendance, pass benefits and where BEOM is used in one card — plus three mapae that prove activity (first 3,141).',
+    partnerToggle: 'Submit a B2B proposal · get a receipt number',
+    partnerHint: 'Tap to expand',
+    skip: 'Skip to main content'
+  }
+};
+
 const HUB_LINKS = {
   civil: 'https://civil.kedheon.com',
   factfilter: 'https://factfilter.kedheon.com',
@@ -54,6 +98,9 @@ const HUB_LINKS = {
   xaea12: 'https://xaea12.kedheon.com',
   vendor: 'https://vendor.kedheon.com'
 } as const;
+
+/** 연계 앱 노출 순서 — FactFilter · Hangang · XAEA12 · Civil · Vendor (브리프 지정) */
+const HUB_ORDER: readonly string[] = [HUB_LINKS.factfilter, HUB_LINKS.hangang, HUB_LINKS.xaea12, HUB_LINKS.civil, HUB_LINKS.vendor];
 
 const DICT: Record<Lang, Dictionary> = {
   KR: {
@@ -629,8 +676,13 @@ const SafeText = ({ text }: { text: string }) => (
   </>
 );
 
-const SectionHeader = ({ no, title, desc, id }: { no: string; title: string; desc: string; id?: string }) => (
-  <SectionHead id={id} no={no} title={<SafeText text={title} />} desc={<SafeText text={desc} />} />
+const SectionHeader = ({ no, title, desc, id }: { no: string; title: React.ReactNode; desc: React.ReactNode; id?: string }) => (
+  <SectionHead
+    id={id}
+    no={no}
+    title={typeof title === 'string' ? <SafeText text={title} /> : title}
+    desc={typeof desc === 'string' ? <SafeText text={desc} /> : desc}
+  />
 );
 
 /** BEOM 서버 호출 공통 (Authorization: Bearer accessToken) */
@@ -662,6 +714,13 @@ export default function KedheonDesignSystemFinal() {
   const [partnerTicket, setPartnerTicket] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [showInviteCode, setShowInviteCode] = useState(false);
+  /** alert() 금지 — 복사·출석·제안 안내는 화면 안 문장(aria-live)으로 준다. */
+  const [copyNotice, setCopyNotice] = useState('');
+  const [rewardNotice, setRewardNotice] = useState<RewardNotice | null>(null);
+  const [claiming, setClaiming] = useState(false);
+  const [partnerNotice, setPartnerNotice] = useState<string>('');
+  const passSnap = usePass();
+  const passBadge = passSnap.pass?.badge || '';
 
   useEffect(() => { setHasMounted(true); }, []);
 
@@ -694,6 +753,7 @@ export default function KedheonDesignSystemFinal() {
   }, [accessToken]);
 
   const L = DICT[lang];
+  const H = HERO[lang === 'KR' ? 'KR' : 'EN'];
 
   const handleDownload = useCallback((url: string | undefined) => {
     if (typeof window !== 'undefined' && url) window.open(url, '_blank');
@@ -719,24 +779,33 @@ export default function KedheonDesignSystemFinal() {
       // 클립보드 API 자체가 없는 구형 WebView — 아래 복사 안내는 유지
     }
     trackEvent('invite_copy', { trigger: 'invite_box' });
-    alert(L.copiedAlert);
+    setCopyNotice(L.copiedAlert);
   }, [L.copiedAlert]);
 
   const handleFinanceConversion = useCallback(async () => {
     // Daily attendance & contribution reward (+50 BEOM) — 실행 권한 게이트
     if (!requireAuth(L.convertBtn)) return;
     if (!accessToken) return;
+    setClaiming(true);
+    setRewardNotice(null);
     try {
       const { ok, data } = await beomFetch('POST', accessToken, { app: 'kedheon', action: 'attendance' });
       if (ok && data?.ok && typeof data.beomTotal === 'number') {
         setBeomToken(Number(data.beomTotal) || 0);
-        alert(data.recorded ? L.convDoneAlert : L.convAlreadyAlert);
+        setRewardNotice(
+          data.recorded
+            ? { kind: 'ok', text: L.convDoneAlert }
+            : { kind: 'info', text: L.convAlreadyAlert }
+        );
         return;
       }
+      setRewardNotice({ kind: 'error', text: L.convFailAlert });
     } catch {
       /* 네트워크 실패 → 아래 안내 */
+      setRewardNotice({ kind: 'error', text: L.convFailAlert });
+    } finally {
+      setClaiming(false);
     }
-    alert(L.convFailAlert);
   }, [requireAuth, L, accessToken]);
 
   const handlePartnerSubmit = useCallback(async () => {
@@ -748,10 +817,11 @@ export default function KedheonDesignSystemFinal() {
     const contact = partner.contact.trim();
     const msg = partner.msg.trim();
     if (corp.length < 2 || manager.length < 2 || (!email && !contact) || msg.length < 10) {
-      alert(L.propRequired);
+      setPartnerNotice(L.propRequired);
       return;
     }
     setSending(true);
+    setPartnerNotice('');
     try {
       const res = await fetch('/api/partnerships', {
         method: 'POST',
@@ -771,13 +841,21 @@ export default function KedheonDesignSystemFinal() {
     } finally {
       setSending(false);
     }
-    alert(L.propFailAlert);
+    setPartnerNotice(L.propFailAlert);
   }, [requireAuth, L, accessToken, partner, lang]);
 
   if (!hasMounted) return <div className="bg-white min-h-screen" />;
 
   return (
     <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden">
+
+      {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-black focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"
+      >
+        <SafeText text={H.skip} />
+      </a>
 
       <AppHeader
         brand={
@@ -812,7 +890,7 @@ export default function KedheonDesignSystemFinal() {
           </div>
       </AppHeader>
 
-      <main className="w-full max-w-5xl px-4 py-3">
+      <main id="main" className="w-full max-w-5xl px-4 py-3">
         <PiReadOnlyBanner className="mb-3" />
         {tab === 'ROOKIE' ? (
           <div className="flex flex-col gap-3 animate-in fade-in duration-500">
@@ -863,6 +941,9 @@ export default function KedheonDesignSystemFinal() {
                <p className="t-sub text-gray-500 mb-1">{showInviteCode ? L.copyPrompt : L.inviteReveal}</p>
                <div translate="no" className="notranslate t-code text-white">{showInviteCode ? PI_INVITE_CODE : '••••••••'}</div>
             </div>
+            <div aria-live="polite" role="status" className="min-h-[18px] text-center">
+              {copyNotice && <p className="t-sub text-[#dc2626]"><SafeText text={copyNotice} /></p>}
+            </div>
 
             <button onClick={() => setTab('PIONEER')} className="w-full t-tag text-neutral-500 hover:text-black py-2 transition-colors">
               PIONEER →
@@ -871,38 +952,104 @@ export default function KedheonDesignSystemFinal() {
         ) : (
           <div className="flex flex-col gap-4 py-1 animate-in slide-in-from-bottom-5 duration-700 text-left">
 
-            <div className="w-full bg-white p-3.5 md:p-5 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden group">
-                <div className="min-w-0 relative z-10 leading-none text-left">
-                    <h3 className="text-gray-400 t-tag uppercase mb-1.5">{L.assets}</h3>
-                    <p className="t-hero text-black">
-                      {Math.floor(beomToken).toLocaleString()}
-                      <span className="t-card opacity-20">.{beomToken.toFixed(2).split('.')[1]}</span>
-                      <span translate="no" className="notranslate t-card ml-2 uppercase text-[#dc2626]">BEOM</span>
-                    </p>
-                    <p className="text-neutral-500 t-sub mt-1.5">{L.accountHint}</p>
+            {/* ── 1단 · 앱 정체성 히어로 ─────────────────────────── */}
+            <section
+              aria-labelledby="hero-title"
+              className="w-full bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" aria-hidden="true"></div>
+              <div className="px-4 pt-4 pb-3 md:px-6 md:pt-6 md:pb-4">
+                <p translate="no" className="notranslate t-tag uppercase text-[#dc2626] font-mono leading-none">
+                  {H.kicker}
+                </p>
+                <h1 id="hero-title" className="t-hero text-black mt-2 leading-snug">
+                  <SafeText text={H.title[0]} />
+                  <br />
+                  <span className="text-[#dc2626]"><SafeText text={H.title[1]} /></span>
+                </h1>
+                <p className="t-sub text-neutral-500 mt-2 leading-relaxed max-w-2xl">
+                  <SafeText text={H.sub} />
+                </p>
+              </div>
+              {/* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */}
+              <div className="border-t border-[#E5E7EB] bg-neutral-50 px-4 py-2.5 md:px-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span className="t-tag uppercase text-neutral-500">{H.beom}</span>
+                  {authenticated ? (
+                    <>
+                      <strong translate="no" className="notranslate t-card text-black font-mono leading-none">
+                        {Math.floor(beomToken).toLocaleString()}
+                      </strong>
+                      {passBadge ? (
+                        <span translate="no" className="notranslate t-tag bg-black text-white rounded px-1.5 py-0.5 font-mono leading-none">
+                          {passBadge}
+                        </span>
+                      ) : (
+                        <span className="t-tag text-neutral-400">{H.noBadge}</span>
+                      )}
+                      <span translate="no" className="notranslate t-tag text-[#dc2626] leading-none">+50 / DAY</span>
+                    </>
+                  ) : (
+                    <span className="t-sub text-neutral-500"><SafeText text={H.login} /></span>
+                  )}
                 </div>
-                {/* 모바일: 동전은 글 옆에 작게 두어 배지를 가리지 않는다 / 데스크톱: 오른쪽 큰 장식 */}
-                <div className="pointer-events-none absolute top-3 right-3 md:right-4 md:top-1/2 md:-translate-y-1/2 transition-transform group-hover:scale-105">
-                   <img src="/beom-token.png" className="w-[56px] h-[56px] md:w-44 md:h-48 object-contain drop-shadow-2xl" alt="Beom" />
+                <button
+                  type="button"
+                  onClick={() => { trackEvent('rookie_banner_click', { lang, from: 'hero_status' }); setTab('ROOKIE'); }}
+                  className="shrink-0 flex items-center gap-1.5 t-tag font-bold text-[#dc2626] hover:text-black transition-colors"
+                >
+                  <span><SafeText text={H.guide} /></span>
+                  <span translate="no" className="notranslate bg-neutral-200 text-neutral-700 rounded px-1 py-0.5 leading-none">ROOKIE</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </section>
+
+            {/* ── 2단 · 01 스마트 보안 QR (핵심 · 접지 않음) ───────── */}
+            <SectionHeader
+              no="01"
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <SafeText text={L.auth} />
+                  <span className="t-tag bg-[#dc2626] text-white rounded px-1.5 py-0.5 leading-none normal-case font-bold">{H.core}</span>
+                </span>
+              }
+              desc={L.authDesc}
+            />
+            <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-center gap-5 text-left">
+              <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52 shrink-0">
+                <span className="absolute top-1.5 left-1.5 t-tag bg-black text-white px-1.5 py-0.5 rounded uppercase">{L.authSample}</span>
+                <img
+                  src={qrState.type === 'PERSONAL' ? '/qr-personal.png' : '/qr-business.png'}
+                  className={`w-full h-full p-4 object-contain transition-all ${qrState.active ? 'opacity-100' : 'opacity-30 grayscale'}`}
+                  alt="QR sample"
+                  width={208}
+                  height={208}
+                />
+                <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
+                  {qrState.biz || (qrState.type === 'PERSONAL' ? L.personal : L.corporate)}
+                </p>
+              </div>
+              <div className="flex-1 w-full space-y-3">
+                <div className="bg-white p-4 rounded-xl border border-neutral-200">
+                  <p className="text-black t-tag uppercase mb-3 border-l-2 border-black pl-2">{L.walletType}</p>
+                  <div className="flex gap-2 mb-3">
+                    <button onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
+                    <button onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+                  </div>
+                  {qrState.type === 'BUSINESS' && (
+                    <input value={qrState.biz} onChange={e => setQrState({ ...qrState, biz: e.target.value.toUpperCase() })} placeholder={L.bizPlaceholder} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2 mb-2" />
+                  )}
                 </div>
+                <button onClick={() => { if (!requireAuth(L.activate)) return; setQrState(s => ({ ...s, active: true })); }} className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md">{L.activate}{!authenticated && ' 🔒'}</button>
+                <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-2 rounded-r-lg"><SafeText text={L.authNote} /></p>
+              </div>
             </div>
 
-            {/* Kedheon.pi Pass — 보유 자산 바로 아래(만료일·D-day·3앱 사용 현황·갱신) */}
-            <PassCard lang={lang} />
-
-            {/* ROOKIE 진입 배너 — 한 번 눌러 8단계 가이드로 */}
-            <button
-              onClick={() => { trackEvent('rookie_banner_click', { lang }); setTab('ROOKIE'); }}
-              className="w-full flex items-center justify-between gap-2 text-left px-3.5 py-2.5 bg-white rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)] hover:border-black transition-colors group"
-            >
-              <span className="t-body text-neutral-800 leading-snug"><SafeText text={L.rookieBanner} /></span>
-              <span className="shrink-0 t-body text-[#dc2626] font-bold group-hover:translate-x-0.5 transition-transform">›</span>
-            </button>
-
-            {/* Kedheon.pi 연계 앱 허브 — 🐆 범 도우미가 #hub 로 안내한다 */}
-            <SectionHeader no="01" id="hub" title={L.hubTitle} desc={L.hubDesc} />
+            {/* ── 2단 · 02 Kedheon.pi 연계 앱 (Kedheon 포함 6대) ─── */}
+            <SectionHeader no="02" id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {L.apps.map(a => (
+              {[...L.apps].sort((a, b) => HUB_ORDER.indexOf(a.url) - HUB_ORDER.indexOf(b.url)).map(a => (
                 <a
                   key={a.url}
                   href={a.url}
@@ -920,52 +1067,32 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </div>
 
-            <SectionHeader no="02" title={L.exchange} desc={L.exchangeDesc} />
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-neutral-200 space-y-4 text-left">
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1 md:border-r md:border-neutral-200 md:pr-2">
-                     {L.exList.map((txt, idx) => <p key={idx} className="t-body text-neutral-800 border-b border-neutral-100 pb-1"><SafeText text={txt} /></p>)}
-                  </div>
-                  <div className="flex flex-col items-center justify-center p-3 bg-neutral-50 border border-neutral-200 rounded-lg text-center">
-                     <p className="text-black t-card mb-2">{L.convertTitle}</p>
-                     <button onClick={handleFinanceConversion} className="w-full bg-[#dc2626] text-white py-2 rounded-lg t-btn hover:bg-black transition-all shadow-md">{L.convertBtn}{!authenticated && ' 🔒'}</button>
-                  </div>
-               </div>
-            </div>
-
-            <SectionHeader no="03" title={L.auth} desc={L.authDesc} />
-            <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-neutral-200 flex flex-col md:flex-row items-center gap-5 text-left">
-               <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52">
-                  <span className="absolute top-1.5 left-1.5 t-tag bg-black text-white px-1.5 py-0.5 rounded uppercase">{L.authSample}</span>
-                  <img
-                    src={qrState.type === 'PERSONAL' ? '/qr-personal.png' : '/qr-business.png'}
-                    className={`w-full h-full p-4 object-contain transition-all ${qrState.active ? 'opacity-100' : 'opacity-30 grayscale'}`}
-                    alt="QR sample"
-                  />
-                  <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
-                    {qrState.biz || (qrState.type === 'PERSONAL' ? L.personal : L.corporate)}
-                  </p>
-               </div>
-               <div className="flex-1 w-full space-y-3">
-                  <div className="bg-white p-4 rounded-xl border border-neutral-200">
-                     <p className="text-black t-tag uppercase mb-3 border-l-2 border-black pl-2">{L.walletType}</p>
-                     <div className="flex gap-2 mb-3">
-                        <button onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
-                        <button onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
-                     </div>
-                     {qrState.type === 'BUSINESS' && (
-                        <input value={qrState.biz} onChange={e => setQrState({ ...qrState, biz: e.target.value.toUpperCase() })} placeholder={L.bizPlaceholder} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2 mb-2" />
-                     )}
-                  </div>
-                  <button onClick={() => { if (!requireAuth(L.activate)) return; setQrState(s => ({ ...s, active: true })); }} className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md">{L.activate}{!authenticated && ' 🔒'}</button>
-                  <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-2 rounded-r-lg">{L.authNote}</p>
-               </div>
-            </div>
+            {/* ── 3단 · 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
+            <SectionHeader no="03" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            <MapaeRewards
+              lang={lang}
+              beomTotal={beomToken}
+              authenticated={authenticated}
+              claiming={claiming}
+              notice={rewardNotice}
+              onClaim={handleFinanceConversion}
+              claimLabel={L.convertBtn}
+            />
+            {/* 내 패스 상태·갱신 — 보상 카드 바로 아래 */}
+            <PassCard lang={lang} />
 
             <SectionHeader no="04" title={L.partnership} desc={L.partnershipDesc} />
-            <div className="bg-black p-5 md:p-6 rounded-2xl space-y-4 relative overflow-hidden">
-                <p className="text-neutral-400 t-tag z-10 relative">PARTNERSHIP · B2B</p>
-                <p className="text-neutral-400 t-sub z-10 relative"><SafeText text={L.partnerLead} /></p>
+            {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 */}
+            <details className="bg-black rounded-2xl overflow-hidden">
+              <summary className="cursor-pointer select-none list-none px-5 py-4 md:px-6 flex items-center justify-between gap-2 text-white hover:bg-white/5 transition-colors">
+                <span className="flex items-center gap-2 min-w-0">
+                  <span translate="no" className="notranslate t-tag bg-[#dc2626] text-white rounded px-1.5 py-0.5 leading-none shrink-0">B2B</span>
+                  <span className="t-card truncate"><SafeText text={H.partnerToggle} /></span>
+                </span>
+                <span className="shrink-0 t-tag text-neutral-400"><SafeText text={H.partnerHint} /> ▾</span>
+              </summary>
+              <div className="px-5 pb-5 md:px-6 md:pb-6 space-y-4 relative">
+                <p className="text-neutral-400 t-sub relative"><SafeText text={L.partnerLead} /></p>
                 {partnerTicket && (
                   <div className="bg-white/10 border border-white/30 rounded-xl p-4 z-10 relative">
                     <p className="text-neutral-400 t-tag uppercase">{L.ticketLabel}</p>
@@ -981,7 +1108,13 @@ export default function KedheonDesignSystemFinal() {
                 </div>
                 <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-white/10 border border-white/25 rounded-lg p-4 t-body text-white placeholder-white/40 h-24 outline-none focus:bg-white/15 focus:border-white/60 z-10 relative text-left" />
                 <button onClick={handlePartnerSubmit} disabled={sending} className="w-full bg-[#dc2626] text-white py-3.5 rounded-full t-btn hover:bg-white hover:text-black transition-all uppercase z-10 relative active:scale-95 shadow-xl disabled:opacity-60">{L.submit}{!authenticated && ' 🔒'}</button>
-            </div>
+                <div aria-live="polite" role="status" className="min-h-[18px]">
+                  {partnerNotice && (
+                    <p className="t-sub text-[#fca5a5] bg-white/10 border border-white/20 rounded-lg px-3 py-2"><SafeText text={partnerNotice} /></p>
+                  )}
+                </div>
+              </div>
+            </details>
           </div>
         )}
         <LegalLinks className="mt-4 mb-2" />
