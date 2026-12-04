@@ -635,6 +635,42 @@ body{
   font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:0}
 .seedrow .seedclaim:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16)}
 .seedhint{font-size:8.5px;line-height:1.45;color:#8fa79b;text-align:center;padding:0 2px}
+/* ---------- 🎙️ 음성 조작 (Web Speech API · 외부 API 0원) ---------- */
+/* 상태바의 작은 토글 — 기존 배지와 같은 높이라 레이아웃을 밀지 않는다 */
+.voxbadge{font-family:inherit;cursor:pointer;color:#dfd8c6;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+.voxbadge b{font-weight:900;font-size:10px;letter-spacing:.2px}
+.voxbadge.on{color:#fff3d4;border-color:rgba(255,224,150,.85);
+  background:linear-gradient(180deg,rgba(230,195,124,.32),rgba(230,195,124,.1));animation:micPulse 1.5s ease-in-out infinite}
+.voxbadge:active{transform:scale(.96)}
+@keyframes micPulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,224,150,.3),0 0 7px rgba(230,195,124,.32)}
+  50%{box-shadow:0 0 0 1px rgba(255,224,150,.6),0 0 16px rgba(230,195,124,.62)}
+}
+/* 말이 들어왔을 때 테이블 위에 잠깐 뜨는 알약 — 흐름 높이를 건드리지 않는다(레이아웃 유지) */
+.voxpop{position:absolute;left:50%;bottom:7px;z-index:6;transform:translateX(-50%);
+  display:none;align-items:center;gap:6px;max-width:calc(100% - 14px);padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(230,195,124,.55);background:rgba(5,24,18,.92);
+  box-shadow:0 6px 16px rgba(0,0,0,.5);font-size:10.5px;font-weight:800;letter-spacing:.2px;
+  color:#ffeec4;white-space:nowrap;pointer-events:none}
+.voxpop.on{display:inline-flex}
+.voxpop .vic{font-size:12px;line-height:1}
+.voxpop .vtxt{overflow:hidden;text-overflow:ellipsis;max-width:212px}
+.voxpop .vbar{position:absolute;left:9px;right:9px;bottom:2.5px;height:2px;border-radius:2px;
+  background:rgba(255,255,255,.18);overflow:hidden;display:none}
+.voxpop.cd .vbar{display:block}
+.voxpop .vbar i{display:block;height:100%;width:100%;transform-origin:0 50%;
+  background:linear-gradient(90deg,#e6c37c,#fff3d4)}
+.voxpop.cd{padding-bottom:9px}
+.voxpop.cd .vbar i{animation:voxRun .9s linear both}
+@keyframes voxRun{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.voxcancel{display:none;pointer-events:auto;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);
+  color:#f6eeda;font-family:inherit;font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;cursor:pointer}
+.voxpop.cd .voxcancel{display:inline-block}
+.voxcancel:active{transform:scale(.95);background:rgba(255,255,255,.2)}
+@media (prefers-reduced-motion:reduce){
+  .voxbadge.on{animation:none;box-shadow:0 0 0 1px rgba(255,224,150,.5)}
+  .voxpop.cd .vbar i{animation:none}
+}
 </style>
 </head>
 <body>
@@ -733,6 +769,7 @@ body{
         <span class="deckbadge" id="roomBadge" role="button" tabindex="-1" style="display:none">🌐 <b>0000</b></span>
         <span class="deckbadge"><i></i><b id="deckVal">48</b></span>
         <span class="deckbadge cpnbadge" id="cpnBadge" title="충전 쿠폰">🎟️ <b data-cpn>0</b></span>
+        <button class="deckbadge voxbadge" id="micBtn" type="button" aria-pressed="false" aria-label="음성 명령" title="음성 명령">🎙️ <b data-i18n="voxBadge">음성</b></button>
       </div>
       <span class="turnbadge" id="turnBadge">P1</span>
     </div>
@@ -759,6 +796,12 @@ body{
           <div class="cover" id="thirdCover"></div>
         </div>
         <div class="peekhint" id="peekHint" style="display:none"><span class="ar">&#8593;</span><span data-i18n="peekShort">밀어서 쪼기</span></div>
+      </div>
+      <div class="voxpop" id="voxPop" role="status" aria-live="polite" aria-hidden="true">
+        <span class="vic" id="voxIco" aria-hidden="true">🎙️</span>
+        <span class="vtxt" id="voxTxt"></span>
+        <button class="voxcancel" id="voxCancel" type="button" data-i18n="voxCancel">취소</button>
+        <span class="vbar" aria-hidden="true"><i id="voxBarFill"></i></span>
       </div>
     </div>
 
@@ -3069,7 +3112,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedLow: '시드가 앤티보다 적습니다', seedOffline: '서버 연결이 없어 기기 기준으로 지급했습니다',
       pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
       pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
-      throneSeed: '시드 {v} · MAX {v}'
+      throneSeed: '시드 {v} · MAX {v}',
+      voxTitle: '음성 명령', voxTitleOn: '음성 명령 꺼짐', voxBadge: '음성',
+      voxOn: '음성 명령 켜짐 — 패스 · 콜 · 하프 · 아도 · 업 · 다운',
+      voxOff: '음성 명령을 꿨습니다',
+      voxUnsupported: '이 브라우저는 음성 인식을 지원하지 않아요 — 버튼으로 플레이해 주세요',
+      voxDenied: '마이크 권한이 필요해요 — 브라우저 설정에서 허용해 주세요',
+      voxAdoHold: '아도를 확정합니다', voxAdoDone: '아도 확정', voxCancel: '취소', voxCanceled: '아도를 취소했습니다',
+      voxNeedPair: '땡 판이에요 — 업 또는 다운으로 불러 주세요',
+      voxNoPair: '업·다운은 땡 판에서만 됩니다',
+      voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다'
     },
     en: {
       solo: 'Solo', soloSub: 'Quick practice',
@@ -3191,13 +3243,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedLow: 'The seed is below the ante', seedOffline: 'Offline — granted from this device only',
       pioneer: 'Pioneer', pioneerN: '#{n}', pioneerNone: 'not registered', pioneerVerified: 'π verified',
       pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
-      throneSeed: 'Seed {v} · MAX {v}'
+      throneSeed: 'Seed {v} · MAX {v}',
+      voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
+      voxOn: 'Voice on — pass · call · half · MAX · up · down',
+      voxOff: 'Voice commands off',
+      voxUnsupported: 'This browser has no speech recognition — please use the buttons',
+      voxDenied: 'Microphone permission is needed — allow it in your browser settings',
+      voxAdoHold: 'Confirming MAX', voxAdoDone: 'MAX confirmed', voxCancel: 'Cancel', voxCanceled: 'MAX cancelled',
+      voxNeedPair: 'This hand is a pair — say up or down',
+      voxNoPair: 'Up and down only work on a pair hand',
+      voxNoChips: 'No chips to bet — you can only pass'
     }
   };
   var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false };
   var S = null, revealed = false, busy = false, aiTimer = null;
   var HOLD_MS = 2100, FOLD_MS = 1500, resultHoldUntil = 0, holdTimer = null, toastTimer = null, landId = '';
   var nextTimer = null;   /* 결과 확인 뒤 자동 진행 타이머 */
+  var lastScreen = 'setup';   /* 음성: 화면이 바뀔 때만 마이크를 열고 닫는다 */
 
   /* 화면 어딘가에서 예외가 나도 조용히 멈추지 않도록 — 상단 띠에만 알린다(게임은 계속). */
   if (typeof window !== 'undefined' && window && window.addEventListener) {
@@ -4850,6 +4912,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#scr-game').classList.toggle('on', which === 'game');
     var lb = $('#scr-lobby');
     if (lb) lb.classList.toggle('on', which === 'lobby');
+    if (which !== lastScreen) { lastScreen = which; voxScreen(which); }
   }
 
   function applyStatic() {
@@ -5221,9 +5284,391 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   }
 
   /* ------------------------------------------------------------
+     🎙️ 음성 조작 — 패스 · 콜 · 하프 · 아도 · 업 · 다운
+     · 브라우저 내장 SpeechRecognition 만 쓴다(외부 API·과금 0원).
+     · 기본 OFF — 상태바의 🎙️ 음성을 켤 때만 듣는다(마이크 권한도 그때 요청).
+     · 내 차례·베팅 단계가 아니거나 결과 연출 중, 모달·입력칸에 포커스가
+       있으면 말이 들어와도 아무것도 하지 않는다(조용히 무시).
+     · 콜·하프·아도는 베팅과 동시에 패를 바로 편다(별도 '오픈' 명령 없음).
+     · 아도(판돈 전액)는 오인식 위험이 커서 0.9초 확정 대기 — 그 사이
+       [취소]나 다른 명령으로 되돌릴 수 있다.
+     ------------------------------------------------------------ */
+  var VOX_WORDS = {
+    pass: ['패스', '패쓰', '페스', '다이', 'pass', 'fold'],
+    call: ['콜', '골', '꼴', '코', '베팅', 'call'],
+    half: ['하프', '하푸', 'half'],
+    ado: ['아도', '아동', '나도', '하도', '아더', '올인', 'ado', 'max', 'allin'],
+    up: ['업', '어', '높아', 'up'],
+    down: ['다운', '따운', '낮아', 'down']
+  };
+  var VOX_ORDER = ['pass', 'call', 'half', 'ado', 'up', 'down'];
+  /* 한 글자·흔한 감탄사는 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
+     여러 낱말이 잡히면 강한 쪽을 고른다(예: "어… 콜" → 콜). */
+  var VOX_WEAK = { '어': 1, '업': 1, '코': 1, '다이': 1, '골': 1, '꼴': 1 };
+
+  function voxNorm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]+/g, '');
+  }
+  var VOX_MAP = (function () {
+    var m = {};
+    for (var i = 0; i < VOX_ORDER.length; i++) {
+      var k = VOX_ORDER[i], list = VOX_WORDS[k];
+      for (var j = 0; j < list.length; j++) {
+        var n = voxNorm(list[j]);
+        if (n && !m[n]) m[n] = k;
+      }
+    }
+    return m;
+  })();
+
+  /* 말 → 명령. 통째로 일치하거나 낱말 하나가 정확히 일치할 때만 인정한다.
+     ('패스를 할까' · '다운로드' · '콜라' 처럼 문장 속에 섞인 말은 걸러진다) */
+  function voxParse(text) {
+    var raw = String(text == null ? '' : text);
+    var whole = voxNorm(raw);
+    if (!whole) return null;
+    if (VOX_MAP[whole]) return { cmd: VOX_MAP[whole], word: whole, raw: raw };
+    var parts = raw.toLowerCase().split(/[^0-9a-z가-힣]+/);
+    var weak = null;
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (!w || !VOX_MAP[w]) continue;
+      if (!VOX_WEAK[w]) return { cmd: VOX_MAP[w], word: w, raw: raw };
+      if (!weak) weak = { cmd: VOX_MAP[w], word: w, raw: raw };
+    }
+    return weak;
+  }
+
+  var VOX = (function () {
+    var SR = null;
+    try {
+      if (typeof window !== 'undefined' && window) {
+        SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      }
+    } catch (e) { SR = null; }
+    return {
+      on: false, supported: !!SR, SR: SR, rec: null, want: false,
+      listening: false, denied: false, fails: 0, restart: 0, msgTimer: 0,
+      lastFire: { key: '', at: 0 }, cd: null, gen: 0
+    };
+  })();
+
+  function voxPopHide() {
+    var p = $('#voxPop');
+    if (!p) return;
+    p.classList.remove('on', 'cd');
+    p.setAttribute('aria-hidden', 'true');
+  }
+  /* 테이블 위 알약 — 흐름 높이를 차지하지 않아 기존 레이아웃(--fitw)을 건드리지 않는다 */
+  function voxPop(icon, text, opts) {
+    var p = $('#voxPop');
+    if (!p) return;
+    var ic = $('#voxIco'), tx = $('#voxTxt');
+    if (ic) ic.textContent = icon || '🎙️';
+    if (tx) tx.textContent = text || '';
+    var cd = !!(opts && opts.cd);
+    p.classList.toggle('cd', cd);
+    p.classList.add('on');
+    p.setAttribute('aria-hidden', 'false');
+    clearTimeout(VOX.msgTimer);
+    if (cd) {
+      var bar = $('#voxBarFill');     /* 같은 .9초 막대가 매번 처음부터 차도록 */
+      if (bar && bar.style) { bar.style.animation = 'none'; void p.offsetWidth; bar.style.animation = ''; }
+    } else {
+      VOX.msgTimer = setTimeout(voxPopHide, (opts && opts.ms) || 1600);
+    }
+  }
+
+  function voxLimits() {
+    if (!S) return { min: 0, max: 0, cap: 0 };
+    return W.betLimits(S);
+  }
+  function voxSelAmount(L) {
+    var v = Number(ui.sel) || L.min;
+    return Math.max(L.min, Math.min(Math.max(L.min, L.max), v));
+  }
+
+  /* 상태 가드 — 막혔으면 이유를 돌려주고 아무것도 하지 않는다 */
+  function voxSheetOpen() {
+    var ids = ['sheet', 'raiseSheet', 'voteSheet', 'throneSheet', 'hallSheet', 'seatSheet', 'fbSheet'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $('#' + ids[i]);
+      if (el && el.classList && el.classList.contains('on')) return true;
+    }
+    return false;
+  }
+  function voxFocusBlocked() {
+    try {
+      var a = (typeof document !== 'undefined' && document) ? document.activeElement : null;
+      if (!a || a === document.body) return false;
+      var tag = String(a.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (a.isContentEditable) return true;
+    } catch (e) {}
+    return false;
+  }
+  function voxGate() {
+    if (!VOX.on) return 'off';
+    if (voxSheetOpen() || voxFocusBlocked()) return 'ui';
+    if (busy) return 'busy';
+    if (ON.isOn()) {
+      var st = ON.state ? ON.state() : null;
+      var sn = st && st.snap;
+      if (!sn || sn.phase !== 'bet' || sn.turn !== ON.myIdx()) return 'turn';
+      return '';
+    }
+    if (!S || S.over) return 'noplay';
+    if (S.phase !== 'bet') return 'phase';
+    if (W.isAiTurn(S)) return 'turn';
+    return '';
+  }
+
+  /* 아도 확정 대기 취소 */
+  function voxCdCancel(silent) {
+    if (!VOX.cd) return false;
+    clearTimeout(VOX.cd.timer);
+    VOX.cd = null;
+    VOX.gen++;
+    voxPopHide();
+    if (!silent) voxPop('🎙️', t('voxCanceled'), { ms: 1300 });
+    return true;
+  }
+
+  /* 베팅 확정 → 3번째 패를 깔고 곧바로 오픈 */
+  function voxAfterBet(amount, kind, dir) {
+    showThird(true);
+    renderMsg('', '👆 ' + t('myPeek'),
+      (dir ? (pairLabel(S.board[0].month) + ' · ' + sideLabel(dir) + ' · ') : '') + t('bet') + ' ' + fmt(amount) + ' · 🎙️');
+    renderActions();
+    setTimeout(function () { doReveal(false); }, 240);
+  }
+
+  function voxPlaceBet(amount, kind) {
+    var L = voxLimits();
+    if (!L || L.max < 1) { voxPop('🎙️', t('voxNoChips'), { ms: 2000 }); return false; }
+    var amt = Math.max(L.min, Math.min(L.max, Math.floor(Number(amount) || 0)));
+    if (ON.isOn()) {
+      ON.act('bet', amt);
+      voxOpenOnline();
+      return true;
+    }
+    var r = W.placeBet(S, amt);
+    if (!r.ok) {
+      voxPop('🎙️', r.err === 'pair' ? t('voxNeedPair') : t('voxNoChips'), { ms: 2000 });
+      return false;
+    }
+    VOICE.action(r.amount >= L.max ? 'allin' : 'call');
+    voxAfterBet(r.amount, kind, null);
+    return true;
+  }
+
+  function voxPlacePair(amount, dir) {
+    var L = voxLimits();
+    if (!L || L.max < 1) { voxPop('🎙️', t('voxNoChips'), { ms: 2000 }); return false; }
+    var amt = Math.max(L.min, Math.min(L.max, Math.floor(Number(amount) || 0)));
+    if (ON.isOn()) {
+      ON.act('pair', amt, dir);
+      voxOpenOnline();
+      return true;
+    }
+    var r = W.placePairBet(S, amt, dir);
+    if (!r.ok) {
+      voxPop('🎙️', t('voxNoPair'), { ms: 2000 });
+      return false;
+    }
+    VOICE.action(r.amount >= L.max ? 'allin' : 'call');
+    voxAfterBet(r.amount, dir, dir);
+    return true;
+  }
+
+  /* 온라인 — 방장이 상태를 돌려준 뒤(내 차례 peek) 바로 공개 요청 */
+  function voxOpenOnline() {
+    if (!ON.isOn()) return;
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      if (Date.now() - t0 > 9000) { clearInterval(iv); return; }
+      var st = ON.state ? ON.state() : null;
+      var sn = st && st.snap;
+      if (!sn) return;
+      if (sn.turn !== ON.myIdx() || (sn.phase !== 'bet' && sn.phase !== 'peek')) { clearInterval(iv); return; }
+      if (sn.phase === 'peek') { clearInterval(iv); ON.requestReveal(); }
+    }, 150);
+  }
+
+  /* 아도 — 판돈 전액이라 0.9초 확정 대기(취소 가능) */
+  function voxArmAdo() {
+    var L = voxLimits();
+    if (!L || L.max < 1) { voxPop('🎙️', t('voxNoChips'), { ms: 2000 }); return; }
+    if (S && S.pair) { voxPop('🎙️', t('voxNeedPair'), { ms: 2000 }); return; }
+    voxCdCancel(true);
+    var gen = ++VOX.gen;
+    VOX.cd = { amt: L.max, gen: gen, timer: 0 };
+    voxPop('🎙️', t('voxAdoHold') + ' · ' + fmt(L.max), { cd: true });
+    vibrate(12);
+    VOX.cd.timer = setTimeout(function () {
+      if (!VOX.cd || VOX.cd.gen !== gen) return;
+      var amt = VOX.cd.amt;
+      VOX.cd = null;
+      if (voxGate()) { voxPopHide(); return; }      /* 0.9초 사이 판이 끝났거나 차례가 바뀜 */
+      voxPop('🎙️', t('voxAdoDone') + ' · ' + fmt(amt), { ms: 900 });
+      voxPlaceBet(amt, 'ado');
+    }, 900);
+  }
+
+  function voxRun(p) {
+    if (!p) return false;
+    var gate = voxGate();
+    if (gate) {
+      if (gate !== 'busy' && VOX.cd) voxCdCancel(true);   /* 말이 들어오면 확정 대기를 먼저 물린다 */
+      return false;                                        /* off·ui·busy·turn·phase → 조용히 무시 */
+    }
+    if (VOX.cd) voxCdCancel(true);
+    var cmd = p.cmd, L = voxLimits();
+    if (cmd === 'pass') {
+      VOICE.pass();
+      if (ON.isOn()) { ON.act('pass', 0); return true; }
+      W.fold(S);
+      afterFold();
+      return true;
+    }
+    if (cmd === 'up' || cmd === 'down') {
+      if (!S || !S.pair) { voxPop('🎙️', t('voxNoPair'), { ms: 2000 }); return false; }
+      return voxPlacePair(voxSelAmount(L), cmd);
+    }
+    if (cmd === 'ado') { voxArmAdo(); return true; }
+    if (S && S.pair) { voxPop('🎙️', t('voxNeedPair'), { ms: 2000 }); return false; }
+    if (cmd === 'half') return voxPlaceBet(round1k(S.pot * 0.5), 'half');
+    return voxPlaceBet(voxSelAmount(L), 'call');
+  }
+
+  /* ---------- 마이크 토글 · 인식기 ---------- */
+  function voxPaint() {
+    var b = $('#micBtn');
+    if (!b) return;
+    b.classList.toggle('on', !!VOX.on);
+    b.setAttribute('aria-pressed', VOX.on ? 'true' : 'false');
+    b.setAttribute('title', VOX.on ? t('voxTitleOn') : t('voxTitle'));
+    b.setAttribute('aria-label', t('voxTitle'));
+  }
+  function voxStopRec() {
+    VOX.want = false;
+    clearTimeout(VOX.restart);
+    try { if (VOX.rec) { if (VOX.rec.abort) VOX.rec.abort(); else VOX.rec.stop(); } } catch (e) {}
+    VOX.listening = false;
+  }
+  function voxBuildRec() {
+    if (!VOX.SR) return null;
+    var r;
+    try { r = new VOX.SR(); } catch (e) { return null; }
+    r.lang = ui.lang === 'en' ? 'en-US' : 'ko-KR';
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 3;
+    r.onstart = function () { VOX.listening = true; VOX.fails = 0; };
+    r.onend = function () {
+      VOX.listening = false;
+      if (!VOX.on || !VOX.want || VOX.denied) return;
+      VOX.fails++;
+      if (VOX.fails > 30) return;                    /* 계속 안 되면 조용히 멈춘다 */
+      clearTimeout(VOX.restart);
+      VOX.restart = setTimeout(voxStartRec, 350 + Math.min(VOX.fails, 6) * 120);
+    };
+    r.onerror = function (ev) {
+      var err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+        VOX.denied = true;
+        voxSetOn(false, true);
+        toast('🎙️ ' + t('voxTitle'), t('voxDenied'), 4600);
+      }
+      /* no-speech · aborted · network → onend 가 재시작을 맡는다 */
+    };
+    r.onresult = function (ev) {
+      if (!VOX.on || !ev || !ev.results) return;
+      var res = ev.results, from = ev.resultIndex || 0;
+      for (var i = from; i < res.length; i++) {
+        var alt = res[i] && res[i][0];
+        var txt = alt && alt.transcript ? alt.transcript : '';
+        if (!txt) continue;
+        var p = voxParse(txt);
+        if (!p) continue;
+        var key = p.cmd + '|' + p.word;
+        var now = Date.now();
+        if (VOX.lastFire.key === key && now - VOX.lastFire.at < 900) continue;  /* 중간·최종 중복 */
+        VOX.lastFire = { key: key, at: now };
+        voxRun(p);
+        break;
+      }
+    };
+    return r;
+  }
+  function voxStartRec() {
+    if (!VOX.on || !VOX.SR || VOX.denied) return;
+    try {
+      if (!VOX.rec) VOX.rec = voxBuildRec();
+      if (!VOX.rec) return;
+      VOX.rec.lang = ui.lang === 'en' ? 'en-US' : 'ko-KR';
+      VOX.rec.start();
+    } catch (e) {
+      if (String(e && e.name) === 'InvalidStateError') return;    /* 이미 듣는 중 */
+      clearTimeout(VOX.restart);
+      VOX.restart = setTimeout(voxStartRec, 700);
+    }
+  }
+  function voxSetOn(v, quiet) {
+    v = !!v;
+    if (v && !VOX.SR) {                     /* 미지원 — alert 없이 인라인 안내 */
+      VOX.on = false;
+      voxPaint();
+      toast('🎙️ ' + t('voxTitle'), t('voxUnsupported'), 4200);
+      return false;
+    }
+    var was = VOX.on;
+    VOX.on = v;
+    VOX.denied = false;
+    VOX.fails = 0;
+    VOX.want = v;
+    clearTimeout(VOX.restart);
+    if (v) {
+      voxStartRec();
+      if (!quiet) { toast('🎙️ ' + t('voxOn'), '', 3600); voxPop('🎙️', t('voxOn'), { ms: 2600 }); }
+    } else {
+      voxCdCancel(true);
+      voxStopRec();
+      if (!quiet) { toast('🎙️ ' + t('voxOff'), '', 1800); voxPopHide(); }
+      else if (was) voxPopHide();
+    }
+    voxPaint();
+    return VOX.on;
+  }
+  function voxToggle() { return voxSetOn(!VOX.on); }
+
+  /* 토글은 게임 화면에서만 의미가 있다 — 설정·대기실로 나가면 마이크를 닫고,
+     다시 판에 들어오면 (토글을 켜둔 상태 그대로) 알아서 듣기 시작한다.
+     화면에 보이지 않는 핫마이크를 남기지 않기 위한 장치. */
+  function voxScreen(which) {
+    if (!VOX.on) return;
+    if (which === 'game') { VOX.want = true; voxStartRec(); }
+    else voxStopRec();
+    voxPaint();
+  }
+
+  /* 테스트용 최소 핸들 — 실제 마이크 없이 파서·가드를 검증한다 */
+  if (typeof window !== 'undefined' && window) {
+    try {
+      window.WNB_VOICE = {
+        parse: voxParse, gate: voxGate, run: voxRun, setOn: voxSetOn, toggle: voxToggle,
+        state: function () { return VOX; }, words: VOX_WORDS, norm: voxNorm,
+        cancelAdo: voxCdCancel, armAdo: voxArmAdo,
+        limits: function () { return voxLimits(); }, phase: function () { return S ? (S.over ? 'over' : S.phase) : ''; }
+      };
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------
      턴 진행
      ------------------------------------------------------------ */
   function paintTurn() {
+    voxCdCancel(true);
     busy = false;
     clearTimeout(aiTimer);
     resetThird();
@@ -5408,6 +5853,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   function backToSetup() {
     clearTimeout(aiTimer);
+    voxCdCancel(true);
+    voxPopHide();
     if (ON.isOn()) { ON.leave(true); return; }
     bankSettle();          /* 테이블에 남은 머니를 지갑으로 */
     S = null;
@@ -6693,6 +7140,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       if (ON.isOn()) ON.renderLobby();   /* 대기실(방장 태그·[게임 시작] 라벨)도 즉시 새 언어로 */
       if (S) { renderStatus(); renderPlayers(); renderBoard(); renderActions(); }
       renderMsg(lastMsg.cls, lastMsg.l1.replace(/undefined/g, ''), lastMsg.l2);
+      if (VOX.on) { voxStopRec(); VOX.want = true; voxStartRec(); }   /* 인식 언어도 같이 바꿘다 */
+      voxPaint();
     };
     $('#langBtn2').onclick = $('#langBtn').onclick;
     $('#gearBtn').onclick = function () { refreshCoupons(); $('#sheet').classList.add('on'); };
@@ -6789,6 +7238,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (fbb) { fbb.oninput = function () { fbSaveDraft(); updateFbCount(); }; }
     var fbsh = $('#fbSheet');
     if (fbsh) fbsh.onclick = function (e) { if (e.target === fbsh) closeFeedback(); };
+
+    /* 🎙️ 음성 명령 — 기본 OFF, 켜면 마이크 권한을 묻고 듣기 시작한다 */
+    var mbtn = $('#micBtn');
+    if (mbtn) mbtn.onclick = function () { voxToggle(); };
+    var vcancel = $('#voxCancel');
+    if (vcancel) vcancel.onclick = function () { voxCdCancel(false); };
+    voxPaint();
 
     $('#sfxBtn').onclick = function () {
       SFX.setOn(!SFX.isOn());
