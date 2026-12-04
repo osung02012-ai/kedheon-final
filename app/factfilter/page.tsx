@@ -547,6 +547,8 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
  *    = HVA·고영향 시스템 키 교환 2030-12-31 · 전자서명 2031-12-31 · 잔여 시스템 2035년.
  *  · 시장: 12-03 크립토 급락은 성명의 급한 어조 + 레버리지 강제청산(롱 중심)이 겹친 것.
  *  · 주의: ‘양자 안전 지갑’ 사칭 — 자금 이체·시드 구문 요구는 사기(바이낸스 12-03 공지).
+ *  · 24단어 니모닉(256비트) = BIP-39 엔트로피 256비트 · 그로버 무차별 대입에도 2^128 → 무작위 해독 불가.
+ *    출금 이력으로 공개키가 기록된 주소만 쇼어 알고리즘 장기 과제(현존 양자컴퓨터 없음).
  *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 숫자 없음.
  */
 const QUANTUM_CHECK: CheckBlock = {
@@ -581,6 +583,12 @@ const QUANTUM_CHECK: CheckBlock = {
       tagEn: 'What to watch today — “quantum-safe wallet” impersonation',
       text: '당장 지갑이 뚫리는 것이 아니므로 개인이 오늘 급히 할 일은 없습니다. 실제로 위험한 것은 그 공포를 파는 쪽입니다 — “양자 공격이 온다, 지금 ‘양자 안전’ 주소로 자금을 옮겨라”, “지갑을 양자보안으로 업그레이드하려면 시드 구문을 입력하라”는 메시지·광고·사칭 사이트입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 공식 지갑 업데이트로 배포되지 누군가 보낸 링크나 ‘안전 주소’로의 송금으로 이뤄지지 않습니다. 바이낸스도 “양자 안전 지갑으로 자금을 옮기라고, 외부 링크로 암호화를 업그레이드하라고, 시드 구문·API 키를 넘기라고 요구하지 않는다”고 공지했습니다. 시드 구문이나 프라이빗 키를 요구하는 순간, 그것이 사기입니다.',
       textEn: 'Nothing about your wallet is broken today, so there is nothing an individual must do urgently. The real danger is the side selling that fear: messages, ads and copycat sites saying “quantum attacks are coming — move your funds to a ‘quantum-safe’ address now,” or “enter your seed phrase to upgrade your wallet to quantum security.” Quantum readiness is a protocol-level upgrade by each network, shipped through official wallet updates — never by sending coins to an address someone gave you. Binance has stated it will never ask users to transfer funds to a “quantum-safe wallet,” follow an external link to upgrade encryption, or hand over a seed phrase or API keys. The moment a seed phrase or private key is requested, it is a scam.'
+    },
+    {
+      tag: '파이 지갑 24단어 니모닉 — 무작위 해독은 사실상 불가능',
+      tagEn: 'A Pi wallet’s 24-word phrase — random cracking is not feasible',
+      text: '파이 지갑의 24단어 비밀구절(니모닉)은 256비트 엔트로피를 담습니다. 니모닉에서 나오는 개인키의 경우의 수는 2의 256승(2^256)이고, 양자컴퓨터가 그로버 알고리즘으로 무차별 대입을 하더라도 제곱근인 2의 128승(2^128) 수준으로 줄어들 뿐입니다. 2^128은 현실의 어떤 연산으로도 다하려면 우주의 나이를 수백억 번 반복해야 하는 규모라, 니모닉을 무작위로 맞히는 공격은 양자컴퓨터가 나와도 성립하지 않습니다. 별개로, 출금(서명) 이력이 있으면 그때 쓴 공개키가 블록체인에 기록됩니다. 미래의 충분히 큰 양자컴퓨터가 쇼어 알고리즘으로 공개키에서 개인키를 역산할 수 있다는 것이 연구자들이 말하는 장기 위험이고, 그래서 각 체인이 양자내성 서명으로 갈아타는 중입니다. 다만 그런 양자컴퓨터는 아직 없고, 현존하는 위협도 없습니다. 지금 할 일은 니모닉을 사진첩·클라우드·메시지에 두지 않고 종이에 오프라인 보관하는 것, 그리고 ‘양자보안 업그레이드’를 부르는 링크를 열지 않는 것입니다.',
+      textEn: 'A Pi wallet’s 24-word recovery phrase encodes 256 bits of entropy. The private key it yields has 2^256 possibilities; even Grover’s algorithm only halves the exponent, leaving about 2^128 work — a scale no realistic computation can exhaust (you would repeat the age of the universe hundreds of billions of times). So guessing the phrase at random does not become feasible, quantum computer or not. Separately, once you have spent from an address, the public key used for that signature sits on the blockchain: researchers’ long-term concern is that a sufficiently large future quantum computer could run Shor’s algorithm to derive the private key from an exposed public key, which is why networks are moving to post-quantum signatures. No such machine exists today, and there is no present threat. What to do now: keep the phrase offline on paper — not in a photo album, cloud drive or chat — and never open a link urging a “quantum upgrade.”'
     }
   ],
   sources: [
@@ -613,6 +621,11 @@ const QUANTUM_CHECK: CheckBlock = {
       label: 'CNBC — 경고와 강제청산(12-03)',
       labelEn: 'CNBC — warnings and forced liquidations (Dec 3)',
       url: 'https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html'
+    },
+    {
+      label: 'BIP-39 니모닉 규격 — 256비트 엔트로피',
+      labelEn: 'BIP-39 mnemonic spec — 256-bit entropy',
+      url: 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki'
     }
   ]
 };
