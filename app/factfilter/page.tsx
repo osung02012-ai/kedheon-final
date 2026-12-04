@@ -537,6 +537,121 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
+ * 2026-12-04 — BNPi $BOPI · Coixa(@CoixaFi) · Pi DEX (최상단 · 카페 유입용 상세 카드)
+ *  · 카페 3줄 요약글에서는 거래소명을 XX로 가리고, 정답(Coixa·Pi DEX)은 이 카드에서 공개한다.
+ *  · 원문 3건(직접 확인): 11-22 독일어 답글(2124551861957255258) · 11-27 독일어 답글(2126378389392990569)
+ *    · 12-02 “Can’t wait to see our Tokens on Coixa 🔥🔥”(2128092003548205486).
+ *  · 성장 실측: 12-03 BoPi Avenue 오픈(2128374938188853304) = 첫 달 15,000명 · 어드벤트 NFT 1,000개 완판(12-02)
+ *    · 오픈 하루 만에 앱 5곳(Coixa·Topup Pi·Global Pi Market·Oh My Competitions·FutureCast).
+ *  · 구분: 솔라나 $BOPIS(BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump)는 11-16 공식 답변(2122268564413427763)
+ *    대로 솔라나 유지·BNPi 전량 보유, 앱 내 BOPI와 별개.
+ *  · Coixa = Pi & Stellar DeFi 게이트웨이(자체 보관·마켓·터미널·스왑), 자기 소개에 “Not affiliated with @PiCoreTeam”.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 숫자 없음,
+ *    미확정은 미확정으로 적는다(상장 날짜·코어팀 승인 없음).
+ */
+const BOPI_COIXA_CHECK: CheckBlock = {
+  slug: 'bnp-bopi-coixa-2026',
+  country: 'GLOBAL',
+  date: '2026.12.04',
+  title: '[팩트체크] BNPi $BOPI · Coixa · Pi DEX — “상장 확정”이 아니라 “코어팀 승인을 기다리는 계획”이다',
+  titleEn: '[Fact-Check] BNPi’s $BOPI, Coixa and Pi DEX — a Plan Waiting on the Core Team, Not a Confirmed Listing',
+  sub: '결론부터: BNPi(BoPi World)는 첫 달 15,000명 이상의 플레이어를 모았고, 어드벤트 캘린더 NFT 1,000개를 완판했고, BoPi Avenue를 연 다음 날 앱 5곳이 진열됐습니다. 개발자(@SK_devStudios)는 앱 안에서만 쓰이던 포인트(BOPIES)를 정식 토큰($BOPI)으로 바꿔 자산 거래에 쓰고, 그 토큰을 Pi DEX와 파이·스텔라 겸용 비수탁 서비스 Coixa(@CoixaFi)로 연결하겠다는 계획을 공식 X로 밝혔습니다. 다만 방향이 공식이라는 것과 상장이 확정됐다는 것은 다릅니다 — 날짜도, 코어팀 승인도 아직 없고, 지금 $BOPI를 사고팔 수 있는 거래소는 확인되지 않습니다. 이 카드는 시세가 아니라 원문과 구조를 다룹니다.',
+  subEn: 'Bottom line: BNPi (BoPi World) drew more than 15,000 players in its first month, sold out all 1,000 Advent Calendar NFTs, and had five apps listed on BoPi Avenue the day after it opened. Its developer (@SK_devStudios) has publicly stated on X that the in-app point (BOPIES) is to become a real token, $BOPI, used for asset trading inside the world, and that the token is to connect to Pi DEX and to Coixa (@CoixaFi), a self-custody service covering both Pi and Stellar. But a public direction is not a confirmed listing — no date and no Core Team approval exist yet, and no exchange where $BOPI can currently be bought or sold has been identified. This card covers the source posts and the structure, not any price.',
+  rumors: [
+    '“$BOPI가 XX 거래소와 Pi DEX에 상장 확정됐다 — 지금 사두면 나중에 파이로 바꿀 수 있다”',
+    '“솔라나 $BOPIS를 사면 앱 안 $BOPI와 같은 토큰이라 함께 상장된다”'
+  ],
+  rumorsEn: [
+    '“$BOPI is confirmed for listing on the XX exchange and on Pi DEX — buy now and you can convert to Pi later.”',
+    '“Solana $BOPIS is the same token as the in-app $BOPI, so it gets listed too.”'
+  ],
+  facts: [
+    {
+      tag: '① 원문 3건 — 개발자가 직접 쓴 문장',
+      tagEn: '① The three source posts — the developer’s own words',
+      text: '① 2026-11-22(한국시간 11-23 02:13) 독일어 답글: “BOPI 토큰을 통합해 BoPi World 안의 자산이 BOPIES 대신 BOPI로 거래되게 하는 것이 계획이다. BOPI는 Pi DEX에 출시되어야 하고, 그러면 자산을 간접적으로 Pi로 바꿀 기회가 생긴다. 다만 자산 거래와 관련된 BOPI 토큰의 완전한 통합은 @PiCoreTeam의 확인을 받은 뒤에 시작되며, 우리는 Launchpad/DEX를 통해 토큰을 출시할 수 있다.” 같은 글에서 “이미 많은 커뮤니티가 BOPI 토큰을 채굴하고 있다”고 덧붙였습니다. ② 2026-11-27(한국시간 11-28 03:11) 독일어 답글: “곧 자산 거래용 BOPI 토큰이 통합되고, 그것이 Pi DEX에서 Pi로 바뀔 수 있다. 계획일 뿐 아직 약속하는 것은 아니며, 우리 토큰이 Pi DEX에 들어갈지는 파이 코어팀에 달려 있다.” ③ 2026-12-02 20:40: Coixa(@CoixaFi)의 격려 답글에 “Can’t wait to see our Tokens on Coixa 🔥🔥”라고 답했습니다. 세 문장 모두 “계획·기대”이고, 날짜나 승인을 담은 문장은 없습니다.',
+      textEn: '① 22 November 2026 (02:13 KST on 23 November), a German reply: “The plan is to integrate the BOPI token so that assets inside BoPi World are traded in BOPI instead of BOPIES. BOPI should be published on Pi DEX, and that creates the chance to convert assets into Pi indirectly. The full integration of the BOPI token, where asset trading is concerned, will begin only after confirmation from @PiCoreTeam, and we can launch the token through Launchpad/DEX.” The same reply adds that “many communities already mine the BOPI token.” ② 27 November 2026 (03:11 KST on 28 November), a second German reply: “Soon our BOPI token will be integrated for asset trading, which can then be converted into Pi on Pi DEX. That is the plan; nothing is promised yet, since whether our token gets into Pi DEX depends on the Pi Core Team.” ③ 2 December 2026, 20:40 KST, replying to @CoixaFi’s encouragement: “Can’t wait to see our Tokens on Coixa 🔥🔥”. All three are plans and hopes; none carries a date or an approval.'
+    },
+    {
+      tag: '② 토큰화 구조 — BOPIES(앱 포인트) → BOPI(정식 토큰) → Pi DEX·Coixa',
+      tagEn: '② The tokenisation path — BOPIES (in-app point) → BOPI (real token) → Pi DEX and Coixa',
+      text: '지금 BoPi World 안의 화폐는 BOPIES이고, 개발자는 11-23 중국어 이용자 질문에 “BOPIES는 앱 안에서 쓰는 것이고 Pi로 직접 환전할 수는 없다”고 답했습니다. 즉 크리스탈·피닉스·부동산 같은 프리미엄 자산을 팔아도 그 값은 앱 밖으로 나오지 못합니다. 개발자가 밝힌 계획은 이 화폐를 정식 토큰 BOPI로 대체하는 것입니다 — ① 앱 안 자산 거래가 BOPIES 대신 BOPI로 이뤄지고, ② 그 BOPI가 Pi DEX(코어팀의 Launchpad·DEX)에서 Pi와 교환되며, ③ 파이·스텔라를 함께 다루는 비수탁 서비스 Coixa에도 토큰이 올라가 거래·스왑 통로가 생기는 3단 구조입니다. 바꿔 말하면 “앱 안 포인트가 블록체인 위의 토큰이 되어, Pi DEX와 Coixa라는 두 거래 창구로 나가는” 설계입니다. 다만 2·3단계는 코어팀 승인과 상장에 달려 있어, 아직 열린 통로가 아니라 열 계획입니다.',
+      textEn: 'Inside BoPi World the currency today is BOPIES, and on 23 November the developer answered a Chinese-speaking user that “BOPIES is for use inside the app and cannot be converted directly into Pi.” So even when a player sells a premium asset — a crystal, a phoenix, a home — the value does not leave the app. The plan the developer has stated replaces that currency with the real token BOPI in three steps: (1) asset trading inside the world runs in BOPI instead of BOPIES; (2) that BOPI is swapped for Pi on Pi DEX, the Core Team’s Launchpad and DEX; and (3) the token is also listed on Coixa, the self-custody service that covers both Pi and Stellar, giving it trading and swap rails there. Put simply, an in-app point becomes a token on-chain and exits through two venues, Pi DEX and Coixa. Steps 2 and 3 depend on Core Team approval and listing, so they are a plan to open a path, not a path already open.'
+    },
+    {
+      tag: '③ 숫자 — 무엇이 실제로 확인되나',
+      tagEn: '③ The numbers — what is actually confirmed',
+      text: '2026-12-03 15:25 BoPi Avenue 공식 오픈 글에서 개발자는 “첫 달에 15,000명의 플레이어가 BoPi World에 합류했다”고 밝혔습니다. 같은 글은 BoPi Avenue를 개발자가 앱을 등록하고, 파이오니어가 등록된 앱을 방문하면 보상을 받는 공간이라고 설명합니다. 오픈 다음 날인 12-04에는 Coixa, Topup Pi, Global Pi Market, Oh My Competitions, FutureCast 다섯 앱이 진열됐습니다(각 앱의 입점 공지와 방문 인증 글로 확인). 어드벤트 캘린더 NFT는 12-01 시작해 12-02 저녁 1,000/1,000으로 완판됐고, 개발자는 앞서 이용자 간 집·가구 거래 600여 건, NFT 거래 993건에 34,000+ Pi가 오갔다고 자체 집계를 밝혔습니다. 이 숫자들은 모두 개발자·앱의 자체 집계이고 제3자 감사를 받은 값이 아닙니다.',
+      textEn: 'In the 3 December 2026 BoPi Avenue launch post (15:25 KST) the developer states that “15,000 players joined BoPi World in its first month.” The same post describes BoPi Avenue as a place where developers list apps and Pioneers earn rewards for visiting a listed app. By 4 December, the day after launch, five apps were on it: Coixa, Topup Pi, Global Pi Market, Oh My Competitions and FutureCast (confirmed by each app’s own listing announcement and visit posts). The Advent Calendar NFTs went on sale on 1 December and sold out at 1,000/1,000 on the evening of 2 December, and the developer has reported its own figures of about 600 player-to-player home and furniture trades and 993 NFT sales with 34,000+ Pi exchanged. Every one of these figures is the developer’s or the app’s own count, not a third-party audited number.'
+    },
+    {
+      tag: '④ 유동성 — 이 통로가 열리면 무엇이 달라지나',
+      tagEn: '④ Liquidity — what changes if the path opens',
+      text: 'BOPI가 Pi DEX와 Coixa에서 Pi로 교환되는 통로가 열리면 두 방향이 동시에 생깁니다 — 안에 있는 사람에게는 프리미엄 자산의 값을 Pi로 꺼내는 출구가, 밖에 있는 사람에게는 그 자산을 사기 위해 BOPI를 Pi로 사서 들어오는 입구가. 지금까지 BoPi World의 자산 수요는 앱 안에서만 돌았으므로, 이때 외부 자본이 파이 생태계 안으로 직접 들어오는 첫 통로가 됩니다. Coixa가 파이와 스텔라를 함께 다루는 비수탁 서비스라서, 스텔라 쪽 자본도 같은 앱을 거쳐 파이 생태계 자산으로 접근할 수 있는 경로가 생깁니다. 참고로 BNPi는 11-30 “@CoixaFi를 선택했다 · 30일 동안 10,000 Pi”라고 공개했고, Coixa가 화답한 뒤 12-02 “우리 토큰이 Coixa에서 보이기를 기다린다”는 말이 나왔습니다(10,000 Pi의 성격과 조건은 공개되지 않았습니다). 다만 이 문단은 구조 해석이고, 상장과 유동성 풀이 실제로 열렸을 때 성립하는 이야기입니다.',
+      textEn: 'If BOPI trades against Pi on Pi DEX and Coixa, two directions open at once: for people inside, an exit that turns the value of a premium asset into Pi; for people outside, an entrance that buys BOPI with Pi in order to buy that asset. Until now demand for BoPi World’s assets circulated only inside the app, so this becomes the first route for outside capital to enter the Pi ecosystem directly. Because Coixa is a self-custody service covering both Pi and Stellar, capital on the Stellar side gains a path to Pi-ecosystem assets through the same app. As context, BNPi posted on 30 November that it had “chosen @CoixaFi — 10,000 Pi for 30 days,” and after Coixa replied, the 2 December “can’t wait to see our Tokens on Coixa” followed (the nature and terms of the 10,000 Pi were not disclosed). This paragraph is a reading of the structure; it holds only once a listing and liquidity pools actually exist.'
+    },
+    {
+      tag: '⑤ 미확정 — 날짜도, 승인도, 거래소도 아직',
+      tagEn: '⑤ Not confirmed — no date, no approval, no venue yet',
+      text: '11-22·11-27 두 글 모두 “@PiCoreTeam 확인 후”라는 조건을 달고 있고, 11-27 글은 “계획일 뿐 약속은 아니다”라고 못 박았습니다. 12-04 현재 @SK_devStudios, @CoixaFi, @PiCoreTeam 어디에도 BOPI 상장 날짜를 밝힌 공지는 없습니다. Coixa는 자기 소개에 “@PiCoreTeam과 관련이 없다(Not affiliated with @PiCoreTeam)”고 명시합니다 — Coixa에 올라가는 것은 파이 공식 상장이 아닙니다. 파이의 Launchpad·DEX·AMM은 코어팀이 재확인한 2027년 1분기 로드맵이고, Coixa도 코어팀의 메인넷 DEX·AMM 배포 전에는 실거래가 열리지 않는다고 밝힌 바 있습니다. 그러므로 “상장 확정”도, “곧 거래 가능”도 아닙니다.',
+      textEn: 'Both the 22 and 27 November posts are conditional on confirmation from @PiCoreTeam, and the 27 November post says outright that it is “the plan; nothing is promised yet.” As of 4 December 2026, no post from @SK_devStudios, @CoixaFi or @PiCoreTeam gives a listing date for BOPI. Coixa’s own profile states it is “Not affiliated with @PiCoreTeam” — a listing there is not an official Pi listing. Pi’s Launchpad, DEX and AMM sit in the Q1 2027 roadmap the Core Team has reconfirmed, and Coixa has said real trading opens only after the Core Team deploys the Mainnet DEX and AMM. So this is neither a confirmed listing nor “trading starts soon.”'
+    },
+    {
+      tag: '⑥ 구분 — 솔라나 $BOPIS는 별개 토큰이다',
+      tagEn: '⑥ Keep it separate — Solana’s $BOPIS is a different token',
+      text: '솔라나의 $BOPIS(컨트랙트 BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump)는 앱 안 BOPI와 다른 토큰입니다. 11-16 @SK_devStudios 공식 답변은 “$BOPIS는 당분간 솔라나에 그대로 두고 바꿀 계획이 없다, BNPi가 전량을 계속 보유하며 팔 의향이 없다, 준비되면 커뮤니티에 알리겠다”였습니다. 따라서 “BOPI 상장”을 “$BOPIS 상장”이나 “$BOPIS와 BOPI 교환”으로 읽으면 안 됩니다. 두 토큰의 교환·전환을 보장하는 공식 문서는 어디에도 없습니다.',
+      textEn: 'Solana’s $BOPIS (contract BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump) is not the same token as the in-app BOPI. In its official reply of 16 November 2026, @SK_devStudios said $BOPIS “will remain on Solana” with no plans to change it, that BNPi continues to hold its entire position and does not intend to sell, and that it will tell the community when it is ready to move forward. So a “BOPI listing” is not a “$BOPIS listing,” and it is not a swap between the two. No official document guarantees conversion between them.'
+    },
+    {
+      tag: '⑦ 사칭 주의 — 이때 나오는 것이 사기다',
+      tagEn: '⑦ Watch for impersonation — what shows up around this is a scam',
+      text: '비수탁(self-custody) 서비스는 토큰을 올리는 데 이용자의 24단어 비밀구절을 필요로 하지 않습니다. “BOPI 사전 판매”, “상장 전 선착순 배정”, “Coixa·Pi DEX 상장을 도와준다”며 Pi를 보내라거나 비밀구절·프라이빗 키를 입력하라고 하는 메시지는 전부 사기입니다. Coixa도 12-01 “직접 조사하라(DYOR), 자산 책임은 본인에게 있다”고 공지했습니다. BOPI를 “이미 채굴하는 커뮤니티”가 있다는 것은 개발자의 말이며, 이 카드는 특정 채굴 단체나 방법을 검증하지 않았습니다.',
+      textEn: 'A self-custody service does not need anyone’s 24-word passphrase in order to list a token. Any message that offers a “BOPI pre-sale,” a “pre-listing allocation,” or “help getting listed on Coixa or Pi DEX,” and then asks you to send Pi or to enter a passphrase or private key, is a scam. Coixa itself posted on 1 December: do your own research; the assets are your responsibility. That “communities already mine BOPI” is the developer’s statement, and this card has not verified any particular mining group or method.'
+    },
+    {
+      tag: '⑧ 확인하는 법 — 무엇이 나와야 “확정”인가',
+      tagEn: '⑧ How to tell it is real — what has to appear',
+      text: '확정으로 볼 수 있는 것은 세 가지가 실제로 나올 때입니다 — ① @PiCoreTeam의 Launchpad·DEX 상장 공지(토큰 이름과 일정 포함), ② @SK_devStudios의 날짜가 들어간 공식 발표와 Launchpad/DEX 경로 안내, ③ Coixa 마켓·터미널에 BOPI가 실제로 뜨고 유동성 풀이 확인되는 것. 그전까지는 “계획”, “기대”, “승인 대기”로 읽는 것이 원문에 충실합니다.',
+      textEn: 'Something counts as confirmed when three things actually appear: (1) a Launchpad/DEX listing announcement from @PiCoreTeam that names the token and a schedule; (2) an official post from @SK_devStudios with a date and the Launchpad/DEX route; and (3) BOPI visibly trading on Coixa’s market and terminal with a pool behind it. Until then, “plan,” “hope” and “awaiting approval” are what the source posts say.'
+    }
+  ],
+  sources: [
+    {
+      label: '@SK_devStudios 11-22 독일어 원문',
+      labelEn: '@SK_devStudios, 22 Nov (German)',
+      url: 'https://x.com/SK_devStudios/status/2124551861957255258'
+    },
+    {
+      label: '@SK_devStudios 11-27 독일어 원문',
+      labelEn: '@SK_devStudios, 27 Nov (German)',
+      url: 'https://x.com/SK_devStudios/status/2126378389392990569'
+    },
+    {
+      label: '“Tokens on Coixa” 12-02',
+      labelEn: '“Tokens on Coixa,” 2 Dec',
+      url: 'https://x.com/SK_devStudios/status/2128092003548205486'
+    },
+    {
+      label: 'BoPi Avenue 오픈 공지(12-03)',
+      labelEn: 'BoPi Avenue launch post (3 Dec)',
+      url: 'https://x.com/SK_devStudios/status/2128374938188853304'
+    },
+    {
+      label: '$BOPIS 공식 답변(11-16)',
+      labelEn: '$BOPIS official reply (16 Nov)',
+      url: 'https://x.com/SK_devStudios/status/2122268564413427763'
+    },
+    { label: 'Coixa(@CoixaFi) 계정', labelEn: 'Coixa (@CoixaFi) on X', url: 'https://x.com/CoixaFi' },
+    { label: 'Coixa 공식 사이트', labelEn: 'Coixa official site', url: 'https://coixa.xyz' },
+    {
+      label: 'FutureCast 입점 공지(BoPi Avenue)',
+      labelEn: 'FutureCast listing post (BoPi Avenue)',
+      url: 'https://x.com/futurecastfun'
+    }
+  ]
+};
+
+/**
  * 2026-12-02 — 미 ONCD·NSA·CISA 공동성명 + 빅테크 PQC 공동성명 (최상단)
  *  · 1차 원문: 2026-12-02 ONCD·NSA·CISA “Joint Statement on Recent Advances in Cryptographic and
  *    Cybersecurity Capabilities” — “recent SI advances do not present an immediate and widespread
@@ -962,7 +1077,7 @@ const CEXIO_CHECK: CheckBlock = {
 };
 
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /** 슬러그 표기 흔들림 흡수 — `PI Growth`, `pi_growth`, `topic-pi-growth` 모두 같은 주제로 본다. */
 const normalizeTopicSlug = (raw: string): string =>
