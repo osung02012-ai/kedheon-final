@@ -537,6 +537,87 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
 ];
 
 /**
+ * 2026-12-02 — 미 ONCD·NSA·CISA 공동성명 + 빅테크 PQC 공동성명 (최상단)
+ *  · 1차 원문: 2026-12-02 ONCD·NSA·CISA “Joint Statement on Recent Advances in Cryptographic and
+ *    Cybersecurity Capabilities” — “recent SI advances do not present an immediate and widespread
+ *    threat to that cryptography” (즉각적·광범위한 위협 아님). 실제 해독·침해 사례는 문서에 없음.
+ *  · 빅테크: 아마존·앤트로픽·애플·클라우드플레어·구글·메타·MS·오픈AI·오라클(보도별 8~9개사 표기)
+ *    공동성명 = “NIST PQC 표준 전환 지침을 강하게 지지, 가능한 한 빨리 가속”.
+ *  · 기한: 행정명령 14412(2026-06-22 “Securing the Nation Against Advanced Cryptographic Attacks”)
+ *    = HVA·고영향 시스템 키 교환 2030-12-31 · 전자서명 2031-12-31 · 잔여 시스템 2035년.
+ *  · 시장: 12-03 크립토 급락은 성명의 급한 어조 + 레버리지 강제청산(롱 중심)이 겹친 것.
+ *  · 주의: ‘양자 안전 지갑’ 사칭 — 자금 이체·시드 구문 요구는 사기(바이낸스 12-03 공지).
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 숫자 없음.
+ */
+const QUANTUM_CHECK: CheckBlock = {
+  slug: 'quantum-pqc-2026',
+  country: 'GLOBAL',
+  date: '2026.12.02',
+  title: '[루머 팩트체크] “AI·양자컴퓨터가 현용 암호를 뚫었다” — 미 정부·빅테크가 말한 것은 ‘전환 일정’이다',
+  titleEn: '[Fact-Check] “AI and Quantum Have Broken Today’s Encryption” — What the U.S. Government and Big Tech Actually Said Was “Migrate Now”',
+  sub: '결론부터: 이번 공동성명은 “양자내성암호(PQC)로 빨리 갈아타라”는 전환 촉구이지, “지금 암호가 뚫렸다”는 경고가 아닙니다. 12월 2일 미국 국가사이버국장실(ONCD)·NSA·CISA 공동성명은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다”고 원문에 명시했고, 실제로 해독된 암호나 침해된 지갑 사례는 어디에도 없습니다. 다만 이번 주 시장은 이례적으로 급한 어조와 레버리지 강제청산이 겹쳐 크게 흔들렸고, 그 혼란을 노린 ‘양자보안 지갑 업그레이드’ 사칭이 실제로 돌고 있습니다.',
+  subEn: 'Bottom line: this joint statement urges organizations to migrate to post-quantum cryptography — it does not say today’s encryption has been broken. The 2 December statement from the White House Office of the National Cyber Director (ONCD), the NSA and CISA states in its own text that “recent SI advances do not present an immediate and widespread threat to that cryptography,” and no decrypted cipher or compromised wallet appears in it. The market did fall hard this week, but on the unusually urgent tone plus forced deleveraging — and the “upgrade your wallet to quantum-safe” impersonation riding that fear is real.',
+  rumors: [
+    '“미 NSA와 빅테크가 AI·양자컴퓨터로 비트코인·지갑 암호가 이미 뚫렸다고 경고했다 → 지금 가진 코인을 ‘양자 안전’ 지갑이나 주소로 옮겨야 한다”'
+  ],
+  rumorsEn: [
+    '“The NSA and Big Tech have warned that AI and quantum computers have already broken Bitcoin and wallet encryption — move your coins to a ‘quantum-safe’ wallet or address now.”'
+  ],
+  facts: [
+    {
+      tag: '1차 원문 — “즉각적이고 광범위한 위협은 아니다”',
+      tagEn: 'The primary text — “no immediate and widespread threat”',
+      text: '2026년 12월 2일 백악관 국가사이버국장실(ONCD)·NSA·CISA가 함께 낸 공동성명의 결론은 전환 촉구입니다. 원문은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다(do not present an immediate and widespread threat)”고 못 박았습니다. AI 기업들이 일부 현용 암호의 안전성에 영향을 주는 발견을 공개했다는 점은 인정하지만, 그것이 오늘 지갑 키가 풀린다는 뜻은 아닙니다. 이 문서에도, 같은 날 나온 빅테크 성명에도 실제로 해독된 암호·침해된 지갑·탈취된 자금의 사례는 없습니다. 바이낸스도 12월 3일 성명에서 “비트코인 암호가 깨졌다는 증거는 없다, 거래소·온체인 자산에 당장 할 조치는 없다”고 밝혔습니다.',
+      textEn: 'The joint statement issued on 2 December 2026 by the White House Office of the National Cyber Director, the NSA and CISA is a call to migrate. Its text states that “recent SI advances do not present an immediate and widespread threat to that cryptography.” It acknowledges that AI companies have disclosed findings affecting the security of some cryptography in use — but that does not mean wallet keys are open today. Neither that document nor the Big Tech statement issued the same day cites a decrypted cipher, a compromised wallet or stolen funds. Binance said on 3 December that there is no evidence Bitcoin’s cryptography has been broken and that customers need take no immediate action with exchange or on-chain assets.'
+    },
+    {
+      tag: '빅테크가 요구한 것은 ‘전환 일정’ — 기한은 2030~2035년',
+      tagEn: 'What Big Tech asked for is a schedule — deadlines run 2030–2035',
+      text: '같은 날 아마존·앤트로픽·애플·클라우드플레어·구글·메타·마이크로소프트·오픈AI·오라클이 공동성명을 냈습니다(보도에 따라 8~9개사로 표기). 내용은 한 문장입니다 — “미 정부가 NIST 양자내성암호(PQC) 표준으로 옮기라고 한 지침을 강하게 지지하며, 전환을 가능한 한 빨리 가속하자.” 여기서 ‘양자’는 아직 실용화되지 않은 양자컴퓨터에 대비한 장기 과제입니다. 근거가 된 행정명령 14412(2026년 6월 22일 “Securing the Nation Against Advanced Cryptographic Attacks”)의 정부 전환 기한도 고가치 자산·고영향 시스템의 키 교환 2030년 12월 31일, 전자서명 2031년 12월 31일, 잔여 시스템 2035년입니다. 3~9년 뒤를 대비하라는 것이지, 오늘 밤을 대비하라는 것이 아닙니다. 이번 주 급락도 두 가지가 겹친 결과입니다 — 성명의 이례적으로 급한 어조(클라우드플레어 CEO의 “경고를 무시하지 말라”는 발언)가 공포를 키웠고, 약해진 심리에서 상승에 베팅한 레버리지 포지션의 강제청산이 하락을 키웠습니다. 암호가 깨져서가 아니라 일정이 앞당겨질 수 있다는 우려가 가격에 반영된 것입니다.',
+      textEn: 'The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle issued a joint statement (reports list eight to nine signatories). It says one thing: they “strongly support” U.S. government guidance urging organizations to move to NIST post-quantum cryptography standards and to “accelerate the migration as soon as possible.” The “quantum” here is a long-horizon problem awaiting quantum computers that do not yet exist. The executive order behind the guidance — EO 14412 of 22 June 2026, “Securing the Nation Against Advanced Cryptographic Attacks” — sets federal deadlines of 31 December 2030 for key establishment on high-value assets and high-impact systems, 31 December 2031 for digital signatures, and 2035 for remaining systems. That is three to nine years out, not tonight. This week’s sell-off came from two things together: the unusually urgent tone (Cloudflare’s CEO writing “do not ignore this”) and forced liquidation of leveraged long positions into already fragile sentiment. Prices moved on the possibility of a faster timeline, not on a broken cipher.'
+    },
+    {
+      tag: '오늘 실제로 조심할 것 — ‘양자 안전 지갑’ 사칭',
+      tagEn: 'What to watch today — “quantum-safe wallet” impersonation',
+      text: '당장 지갑이 뚫리는 것이 아니므로 개인이 오늘 급히 할 일은 없습니다. 실제로 위험한 것은 그 공포를 파는 쪽입니다 — “양자 공격이 온다, 지금 ‘양자 안전’ 주소로 자금을 옮겨라”, “지갑을 양자보안으로 업그레이드하려면 시드 구문을 입력하라”는 메시지·광고·사칭 사이트입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 공식 지갑 업데이트로 배포되지 누군가 보낸 링크나 ‘안전 주소’로의 송금으로 이뤄지지 않습니다. 바이낸스도 “양자 안전 지갑으로 자금을 옮기라고, 외부 링크로 암호화를 업그레이드하라고, 시드 구문·API 키를 넘기라고 요구하지 않는다”고 공지했습니다. 시드 구문이나 프라이빗 키를 요구하는 순간, 그것이 사기입니다.',
+      textEn: 'Nothing about your wallet is broken today, so there is nothing an individual must do urgently. The real danger is the side selling that fear: messages, ads and copycat sites saying “quantum attacks are coming — move your funds to a ‘quantum-safe’ address now,” or “enter your seed phrase to upgrade your wallet to quantum security.” Quantum readiness is a protocol-level upgrade by each network, shipped through official wallet updates — never by sending coins to an address someone gave you. Binance has stated it will never ask users to transfer funds to a “quantum-safe wallet,” follow an external link to upgrade encryption, or hand over a seed phrase or API keys. The moment a seed phrase or private key is requested, it is a scam.'
+    }
+  ],
+  sources: [
+    {
+      label: 'ONCD·NSA·CISA 공동성명(12-02)',
+      labelEn: 'ONCD, NSA and CISA joint statement (Dec 2)',
+      url: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities'
+    },
+    {
+      label: '백악관 ONCD 성명 원문 PDF',
+      labelEn: 'White House ONCD statement (PDF)',
+      url: 'https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf'
+    },
+    {
+      label: '빅테크 공동성명(12-02)',
+      labelEn: 'Big Tech joint statement (Dec 2)',
+      url: 'https://www.anthropic.com/news/joint-statement-post-quantum-cryptography'
+    },
+    {
+      label: '행정명령 14412 — PQC 전환 기한',
+      labelEn: 'Executive Order 14412 — PQC deadlines',
+      url: 'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/'
+    },
+    {
+      label: '바이낸스 보안 성명(12-03)',
+      labelEn: 'Binance security statement (Dec 3)',
+      url: 'https://crypto.news/binance-bitcoin-post-quantum-security/'
+    },
+    {
+      label: 'CNBC — 경고와 강제청산(12-03)',
+      labelEn: 'CNBC — warnings and forced liquidations (Dec 3)',
+      url: 'https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html'
+    }
+  ]
+};
+
+/**
  * 2026-12-02 — X @MrPool_QQ “12월 7일 Fed·IRS 폐쇄 / 12월 3일 EBS 긴급방송” 루머 (최상단)
  *  · 검증 대상 원글: x.com/MrPool_QQ/status/2127926904975937719 (12-02 09:44 KST 게시, 조회 3만 회대)
  *  · 1차 원문 대조: 31 U.S.C. § 1102 — 미 재무부 회계연도는 10월 1일 시작·9월 30일 종료
@@ -868,7 +949,7 @@ const CEXIO_CHECK: CheckBlock = {
 };
 
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /** 슬러그 표기 흔들림 흡수 — `PI Growth`, `pi_growth`, `topic-pi-growth` 모두 같은 주제로 본다. */
 const normalizeTopicSlug = (raw: string): string =>
