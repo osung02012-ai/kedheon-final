@@ -149,7 +149,7 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
             </p>
             {phase === 'expired' && payload && (
               <p className="t-sub text-neutral-500">
-                {payload.label} · {payload.amount} π
+                {payload.label} · {payload.amount.toFixed(2)} π
               </p>
             )}
             {homeLink}
