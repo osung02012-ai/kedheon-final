@@ -805,5 +805,45 @@ console.log('\n[6] 화면 전환 · 언어 · 권한 거부');
   ok(V.state().on === true, '권한을 허용한 뒤 다시 켤 수 있다');
 }
 
+console.log('\n[7] 🎙️ 마이크 라벨 · 상시 안내 바 (2026-12-05)');
+{
+  const bar = env2.getEl('#voxHint'), btxt = env2.getEl('#voxHintTxt'), app = env2.getEl('#app');
+  ok(/<button class="deckbadge voxbadge" id="micBtn"[\s\S]{0,220}?음성명령<\/b>/.test(src), '마이크 버튼 기본 라벨 = 음성명령');
+  ok(/voxBadge: '음성명령'/.test(src) && /voxBadge: 'Voice'/.test(src), '한/영 사전 라벨(음성명령 · Voice)');
+  ok(/voxHint: '음성명령: 패스 · 콜 · 하프 · 올인\(아도\)'/.test(src), '일반 판 사전 문구(아도 포함)');
+  ok(/voxHintPair: '음성명령: 업 \/ 다운 → 콜 · 하프 · 올인'/.test(src), '땡 판 사전 문구(업/다운 안내)');
+
+  freshStart(5);                       /* 게임 화면 + 마이크 ON */
+  ok(V.state().on === true, '마이크 ON', V.state().on);
+  ok(bar.classList.contains('on'), '게임 화면에서 안내 바가 보인다');
+  ok(btxt.textContent === '음성명령: 패스 · 콜 · 하프 · 올인(아도)', '일반 판 문구 그대로', btxt.textContent);
+  ok(bar.getAttribute('aria-hidden') === 'false', '보일 때 aria-hidden=false');
+  ok(app.classList.contains('voxon'), '카드 크기 보정 클래스(voxon)');
+
+  /* 땡 판 — 업/다운을 먼저 부르라는 문구로 바뀐다 */
+  let pairSeed = 0;
+  for (let s = 1; s <= 120; s++) { freshStart(s); if (V.isPair()) { pairSeed = s; break; } }
+  ok(pairSeed > 0, '땡 판을 찾았다', pairSeed);
+  if (pairSeed) {
+    ok(btxt.textContent === '음성명령: 업 / 다운 → 콜 · 하프 · 올인', '땡 판 문구로 교체', btxt.textContent);
+
+    env2.getEl('#langBtn').onclick();   /* 영어 */
+    ok(btxt.textContent === 'Say: up / down → call · half · all-in', '영어 땡 판 문구', btxt.textContent);
+    env2.getEl('#langBtn').onclick();   /* 한국어 */
+    ok(btxt.textContent === '음성명령: 업 / 다운 → 콜 · 하프 · 올인', '언어를 되돌리면 한국어로', btxt.textContent);
+  }
+
+  /* 마이크를 끄면 흔적 없이 숨는다 */
+  mic.onclick();
+  ok(V.state().on === false, '마이크 OFF');
+  ok(!bar.classList.contains('on') && bar.getAttribute('aria-hidden') === 'true', '마이크 OFF → 안내 바 숨김');
+  ok(!app.classList.contains('voxon'), 'voxon 클래스도 벗긴다');
+
+  /* 켜져 있어도 설정 화면에는 띄우지 않는다 */
+  mic.onclick();
+  env2.getEl('#restartBtn').onclick();
+  ok(V.state().on === true && !bar.classList.contains('on'), '설정 화면에서는 켜져 있어도 숨김');
+}
+
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 process.exit(fail ? 1 : 0);

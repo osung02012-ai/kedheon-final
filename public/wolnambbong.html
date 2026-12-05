@@ -727,6 +727,13 @@ body{
 #app.prac{--chrome:calc(434px + 27px)}
 @media (max-height:700px){#app.prac{--chrome:calc(414px + 27px)}}
 @media (max-height:600px){#app.prac{--chrome:calc(414px + 27px)}}
+/* 🎙️ 음성명령 안내 바도 한 줄을 더 쓰므로 카드 크기 계산에서 그만큼 빼 준다 */
+#app.voxon{--chrome:calc(434px + 27px)}
+@media (max-height:700px){#app.voxon{--chrome:calc(414px + 27px)}}
+@media (max-height:600px){#app.voxon{--chrome:calc(414px + 27px)}}
+#app.prac.voxon{--chrome:calc(434px + 54px)}
+@media (max-height:700px){#app.prac.voxon{--chrome:calc(414px + 54px)}}
+@media (max-height:600px){#app.prac.voxon{--chrome:calc(414px + 54px)}}
 /* ---------- 🎙️ 음성 조작 (Web Speech API · 외부 API 0원) ---------- */
 /* 상태바의 작은 토글 — 기존 배지와 같은 높이라 레이아웃을 밀지 않는다 */
 .voxbadge{font-family:inherit;cursor:pointer;color:#dfd8c6;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
@@ -759,6 +766,15 @@ body{
   color:#f6eeda;font-family:inherit;font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;cursor:pointer}
 .voxpop.cd .voxcancel{display:inline-block}
 .voxcancel:active{transform:scale(.95);background:rgba(255,255,255,.2)}
+/* 상시 안내 바 — 마이크가 켜져 있을 때만 한 줄로 보인다(꺼지면 흔적 없이 숨김) */
+.voxhint{display:none;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;
+  padding:2.5px 9px;border-radius:999px;border:1px solid rgba(230,195,124,.34);
+  background:rgba(5,24,18,.6);color:#ffeec4;font-size:9.5px;font-weight:800;
+  letter-spacing:.1px;line-height:1.25;white-space:nowrap;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;align-self:center}
+.voxhint.on{display:flex}
+.voxhint .vhi{font-size:10px;line-height:1}
+.voxhint #voxHintTxt{overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
   .voxbadge.on{animation:none;box-shadow:0 0 0 1px rgba(255,224,150,.5)}
   .voxpop.cd .vbar i{animation:none}
@@ -872,7 +888,7 @@ body{
         <span class="deckbadge" id="roomBadge" role="button" tabindex="-1" style="display:none">🌐 <b>0000</b></span>
         <span class="deckbadge"><i></i><b id="deckVal">48</b></span>
         <span class="deckbadge cpnbadge" id="cpnBadge" title="충전 쿠폰">🎟️ <b data-cpn>0</b></span>
-        <button class="deckbadge voxbadge" id="micBtn" type="button" aria-pressed="false" aria-label="음성 명령" title="음성 명령">🎙️ <b data-i18n="voxBadge">음성</b></button>
+        <button class="deckbadge voxbadge" id="micBtn" type="button" aria-pressed="false" aria-label="음성명령" title="음성 명령">🎙️ <b data-i18n="voxBadge">음성명령</b></button>
       </div>
       <span class="turnbadge" id="turnBadge">P1</span>
     </div>
@@ -909,6 +925,11 @@ body{
     </div>
 
     <div class="msg" id="msg"><div class="l1">—</div><div class="l2"></div></div>
+
+    <!-- 🎙️ 음성명령 상시 안내 — 켜져 있는 동안 지금 말할 수 있는 명령을 한 줄로 -->
+    <div class="voxhint" id="voxHint" aria-hidden="true">
+      <span class="vhi" aria-hidden="true">🎙️</span><span id="voxHintTxt">음성명령: 패스 · 콜 · 하프 · 올인(아도)</span>
+    </div>
 
     <div class="actions" id="actions"></div>
   </section>
@@ -3264,7 +3285,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
       pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
       throneSeed: '시드 {v} · MAX {v}',
-      voxTitle: '음성 명령', voxTitleOn: '음성 명령 꺼짐', voxBadge: '음성',
+      voxTitle: '음성 명령', voxTitleOn: '음성 명령 꺼짐', voxBadge: '음성명령',
+      voxHint: '음성명령: 패스 · 콜 · 하프 · 올인(아도)',
+      voxHintPair: '음성명령: 업 / 다운 → 콜 · 하프 · 올인',
       voxOn: '음성 명령 켜짐 — 패스 · 콜 · 하프 · 아도 · 업·다운(땡)',
       voxOff: '음성 명령을 꿨습니다',
       voxUnsupported: '이 브라우저는 음성 인식을 지원하지 않아요 — 버튼으로 플레이해 주세요',
@@ -3410,6 +3433,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
       throneSeed: 'Seed {v} · MAX {v}',
       voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
+      voxHint: 'Say: pass · call · half · all-in',
+      voxHintPair: 'Say: up / down → call · half · all-in',
       voxOn: 'Voice on — pass · call · half · MAX · up/down (pair)',
       voxOff: 'Voice commands off',
       voxUnsupported: 'This browser has no speech recognition — please use the buttons',
@@ -5303,6 +5328,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var lb = $('#scr-lobby');
     if (lb) lb.classList.toggle('on', which === 'lobby');
     if (which !== lastScreen) { lastScreen = which; voxScreen(which); }
+    voxHintPaint();
   }
 
   function applyStatic() {
@@ -5350,6 +5376,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     renderPracBar();
     paintThrone();
     paintHallBar();
+    voxHintPaint();          /* 언어를 바꾸면 안내 바 문구도 같이 바뀐다 */
     if (thrSheetOpen) renderThroneSheet();
     if (S) { renderPlayers(); renderActions(); renderMsg(lastMsg.cls, lastMsg.l1, lastMsg.l2); }
   }
@@ -5431,6 +5458,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var badge = $('#turnBadge');
     if (S.over) badge.textContent = t('over');
     else badge.textContent = (p.ai ? p.avatar + ' ' : '') + pName(p) + ' · ' + t('turn');
+    voxHintPaint();
   }
 
   function renderPlayers() {
@@ -6090,6 +6118,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     b.setAttribute('aria-pressed', VOX.on ? 'true' : 'false');
     b.setAttribute('title', VOX.on ? t('voxTitleOn') : t('voxTitle'));
     b.setAttribute('aria-label', t('voxTitle'));
+    voxHintPaint();
+  }
+  /* 🎙️ 상시 안내 바 — 마이크가 켜진 게임 화면에서만, 땡 판이면 업/다운 안내로 바뀐다.
+     꺼져 있으면 클래스만 벗겨 화면에 아무것도 남기지 않는다. */
+  function voxHintPaint() {
+    var bar = $('#voxHint'), txt = $('#voxHintTxt'), app = $('#app');
+    var show = !!(VOX.on && lastScreen === 'game');
+    if (txt) txt.textContent = t(voxIsPair() ? 'voxHintPair' : 'voxHint');
+    if (bar) {
+      bar.classList.toggle('on', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }
+    if (app) app.classList.toggle('voxon', show);
   }
   function voxStopRec() {
     VOX.want = false;
