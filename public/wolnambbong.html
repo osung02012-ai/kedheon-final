@@ -584,8 +584,14 @@ body{
 .blingmeta .blingstate{font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap;
   color:#2a1b06;background:linear-gradient(180deg,#ffeec4,#e0b866);border:1px solid rgba(255,240,200,.8)}
 .blingmeta .blingstate.lock{color:#dfe9e3;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26)}
-.blingcond{font-size:10px;line-height:1.6;color:#c9d8cf;text-align:center;padding:0 4px}
-.blingcond b{color:#8fe0ac;font-weight:800}
+.blingcond{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;justify-content:center;padding:0 2px}
+.blingcond i.bk{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.3px;color:#e6c37c;
+  padding:3px 7px;border-radius:999px;background:rgba(230,195,124,.14);border:1px solid rgba(230,195,124,.36)}
+.blingcond span{font-size:10px;color:#c9d8cf;padding:3px 7px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);white-space:nowrap}
+.blingcond span b{color:#ffe9b6;font-weight:900;font-variant-numeric:tabular-nums}
+.blingcond span.ok{border-color:rgba(143,224,172,.45);color:#a9edc2}
+.blingcond span.ok b{color:#8fe0ac}
 .blingdots{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:2px}
 .blingdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.24);cursor:pointer;transition:all .2s}
 .blingdots i.on{background:linear-gradient(180deg,#ffeec4,#e0b866);width:16px;border-radius:999px;box-shadow:0 0 8px rgba(230,195,124,.6)}
@@ -4194,12 +4200,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     var cond = $('#blingCond');
     if (cond) {
-      var bits = [];
+      var bits = ['<i class="bk">' + (row && row.human ? hx(t('crownHuman')) : hx(t('crownPractice'))) + '</i>'];
       for (var i = 0; i < chk.items.length; i++) {
         var it = chk.items[i], pct = (it.k === 'rate' || it.k === 'adoRate');
-        bits.push('<b>' + hx(condLine(it)) + '</b> ' + fmt(it.have) + (pct ? '%' : '') + '/' + fmt(it.need) + (pct ? '%' : ''));
+        bits.push('<span' + (it.ok ? ' class="ok"' : '') + '>' + hx(condLine(it)) + ' <b>' +
+          fmt(it.have) + (pct ? '%' : '') + '/' + fmt(it.need) + (pct ? '%' : '') + '</b></span>');
       }
-      cond.innerHTML = (row && row.human ? hx(t('crownHuman')) : hx(t('crownPractice'))) + ' · ' + bits.join(' · ');
+      cond.innerHTML = bits.join('');
     }
     var dots = $('#blingDots');
     if (dots) {
@@ -4967,11 +4974,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       p.bankrupt = false;
       if (S.over) {                          /* 끝난 판 — 지감으로 넘겨 다음 판 시작 머니로 */
         backToSetup();
-        toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2800);
+        toast(t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2800);
         return amt;
       }
       renderStatus(); renderPlayers(); renderActions();
-      toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2400);
+      toast(t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2400);
       return amt;
     }
     var w = walletRead();
@@ -4979,7 +4986,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     w.init = true;
     walletWrite(w);
     renderSeed();
-    toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(w.chips) }), 2400);
+    toast(t('pracChipGrade'), tf('pracFillToast', { v: fmt(w.chips) }), 2400);
     return amt;
   }
 
