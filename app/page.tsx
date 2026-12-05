@@ -1259,34 +1259,35 @@ export default function KedheonDesignSystemFinal() {
               desc={L.authDesc}
             />
             <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-start gap-5 text-left">
-              {/* 실제 발급 QR — 샘플 이미지가 아니라 서명 토큰 URL을 qrcode 로 그린다 */}
-              <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52 shrink-0 mx-auto md:mx-0 overflow-hidden">
-                {qrIssue && !qrExpired ? (
-                  <img
-                    src={qrIssue.dataUrl}
-                    alt={L.qrAlt}
-                    width={208}
-                    height={208}
-                    className="w-full h-full p-3 object-contain"
-                  />
-                ) : (
-                  <div className="px-3 text-center">
-                    <span aria-hidden="true" className="block t-stat text-neutral-300">▦</span>
-                    <p className="t-tag text-neutral-500 leading-snug mt-1">
-                      {qrExpired ? L.expired : L.qrPlaceholder}
-                    </p>
-                  </div>
-                )}
-                {qrIssue && !qrExpired && (
-                  <span className={`absolute top-1.5 left-1.5 t-tag px-1.5 py-0.5 rounded uppercase ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
-                    {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
-                  </span>
-                )}
-                {qrIssue && (
-                  <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
-                    {qrIssue.label}
-                  </p>
-                )}
+              {/* 실제 발급 QR — 샘플 이미지가 아니라 서명 토큰 URL을 qrcode 로 그린다.
+                  배지·이름표는 QR 위에 겹치지 않고 상자 아래에 둔다(모서리 파인더 훼손 방지). */}
+              <div className="w-40 md:w-52 shrink-0 mx-auto md:mx-0 space-y-1.5">
+                <div className="relative bg-white border border-neutral-200 rounded-xl shadow-sm w-full aspect-square flex items-center justify-center overflow-hidden">
+                  {qrIssue && !qrExpired ? (
+                    <img
+                      src={qrIssue.dataUrl}
+                      alt={L.qrAlt}
+                      width={208}
+                      height={208}
+                      className="w-full h-full p-2 object-contain"
+                    />
+                  ) : (
+                    <div className="px-3 text-center">
+                      <span aria-hidden="true" className="block t-stat text-neutral-300">▦</span>
+                      <p className="t-tag text-neutral-500 leading-snug mt-1">
+                        {qrExpired ? L.expired : L.qrPlaceholder}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center justify-center gap-1.5 min-w-0">
+                  {qrIssue && !qrExpired && (
+                    <span className={`shrink-0 t-tag px-1.5 py-0.5 rounded-full uppercase ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
+                      {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
+                    </span>
+                  )}
+                  <span className="t-tag text-neutral-600 truncate">{qrIssue ? qrIssue.label : L.authSample}</span>
+                </div>
               </div>
 
               <div className="flex-1 w-full space-y-3 min-w-0">
