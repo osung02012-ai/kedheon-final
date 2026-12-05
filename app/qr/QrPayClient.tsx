@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import PiPayButton from '../components/PiPayButton';
 import { QR_DICT, type QrLang } from './qr-i18n';
 
@@ -45,7 +46,6 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
   useEffect(() => {
     if (!token) return;
     let alive = true;
-    setPhase('verifying');
 
     fetch(`/api/qr/verify?t=${encodeURIComponent(token)}`, { cache: 'no-store' })
       .then(async res => ({ res, data: (await res.json().catch(() => null)) as Record<string, unknown> | null }))
@@ -111,12 +111,12 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
   }, [payload]);
 
   const homeLink = (
-    <a
+    <Link
       href="/"
       className="inline-flex items-center justify-center gap-1 w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all"
     >
       {T.home} <span aria-hidden="true">↗</span>
-    </a>
+    </Link>
   );
 
   return (
@@ -242,9 +242,9 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
         )}
 
         <footer className="mt-6 pt-4 border-t border-neutral-200">
-          <a href="/" className="t-tag text-neutral-500 underline">
+          <Link href="/" className="t-tag text-neutral-500 underline">
             kedheon.com
-          </a>
+          </Link>
         </footer>
       </div>
     </div>
