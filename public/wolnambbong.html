@@ -1388,6 +1388,26 @@ var WNB = (function () {
     return { min: min, max: max, cap: cap };
   }
 
+  /* 하프(판돈 절반) 베팅액 — 버튼·음성 명령이 같은 값을 쓰도록 한 곳에서 계산한다.
+     판돈이 커서 판돈의 절반이 테이블 MAX(L.max) 이상이 되면, 그대로는 MAX(=올인)와
+     같은 금액이 되어 '하프' 칸이 사라진다. 그때는 실질 베팅 가능 최대치의 절반을
+     쓰되 최소 베팅 이상·MAX 미만으로 보정해 세 칸(최소·하프·올인)이 함께 남게 한다.
+     예: 최소 5,000 · MAX 50,000 · 판돈 281,000 → 하프 25,000. */
+  function halfBetAmount(pot, limits) {
+    var L = limits || { min: 1, max: 0 };
+    var max = Math.max(0, Math.floor(Number(L.max) || 0));
+    var min = Math.max(1, Math.floor(Number(L.min) || 1));
+    var rawHalf = Math.round(((Number(pot) || 0) * 0.5) / 1000) * 1000;
+    if (rawHalf >= max && max > min) {
+      var half = Math.round((max * 0.5) / 1000) * 1000;
+      if (half >= max) half = max - 1000;      /* 1,000 단위로 MAX 아래에 맞춘다 */
+      if (half < min) half = min;
+      if (half >= max) return rawHalf;         /* MAX 1,000원 미만 — 나눌 칸이 없다 */
+      return half;
+    }
+    return rawHalf;
+  }
+
   function odds(s) {
     if (!s.board.length) return { win: 0, total: 0, pct: 0 };
     var a = s.board[0].month, b = s.board[1].month, win = 0;
@@ -3081,7 +3101,7 @@ var WNB = (function () {
 
   return {
     MONTHS: MONTHS, newDeck: newDeck, shuffle: shuffle, mulberry32: mulberry32,
-    newGame: newGame, beginTurn: beginTurn, betLimits: betLimits, odds: odds,
+    newGame: newGame, beginTurn: beginTurn, betLimits: betLimits, halfBetAmount: halfBetAmount, odds: odds,
     placeBet: placeBet, placePairBet: placePairBet,
     raiseAnte: raiseAnte, anteOptions: anteOptions, autoTopUp: autoTopUp, ANTE_STEPS: ANTE_STEPS, ANTE_MAX: ANTE_MAX,
     GRADE_SEED: GRADE_SEED, seedFor: seedFor,
@@ -3766,7 +3786,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      · speechSynthesis 없는 환경(헤드리스·QuickJS 테스트)에선 조용히 꺼진다.
      ------------------------------------------------------------ */
   var VOICE = (function () {
-    var syn = null, U = null, ready = false, on = true;
+    var syn = null, U = null, ready = false, on = true, speaking = false;
+    /* 🔊 TTS 자기 목소리 에코 차단 — 말하는 동안·끝난 직후에 들어온 마이크 결과는 버린다.
+       (VOX 가 아직 만들어지기 전에 불러도 안전하게 무시) */
+    function echoMute(ms) {
+      try { if (typeof VOX !== 'undefined' && VOX) VOX.muteUntil = Date.now() + (ms || 0); } catch (e) {}
+    }
     function api() {
       if (ready) return syn;
       ready = true;
@@ -3787,10 +3812,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         : kind === 'allin' ? (en ? 'All in!' : '올인!')
           : (en ? 'Call!' : '콜!');
       try {
+        echoMute(2200);                     /* 발화 중 + 끝난 직후까지 에코 구간 */
         s.cancel();
         var u = new U(text);
         u.lang = en ? 'en-US' : 'ko-KR';
         u.rate = 1.08; u.pitch = 1.02; u.volume = 0.9;
+        u.onend = function () { speaking = false; echoMute(950); };
+        u.onerror = function () { speaking = false; echoMute(950); };
         try {
           var vs = s.getVoices ? s.getVoices() : null;
           if (vs && vs.length) {
@@ -3800,16 +3828,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
             }
           }
         } catch (e2) {}
+        speaking = true;
+        echoMute(2200);
         s.speak(u);
-      } catch (e3) {}
+      } catch (e3) { speaking = false; }
     }
     return {
       pass: function () { say('pass'); },
       call: function () { say('call'); },
       allin: function () { say('allin'); },
       action: function (k) { say(k); },
-      setOn: function (v) { on = !!v; if (!on) { try { api(); if (syn) syn.cancel(); } catch (e) {} } },
-      isOn: function () { return on; }
+      setOn: function (v) { on = !!v; if (!on) { speaking = false; try { api(); if (syn) syn.cancel(); } catch (e) {} } },
+      isOn: function () { return on; },
+      /* 마이크 에코 판정용 — 말하는 중인가(내부 플래그 + 브라우저 상태) */
+      isSpeaking: function () {
+        try { var s = api(); if (s && s.speaking) return true; } catch (e) {}
+        return speaking;
+      }
     };
   })();
 
@@ -5549,21 +5584,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
   }
 
-  function buildBetUI() {
-    var L = W.betLimits(S);
-    /* 1,000 단위 — 최소 / +5,000 / 하프 / 올인 */
+  /* 베팅 칸(최소 / +5,000 / 하프 / 올인) — 금액·라벨만 계산해 두고 화면과 테스트가
+     같은 코드를 본다. 하프 금액은 판돈 절반이 MAX 를 넘을 때 MAX 의 절반으로 내려
+     '올인'과 겹쳐 사라지지 않게 한다(W.halfBetAmount). */
+  function betOpts(L, pot) {
     var opts = [];
     function opt(v, lbl) {
       v = Math.max(L.min, Math.min(L.max, Math.round(v / 1000) * 1000));
-      var lab = (v === L.max) ? (L.max === S.pot ? t('ado') : t('allin')) : lbl;
+      var lab = (v === L.max) ? (L.max === pot ? t('ado') : t('allin')) : lbl;
       for (var k = 0; k < opts.length; k++) if (opts[k].v === v) return;
       opts.push({ v: v, l: lab });
     }
     opt(L.min, t('min'));
     opt(5000, t('quickBet'));
-    opt(round1k(S.pot * 0.5), t('half'));
+    opt(W.halfBetAmount(pot, L), t('half'));
     opt(L.max, t('allin'));
     opts.sort(function (a, b) { return a.v - b.v; });
+    return opts;
+  }
+  if (typeof window !== 'undefined' && window) { try { window.WNB_BET = betOpts; } catch (e) {} }
+
+  function buildBetUI() {
+    var L = W.betLimits(S);
+    var opts = betOpts(L, S.pot);
     ui.sel = clamp(ui.sel || L.min, L.min, Math.max(L.min, L.max));
     var hasSel = false;
     for (var h = 0; h < opts.length; h++) if (opts[h].v === ui.sel) hasSel = true;
@@ -5660,21 +5703,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        [취소]나 다른 명령으로 되돌릴 수 있다.
      ------------------------------------------------------------ */
   var VOX_WORDS = {
-    pass: ['패스', '패쓰', '페스', '패수', '다이', '포기', 'pass', 'fold'],
+    pass: ['패스', '패쓰', '페스', '패수', '패시', '폐스', '파스', '배스', '패스해', '패스요', '패스할게', '패스해야지', '패쓰요',
+      '다이', '포기', 'pass', 'fold'],
     call: ['콜', '골', '꼴', '코', '걸', '걸기', '베팅', 'call'],
     half: ['하프', '하푸', '하브', '절반', '반', 'half'],
-    ado: ['아도', '아동', '나도', '하도', '아더', '아두', '올인', '전액', '전부', 'ado', 'max', 'allin'],
+    ado: ['아도', '아동', '나도', '하도', '아더', '아두', '올인', '오린', '올린', '오링', '올인해', '올인요', '아도해', '아도요',
+      '전액', '전부', 'ado', 'max', 'allin'],
     up: ['업', '어', '위', '앞', '앱', '높아', 'up'],
     down: ['다운', '따운', '다움', '다음', '낮아', '아래', 'down']
   };
   var VOX_ORDER = ['pass', 'call', 'half', 'ado', 'up', 'down'];
   /* 흔한 감탄사·단음절은 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
      강한 명령이 함께 들렸으면 약한 쪽은 버린다(예: "어… 콜" → 콜).
-     단 '업'은 땡 판의 주 명령이라 강하게 둔다("업 콜"을 살리기 위해). */
+     단 '업'은 땡 판의 주 명령이라 강하게 둔다("업 콜"을 살리기 위해).
+     '파스·배스'는 "패스"의 흔한 오인식이라 약하게 — 단독으로 들리면 패스로 살린다. */
   var VOX_WEAK = {
     '어': 1, '위': 1, '앞': 1, '앱': 1, '코': 1, '골': 1, '꼴': 1, '걸': 1, '반': 1, '다이': 1,
-    '나도': 1, '하도': 1, '아더': 1, '아두': 1, '다음': 1, '다움': 1
+    '나도': 1, '하도': 1, '아더': 1, '아두': 1, '다음': 1, '다움': 1,
+    '파스': 1, '배스': 1
   };
+  /* 말 끝에 붙는 다정한 어미 — "패스해"·"아도요" 처럼 붙여 말해도 명령으로 읽는다.
+     '패스를 할까' 같은 의문문은 어미가 달라 여전히 걸러진다. */
+  var VOX_SUFFIX = ['해줘요', '해주세요', '하겠습니다', '할게요', '할게', '해야지', '해야죠', '해요', '해줘', '하지', '하자', '해', '요'];
+  function voxStripSuffix(w) {
+    var s = w;
+    for (var i = 0; i < VOX_SUFFIX.length; i++) {
+      var suf = VOX_SUFFIX[i];
+      if (s.length > suf.length && s.slice(-suf.length) === suf) {
+        s = s.slice(0, -suf.length);
+        if (VOX_MAP[s]) return s;
+        i = -1;                      /* 또 다른 어미가 붙었을 수 있다(해요 등) */
+        if (s.length <= 1) return null;
+      }
+    }
+    return null;
+  }
 
   function voxNorm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]+/g, '');
@@ -5717,6 +5780,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var whole = voxNorm(raw);
     if (!whole) return null;
     if (VOX_MAP[whole]) return [{ cmd: VOX_MAP[whole], word: whole }];
+    var ws = voxStripSuffix(whole);
+    if (ws) return [{ cmd: VOX_MAP[ws], word: ws }];
     var parts = raw.toLowerCase().split(/[^0-9a-z가-힣]+/);
     var seq = [];
     for (var i = 0; i < parts.length; i++) {
@@ -5724,7 +5789,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       if (!w) continue;
       if (VOX_MAP[w]) { seq.push({ cmd: VOX_MAP[w], word: w }); continue; }
       var cov = voxCover(w);
-      if (cov) seq = seq.concat(cov);
+      if (cov) { seq = seq.concat(cov); continue; }
+      var st = voxStripSuffix(w);
+      if (st) seq.push({ cmd: VOX_MAP[st], word: st });
     }
     if (!seq.length) return null;
     var strong = [];
@@ -5753,7 +5820,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return {
       on: false, supported: !!SR, SR: SR, rec: null, want: false,
       listening: false, denied: false, fails: 0, restart: 0, msgTimer: 0,
-      lastFire: { key: '', at: 0 }, cd: null, gen: 0
+      lastFire: { key: '', at: 0 }, cd: null, gen: 0,
+      /* TTS 에코 무시 구간 — VOICE.say() 가 발화 시작/끝에 채운다 */
+      muteUntil: 0
     };
   })();
 
@@ -6005,10 +6074,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (voxIsPair()) {
       var dir = ui.pairDir;
       if (!dir) { voxPop('🎙️', t('voxPairNeed'), { ms: 2200 }); return false; }
-      if (cmd === 'half') return voxPlacePair(round1k(voxPot() * 0.5), dir);
+      if (cmd === 'half') return voxPlacePair(W.halfBetAmount(voxPot(), L), dir);
       return voxPlacePair(voxSelAmount(L), dir);
     }
-    if (cmd === 'half') return voxPlaceBet(round1k(voxPot() * 0.5), 'half');
+    if (cmd === 'half') return voxPlaceBet(W.halfBetAmount(voxPot(), L), 'half');
     return voxPlaceBet(voxSelAmount(L), 'call');
   }
 
@@ -6055,6 +6124,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     };
     r.onresult = function (ev) {
       if (!VOX.on || !ev || !ev.results) return;
+      /* 🔊 게임·AI 가 말한 TTS(“콜!”·“패스!”·“올인!”)를 마이크가 되받아 듣는 자기 목소리.
+         발화 중·끝난 직후 에코 구간의 결과는 파싱 전에 통째로 버린다. */
+      if ((VOICE.isSpeaking && VOICE.isSpeaking()) || Date.now() < (VOX.muteUntil || 0)) return;
       var res = ev.results, from = ev.resultIndex || 0;
       for (var i = from; i < res.length; i++) {
         var alts = res[i];
@@ -6071,6 +6143,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           if (!best || q.seq.length > best.seq.length) { best = q; txt = s; }
         }
         if (!best) continue;
+        /* 내 차례·배팅 단계가 아니면 여기서 버린다 — lastFire 를 오염시켜
+           차례가 돌아온 뒤의 같은 명령을 0.9초 안에 삼키지 않도록. */
+        if (voxGate()) continue;
         var key = best.seq.map(function (x) { return x.cmd; }).join('>') + '|' + voxNorm(txt);
         var now = Date.now();
         if (VOX.lastFire.key === key && now - VOX.lastFire.at < 900) continue;  /* 중간·최종 중복 */
@@ -6140,7 +6215,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         setOn: voxSetOn, toggle: voxToggle,
         state: function () { return VOX; }, words: VOX_WORDS, norm: voxNorm,
         cancelAdo: voxCdCancel, armAdo: voxArmAdo,
-        pairDir: function () { return ui.pairDir; }, isPair: voxIsPair, pot: voxPot,
+        pairDir: function () { return ui.pairDir; }, isPair: voxIsPair, pot: voxPot, voice: VOICE,
         limits: function () { return voxLimits(); }, phase: function () { return S ? (S.over ? 'over' : S.phase) : ''; }
       };
     } catch (e) {}

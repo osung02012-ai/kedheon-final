@@ -529,5 +529,47 @@ console.log('\n[UI-14] 👑 왕좌 확대 쇼케이스 — 잠금 썸네일 선�
   ok(/if \(e\.target === bsh\) closeBling\(\)/.test(src), '배경 클릭으로 닫힘');
 }
 
+console.log('\n[UI-15] 🪙 하프 칩 — 판돈 절반이 MAX 를 넘어도 최소·하프·올인 세 칸');
+{
+  /* 화면 칩을 만드는 바로 그 함수(WNB_BET = betOpts)로 계산한다 */
+  const betOpts = sandbox.WNB_BET;
+  ok(typeof betOpts === 'function', '베팅 칩 계산기(WNB_BET) 노출 — 화면과 같은 코드');
+
+  /* 보고된 사례: 앤티 5,000 · MAX 50,000 · 팟 281,000 (예전엔 하프가 올인과 겹쵐다) */
+  const o = betOpts({ min: 5000, max: 50000 }, 281000);
+  const vs = o.map(x => x.v);
+  const labs = o.map(x => x.l);
+  ok(vs.length === 3, '칩 3개 — 최소·하프·올인', vs);
+  ok(vs.join(',') === '5000,25000,50000', '금액 5,000 / 25,000 / 50,000', vs);
+  ok(labs.join(',') === '최소,하프,올인', '라벨 최소·하프·올인', labs);
+  ok(vs.indexOf(25000) === 1 && labs[1] === '하프', '가운데 칸이 하프 25,000', [vs, labs]);
+
+  /* 보유 머니가 MAX 를 정하는 경우도 같은 규칙 */
+  const o2 = betOpts({ min: 1000, max: 40000 }, 120000);
+  ok(o2.map(x => x.v).join(',') === '1000,5000,20000,40000' && o2.some(x => x.l === '하프' && x.v === 20000), '팟 120,000·MAX 40,000 → 하프 20,000', o2);
+
+  /* MAX = 팟 이면 올인 자리는 '아도' — 그때도 하프는 남는다 */
+  const o3 = betOpts({ min: 1000, max: 60000 }, 60000);
+  ok(o3.length === 4 && o3[o3.length - 1].l === '아도' && o3.some(x => x.l === '하프' && x.v === 30000), 'MAX = 팟 → 아도 + 하프 함께', o3);
+
+  /* 실제 판 — 화면에 그려진 칩 금액 = 칩 계산기 결과 */
+  let seed = 0;
+  for (let s = 1; s <= 40; s++) {
+    modeNodes[0].onclick();                    /* 솔로 */
+    freshStart(s);
+    const A = String(getEl('#actions').innerHTML);
+    if (/class="chip/.test(A) && !/id="upBtn"/.test(A)) { seed = s; break; }
+  }
+  ok(seed > 0, '칩이 그려진 판을 찾았다', seed);
+  if (seed) {
+    const V = sandbox.WNB_VOICE;
+    const L = V.limits(), pot = V.pot();
+    const want = sandbox.WNB_BET(L, pot).map(x => x.v);
+    const got = sandbox.document.querySelectorAll('#actions .chip[data-amt]').map(c => +c.getAttribute('data-amt'));
+    ok(JSON.stringify(got) === JSON.stringify(want), '화면 칩 = 계산기 결과 (하프 포함)', [got, want]);
+    ok(/<span>하프<\/span>/.test(String(getEl('#actions').innerHTML)) || got.length < 3, '하프 라벨이 화면에 있다', String(getEl('#actions').innerHTML).slice(0, 160));
+  }
+}
+
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 process.exit(fail ? 1 : 0);

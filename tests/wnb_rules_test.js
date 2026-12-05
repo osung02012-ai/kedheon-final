@@ -1149,5 +1149,52 @@ console.log('\n[24] 등급별 시드·MAX · 선점 원장 · 동률 방어권 (
   ok(/order by public\.wnb_rank\(p\.device_id\) asc, p\.pioneer_seq asc/.test(sql), '전당 정렬도 명예 순위 기준');
 }
 
+/* ============================================================
+   [25] 하프 베팅액 — 판돈 절반이 MAX 를 넘어도 최소·하프·올인 세 칸 유지
+   ============================================================ */
+console.log('\n[25] 하프 베팅액 · 세 칸(최소·하프·올인) 유지');
+{
+  ok(typeof W.halfBetAmount === 'function', '공용 하프 계산기(WNB.halfBetAmount) 노출');
+
+  /* 일반적인 초반 판 — 예전과 똑같이 판돈 절반(1,000 단위) */
+  eq(W.halfBetAmount(10000, { min: 1000, max: 10000 }), 5000, '판돈 10,000 → 하프 5,000');
+  eq(W.halfBetAmount(3000, { min: 1000, max: 3000 }), 2000, '판돈 3,000 → 하프 2,000 (1,000 단위 반올림)');
+  eq(W.halfBetAmount(0, { min: 1000, max: 3000 }), 0, '판돈 0 → 0 (버튼 쪽에서 최소로 클램프)');
+
+  /* 보고된 사례 — 앤티 5,000 · MAX 50,000 · 팟 281,000 */
+  eq(W.halfBetAmount(281000, { min: 5000, max: 50000 }), 25000,
+    '팟 281,000·MAX 50,000 → 하프 25,000 (올인 50,000과 구분)');
+  const vals = [5000, W.halfBetAmount(281000, { min: 5000, max: 50000 }), 50000];
+  eq(new Set(vals).size, 3, '최소·하프·올인 세 금액이 모두 다르다');
+
+  /* 보유 머니가 MAX 를 정하는 경우 */
+  eq(W.halfBetAmount(120000, { min: 1000, max: 40000 }), 20000, '팟 120,000·MAX 40,000 → 하프 20,000');
+
+  /* 결과는 항상 [min, max) 안 — MIN·MAX 와 겹치지 않는다 */
+  [[5000, 50000], [1000, 40000], [2000, 15000], [10000, 85000]].forEach(function (p) {
+    var min = p[0], max = p[1];
+    var h = W.halfBetAmount(max * 37, { min: min, max: max });
+    ok(h >= min && h < max, '경계 판(' + min + '~' + max + ') 하프 ' + h + ' 는 MIN 이상·MAX 미만');
+  });
+
+  /* MAX 가 MIN 과 같으면(초반 한 판) 나눌 칸이 없다 — 예전 동작 그대로 */
+  eq(W.halfBetAmount(5000, { min: 5000, max: 5000 }), 3000, 'MAX = MIN 이면 판돈 절반 그대로');
+
+  /* 판돈이 아주 작아 1,000 단위로 MAX 아래를 못 만드는 경우에도 MAX(=올인)와 같아지지 않게 */
+  const tiny = W.halfBetAmount(4000, { min: 1, max: 1000 });
+  ok(tiny < 1000 || tiny === 1, 'MAX 1,000 초소액 판에서도 하프 < MAX 로 보정', tiny);
+
+  /* 실제 상태에서 — betLimits 로 한도 읽고 같은 계산 */
+  var g = W.newGame({ mode: 'solo', ante: 5000, chips: 200000, maxBet: 50000, rng: function () { return 0.5; } });
+  g.pot = 281000;
+  g.players[0].chips = 80000;
+  var L = W.betLimits(g);
+  eq(L.min, 5000, '앤티 5,000 → 최소 베팅 5,000');
+  eq(L.max, 50000, '등급 MAX 50,000 (보유·팟보다 작음)');
+  eq(W.halfBetAmount(g.pot, L), 25000, '이 판의 하프는 25,000');
+  var r = W.placeBet(g, W.halfBetAmount(g.pot, L));
+  ok(r.ok && r.amount === 25000, '하프 25,000 베팅이 그대로 걸린다', r);
+}
+
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 process.exit(fail ? 1 : 0);

@@ -218,8 +218,26 @@ function makeSandbox(opts) {
   }
   if (opts.speech) sandbox.SpeechRecognition = MockSR;
 
+  /* 🔊 TTS(speechSynthesis) 목업 — 말하는 중/끝난 직후를 테스트가 직접 제어한다 */
+  let tts = null;
+  if (opts.tts) {
+    const said = [];
+    const syn = {
+      speaking: false, cancelled: 0, cur: null,
+      cancel() { this.cancelled++; this.speaking = false; },
+      speak(u) { said.push(u); this.speaking = true; this.cur = u; },
+      getVoices() { return [{ lang: 'ko-KR', name: 'Test Korean' }]; }
+    };
+    function Utt(text) { this.text = text; this.lang = ''; this.onend = null; this.onerror = null; }
+    function end() { syn.speaking = false; const u = syn.cur; if (u && u.onend) u.onend(); }
+    function fail() { syn.speaking = false; const u = syn.cur; if (u && u.onerror) u.onerror({ error: 'synthesis-failed' }); }
+    sandbox.speechSynthesis = syn;
+    sandbox.SpeechSynthesisUtterance = Utt;
+    tts = { syn, said, end, fail };
+  }
+
   vm.createContext(sandbox);
-  return { sandbox, getEl, store, vibrations, flush, flushNext, recs, timers, modeNodes, MockSR };
+  return { sandbox, getEl, store, vibrations, flush, flushNext, recs, timers, modeNodes, MockSR, tts };
 }
 
 let pass = 0, fail = 0;
@@ -274,10 +292,14 @@ const rec = () => env2.recs[0];
 
 {
   const cases = [
-    ['패스', 'pass'], ['패쓰', 'pass'], ['페스', 'pass'], ['패수', 'pass'], ['다이', 'pass'], ['포기', 'pass'], ['pass', 'pass'], ['Fold!', 'pass'],
+    ['패스', 'pass'], ['패쓰', 'pass'], ['페스', 'pass'], ['패수', 'pass'], ['패시', 'pass'], ['폐스', 'pass'],
+    ['패스해', 'pass'], ['패스요', 'pass'], ['패스할게', 'pass'], ['패스해야지', 'pass'],
+    ['다이', 'pass'], ['포기', 'pass'], ['pass', 'pass'], ['Fold!', 'pass'],
     ['콜', 'call'], ['골', 'call'], ['꼴', 'call'], ['코', 'call'], ['걸', 'call'], ['걸기', 'call'], ['베팅', 'call'], ['Call.', 'call'],
     ['하프', 'half'], ['하푸', 'half'], ['하브', 'half'], ['절반', 'half'], ['반', 'half'], ['Half', 'half'],
     ['아도', 'ado'], ['아동', 'ado'], ['나도', 'ado'], ['하도', 'ado'], ['아더', 'ado'], ['아두', 'ado'], ['올인', 'ado'],
+    ['올 인', 'ado'], ['오린', 'ado'], ['올린', 'ado'], ['오링', 'ado'], ['올인해', 'ado'], ['올인요', 'ado'],
+    ['아도해', 'ado'], ['아도요', 'ado'],
     ['전액', 'ado'], ['전부', 'ado'], ['ADO', 'ado'], ['Max', 'ado'], ['all in', 'ado'], ['All-In!', 'ado'],
     ['업', 'up'], ['어', 'up'], ['위', 'up'], ['앞', 'up'], ['앱', 'up'], ['높아', 'up'], ['Up', 'up'],
     ['다운', 'down'], ['따운', 'down'], ['다움', 'down'], ['다음', 'down'], ['낮아', 'down'], ['아래', 'down'], ['Down', 'down']
@@ -293,6 +315,13 @@ const rec = () => env2.recs[0];
   ok(V.parse('어… 콜').cmd === 'call', '약한 말(어)과 섞이면 강한 명령(콜)을 고른다');
   ok(V.parseSeq('어… 콜').map(x => x.cmd).join(',') === 'call', '약한 방향(어)은 콜과 함께면 버린다');
   ok(V.parse('패 스').cmd === 'pass', '띄어 쓴 말도 붙여서 읽는다');
+  ok(V.parse('파스').cmd === 'pass', '"파스"(흔한 오인식)도 패스');
+  ok(V.parse('배스').cmd === 'pass', '"배스"도 패스');
+  ok(V.parse('다운 파스').cmd === 'down', '약한 "파스"는 강한 명령(다운)에 양보');
+  ok(V.parse('콜 파스') && V.parse('콜 파스').cmd === 'call', '"콜 파스" → 강한 콜이 이긴다');
+  ok(V.parse('올 인').cmd === 'ado' && V.parse('올인').cmd === 'ado', '"올 인"(두 어절)·"올인" 모두 아도');
+  ok(V.parse('패스해').cmd === 'pass' && V.parse('패스요').cmd === 'pass', '해요체로 붙여 말해도 패스');
+  ok(V.parse('아도요').cmd === 'ado' && V.parse('올인해').cmd === 'ado', '아도요·올인해도 아도');
 
   /* 방향 + 베팅 한 문장 */
   ok(V.parseSeq('업 아도').map(x => x.cmd).join(',') === 'up,ado', '"업 아도" → up, ado', V.parseSeq('업 아도'));
@@ -617,6 +646,139 @@ console.log('\n[5] 인식 이벤트 → 실행');
   rec().emit('콜', true);
   ok(afterInterim === 'peek' && V.phase() === 'peek', '중간 결과로 먼저 잡아도 한 번만 처리', [afterInterim, V.phase()]);
   env2.flush(400);
+}
+
+/* =====================================================================
+   [5b] 🔊 TTS 자기 목소리 에코 차단 — 말하는 중·직후의 인식 결과는 버린다
+   ===================================================================== */
+console.log('\n[5b] 🔊 TTS 에코 차단');
+{
+  const env3 = makeSandbox({ speech: true, tts: true });
+  const B = boot(env3);
+  const W3 = B.W, V3 = B.V;
+  const R3 = () => env3.recs[0];
+  const A3 = () => String(env3.getEl('#actions').innerHTML);
+  const M3 = () => String(env3.getEl('#msg').innerHTML);
+  env3.modeNodes[0].onclick();                    /* 솔로 */
+  env3.getEl('#micBtn').onclick();                /* 🎙️ ON */
+  ok(V3.state().on === true, '음성 ON');
+  let seed3 = 0;
+  for (let s = 1; s <= 80; s++) {
+    env3.getEl('#restartBtn').onclick();
+    env3.store.set(KEY, JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+    env3.sandbox.Math.random = W3.mulberry32(s * 7919 + 13);
+    env3.getEl('#startBtn').onclick();
+    if (/id="betBtn"/.test(A3()) && !/id="upBtn"/.test(A3())) { seed3 = s; break; }
+  }
+  ok(seed3 > 0 && V3.gate() === '', '내 차례·베팅 단계', [seed3, V3.gate()]);
+
+  /* ① 발화 시작 — "콜!" 하는 순간 2.2초 에코 구간 */
+  const said0 = env3.tts.said.length;
+  V3.voice.call();
+  ok(env3.tts.said.length === said0 + 1, 'TTS 발화 시작(speak 호출)', env3.tts.said.map(u => u.text));
+  ok(V3.voice.isSpeaking() === true, 'isSpeaking = true (발화 중)');
+  ok(V3.state().muteUntil - Date.now() > 1500, '발화 시작 → 2.2초 에코 구간', V3.state().muteUntil - Date.now());
+  const ph0 = V3.phase(), msg0 = M3();
+  R3().emit('패스', true);                        /* 마이크가 게임 목소리를 되받은 상황 */
+  ok(V3.phase() === ph0 && M3() === msg0, '발화 중 되받은 "패스" → 완전 폐기', [V3.phase(), M3().slice(0, 40)]);
+
+  /* ② 발화 끝 — 직후 0.95초도 에코 구간 */
+  env3.tts.end();
+  ok(V3.voice.isSpeaking() === false, '발화가 끝나면 isSpeaking = false');
+  ok(V3.state().muteUntil - Date.now() > 300, '끝난 직후 → 0.95초 에코 구간', V3.state().muteUntil - Date.now());
+  R3().emit('패스', true);
+  ok(V3.phase() === 'bet', '끝난 직후 되받은 "패스"도 무시', V3.phase());
+
+  /* ③ 에코 구간이 지나면 정상 동작 */
+  V3.state().muteUntil = 0;
+  R3().emit('패스', true);
+  ok(V3.phase() === 'result', '에코 구간이 지나면 같은 "패스"가 정상 실행', V3.phase());
+
+  /* ④ 내 차례가 아닐 때(쪼기 단계) 들린 명령은 lastFire 를 오염시키지 않는다 */
+  let tries3 = 0, ready3 = false;
+  while (tries3++ < 20 && !ready3) {
+    if (V3.gate() === '' && /id="betBtn"/.test(A3())) ready3 = true;
+    else if (V3.gate() === '') V3.run(V3.parse('패스'));
+    if (!ready3) env3.flush(4000);
+  }
+  if (ready3) {
+    V3.run(V3.parse('콜'));
+    ok(V3.phase() === 'peek', '쪼기 단계로 넘어감');
+    V3.state().lastFire = { key: '', at: 0 };
+    R3().emit('패스', true);
+    ok(V3.state().lastFire.key === '', '차례 아닐 때 들린 명령은 lastFire 를 오염시키지 않는다', V3.state().lastFire);
+    ok(V3.phase() === 'peek', '쪼기 단계에서 베팅되지 않는다', V3.phase());
+    env3.flush(400);
+  } else {
+    ok(false, '쪼기 단계로 넘어감', V3.gate());
+  }
+
+  /* ⑤ 게임·AI 의 TTS 도 같은 에코 구간을 연다 */
+  env3.modeNodes[1].onclick();                    /* AI 3인 */
+  env3.getEl('#restartBtn').onclick();
+  env3.store.set(KEY, JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+  env3.sandbox.Math.random = W3.mulberry32(777);
+  env3.getEl('#startBtn').onclick();
+  let awake = 0;
+  while (V3.gate() !== '' && awake++ < 12) env3.flush(4000);
+  if (V3.gate() === '') V3.run(V3.parse('패스'));  /* 내 몫을 말하고 넘긴다 */
+  const saidAi = env3.tts.said.length;
+  env3.flush(6000);
+  ok(env3.tts.said.length > saidAi, 'AI 차례에도 콜·패스·올인을 TTS 로 말한다(에코원)', env3.tts.said.length - saidAi);
+  ok(V3.state().muteUntil > 0, '그 발화도 에코 뮤트 시각을 남긴다');
+}
+
+/* =====================================================================
+   [5c] 판돈이 커져 하프가 MAX 를 넘는 판 — 버튼·음성 모두 같은 보정값
+   ===================================================================== */
+console.log('\n[5c] 하프 한도 초과 — 버튼/음성 같은 금액');
+{
+  const anteSeg = env2.getEl('#anteSeg');
+  const chipAmts = () => {
+    const out = []; const re = /data-amt="(\d+)"/g; const h = actionsHtml(); let m2;
+    while ((m2 = re.exec(h))) out.push(+m2[1]);
+    return out;
+  };
+  ok(!!anteSeg && anteSeg.children.length >= 3, '앤티 선택 버튼(1,000·2,000·5,000)', anteSeg && anteSeg.children.length);
+  env2.modeNodes[1].onclick();                    /* AI 3인 */
+  env2.getEl('#restartBtn').onclick();
+  if (anteSeg.children[2]) anteSeg.children[2].onclick();   /* 앤티 5,000 */
+  env2.store.set(KEY, JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+  env2.sandbox.Math.random = W.mulberry32(20261205);
+  env2.getEl('#startBtn').onclick();
+
+  let hit = null, guard = 0;
+  while (guard++ < 60 && !hit) {
+    if (V.gate() === '') {
+      const L0 = V.limits(), p0 = V.pot();
+      if (/id="betBtn"/.test(actionsHtml()) && p0 * 0.5 >= L0.max && L0.max > L0.min) {
+        hit = { L: L0, pot: p0 };
+        break;
+      }
+      V.run(V.parse('패스'));                     /* 일반·땡 판 모두 패스로 다음 판 */
+    }
+    env2.flush(5000);
+  }
+  ok(!!hit, '판돈 절반 ≥ MAX 인 판에 도달', hit && [hit.pot, hit.L]);
+
+  if (hit) {
+    const L = V.limits(), pot = V.pot();
+    const half = W.halfBetAmount(pot, L);
+    const raw = Math.round(pot * 0.5 / 1000) * 1000;
+    ok(raw >= L.max && L.max > L.min, '이 판은 보고된 엣지 케이스(판돈 절반 ≥ MAX)', [pot, L.max, raw]);
+    ok(half === Math.round(L.max * 0.5 / 1000) * 1000, '하프 = MAX 의 절반', [half, L.max]);
+    ok(half < L.max && half >= L.min, '하프가 올인(MAX)과 구분된다', [half, L.min, L.max]);
+    const amts = chipAmts();
+    ok(amts.indexOf(L.min) >= 0 && amts.indexOf(half) >= 0 && amts.indexOf(L.max) >= 0,
+      '화면에 최소·하프·올인 세 금액이 모두 있다', amts);
+    ok(/<span>하프<\/span>/.test(actionsHtml()), '하프 라벨이 사라지지 않는다', actionsHtml().slice(0, 140));
+
+    /* 음성 "하프" 도 버튼과 같은 금액 */
+    ok(V.run(V.parse('하프')) === true, '음성 하프 접수');
+    ok(V.phase() === 'peek', '하프 → 베팅 + 쪼기', V.phase());
+    ok(msgHtml().indexOf(money(half)) >= 0, '음성 하프 금액 = 버튼과 같은 ' + money(half), [msgHtml().slice(0, 90), money(half)]);
+    env2.flush(400);
+  }
 }
 
 console.log('\n[6] 화면 전환 · 언어 · 권한 거부');
