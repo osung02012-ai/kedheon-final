@@ -972,7 +972,7 @@ export default function KedheonDesignSystemFinal() {
       // 표준 스캐너가 읽는 실제 QR(PNG DataURL) — 이미지 샘플이 아니라 서명 토큰 URL 그 자체다.
       const QRCode = (await import('qrcode')).default;
       const dataUrl = await QRCode.toDataURL(data.url, {
-        width: 512,
+        width: 640,
         margin: 2,
         errorCorrectionLevel: 'M',
         color: { dark: '#000000', light: '#ffffff' }
@@ -1261,7 +1261,7 @@ export default function KedheonDesignSystemFinal() {
             <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-start gap-5 text-left">
               {/* 실제 발급 QR — 샘플 이미지가 아니라 서명 토큰 URL을 qrcode 로 그린다.
                   배지·이름표는 QR 위에 겹치지 않고 상자 아래에 둔다(모서리 파인더 훼손 방지). */}
-              <div className="w-40 md:w-52 shrink-0 mx-auto md:mx-0 space-y-1.5">
+              <div className="w-full max-w-[280px] md:w-60 shrink-0 mx-auto md:mx-0 space-y-1.5">
                 <div className="relative bg-white border border-neutral-200 rounded-xl shadow-sm w-full aspect-square flex items-center justify-center overflow-hidden">
                   {qrIssue && !qrExpired ? (
                     <img

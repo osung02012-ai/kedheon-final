@@ -180,9 +180,9 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
                   <dt className="t-tag uppercase text-neutral-500">{T.payee}</dt>
                   <dd className="t-body text-right break-words">
                     {payload.label}
-                    <span className="t-tag text-neutral-500 ml-1">
-                      ({payload.kind === 'BUSINESS' ? T.kindBusiness : T.kindPersonal})
-                    </span>
+                    {payload.kind === 'BUSINESS' && (
+                      <span className="t-tag text-neutral-500 ml-1">({T.kindBusiness})</span>
+                    )}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
@@ -211,7 +211,6 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
 
             {payload.mode === 'DEMO' && (
               <div className="bg-white border border-dashed border-neutral-400 rounded-xl p-3">
-                <p className="t-tag uppercase text-neutral-700">{T.demoBadge}</p>
                 <p className="t-sub text-neutral-600 mt-1">{T.demoNote}</p>
                 <p className="t-sub text-neutral-600 mt-1">{T.demoPay}</p>
               </div>
