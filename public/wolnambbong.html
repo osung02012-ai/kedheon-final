@@ -491,7 +491,7 @@ body{
 }
 .thronebar:active{transform:scale(.985)}
 .thronebar img{width:32px;height:32px;border-radius:9px;object-fit:cover;flex:0 0 auto;border:1px solid rgba(230,195,124,.48)}
-.thronebar img.lock{filter:grayscale(.85) brightness(.55)}
+.thronebar img.lock{filter:grayscale(.18) brightness(.9);border-style:dashed;border-color:rgba(230,195,124,.6)}
 .thronebar .tbtext{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1}
 .thronebar b{font-size:11.5px;font-weight:900;color:#ffeec4;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thronebar i{font-size:9px;font-style:normal;color:#9fb5aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -503,8 +503,12 @@ body{
 .thrhead h3{font-size:12px;letter-spacing:1.6px;color:#ffeec4;font-weight:900}
 .thrme{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:13px;flex:0 0 auto;
   border:1px solid rgba(230,195,124,.3);background:radial-gradient(130% 100% at 50% 0%,rgba(230,195,124,.17),rgba(0,0,0,.2))}
-.thrme img{width:54px;height:54px;border-radius:11px;object-fit:cover;border:1px solid rgba(230,195,124,.5)}
-.thrme img.lock{filter:grayscale(.9) brightness(.5)}
+.thrme img{width:54px;height:54px;border-radius:11px;object-fit:cover;border:1px solid rgba(230,195,124,.5);cursor:pointer}
+.thrme img.lock{filter:grayscale(.18) brightness(.9);border-style:dashed;border-color:rgba(230,195,124,.62)}
+/* 작은 자물쇠 배지 — 잠겨 있어도 그림은 선명하게, 상태는 배지로만 알린다 */
+.thrthumb{position:relative;flex:0 0 auto;display:block;line-height:0}
+.thrthumb .lockico{position:absolute;right:3px;bottom:3px;font-size:9px;line-height:1;padding:1px 2px;border-radius:5px;
+  background:rgba(4,20,15,.78);border:1px solid rgba(230,195,124,.34);font-style:normal}
 .thrmetxt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .thrmetxt b{font-size:14px;font-weight:900;color:#ffeec4}
 .thrmetxt span{font-size:10px;color:var(--gold);font-weight:800}
@@ -515,10 +519,13 @@ body{
   border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035)}
 .thrcard .thrpic{width:46px;height:46px;flex:0 0 auto;border-radius:9px;overflow:hidden;border:1px solid rgba(230,195,124,.26)}
 .thrcard .thrpic img{width:100%;height:100%;object-fit:cover;display:block}
-.thrcard.lock .thrpic img{filter:grayscale(1) brightness(.38)}
+.thrcard .thrpic{cursor:pointer;position:relative}
+.thrcard.lock .thrpic img{filter:grayscale(.18) brightness(.9)}
+.thrcard.lock .thrpic::after{content:"🔒";position:absolute;right:1px;bottom:1px;font-size:9px;line-height:1;
+  padding:1px 2px;border-radius:5px;background:rgba(4,20,15,.78);border:1px solid rgba(230,195,124,.3)}
 /* 7등급 '신' — 잠겨 있어도 황금빛이 읽히게(회색으로 죽이지 않는다) */
 .thrcard.god .thrpic{border-color:rgba(255,214,140,.6)}
-.thrcard.god.lock .thrpic img{filter:grayscale(.3) brightness(.66) saturate(1.2)}
+.thrcard.god.lock .thrpic img{filter:grayscale(0) brightness(.95) saturate(1.15)}
 .thrbody{flex:1;min-width:0}
 .thrttl{display:flex;flex-direction:column}
 .thrttl b{font-size:12px;font-weight:900;color:#ffeec4}
@@ -536,6 +543,55 @@ body{
 .thrcard.god .thrttl b{color:#ffe6a8}
 .thrcard.god.done{box-shadow:0 0 18px rgba(230,195,124,.42),0 0 0 1px rgba(255,235,180,.35) inset}
 .thrfoot{font-size:8.5px;line-height:1.6;color:#8fa79b}
+/* ---------- 👑 왕좌 확대 쇼케이스 — 블링블링 ---------- */
+.sheet.bling{align-items:center;justify-content:center;z-index:90;padding:18px;
+  background:radial-gradient(62% 58% at 50% 44%,rgba(14,52,38,.9),rgba(2,8,6,.96));backdrop-filter:blur(6px)}
+.blingbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:390px}
+.blingstage{position:relative;display:grid;place-items:center;width:min(78vw,340px);height:min(78vw,340px)}
+.blinghalo{position:absolute;inset:-16%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(230,195,124,0) 0deg,rgba(255,228,160,.6) 42deg,rgba(230,195,124,0) 98deg,
+    rgba(255,215,140,.45) 178deg,rgba(230,195,124,0) 236deg,rgba(255,238,190,.55) 300deg,rgba(230,195,124,0) 360deg);
+  filter:blur(15px);opacity:.95;animation:blingSpin 7s linear infinite}
+@keyframes blingSpin{to{transform:rotate(360deg)}}
+.blingimg{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;
+  border:2px solid rgba(255,228,160,.88);isolation:isolate;
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 28px rgba(230,195,124,.55),0 20px 48px rgba(0,0,0,.62),inset 0 0 46px rgba(230,195,124,.16)}
+.blingimg img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.08) contrast(1.05)}
+.blingimg::after{content:"";position:absolute;inset:-6%;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,246,214,.6) 47%,rgba(255,255,255,0) 58%);
+  transform:translateX(-130%);animation:blingShine 3.8s ease-in-out infinite}
+@keyframes blingShine{0%{transform:translateX(-130%)}58%{transform:translateX(130%)}100%{transform:translateX(130%)}}
+.blingspark i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6d8;pointer-events:none;
+  box-shadow:0 0 8px 2px rgba(255,232,170,.85);animation:blingTwinkle 2.2s ease-in-out infinite;opacity:0}
+.blingspark i:nth-child(1){left:2%;top:16%;animation-delay:.1s}
+.blingspark i:nth-child(2){right:4%;top:28%;animation-delay:.9s;width:4px;height:4px}
+.blingspark i:nth-child(3){left:8%;bottom:20%;animation-delay:1.5s;width:4px;height:4px}
+.blingspark i:nth-child(4){right:9%;bottom:12%;animation-delay:.5s}
+.blingspark i:nth-child(5){left:46%;top:-2%;animation-delay:1.2s}
+.blingspark i:nth-child(6){left:50%;bottom:-1%;animation-delay:1.8s;width:4px;height:4px}
+@keyframes blingTwinkle{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.15)}}
+.blingnav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;font-family:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer;
+  color:#ffeec4;border:1px solid rgba(255,228,160,.7);background:rgba(4,26,19,.82);box-shadow:0 0 14px rgba(230,195,124,.35)}
+.blingnav:active{transform:translateY(-50%) scale(.94)}
+.blingnav.prev{left:-4px}
+.blingnav.next{right:-4px}
+.blingx{position:absolute;right:-2px;top:-2px;z-index:5;width:32px;height:32px;border-radius:50%;
+  font-family:inherit;font-size:14px;color:#f6eeda;border:1px solid rgba(255,255,255,.32);background:rgba(0,0,0,.4);cursor:pointer}
+.blingx:active{transform:scale(.94)}
+.blingmeta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.blingmeta b{font-size:16px;font-weight:900;color:#fff3d4;letter-spacing:.4px;text-shadow:0 0 14px rgba(230,195,124,.5)}
+.blingmeta .blingstate{font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap;
+  color:#2a1b06;background:linear-gradient(180deg,#ffeec4,#e0b866);border:1px solid rgba(255,240,200,.8)}
+.blingmeta .blingstate.lock{color:#dfe9e3;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26)}
+.blingcond{font-size:10px;line-height:1.6;color:#c9d8cf;text-align:center;padding:0 4px}
+.blingcond b{color:#8fe0ac;font-weight:800}
+.blingdots{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:2px}
+.blingdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.24);cursor:pointer;transition:all .2s}
+.blingdots i.on{background:linear-gradient(180deg,#ffeec4,#e0b866);width:16px;border-radius:999px;box-shadow:0 0 8px rgba(230,195,124,.6)}
+@media (prefers-reduced-motion:reduce){
+  .blinghalo,.blingimg::after,.blingspark i{animation:none;opacity:.6}
+}
 .thrup{
   position:fixed;left:50%;top:calc(9px + env(safe-area-inset-top));transform:translate(-50%,-160%);
   z-index:96;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:15px;pointer-events:none;
@@ -642,6 +698,29 @@ body{
   font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:0}
 .seedrow .seedclaim:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16)}
 .seedhint{font-size:8.5px;line-height:1.45;color:#8fa79b;text-align:center;padding:0 2px}
+/* ---------- 🧪 연습 모드 (테스트 시드 · 실전과 완전 분리) ---------- */
+.pracrow{display:flex;align-items:center;gap:7px;justify-content:center}
+.pracbtn{padding:5px 10px;border-radius:999px;border:1px dashed rgba(230,195,124,.7);
+  background:rgba(230,195,124,.1);color:#ffe9b6;font-family:inherit;font-size:10px;font-weight:900;
+  cursor:pointer;white-space:nowrap;letter-spacing:.1px}
+.pracbtn:active{transform:scale(.96);background:rgba(230,195,124,.2)}
+.pracnote{font-size:8.5px;line-height:1.4;color:#8fa79b}
+.pracnote b{color:#ffe9b6}
+.pracbar{display:none;align-items:center;gap:6px;flex:0 0 auto;margin:2px 0 4px;padding:5px 8px;border-radius:10px;
+  border:1px solid rgba(230,195,124,.6);
+  background:linear-gradient(180deg,rgba(230,195,124,.24),rgba(8,45,34,.94));
+  font-size:9.5px;font-weight:800;color:#ffeec4;letter-spacing:.1px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.pracbar.on{display:flex}
+.pracbar .pico{font-size:11px;line-height:1}
+.pracbar b{min-width:0;font-size:10px;font-weight:900;color:#fff3d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pracbar b i{font-style:normal;font-weight:700;color:#ddcba2;font-size:8.5px}
+.pracbar .pracout{margin-left:auto;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.32);
+  background:rgba(0,0,0,.3);color:#f6eeda;font-family:inherit;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.pracbar .pracout:active{transform:scale(.96);background:rgba(0,0,0,.5)}
+/* 연습 배지는 한 줄을 더 쓰므로 카드 크기 계산에서 그만큼 빼 준다(테이블 잘림 방지) */
+#app.prac{--chrome:calc(434px + 27px)}
+@media (max-height:700px){#app.prac{--chrome:calc(414px + 27px)}}
+@media (max-height:600px){#app.prac{--chrome:calc(414px + 27px)}}
 /* ---------- 🎙️ 음성 조작 (Web Speech API · 외부 API 0원) ---------- */
 /* 상태바의 작은 토글 — 기존 배지와 같은 높이라 레이아웃을 밀지 않는다 */
 .voxbadge{font-family:inherit;cursor:pointer;color:#dfd8c6;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
@@ -695,6 +774,13 @@ body{
     </div>
   </header>
 
+  <!-- 🧪 연습 모드 배지 — 켜져 있는 동안에만 한 줄로 보인다 -->
+  <div class="pracbar" id="pracBar" role="status" aria-live="polite">
+    <span class="pico" aria-hidden="true">🧪</span>
+    <b id="pracBadgeTxt">연습 모드 <i>(랭킹·실전 머니 미반영)</i></b>
+    <button class="pracout" id="pracExit" type="button">연습 모드 종료</button>
+  </div>
+
   <!-- ============ SETUP ============ -->
   <section class="screen on" id="scr-setup">
     <div class="hero">
@@ -746,10 +832,14 @@ body{
       </div>
       <div class="seedrow" id="seedRow">
         <span class="seedg" id="seedGrade">미등급</span>
-        <span class="seednum"><b id="seedVal">50,000</b><i data-i18n="seedWallet">보유 머니</i></span>
+        <span class="seednum"><b id="seedVal">50,000</b><i id="seedWalletLbl" data-i18n="seedWallet">보유 머니</i></span>
         <button class="seedclaim" id="seedClaim" type="button">오늘 시드 +50,000</button>
       </div>
       <p class="seedhint" id="seedHint"></p>
+      <div class="pracrow" id="pracRow">
+        <button class="pracbtn" id="pracBtn" type="button">🧪 연습 모드</button>
+        <span class="pracnote" id="pracNote" data-i18n="pracNote">실전 머니·쿠폰·랭킹과 분리해 마음껏 테스트</span>
+      </div>
       <div class="cpnrow">
         <span class="cpnnum"><span aria-hidden="true">🎟️</span><b data-cpn>0</b><i data-i18n="couponUnit">장</i></span>
         <button class="tbtn" id="cpnUseSetup">쿠폰 1장 사용 · 시작 머니 +10,000</button>
@@ -868,6 +958,23 @@ body{
     </div>
   </div>
   <div class="thrup" id="thrUp"></div>
+
+  <!-- 👑 왕좌 확대 쇼케이스 — 카드를 누르면 블링블링 확대 -->
+  <div class="sheet bling" id="blingSheet" role="dialog" aria-modal="true" aria-label="왕좌 확대">
+    <div class="blingbox">
+      <button class="blingx" id="blingClose" type="button" aria-label="닫기">✕</button>
+      <div class="blingstage">
+        <div class="blinghalo" aria-hidden="true"></div>
+        <div class="blingimg"><img id="blingImg" alt="" /></div>
+        <span class="blingspark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <button class="blingnav prev" id="blingPrev" type="button" aria-label="이전 왕좌">‹</button>
+        <button class="blingnav next" id="blingNext" type="button" aria-label="다음 왕좌">›</button>
+      </div>
+      <div class="blingmeta"><b id="blingName">1 · 루키</b><span class="blingstate" id="blingState">🔒 도전 중</span></div>
+      <p class="blingcond" id="blingCond"></p>
+      <p class="blingdots" id="blingDots"></p>
+    </div>
+  </div>
 
   <!-- 🏆 명예의 전당 — TOP 10 · 왕좌 좌석(선착순 고유 번호) · π 브릿지 -->
   <div class="sheet hall" id="hallSheet">
@@ -3117,6 +3224,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: '오늘 시드 {v}을 받았습니다', seedAlready: '오늘 시드는 이미 받았습니다 — 내일 다시 받을 수 있어요',
       seedEmpty: '보유 머니가 부족합니다 — 오늘 시드를 받아 주세요', seedNoneGrade: '미등급',
       seedLow: '시드가 앤티보다 적습니다', seedOffline: '서버 연결이 없어 기기 기준으로 지급했습니다',
+      pracEnter: '🧪 연습 모드', pracBadge: '연습 모드 <i>(랭킹·실전 머니 미반영)</i>', pracExit: '연습 모드 종료',
+      pracNote: '실전 머니·쿠폰·랭킹과 분리해 마음껏 테스트', pracNoteOn: '연습 중 · 테스트 시드로 무제한 플레이',
+      pracChipGrade: '🧪 연습 칩', pracChipLbl: '연습 칩',
+      pracFill: '🧪 테스트 시드 +{v}', pracFillBtn: '테스트 시드 +{v}',
+      pracFillTitle: '연습 칩을 {v} 충전합니다(횟수 제한 없음)', pracFillToast: '충전됨 · 연습 칩 {v}',
+      pracHint: '연습 모드 · 실전 머니·쿠폰·랭킹에 반영되지 않습니다',
+      pracOn: '연습 모드를 켰습니다', pracOnSub: '실전 머니·쿠폰·랭킹과 완전히 분리 — 서버 기록 없음',
+      pracOff: '연습 모드를 종료했습니다', pracOffSub: '실전 보유 머니 {v}으로 복귀했습니다',
+      pracOnly: '온라인 방은 실전 전용입니다 — 연습 모드를 껐습니다',
+      blingHint: '왕좌를 누르면 크게 보기', blingDone: '달성 완료', blingLocked: '도전 중',
+      blingPrev: '이전 왕좌', blingNext: '다음 왕좌',
       pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
       pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
       throneSeed: '시드 {v} · MAX {v}',
@@ -3251,6 +3369,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: 'Received today\u2019s seed {v}', seedAlready: 'Today\u2019s seed is already claimed — come back tomorrow',
       seedEmpty: 'Not enough chips — claim today\u2019s seed', seedNoneGrade: 'Unranked',
       seedLow: 'The seed is below the ante', seedOffline: 'Offline — granted from this device only',
+      pracEnter: '🧪 Practice mode', pracBadge: 'Practice mode <i>(no ranking · no real money)</i>', pracExit: 'Exit practice',
+      pracNote: 'Test freely — separate from real money, coupons and ranking', pracNoteOn: 'Practice on · unlimited test seed',
+      pracChipGrade: '🧪 Practice chips', pracChipLbl: 'practice chips',
+      pracFill: '🧪 Test seed +{v}', pracFillBtn: 'Test seed +{v}',
+      pracFillTitle: 'Add {v} practice chips (no limit)', pracFillToast: 'Added · practice chips {v}',
+      pracHint: 'Practice mode · nothing here affects real money, coupons or ranking',
+      pracOn: 'Practice mode on', pracOnSub: 'Fully separate from real money, coupons and ranking — no server records',
+      pracOff: 'Practice mode off', pracOffSub: 'Back to your real balance {v}',
+      pracOnly: 'Online rooms are real play only — practice mode was turned off',
+      blingHint: 'Tap a throne to see it big', blingDone: 'Achieved', blingLocked: 'In progress',
+      blingPrev: 'Previous throne', blingNext: 'Next throne',
       pioneer: 'Pioneer', pioneerN: '#{n}', pioneerNone: 'not registered', pioneerVerified: 'π verified',
       pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
       throneSeed: 'Seed {v} · MAX {v}',
@@ -3794,8 +3923,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        · 게임 중 머니가 바닥나면 1장으로 +10,000 충전,
          종료(파산) 화면에서는 부활, 시작 전에는 이번 판 시작 머니에 더한다.
      ------------------------------------------------------------ */
-  function store() {
+  /* ------------------------------------------------------------
+     🧪 연습 모드 — 실전 지갑·쿠폰·랭킹과 완전히 분리된 테스트 세계
+       · 연습 중에는 저장 키 앞에 'wnb.pr.' 를 붙인 별도 공간에 쓴다(지갑·테이블·쿠폰).
+         실전 값은 건드리지 않으므로 [연습 모드 종료]가 곲 원상복구다.
+       · 왕좌·최고 머니·닉네임·기기 식별은 실전 값을 그대로 읽는다
+         → 등급·MAX 베팅·음성인식 판정이 실전과 100% 같다.
+       · 연습 중에는 서버의 시드 청구(/seed)와 랭킹·왕좌 기록(/board)을 부르지 않는다.
+     ------------------------------------------------------------ */
+  var PRAC = { on: false, KEY: 'wnb.practice_on_v1', PREFIX: 'wnb.pr.', SEED: 100000 };
+  /* 연습 중에도 실전 값을 그대로 쓰는 키 */
+  var PRAC_KEEP = {
+    wnb_throne_v1: 1, wnb_best_money_v1: 1, 'wnb.nick': 1,
+    wnb_device_v1: 1, wnb_ref_v1: 1, wnb_pi_v1: 1, wnb_seats_v1: 1
+  };
+
+  function rawStore() {
     try { return (typeof window !== 'undefined' && window.localStorage) || null; } catch (e) { return null; }
+  }
+  function store() {
+    var base = rawStore();
+    if (!base || !PRAC.on) return base;
+    return {
+      getItem: function (k) { try { return base.getItem(PRAC_KEEP[k] ? k : PRAC.PREFIX + k); } catch (e) { return null; } },
+      setItem: function (k, v) { try { base.setItem(PRAC_KEEP[k] ? k : PRAC.PREFIX + k, String(v)); } catch (e) {} },
+      removeItem: function (k) { try { base.removeItem(PRAC_KEEP[k] ? k : PRAC.PREFIX + k); } catch (e) {} }
+    };
   }
   function couponCount() { return W.couponLoad(store()); }
 
@@ -3871,6 +4024,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     A.appendChild(b);
   }
 
+  /* 🧪 연습 모드 — 머니가 마르면 언제든 테스트 시드로 리필(횟수 제한 없음) */
+  function addPracticeRow(A, L, turnIdx) {
+    if (!PRAC.on || !A || !S) return;
+    var p = S.players[turnIdx || 0];
+    var low = (L && L.max < 1) || !p || p.chips < S.ante * 3;
+    if (!low) return;
+    var b = document.createElement('button');
+    b.className = 'ghost wide';
+    b.id = 'pracFillBtn';
+    b.textContent = '🧪 ' + tf('pracFillBtn', { v: fmt(PRAC.SEED) });
+    b.onclick = function () { pracRefill(); };
+    A.appendChild(b);
+  }
+
   /* ------------------------------------------------------------
      👑 왕좌 — 헤더 배지 · 로비 배지 · 7 왕좌 도감 · 승격 배너
        기록은 W(throne*)가 localStorage에 남기고, 화면은 그리기만 한다.
@@ -3937,10 +4104,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var c = throneState();
     var me = $('#thrMe');
     if (me) {
-      me.innerHTML = '<img class="' + (c.g ? '' : 'lock') + '" src="' + throneImg(c.g) + '" alt="">' +
+      me.innerHTML = '<span class="thrthumb' + (c.g ? '' : ' lock') + '"><img class="' + (c.g ? '' : 'lock') + '" src="' + throneImg(c.g) + '" alt="">' +
+        (c.g ? '' : '<i class="lockico" aria-hidden="true">🔒</i>') + '</span>' +
         '<div class="thrmetxt"><b>' + (c.g ? c.g + ' · ' + t('thr' + c.g) : t('crownNone')) + '</b>' +
         '<span>' + t('crownBest') + ' · ' + (c.best ? c.best + ' ' + t('thr' + c.best) : '–') + '</span>' +
         '<em>' + (c.g ? t('th' + c.g) : t('crownHint')) + '</em></div>';
+      me.onclick = function () { openBling(c.g || 1); };   /* 누르면 블링블링 확대 */
     }
     var box = $('#thrList');
     if (!box) return;
@@ -3960,13 +4129,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         '<span>' + t('th' + row.g) + ' · ' + (row.human ? t('crownHuman') : t('crownPractice')) + '</span></div>' +
         '<ul class="thrconds">' + lis + '</ul>' + seatLine(row.g) + '</div>' +
         '<div class="thrseal">' + (chk.ok ? '★ ' + t('crownDone') : '🔒 ' + t('crownLocked')) + '</div>';
+      /* 카드(특히 왕좌 그림)를 누르면 그 등급을 블링블링 확대한다 */
+      d.setAttribute('title', t('blingHint'));
+      d.onclick = function () { openBling(row.g); };
       box.appendChild(d);
     });
     var ti = $('#thrTitle'); if (ti) ti.textContent = t('crownTitle');
     var xb = $('#thrClose'); if (xb) xb.setAttribute('aria-label', t('close'));
     var nt = $('#thrNote'); if (nt) nt.textContent = t('crownNote');
     var ft = $('#thrFoot');
-    if (ft) ft.textContent = t('crownRule') + ' · ' + t('crownComeback') + ' · ' + t('crownRank');
+    if (ft) ft.textContent = t('crownRule') + ' · ' + t('crownComeback') + ' · ' + t('crownRank') + ' · ' + t('blingHint');
     var cl = $('#thrClose2'); if (cl) cl.textContent = t('close');
   }
 
@@ -3980,6 +4152,65 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     thrSheetOpen = false;
     var el = $('#throneSheet');
     if (el) el.classList.remove('on');
+  }
+
+  /* ---------------- 👑 왕좌 확대 쇼케이스(블링블링) ----------------
+     · 잠금 여부와 상관없이 풀 컬러·고선명으로 보여 준다(달성 상태는 배지로만).
+     · ‹ › 로 1~7 등급을 넘겨 보고, 배경·✕·Esc 로 닫는다. */
+  var bling = { on: false, g: 1 };
+
+  function openBling(g) {
+    bling.g = Math.max(1, Math.min(7, Math.floor(Number(g) || 1)));
+    bling.on = true;
+    renderBling();
+    var el = $('#blingSheet');
+    if (el) el.classList.add('on');
+  }
+  function closeBling() {
+    bling.on = false;
+    var el = $('#blingSheet');
+    if (el) el.classList.remove('on');
+  }
+  function blingStep(d) { openBling(((bling.g - 1 + d + 7) % 7) + 1); }
+
+  function renderBling() {
+    var g = bling.g, row = W.throneRow(g), c = throneState();
+    var img = $('#blingImg');
+    if (img) { img.src = throneImg(g); img.alt = g + ' · ' + t('thr' + g); }
+    var nm = $('#blingName');
+    if (nm) nm.textContent = g + ' · ' + t('thr' + g);
+    var pv = $('#blingPrev');
+    if (pv) { pv.setAttribute('aria-label', t('blingPrev')); pv.title = t('blingPrev'); }
+    var nx2 = $('#blingNext');
+    if (nx2) { nx2.setAttribute('aria-label', t('blingNext')); nx2.title = t('blingNext'); }
+    var cl2 = $('#blingClose');
+    if (cl2) { cl2.setAttribute('aria-label', t('close')); cl2.title = t('close'); }
+    var chk = W.throneCheck(c.st, g);
+    var ach = !!(chk.ok || c.g >= g);
+    var st = $('#blingState');
+    if (st) {
+      st.textContent = ach ? '👑 ' + t('blingDone') : '🔒 ' + t('blingLocked');
+      st.classList.toggle('lock', !ach);
+    }
+    var cond = $('#blingCond');
+    if (cond) {
+      var bits = [];
+      for (var i = 0; i < chk.items.length; i++) {
+        var it = chk.items[i], pct = (it.k === 'rate' || it.k === 'adoRate');
+        bits.push('<b>' + hx(condLine(it)) + '</b> ' + fmt(it.have) + (pct ? '%' : '') + '/' + fmt(it.need) + (pct ? '%' : ''));
+      }
+      cond.innerHTML = (row && row.human ? hx(t('crownHuman')) : hx(t('crownPractice'))) + ' · ' + bits.join(' · ');
+    }
+    var dots = $('#blingDots');
+    if (dots) {
+      var h = '';
+      for (var k = 1; k <= 7; k++) h += '<i class="' + (k === g ? 'on' : '') + '" data-g="' + k + '"></i>';
+      dots.innerHTML = h;
+      var ns = dots.querySelectorAll ? dots.querySelectorAll('i') : [];
+      for (var q = 0; q < ns.length; q++) {
+        ns[q].onclick = function () { openBling(+this.getAttribute('data-g')); };
+      }
+    }
   }
 
   /* 승격 — 게임 템포를 끊지 않는 얇은 금빛 배너(2~3초) + 축포(5등급부터) */
@@ -4002,6 +4233,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   /* 판 결과 한 건을 내 왕좌 기록에 남긴다 — 오프라인 친구방(pass)은 비공식이라 제외 */
   function noteThrone(res, seat, mode) {
     if (!res || !S || mode === 'pass') return null;
+    if (PRAC.on) return null;      /* 연습 판은 왕좌·최고 머니·좌석 어디에도 남기지 않는다 */
     var ev = W.throneFromResult(S, seat, res, mode);
     if (!ev || !ev.play) return null;
     var r = W.throneRecord(store(), ev);
@@ -4112,6 +4344,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       });
   }
   function boardPost(body, cb) {
+    /* 🧪 연습 모드 — 랭킹·왕좌·선점 기록은 서버로 한 건도 올리지 않는다 */
+    if (PRAC.on) { if (cb) cb({ ok: false, practice: true }); return; }
     body.device = deviceId();
     if (typeof fetch !== 'function') { if (cb) cb({ ok: false }); return; }
     fetch('/api/wolnambbong/board', {
@@ -4635,7 +4869,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var w = walletRead(), changed = false;
     if (!w.init) {
       var g = gradeNow();
-      w.chips = Math.max(w.chips, bestMoney(), W.seedFor(g));
+      /* 연습 공간은 항상 테스트 시드 100,000 에서 출발한다(실전 최고 머니에 끌려가지 않게) */
+      w.chips = PRAC.on ? PRAC.SEED : Math.max(w.chips, bestMoney(), W.seedFor(g));
       w.seedDay = todayKey();      /* 시작 시드 = 오늘 지급분으로 본다 */
       w.grade = g;
       w.init = true;
@@ -4661,25 +4896,123 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   function renderSeed() {
     var w = walletRead(), g = gradeNow(), seed = W.seedFor(g);
-    var gEl = $('#seedGrade');
+    var gEl = $('#seedGrade'), vEl = $('#seedVal'), lb = $('#seedWalletLbl');
+    var b = $('#seedClaim'), h = $('#seedHint'), tb = $('#seedRow');
+    if (PRAC.on) {
+      /* 연습: 등급 대신 연습 칩, '오늘 시드' 자리는 무제한 테스트 시드가 된다 */
+      if (gEl) gEl.textContent = t('pracChipGrade');
+      if (vEl) vEl.textContent = fmt(w.chips);
+      if (lb) lb.textContent = t('pracChipLbl');
+      if (b) {
+        b.disabled = false;
+        b.textContent = tf('pracFill', { v: fmt(PRAC.SEED) });
+        b.title = tf('pracFillTitle', { v: fmt(PRAC.SEED) });
+      }
+      if (h) h.textContent = t('pracHint');
+      if (tb) tb.setAttribute('data-grade', 'p');
+      return;
+    }
     if (gEl) gEl.textContent = gradeName(g);
-    var vEl = $('#seedVal');
     if (vEl) vEl.textContent = fmt(w.chips);
-    var b = $('#seedClaim');
+    if (lb) lb.textContent = t('seedWallet');
     var claimed = w.seedDay === todayKey();
     if (b) {
       b.disabled = claimed;
       b.textContent = claimed ? t('seedDone') : tf('seedToday', { v: fmt(seed) });
       b.title = claimed ? t('seedAlready') : t('seedToday');
     }
-    var h = $('#seedHint');
     if (h) h.textContent = tf('seedHint', { m: fmt(maxBetFor(g)) });
-    var tb = $('#seedRow');
     if (tb) tb.setAttribute('data-grade', String(g));
+  }
+
+  /* ---------------- 🧪 연습 모드 — 배지·진입·종료·테스트 시드 ---------------- */
+  function pracFlagRead() {
+    var s = rawStore();
+    try { return !!(s && s.getItem(PRAC.KEY) === '1'); } catch (e) { return false; }
+  }
+  function pracFlagWrite(on) {
+    var s = rawStore();
+    try { if (s) s.setItem(PRAC.KEY, on ? '1' : '0'); } catch (e) {}
+  }
+
+  /* 연습 지감이 비어 있으면(첫 진입·파산) 테스트 시드로 채운다 — 남은 칩은 이어진다 */
+  function pracWalletEnsure() {
+    var w = walletRead();          /* 연습 중에는 store() 가 연습 공간을 가리킨다 */
+    if (!w.init || !(w.chips > 0)) { w.chips = PRAC.SEED; w.init = true; walletWrite(w); }
+    return walletRead();
+  }
+
+  function renderPracBar() {
+    var bar = $('#pracBar');
+    if (bar) bar.classList.toggle('on', !!PRAC.on);
+    var app = $('#app');
+    if (app) app.classList.toggle('prac', !!PRAC.on);
+    var txt = $('#pracBadgeTxt');
+    if (txt) txt.innerHTML = t('pracBadge');
+    var ex = $('#pracExit');
+    if (ex) ex.textContent = t('pracExit');
+    var btn = $('#pracBtn');
+    if (btn) { btn.textContent = t('pracEnter'); btn.style.display = PRAC.on ? 'none' : ''; }
+    var note = $('#pracNote');
+    if (note) note.textContent = PRAC.on ? t('pracNoteOn') : t('pracNote');
+  }
+
+  /* 🧪 테스트 시드 충전 — 연습 중 언제든, 몇 번이든 */
+  function pracRefill(amt) {
+    if (!PRAC.on) return 0;
+    amt = Math.floor(Number(amt) || PRAC.SEED);
+    if (S && !ON.isOn() && S.players && S.players[0]) {
+      var p = S.players[0];
+      p.chips += amt;
+      p.bankrupt = false;
+      if (S.over) {                          /* 끝난 판 — 지감으로 넘겨 다음 판 시작 머니로 */
+        backToSetup();
+        toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2800);
+        return amt;
+      }
+      renderStatus(); renderPlayers(); renderActions();
+      toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(p.chips) }), 2400);
+      return amt;
+    }
+    var w = walletRead();
+    w.chips = Math.max(0, Math.floor(Number(w.chips) || 0)) + amt;
+    w.init = true;
+    walletWrite(w);
+    renderSeed();
+    toast('🧪 ' + t('pracChipGrade'), tf('pracFillToast', { v: fmt(w.chips) }), 2400);
+    return amt;
+  }
+
+  /* 연습 모드 켜기 — 실전 지감은 그대로 두고 연습 공간으로 갈아탄다 */
+  function pracEnter() {
+    if (PRAC.on) return;
+    if (ON.isOn()) ON.leave(true);
+    if (S) { bankSettle(); S = null; }        /* 실전 테이블 잔액을 실전 지감으로 정산한 뒤 전환 */
+    PRAC.on = true;
+    pracFlagWrite(true);
+    if (ui.mode === 'online') ui.mode = 'solo';
+    pracWalletEnsure();
+    S = null;
+    applyStatic();
+    show('setup');
+    toast('🧪 ' + t('pracOn'), t('pracOnSub'), 3400);
+  }
+
+  /* 연습 모드 끄기 — 연습 테이블은 연습 지감으로만 정산되고, 실전 값은 손대지 않는다 */
+  function pracExit(quiet) {
+    if (!PRAC.on) return;
+    if (S && !ON.isOn()) bankSettle();
+    S = null;
+    PRAC.on = false;
+    pracFlagWrite(false);
+    applyStatic();
+    show('setup');
+    if (!quiet) toast('🧪 ' + t('pracOff'), tf('pracOffSub', { v: fmt(walletChips()) }), 3400);
   }
 
   /* 서버의 오늘 지급 여부를 반영(다른 기기에서 이미 받았으면 여기서도 완료로). */
   function refreshSeedState() {
+    if (PRAC.on) return;                 /* 연습 중에는 서버 시드 상태를 건드리지 않는다 */
     if (typeof fetch !== 'function') return;
     fetch('/api/wolnambbong/seed?device=' + encodeURIComponent(deviceId()), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -4706,6 +5039,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   }
 
   function claimSeed() {
+    if (PRAC.on) { pracRefill(); return; }   /* 연습: 서버 청구 없이 테스트 시드만 */
     var btn = $('#seedClaim');
     if (btn) btn.disabled = true;
     var g = gradeNow(), local = W.seedFor(g);
@@ -4970,6 +5304,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     refreshRaiseBtn();
     refreshCoupons();
     renderSeed();
+    renderPracBar();
     paintThrone();
     paintHallBar();
     if (thrSheetOpen) renderThroneSheet();
@@ -5162,11 +5497,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     if (S.over) {
       var meOut = S.players[0] && S.players[0].bankrupt;
-      A.innerHTML = (meOut && couponCount() > 0
+      A.innerHTML = (PRAC.on
+        ? '<button class="ghost wide" id="pracFillBtn">🧪 ' + tf('pracFillBtn', { v: fmt(PRAC.SEED) }) + '</button>' : '') +
+        (meOut && couponCount() > 0
         ? '<button class="ghost wide" id="cpnReviveBtn">🎟️ ' + t('couponUseRevive') + '</button>' : '') +
         '<button class="go wide" id="againBtn">' + t('restartBtn') + '</button>';
       var rvb = $('#cpnReviveBtn');
       if (rvb) rvb.onclick = useCouponNow;
+      var pvb = $('#pracFillBtn');
+      if (pvb) pvb.onclick = function () { pracRefill(); };
       $('#againBtn').onclick = backToSetup;
       return;
     }
@@ -5180,6 +5519,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       A.innerHTML = buildBetUI();
       bindBetUI();
       addCouponRow(A, W.betLimits(S), 0);
+      addPracticeRow(A, W.betLimits(S), 0);
       return;
     }
 
@@ -5484,7 +5824,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   /* 상태 가드 — 막혔으면 이유를 돌려주고 아무것도 하지 않는다 */
   function voxSheetOpen() {
-    var ids = ['sheet', 'raiseSheet', 'voteSheet', 'throneSheet', 'hallSheet', 'seatSheet', 'fbSheet'];
+    var ids = ['sheet', 'raiseSheet', 'voteSheet', 'throneSheet', 'blingSheet', 'hallSheet', 'seatSheet', 'fbSheet'];
     for (var i = 0; i < ids.length; i++) {
       var el = $('#' + ids[i]);
       if (el && el.classList && el.classList.contains('on')) return true;
@@ -6148,8 +6488,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     /* 내 지갑의 전액이 이번 판의 테이블 스택이 된다(등급별 1일 1회 시드로만 늘어난다). */
     var g = gradeNow();
     var stake = walletChips();
+    /* 🧪 연습 모드 — 지갑이 비었으면 실전 쿠폰을 건드리지 않고 테스트 시드를 채운다 */
+    if (PRAC.on && !(stake > 0)) { pracRefill(); stake = walletChips(); }
     /* 지갑이 비었으면 우승으로 모은 쿠폰 1장으로 시작할 수 있다(시드 하루 1회의 보충). */
-    if (stake < 1 && couponCount() > 0) {
+    if (!PRAC.on && stake < 1 && couponCount() > 0) {
       var cu0 = W.couponUse(store());
       if (cu0.ok) stake = W.COUPON_MONEY;
       ui.useCouponNext = false;
@@ -7291,6 +7633,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       b.onclick = function () {
         var next = b.getAttribute('data-mode');
         if (ui.mode === 'online' && next !== 'online') ON.leave(false);
+        if (next === 'online' && PRAC.on) { pracExit(true); toast('🧪 ' + t('pracOff'), t('pracOnly'), 3000); }
         ui.mode = next;
         applyStatic();
         if (next === 'online') ON.prepare();
@@ -7299,6 +7642,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#minus').onclick = function () { ui.count = Math.max(2, ui.count - 1); applyStatic(); };
     $('#plus').onclick = function () { ui.count = Math.min(6, ui.count + 1); applyStatic(); };
     $('#startBtn').onclick = startGame;
+
+    /* 🧪 연습 모드 — 시드 영역의 진입 버튼과 상단 배지의 종료 버튼 */
+    var prb = $('#pracBtn');
+    if (prb) prb.onclick = function () { pracEnter(); };
+    var prex = $('#pracExit');
+    if (prex) prex.onclick = function () { pracExit(false); };
 
     /* 🎟️ 충전 쿠폰 — 헤더 배지(설정 열기) · 설정 화면 행 · 설정 시트 */
     var cpbtn = $('#cpnBtn');
@@ -7329,6 +7678,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (tcl2) tcl2.onclick = closeThrone;
     var tsh = $('#throneSheet');
     if (tsh) tsh.onclick = function (e) { if (e.target === tsh) closeThrone(); };
+
+    /* 👑 왕좌 확대 쇼케이스 — ✕·배경·좌우 버튼·키보드 */
+    var bxc = $('#blingClose');
+    if (bxc) bxc.onclick = closeBling;
+    var bpr = $('#blingPrev');
+    if (bpr) bpr.onclick = function () { blingStep(-1); };
+    var bnx = $('#blingNext');
+    if (bnx) bnx.onclick = function () { blingStep(1); };
+    var bsh = $('#blingSheet');
+    if (bsh) bsh.onclick = function (e) { if (e.target === bsh) closeBling(); };
+    if (document.addEventListener) {
+      document.addEventListener('keydown', function (e) {
+        if (!bling.on) return;
+        if (e.key === 'Escape' || e.key === 'Esc') closeBling();
+        else if (e.key === 'ArrowLeft') blingStep(-1);
+        else if (e.key === 'ArrowRight') blingStep(1);
+      });
+    }
 
     /* 🏆 명예의 전당 · 왕좌 각인 */
     var shb = $('#setupHall');
@@ -7437,6 +7804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   fxInit();
   bind();
+  PRAC.on = pracFlagRead();   /* 새로고침해도 연습 상태가 유지된다(실전 값은 별도 공간에 보관) */
   bankInit();                 /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
   try { if (W.parseInvite(location.href)) ui.mode = 'online'; } catch (e) {}
   captureRef();

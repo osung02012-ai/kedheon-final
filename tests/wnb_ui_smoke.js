@@ -467,5 +467,67 @@ console.log('\n[UI-12] 짧은 모바일 뷰포트 — 쪼기 단계 상단 잘�
   ok(/\.cover\.off\{[^}]*translateY\(-125%\)/.test(src), '착지 연출(덮개가 위로 벗겨짐)은 그대로');
 }
 
+console.log('\n[UI-13] 🧪 연습 모드 — 실전 지감·쿠폰·기록과 완전 분리');
+{
+  /* 실제 유저 경로: 설정 화면 → [🧪 연습 모드] → 테스트 시드 → 시작 → 종료.
+     실전 키(wnb.bank_v1·쿠폰)는 연습 중에도 그대로여야 한다. */
+  getEl('#restartBtn').onclick();                       /* 이전 판 정산 → 설정 */
+  store.set('wnb.bank_v1', JSON.stringify({ init: true, chips: 250000, seedDay: '2026-12-05', grade: 2 }));
+  store.set(KEY, '3');
+  const realBank = () => JSON.parse(store.get('wnb.bank_v1') || '{}');
+  const realTable = () => store.get('wnb.table_v1') || '';
+
+  getEl('#gearBtn').onclick();                          /* 화면 갱신 */
+  ok(realBank().chips === 250000, '연습 전 실전 보유 머니 250,000', realBank().chips);
+
+  getEl('#pracBtn').onclick();                          /* 🧪 연습 모드 켜기 */
+  ok(getEl('#pracBar').classList.contains('on'), '상단 연습 모드 배지가 켜진다');
+  ok(getEl('#pracBadgeTxt').innerHTML.includes('랭킹'), '배지에 랭킹·실전 머니 미반영 문구', getEl('#pracBadgeTxt').innerHTML);
+  ok(getEl('#seedVal').textContent === '100,000', '연습 칩 기본 100,000', getEl('#seedVal').textContent);
+  ok(realBank().chips === 250000, '연습 진입 후에도 실전 보유 머니 그대로', realBank().chips);
+  ok(store.get(KEY) === '3', '실전 쿠폰도 그대로(3장)', store.get(KEY));
+
+  getEl('#seedClaim').onclick();                        /* 🧪 테스트 시드 +100,000 */
+  ok(getEl('#seedVal').textContent === '200,000', '테스트 시드 리필(1회)', getEl('#seedVal').textContent);
+  getEl('#seedClaim').onclick();
+  ok(getEl('#seedVal').textContent === '300,000', '리필에 횟수 제한 없음(2회)', getEl('#seedVal').textContent);
+
+  const realTableBefore = realTable();
+  startBtn.onclick();                                   /* 연습 판 시작 */
+  const pracTable = JSON.parse(store.get('wnb.pr.wnb.table_v1') || '{}');
+  ok(pracTable.chips === 299000, '연습 판 스택 = 연습 칩 300,000 − 앤티 1,000', pracTable.chips);
+  ok(realTable() === realTableBefore, '실전 테이블에는 아무것도 쓰지 않는다', realTable());
+  ok(realBank().chips === 250000, '판을 돌려도 실전 지감 250,000 유지', realBank().chips);
+
+  getEl('#pracExit').onclick();                         /* 연습 종료 */
+  ok(!getEl('#pracBar').classList.contains('on'), '배지가 꺼진다');
+  ok(getEl('#seedVal').textContent === '250,000', '실전 보유 머니로 정확히 복귀', getEl('#seedVal').textContent);
+  ok(realBank().chips === 250000 && store.get(KEY) === '3', '복귀 후에도 실전 지감·쿠폰 무변동');
+}
+
+console.log('\n[UI-14] 👑 왕좌 확대 쇼케이스 — 잠금 썸네일 선명화 & 블링 모달');
+{
+  /* 잠긴 왕좌도 그림은 선명하게(brightness .88 수준) — 자물쇠는 배지로만 */
+  ok(!/grayscale\(1\) brightness\(\.38\)/.test(src), '잠금 썸네일의 과도한 grayscale(1)·brightness(.38) 제거');
+  ok(!/grayscale\(\.85\) brightness\(\.55\)/.test(src) && !/grayscale\(\.9\) brightness\(\.5\)/.test(src), '상단·내 왕좌 썸네일의 칙칙한 필터 제거');
+  ok(/\.thrcard\.lock \.thrpic img\{filter:grayscale\(\.18\) brightness\(\.9\)\}/.test(src), '도감 썸네일 선명 필터(brightness .9)');
+  ok(/\.thronebar img\.lock\{filter:grayscale\(\.18\) brightness\(\.9\)/.test(src), '로비 바 썸네일도 선명 필터');
+  ok(/\.thrme img\.lock\{filter:grayscale\(\.18\) brightness\(\.9\)/.test(src), '내 왕좌 썸네일도 선명 필터');
+  ok(/content:"🔒"/.test(src), '잠금 표시는 작은 자물쇠 배지로');
+
+  /* 확대 모달 — 100% 컬러·고선명 + 후광·쉬머·반짝이 */
+  ok(/id="blingSheet"/.test(src) && /id="blingImg"/.test(src), '확대 모달 마크업');
+  ok(/\.blingimg img\{[\s\S]{0,120}object-fit:cover/.test(src) && !/\.blingimg img\{[^}]*grayscale/.test(src), '확대 이미지는 필터 없이 풀 컬러');
+  ok(/width:min\(78vw,340px\);height:min\(78vw,340px\)/.test(src), '확대 크기 min(78vw, 340px) 정사각');
+  ok(/@keyframes blingSpin/.test(src) && /conic-gradient/.test(src), '금빛 회전 후광');
+  ok(/@keyframes blingShine/.test(src), '금빛 쉬머 애니메이션');
+  ok(/@keyframes blingTwinkle/.test(src), '반짝이(sparkle) 애니메이션');
+  ok(/id="blingPrev"/.test(src) && /id="blingNext"/.test(src), '좌/우 등급 넘기기 버튼');
+  ok(/function openBling\(/.test(src) && /function blingStep\(/.test(src), '확대 열기·넘기기 함수');
+  ok(/d\.onclick = function \(\) \{ openBling\(row\.g\); \}/.test(src), '도감 카드 클릭 → 확대');
+  ok(/me\.onclick = function \(\) \{ openBling\(/.test(src), '내 왕좌 클릭 → 확대');
+  ok(/if \(e\.target === bsh\) closeBling\(\)/.test(src), '배경 클릭으로 닫힘');
+}
+
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 process.exit(fail ? 1 : 0);
