@@ -352,6 +352,13 @@ body{
 .go:active{transform:scale(.985)}
 .go.up{background:linear-gradient(180deg,#f2d99e,#c99a3f)}
 .go.down{background:linear-gradient(180deg,#cfe0ee,#8fa9c0);color:#0b1a24}
+/* 🎙️ 땡 판 — 음성으로 업/다운 방향이 잡힌 버튼에 확실한 표시 */
+.go.up.is-selected,.go.down.is-selected{
+  box-shadow:0 0 0 2px rgba(255,255,255,.92) inset,0 0 0 2px rgba(255,255,255,.45),0 0 16px rgba(255,240,200,.6);
+  filter:brightness(1.08);transform:translateY(-1px);
+}
+.go.up.is-selected{background:linear-gradient(180deg,#ffe9b5,#d9a94b)}
+.go.down.is-selected{background:linear-gradient(180deg,#e3f0fb,#9fbcd4)}
 .go.wide{flex:1}
 .ghost{
   flex:1;padding:11px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
@@ -3114,12 +3121,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
       throneSeed: '시드 {v} · MAX {v}',
       voxTitle: '음성 명령', voxTitleOn: '음성 명령 꺼짐', voxBadge: '음성',
-      voxOn: '음성 명령 켜짐 — 패스 · 콜 · 하프 · 아도 · 업 · 다운',
+      voxOn: '음성 명령 켜짐 — 패스 · 콜 · 하프 · 아도 · 업·다운(땡)',
       voxOff: '음성 명령을 꿨습니다',
       voxUnsupported: '이 브라우저는 음성 인식을 지원하지 않아요 — 버튼으로 플레이해 주세요',
       voxDenied: '마이크 권한이 필요해요 — 브라우저 설정에서 허용해 주세요',
       voxAdoHold: '아도를 확정합니다', voxAdoDone: '아도 확정', voxCancel: '취소', voxCanceled: '아도를 취소했습니다',
       voxNeedPair: '땡 판이에요 — 업 또는 다운으로 불러 주세요',
+      voxPairNeed: '먼저 업 또는 다운을 불러 주세요',
+      voxPairUp: '업 선택됨 — 콜 · 하프 · 아도로 거세요',
+      voxPairDown: '다운 선택됨 — 콜 · 하프 · 아도로 거세요',
       voxNoPair: '업·다운은 땡 판에서만 됩니다',
       voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다'
     },
@@ -3245,17 +3255,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
       throneSeed: 'Seed {v} · MAX {v}',
       voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
-      voxOn: 'Voice on — pass · call · half · MAX · up · down',
+      voxOn: 'Voice on — pass · call · half · MAX · up/down (pair)',
       voxOff: 'Voice commands off',
       voxUnsupported: 'This browser has no speech recognition — please use the buttons',
       voxDenied: 'Microphone permission is needed — allow it in your browser settings',
       voxAdoHold: 'Confirming MAX', voxAdoDone: 'MAX confirmed', voxCancel: 'Cancel', voxCanceled: 'MAX cancelled',
       voxNeedPair: 'This hand is a pair — say up or down',
+      voxPairNeed: 'Say Up or Down first',
+      voxPairUp: 'UP selected — say Call, Half, or MAX',
+      voxPairDown: 'DOWN selected — say Call, Half, or MAX',
       voxNoPair: 'Up and down only work on a pair hand',
       voxNoChips: 'No chips to bet — you can only pass'
     }
   };
-  var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false };
+  var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false, pairDir: null };
   var S = null, revealed = false, busy = false, aiTimer = null;
   var HOLD_MS = 2100, FOLD_MS = 1500, resultHoldUntil = 0, holdTimer = null, toastTimer = null, landId = '';
   var nextTimer = null;   /* 결과 확인 뒤 자동 진행 타이머 */
@@ -5215,10 +5228,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
 
     if (S.pair) {
+      /* 🎙️ 음성으로 방향이 잡힌 상태를 버튼 자체에 남긴다 — 다시 그리면(칩 변경 등) 유지 */
+      var pd = ui.pairDir;
       return chipRow(opts) +
         '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
-        '<button class="go up" id="upBtn">↑ ' + t('up') + ' ' + fmt(ui.sel) + '</button>' +
-        '<button class="go down" id="downBtn">↓ ' + t('down') + ' ' + fmt(ui.sel) + '</button></div>';
+        '<button class="go up' + (pd === 'up' ? ' is-selected' : '') + '" id="upBtn" aria-pressed="' + (pd === 'up' ? 'true' : 'false') + '">' +
+          (pd === 'up' ? '✓ ' : '↑ ') + t('up') + ' ' + fmt(ui.sel) + '</button>' +
+        '<button class="go down' + (pd === 'down' ? ' is-selected' : '') + '" id="downBtn" aria-pressed="' + (pd === 'down' ? 'true' : 'false') + '">' +
+          (pd === 'down' ? '✓ ' : '↓ ') + t('down') + ' ' + fmt(ui.sel) + '</button></div>';
     }
 
     return chipRow(opts) + '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
@@ -5290,21 +5307,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      · 내 차례·베팅 단계가 아니거나 결과 연출 중, 모달·입력칸에 포커스가
        있으면 말이 들어와도 아무것도 하지 않는다(조용히 무시).
      · 콜·하프·아도는 베팅과 동시에 패를 바로 편다(별도 '오픈' 명령 없음).
+     · 땡 판은 두 단계 — 먼저 '업'/'다운'으로 방향만 고르고(버튼에 ✓ 표시),
+       다음에 '콜'/'하프'/'아도'로 건다. "업 아도"처럼 한 번에 말해도 된다.
      · 아도(판돈 전액)는 오인식 위험이 커서 0.9초 확정 대기 — 그 사이
        [취소]나 다른 명령으로 되돌릴 수 있다.
      ------------------------------------------------------------ */
   var VOX_WORDS = {
-    pass: ['패스', '패쓰', '페스', '다이', 'pass', 'fold'],
-    call: ['콜', '골', '꼴', '코', '베팅', 'call'],
-    half: ['하프', '하푸', 'half'],
-    ado: ['아도', '아동', '나도', '하도', '아더', '올인', 'ado', 'max', 'allin'],
-    up: ['업', '어', '높아', 'up'],
-    down: ['다운', '따운', '낮아', 'down']
+    pass: ['패스', '패쓰', '페스', '패수', '다이', '포기', 'pass', 'fold'],
+    call: ['콜', '골', '꼴', '코', '걸', '걸기', '베팅', 'call'],
+    half: ['하프', '하푸', '하브', '절반', '반', 'half'],
+    ado: ['아도', '아동', '나도', '하도', '아더', '아두', '올인', '전액', '전부', 'ado', 'max', 'allin'],
+    up: ['업', '어', '위', '앞', '앱', '높아', 'up'],
+    down: ['다운', '따운', '다움', '다음', '낮아', '아래', 'down']
   };
   var VOX_ORDER = ['pass', 'call', 'half', 'ado', 'up', 'down'];
-  /* 한 글자·흔한 감탄사는 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
-     여러 낱말이 잡히면 강한 쪽을 고른다(예: "어… 콜" → 콜). */
-  var VOX_WEAK = { '어': 1, '업': 1, '코': 1, '다이': 1, '골': 1, '꼴': 1 };
+  /* 흔한 감탄사·단음절은 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
+     강한 명령이 함께 들렸으면 약한 쪽은 버린다(예: "어… 콜" → 콜).
+     단 '업'은 땡 판의 주 명령이라 강하게 둔다("업 콜"을 살리기 위해). */
+  var VOX_WEAK = {
+    '어': 1, '위': 1, '앞': 1, '앱': 1, '코': 1, '골': 1, '꼴': 1, '걸': 1, '반': 1, '다이': 1,
+    '나도': 1, '하도': 1, '아더': 1, '아두': 1, '다음': 1, '다움': 1
+  };
 
   function voxNorm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]+/g, '');
@@ -5321,22 +5344,56 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return m;
   })();
 
-  /* 말 → 명령. 통째로 일치하거나 낱말 하나가 정확히 일치할 때만 인정한다.
-     ('패스를 할까' · '다운로드' · '콜라' 처럼 문장 속에 섞인 말은 걸러진다) */
-  function voxParse(text) {
+  /* 붙여 말한 두 명령("업아도" · "다운하프") — 낱말 전체가 알려진 명령으로 빈틈없이
+     덮일 때만 나눈다. '다운로드'·'업로드'·'하프타임'은 끝이 안 덮여 걸러진다. */
+  function voxCover(str) {
+    if (!str || str.length > 12) return null;
+    var out = [], i = 0, guard = 0;
+    while (i < str.length && guard++ < 8) {
+      var hit = null;
+      for (var len = Math.min(4, str.length - i); len >= 1; len--) {
+        var w = str.substr(i, len);
+        if (VOX_MAP[w]) { hit = { cmd: VOX_MAP[w], word: w }; break; }
+      }
+      if (!hit) return null;
+      out.push(hit);
+      i += hit.word.length;
+    }
+    return out.length > 1 ? out : null;
+  }
+
+  /* 말 → 명령 목록. 통째로 일치하거나 낱말 하나가 정확히 일치할 때만 인정한다.
+     ('패스를 할까' · '다운로드' · '콜라' 처럼 문장 속에 섞인 말은 걸러진다)
+     "업 아도"처럼 방향+베팅을 한 문장으로 말하면 순서 그대로 두 개를 돌려준다. */
+  function voxParseSeq(text) {
     var raw = String(text == null ? '' : text);
     var whole = voxNorm(raw);
     if (!whole) return null;
-    if (VOX_MAP[whole]) return { cmd: VOX_MAP[whole], word: whole, raw: raw };
+    if (VOX_MAP[whole]) return [{ cmd: VOX_MAP[whole], word: whole }];
     var parts = raw.toLowerCase().split(/[^0-9a-z가-힣]+/);
-    var weak = null;
+    var seq = [];
     for (var i = 0; i < parts.length; i++) {
       var w = parts[i];
-      if (!w || !VOX_MAP[w]) continue;
-      if (!VOX_WEAK[w]) return { cmd: VOX_MAP[w], word: w, raw: raw };
-      if (!weak) weak = { cmd: VOX_MAP[w], word: w, raw: raw };
+      if (!w) continue;
+      if (VOX_MAP[w]) { seq.push({ cmd: VOX_MAP[w], word: w }); continue; }
+      var cov = voxCover(w);
+      if (cov) seq = seq.concat(cov);
     }
-    return weak;
+    if (!seq.length) return null;
+    var strong = [];
+    for (var j = 0; j < seq.length; j++) if (!VOX_WEAK[seq[j].word]) strong.push(seq[j]);
+    if (strong.length) seq = strong;
+    var out = [];
+    for (var k = 0; k < seq.length; k++) {
+      if (!out.length || out[out.length - 1].cmd !== seq[k].cmd) out.push(seq[k]);
+    }
+    return out.length ? out : null;
+  }
+
+  function voxParse(text) {
+    var seq = voxParseSeq(text);
+    if (!seq) return null;
+    return { cmd: seq[0].cmd, word: seq[0].word, seq: seq, raw: String(text == null ? '' : text) };
   }
 
   var VOX = (function () {
@@ -5386,6 +5443,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function voxSelAmount(L) {
     var v = Number(ui.sel) || L.min;
     return Math.max(L.min, Math.min(Math.max(L.min, L.max), v));
+  }
+
+  /* 판 상태 읽기 — 온라인은 방장 스냅샷이 진실, 로컬(S)은 그 사본(또는 솔로·AI 판).
+     땡(pair) 여부와 판돈(pot)을 한 곳에서 읽어 온라인에서 금액이 어긋나지 않게 한다. */
+  function voxSnap() {
+    try {
+      if (typeof ON !== 'undefined' && ON && ON.isOn && ON.isOn()) {
+        var st = ON.state ? ON.state() : null;
+        return (st && st.snap) || null;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function voxIsPair() {
+    var sn = voxSnap();
+    if (sn) return !!sn.pair;
+    return !!(S && S.pair);
+  }
+  function voxPot() {
+    var sn = voxSnap();
+    if (sn && typeof sn.pot === 'number') return sn.pot;
+    return S && isFinite(Number(S.pot)) ? Number(S.pot) : 0;
+  }
+  function voxPairMonth() {
+    var sn = voxSnap();
+    var b = (sn && sn.board && sn.board.length) ? sn.board : ((S && S.board) || []);
+    return b.length ? pairLabel(b[0].month) : '';
+  }
+
+  /* 땡 판 1단계 — 방향만 고른다(베팅하지 않는다). 버튼에 선택 표시를 남긴다. */
+  function voxSelectPairDir(dir) {
+    dir = dir === 'down' ? 'down' : 'up';
+    ui.pairDir = dir;
+    renderActions();
+    vibrate(10);
+    voxPop('🎙️', dir === 'up' ? t('voxPairUp') : t('voxPairDown'), { ms: 2600 });
+    return true;
   }
 
   /* 상태 가드 — 막혔으면 이유를 돌려주고 아무것도 하지 않는다 */
@@ -5438,7 +5532,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function voxAfterBet(amount, kind, dir) {
     showThird(true);
     renderMsg('', '👆 ' + t('myPeek'),
-      (dir ? (pairLabel(S.board[0].month) + ' · ' + sideLabel(dir) + ' · ') : '') + t('bet') + ' ' + fmt(amount) + ' · 🎙️');
+      (dir ? (voxPairMonth() + ' · ' + sideLabel(dir) + ' · ') : '') + t('bet') + ' ' + fmt(amount) + ' · 🎙️');
     renderActions();
     setTimeout(function () { doReveal(false); }, 240);
   }
@@ -5454,7 +5548,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     var r = W.placeBet(S, amt);
     if (!r.ok) {
-      voxPop('🎙️', r.err === 'pair' ? t('voxNeedPair') : t('voxNoChips'), { ms: 2000 });
+      voxPop('🎙️', r.err === 'pair' ? t('voxPairNeed') : t('voxNoChips'), { ms: 2000 });
       return false;
     }
     VOICE.action(r.amount >= L.max ? 'allin' : 'call');
@@ -5495,27 +5589,51 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }, 150);
   }
 
-  /* 아도 — 판돈 전액이라 0.9초 확정 대기(취소 가능) */
+  /* 아도 — 판돈 전액이라 0.9초 확정 대기(취소 가능). 땡 판이면 고른 방향으로 건다. */
   function voxArmAdo() {
     var L = voxLimits();
-    if (!L || L.max < 1) { voxPop('🎙️', t('voxNoChips'), { ms: 2000 }); return; }
-    if (S && S.pair) { voxPop('🎙️', t('voxNeedPair'), { ms: 2000 }); return; }
+    if (!L || L.max < 1) { voxPop('🎙️', t('voxNoChips'), { ms: 2000 }); return false; }
+    var dir = null;
+    if (voxIsPair()) {
+      dir = ui.pairDir;
+      if (!dir) { voxPop('🎙️', t('voxPairNeed'), { ms: 2200 }); return false; }
+    }
     voxCdCancel(true);
     var gen = ++VOX.gen;
-    VOX.cd = { amt: L.max, gen: gen, timer: 0 };
-    voxPop('🎙️', t('voxAdoHold') + ' · ' + fmt(L.max), { cd: true });
+    VOX.cd = { amt: L.max, dir: dir, gen: gen, timer: 0 };
+    voxPop('🎙️', t('voxAdoHold') + ' · ' + fmt(L.max) + (dir ? ' · ' + sideLabel(dir) : ''), { cd: true });
     vibrate(12);
     VOX.cd.timer = setTimeout(function () {
       if (!VOX.cd || VOX.cd.gen !== gen) return;
-      var amt = VOX.cd.amt;
+      var amt = VOX.cd.amt, d = VOX.cd.dir;
       VOX.cd = null;
       if (voxGate()) { voxPopHide(); return; }      /* 0.9초 사이 판이 끝났거나 차례가 바뀜 */
-      voxPop('🎙️', t('voxAdoDone') + ' · ' + fmt(amt), { ms: 900 });
-      voxPlaceBet(amt, 'ado');
+      voxPop('🎙️', t('voxAdoDone') + ' · ' + fmt(amt) + (d ? ' · ' + sideLabel(d) : ''), { ms: 900 });
+      if (d) voxPlacePair(amt, d); else voxPlaceBet(amt, 'ado');
     }, 900);
+    return true;
+  }
+
+  /* 한 문장에 방향+베팅("업 아도") — 앞에서 고른 방향으로 뒤의 베팅을 건다 */
+  function voxRunSeq(p) {
+    if (!p) return false;
+    var seq = (p.seq && p.seq.length) ? p.seq : [{ cmd: p.cmd, word: p.word }];
+    var any = false;
+    for (var i = 0; i < seq.length; i++) {
+      if (voxGate()) break;               /* 베팅이 걸려 단계가 넘어갔으면 뒤는 하지 않는다 */
+      if (voxRunOne(seq[i])) any = true;
+      if (seq[i].cmd === 'pass' || seq[i].cmd === 'ado') break;   /* 판돈 전액·패스 뒤에는 더 듣지 않는다 */
+    }
+    return any;
   }
 
   function voxRun(p) {
+    if (!p) return false;
+    if (p.seq && p.seq.length > 1) return voxRunSeq(p);
+    return voxRunOne(p.seq && p.seq.length ? p.seq[0] : p);
+  }
+
+  function voxRunOne(p) {
     if (!p) return false;
     var gate = voxGate();
     if (gate) {
@@ -5531,13 +5649,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       afterFold();
       return true;
     }
+    /* 땡 판 — 업/다운은 방향 선택, 콜/하프/아도는 그 방향으로 베팅 */
     if (cmd === 'up' || cmd === 'down') {
-      if (!S || !S.pair) { voxPop('🎙️', t('voxNoPair'), { ms: 2000 }); return false; }
-      return voxPlacePair(voxSelAmount(L), cmd);
+      if (!voxIsPair()) { voxPop('🎙️', t('voxNoPair'), { ms: 2000 }); return false; }
+      return voxSelectPairDir(cmd);
     }
-    if (cmd === 'ado') { voxArmAdo(); return true; }
-    if (S && S.pair) { voxPop('🎙️', t('voxNeedPair'), { ms: 2000 }); return false; }
-    if (cmd === 'half') return voxPlaceBet(round1k(S.pot * 0.5), 'half');
+    if (cmd === 'ado') return voxArmAdo();
+    if (voxIsPair()) {
+      var dir = ui.pairDir;
+      if (!dir) { voxPop('🎙️', t('voxPairNeed'), { ms: 2200 }); return false; }
+      if (cmd === 'half') return voxPlacePair(round1k(voxPot() * 0.5), dir);
+      return voxPlacePair(voxSelAmount(L), dir);
+    }
+    if (cmd === 'half') return voxPlaceBet(round1k(voxPot() * 0.5), 'half');
     return voxPlaceBet(voxSelAmount(L), 'call');
   }
 
@@ -5586,16 +5710,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       if (!VOX.on || !ev || !ev.results) return;
       var res = ev.results, from = ev.resultIndex || 0;
       for (var i = from; i < res.length; i++) {
-        var alt = res[i] && res[i][0];
-        var txt = alt && alt.transcript ? alt.transcript : '';
-        if (!txt) continue;
-        var p = voxParse(txt);
-        if (!p) continue;
-        var key = p.cmd + '|' + p.word;
+        var alts = res[i];
+        if (!alts) continue;
+        /* 1순위뿐 아니라 후보 전체를 본다 — 한국어 단음절은 2·3순위에 정답이 흔하다.
+           후보 중 가장 많은 명령을 담은 해석을 고른다("업 아도" > "업"). */
+        var best = null, txt = '';
+        for (var k = 0; k < (alts.length || 1); k++) {
+          var alt = alts[k];
+          var s = alt && alt.transcript ? alt.transcript : '';
+          if (!s) continue;
+          var q = voxParse(s);
+          if (!q) continue;
+          if (!best || q.seq.length > best.seq.length) { best = q; txt = s; }
+        }
+        if (!best) continue;
+        var key = best.seq.map(function (x) { return x.cmd; }).join('>') + '|' + voxNorm(txt);
         var now = Date.now();
         if (VOX.lastFire.key === key && now - VOX.lastFire.at < 900) continue;  /* 중간·최종 중복 */
         VOX.lastFire = { key: key, at: now };
-        voxRun(p);
+        voxRun(best);
         break;
       }
     };
@@ -5656,9 +5789,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   if (typeof window !== 'undefined' && window) {
     try {
       window.WNB_VOICE = {
-        parse: voxParse, gate: voxGate, run: voxRun, setOn: voxSetOn, toggle: voxToggle,
+        parse: voxParse, parseSeq: voxParseSeq, gate: voxGate, run: voxRun, runSeq: voxRunSeq,
+        setOn: voxSetOn, toggle: voxToggle,
         state: function () { return VOX; }, words: VOX_WORDS, norm: voxNorm,
         cancelAdo: voxCdCancel, armAdo: voxArmAdo,
+        pairDir: function () { return ui.pairDir; }, isPair: voxIsPair, pot: voxPot,
         limits: function () { return voxLimits(); }, phase: function () { return S ? (S.over ? 'over' : S.phase) : ''; }
       };
     } catch (e) {}
@@ -5669,6 +5804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      ------------------------------------------------------------ */
   function paintTurn() {
     voxCdCancel(true);
+    ui.pairDir = null;          /* 턴이 바뀌면 땡 방향 선택도 새로 */
     busy = false;
     clearTimeout(aiTimer);
     resetThird();
@@ -6068,6 +6204,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       hostSeen: 0, seen: {}, joinTimer: null, remoteDrag: false,
       pending: '', lastPeekSent: 0, reconnectAt: 0,
       couponPending: 0, couponOverClaimed: false,
+      pairSeat: -1,
       prop: null, votes: {}, voteTimer: 0, myVote: null
     };
     var AV = ['\uD83D\uDE4B', '\uD83D\uDE3A', '\uD83E\uDD89', '\uD83D\uDC2F', '\uD83D\uDC30', '\uD83D\uDC3C'];
@@ -6313,6 +6450,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       if (sn.phase === 'bet') st.third = null;
       if (sn.phase !== 'over') st.couponOverClaimed = false;
       if (!isHost()) S = makeLocal(sn);   /* 방장은 실제 덱을 가진 자기 상태를 그대로 유지 */
+      /* 땡 판 차례가 바뀔 때만 방향 선택을 지운다(같은 턴의 상태 갱신은 유지) */
+      if (sn.phase === 'bet' && st.pairSeat !== sn.turn) { ui.pairDir = null; st.pairSeat = sn.turn; }
+      if (sn.phase !== 'bet') st.pairSeat = -1;
       busy = false;
       revealed = (sn.phase === 'result');
       show('game');

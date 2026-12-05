@@ -1,8 +1,10 @@
 /* 월남뽕 🎙️ 음성 명령 테스트 — 브라우저 없이 확인한다.
    1) 파서: 6종 명령 × 한/영 발음 변형, 그리고 문장 속 오인식 거르기
    2) 상태 가드: 꺼짐 · 내 차례 아님 · 베팅 단계 아님 · 모달 · 입력칸 포커스
-   3) 실행: 패스 / 콜 / 하프 / 아도(0.9초 확정·취소) / 업·다운 → 베팅 + 바로 오픈
-   4) 미지원 브라우저(WebView) — alert 없이 인라인 안내, 기본 OFF 유지 */
+   3) 실행: 패스 / 콜 / 하프 / 아도(0.9초 확정·취소)
+   4) 땡 판 2단계: 업/다운으로 방향만 선택 → 콜·하프·아도로 베팅,
+      "업 아도"·"다운하프" 한 문장 동시 인식, 후보(2·3순위) 인식
+   5) 미지원 브라우저(WebView) — alert 없이 인라인 안내, 기본 OFF 유지 */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -206,8 +208,10 @@ function makeSandbox(opts) {
     abort() { this.aborted = true; if (this.onend) this.onend(); }
     emit(text, isFinal) {
       if (!this.onresult) return;
-      const alt = { transcript: text, confidence: 0.95 };
-      const r = { 0: alt, isFinal: !!isFinal, length: 1, item: () => alt };
+      const list = Array.isArray(text) ? text : [text];
+      const alts = list.map((s, i) => ({ transcript: s, confidence: i ? 0.6 : 0.95 }));
+      const r = { isFinal: !!isFinal, length: alts.length, item: (i) => alts[i] };
+      alts.forEach((a, i) => { r[i] = a; });
       const results = { 0: r, length: 1, item: (i) => (i === 0 ? r : null) };
       this.onresult({ resultIndex: 0, results });
     }
@@ -270,24 +274,33 @@ const rec = () => env2.recs[0];
 
 {
   const cases = [
-    ['패스', 'pass'], ['패쓰', 'pass'], ['페스', 'pass'], ['다이', 'pass'], ['pass', 'pass'], ['Fold!', 'pass'],
-    ['콜', 'call'], ['골', 'call'], ['꼴', 'call'], ['코', 'call'], ['베팅', 'call'], ['Call.', 'call'],
-    ['하프', 'half'], ['하푸', 'half'], ['Half', 'half'],
-    ['아도', 'ado'], ['아동', 'ado'], ['나도', 'ado'], ['하도', 'ado'], ['아더', 'ado'], ['올인', 'ado'],
-    ['ADO', 'ado'], ['Max', 'ado'], ['all in', 'ado'], ['All-In!', 'ado'],
-    ['업', 'up'], ['어', 'up'], ['높아', 'up'], ['Up', 'up'],
-    ['다운', 'down'], ['따운', 'down'], ['낮아', 'down'], ['Down', 'down']
+    ['패스', 'pass'], ['패쓰', 'pass'], ['페스', 'pass'], ['패수', 'pass'], ['다이', 'pass'], ['포기', 'pass'], ['pass', 'pass'], ['Fold!', 'pass'],
+    ['콜', 'call'], ['골', 'call'], ['꼴', 'call'], ['코', 'call'], ['걸', 'call'], ['걸기', 'call'], ['베팅', 'call'], ['Call.', 'call'],
+    ['하프', 'half'], ['하푸', 'half'], ['하브', 'half'], ['절반', 'half'], ['반', 'half'], ['Half', 'half'],
+    ['아도', 'ado'], ['아동', 'ado'], ['나도', 'ado'], ['하도', 'ado'], ['아더', 'ado'], ['아두', 'ado'], ['올인', 'ado'],
+    ['전액', 'ado'], ['전부', 'ado'], ['ADO', 'ado'], ['Max', 'ado'], ['all in', 'ado'], ['All-In!', 'ado'],
+    ['업', 'up'], ['어', 'up'], ['위', 'up'], ['앞', 'up'], ['앱', 'up'], ['높아', 'up'], ['Up', 'up'],
+    ['다운', 'down'], ['따운', 'down'], ['다움', 'down'], ['다음', 'down'], ['낮아', 'down'], ['아래', 'down'], ['Down', 'down']
   ];
   let bad = [];
   cases.forEach(([said, want]) => { const p = V.parse(said); if (!p || p.cmd !== want) bad.push([said, want, p && p.cmd]); });
-  ok(bad.length === 0, '변형 32종이 모두 알맞은 명령으로', bad);
+  ok(bad.length === 0, '변형 ' + cases.length + '종이 모두 알맞은 명령으로', bad);
 
   const noise = ['패스를 할까', '다운로드', '콜라', '업로드', '하프타임', '코인', '나들이', '', '   ', '그냥 해', 'hello there'];
   const wrongs = noise.map(s => [s, V.parse(s)]).filter(([, r]) => r);
   ok(wrongs.length === 0, '문장 속 단어·다른 말은 걸러진다', wrongs);
 
   ok(V.parse('어… 콜').cmd === 'call', '약한 말(어)과 섞이면 강한 명령(콜)을 고른다');
+  ok(V.parseSeq('어… 콜').map(x => x.cmd).join(',') === 'call', '약한 방향(어)은 콜과 함께면 버린다');
   ok(V.parse('패 스').cmd === 'pass', '띄어 쓴 말도 붙여서 읽는다');
+
+  /* 방향 + 베팅 한 문장 */
+  ok(V.parseSeq('업 아도').map(x => x.cmd).join(',') === 'up,ado', '"업 아도" → up, ado', V.parseSeq('업 아도'));
+  ok(V.parseSeq('다운 하프').map(x => x.cmd).join(',') === 'down,half', '"다운 하프" → down, half');
+  ok(V.parseSeq('업 콜').map(x => x.cmd).join(',') === 'up,call', '"업 콜" → up, call');
+  ok(V.parseSeq('업아도').map(x => x.cmd).join(',') === 'up,ado', '붙여 말한 "업아도"도 나눈다');
+  ok(V.parseSeq('다운하프').map(x => x.cmd).join(',') === 'down,half', '붙여 말한 "다운하프"도 나눈다');
+  ok(V.parseSeq('업로드') === null && V.parseSeq('다운로드') === null, '업로드·다운로드는 여전히 걸러진다');
 }
 
 /* =====================================================================
@@ -451,15 +464,130 @@ function findHand(pred, maxSeed) {
   ok(V.phase() === 'result' && /🙅/.test(msgHtml()), '그 명령(패스)을 실행', V.phase());
 }
 
+/* =====================================================================
+   [4b] 땡 판 2단계 — 방향 선택 → 베팅
+   ===================================================================== */
+console.log('\n[4b] 땡 판 2단계 (업·다운 → 콜·하프·아도)');
+function findPairHand() { return findHand(() => /id="upBtn"/.test(actionsHtml()), 240); }
+function pairHand() { return findPairHand(); }
+const voxTxt = () => String(env2.getEl('#voxTxt').textContent);
+const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
 {
-  /* 업/다운 — 땡 판에서만 */
-  const s = findHand(() => /id="upBtn"/.test(actionsHtml()), 200);
-  ok(!!s, '땡(같은 숫자) 판을 찾았다', s);
-  ok(V.gate() === '', '땡 판 가드 통과');
-  V.run(V.parse('다운'));
-  ok(V.phase() === 'peek', '다운 → 즉시 쪼기', V.phase());
-  ok(/↓|다운|DOWN/.test(msgHtml()), '다운 방향이 화면에 남는다', msgHtml().slice(0, 90));
+  /* ① 방향 없이 콜 → 거부, 베팅 없음 */
+  const s = pairHand();
+  ok(!!s, '땡 판을 찾았다', s);
+  const before = actionsHtml();
+  ok(V.run(V.parse('콜')) === false, '방향 없이 콜 → 실행 안 됨');
+  ok(V.phase() === 'bet', '베팅되지 않았다');
+  ok(V.pairDir() === null, '방향도 잡히지 않았다');
+  ok(/먼저 업 또는 다운/.test(voxTxt()), '먼저 방향을 부르라고 안내', voxTxt());
+  ok(actionsHtml() === before, '화면은 그대로');
+
+  /* 약한 감탄사가 방향으로 오인되지 않는다 */
+  ok(V.run(V.parse('어… 콜')) === false, '"어… 콜"은 업 선택이 아니다');
+  ok(V.pairDir() === null, '어 → 업 으로 잡히지 않음');
+
+  /* ② 업 → 방향만 선택 (베팅 없음) */
+  ok(V.run(V.parse('업')) === true, '업 명령 접수');
+  ok(V.phase() === 'bet', '업은 베팅하지 않는다(2단계)');
+  ok(V.pairDir() === 'up', 'ui.pairDir = up', V.pairDir());
+  ok(/class="go up is-selected"[^>]*id="upBtn"/.test(actionsHtml()), '업 버튼에 .is-selected', actionsHtml().slice(0, 160));
+  ok(/id="upBtn"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*id="upBtn"/.test(actionsHtml()), '업 버튼 aria-pressed=true');
+  ok(/✓/.test(actionsHtml()), '선택 배지(✓)');
+  ok(/업 선택됨/.test(voxTxt()), '알약: 업 선택됨', voxTxt());
+  ok(/콜|하프|아도/.test(voxTxt()), '다음에 부를 말을 안내');
+
+  /* 칩을 바꿔도 선택 표시 유지 */
+  env2.getEl('#actions');
+  const chipNodes = [];
+  const re = /data-amt="(\d+)"/g; let m2; const html = actionsHtml();
+  while ((m2 = re.exec(html))) chipNodes.push(m2[1]);
+  ok(chipNodes.length >= 1, '칩 금액이 화면에 있다', chipNodes);
+
+  /* ③ 하프 → 고른 방향으로 베팅 + 오픈 */
+  const L = V.limits();
+  const pot = V.pot();
+  const want = Math.max(L.min, Math.min(L.max, Math.round(pot * 0.5 / 1000) * 1000));
+  ok(V.run(V.parse('하프')) === true, '하프 접수');
+  ok(V.phase() === 'peek', '하프 → 방향 베팅 + 바로 쪼기', V.phase());
+  ok(msgHtml().indexOf(money(want)) >= 0, '판돈 50% 금액', [msgHtml().slice(0, 90), money(want)]);
+  ok(/↑/.test(msgHtml()) && /업/.test(msgHtml()), '업 방향이 화면에 남는다', msgHtml().slice(0, 90));
+  ok(V.pairDir() === 'up', '베팅 뒤에도 선택 방향 유지(패 표시용)');
   env2.flush(400);
+  ok(V.phase() === 'result', '오픈 → 결과', V.phase());
+}
+
+{
+  /* ④ 다운 → 아도: 0.9초 확정 대기 뒤 다운으로 전액 */
+  const s = pairHand();
+  ok(!!s, '땡 판(2)', s);
+  ok(V.run(V.parse('다운')) === true, '다운 접수');
+  ok(V.phase() === 'bet' && V.pairDir() === 'down', '다운 선택됨', [V.phase(), V.pairDir()]);
+  ok(/class="go down is-selected"/.test(actionsHtml()), '다운 버튼 선택 표시');
+  ok(/다운 선택됨/.test(voxTxt()), '알약: 다운 선택됨', voxTxt());
+
+  const L = V.limits();
+  ok(V.run(V.parse('아도')) === true, '아도 접수');
+  ok(V.phase() === 'bet', '아도는 즉시 걸지 않는다');
+  ok(V.state().cd !== null && V.state().cd.dir === 'down', '확정 대기에 방향이 함께 보관됨');
+  ok(/↓/.test(voxTxt()) || /다운/.test(voxTxt()), '확정 대기 안내에 방향 표시', voxTxt());
+  env2.flush(880);
+  ok(V.phase() === 'bet', '0.88초까지는 확정 전');
+  ok(env2.flushNext(1000) === 900, '0.9초 타이머');
+  ok(V.phase() === 'peek', '0.9초 뒤 다운 아도 베팅 + 오픈', V.phase());
+  ok(msgHtml().indexOf(money(L.max)) >= 0 && /↓/.test(msgHtml()), '전액 + 다운 방향', msgHtml().slice(0, 90));
+  env2.flush(400);
+}
+
+{
+  /* ⑤ "업 아도" 한 번에 — 앞은 방향, 뒤는 베팅 */
+  const s = pairHand();
+  ok(!!s, '땡 판(3)', s);
+  const L5 = V.limits();
+  ok(V.run(V.parse('업 아도')) === true, '한 문장 접수');
+  ok(V.pairDir() === 'up', '앞부분이 방향을 잡았다', V.pairDir());
+  ok(V.phase() === 'bet', '아직 베팅 전(아도 대기)');
+  ok(V.state().cd !== null && V.state().cd.dir === 'up', '아도 대기에 방향 up');
+  env2.flush(880);
+  ok(V.phase() === 'bet', '0.88초까지는 확정 전');
+  ok(env2.flushNext(1000) === 900, '0.9초 타이머');
+  ok(V.phase() === 'peek', '한 문장으로 업 아도 완료', V.phase());
+  ok(/↑/.test(msgHtml()) && msgHtml().indexOf(money(L5.max)) >= 0, '업 방향 + 전액', msgHtml().slice(0, 90));
+  env2.flush(400);
+}
+
+{
+  /* ⑥ "다운하프" 붙여 말해도 방향+베팅 */
+  const s = pairHand();
+  ok(!!s, '땡 판(4)', s);
+  ok(V.run(V.parse('다운하프')) === true, '붙여 말한 한 문장 접수');
+  ok(V.phase() === 'peek', '다운 + 하프 베팅', V.phase());
+  ok(/↓/.test(msgHtml()), '다운 방향 표시');
+  env2.flush(400);
+}
+
+{
+  /* ⑦ 인식 후보 2·3순위 — 1순위가 오인식이어도 정답 후보로 실행 */
+  const s = pairHand();
+  ok(!!s, '땡 판(5)', s);
+  rec().emit('업', true);
+  ok(V.pairDir() === 'up', '1순위 "업" → 방향 선택');
+  rec().emit(['물', '흘', '하프'], true);     /* 1·2순위는 명령 아님, 3순위가 하프 */
+  ok(V.phase() === 'peek', '3순위 후보(하프)로 베팅', V.phase());
+  ok(/↑/.test(msgHtml()), '업 방향 유지');
+  env2.flush(400);
+}
+
+{
+  /* ⑧ 방향 없이 하프·아도도 거부 */
+  const s = pairHand();
+  ok(!!s, '땡 판(6)', s);
+  ok(V.run(V.parse('하프')) === false, '방향 없이 하프 → 거부');
+  ok(/먼저 업 또는 다운/.test(voxTxt()), '하프에도 방향 안내');
+  ok(V.run(V.parse('아도')) === false, '방향 없이 아도 → 거부');
+  ok(V.state().cd === null, '아도 확정 대기도 열리지 않는다');
+  ok(V.phase() === 'bet', '베팅 없음');
 }
 
 {
