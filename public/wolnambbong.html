@@ -3786,7 +3786,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      · speechSynthesis 없는 환경(헤드리스·QuickJS 테스트)에선 조용히 꺼진다.
      ------------------------------------------------------------ */
   var VOICE = (function () {
-    var syn = null, U = null, ready = false, on = true, speaking = false;
+    var syn = null, U = null, ready = false, on = true, speaking = false, speakingUntil = 0;
     /* 🔊 TTS 자기 목소리 에코 차단 — 말하는 동안·끝난 직후에 들어온 마이크 결과는 버린다.
        (VOX 가 아직 만들어지기 전에 불러도 안전하게 무시) */
     function echoMute(ms) {
@@ -3829,6 +3829,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           }
         } catch (e2) {}
         speaking = true;
+        speakingUntil = Date.now() + 4000;   /* onend 를 놓치는 브라우저에서도 4초 뒤엔 풀린다 */
         echoMute(2200);
         s.speak(u);
       } catch (e3) { speaking = false; }
@@ -3840,9 +3841,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       action: function (k) { say(k); },
       setOn: function (v) { on = !!v; if (!on) { speaking = false; try { api(); if (syn) syn.cancel(); } catch (e) {} } },
       isOn: function () { return on; },
-      /* 마이크 에코 판정용 — 말하는 중인가(내부 플래그 + 브라우저 상태) */
+      /* 마이크 에코 판정용 — 말하는 중인가(4초 안전창 안에서만 true) */
       isSpeaking: function () {
-        try { var s = api(); if (s && s.speaking) return true; } catch (e) {}
+        if (speaking && Date.now() > speakingUntil) speaking = false;
         return speaking;
       }
     };
