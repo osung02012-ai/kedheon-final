@@ -1258,44 +1258,42 @@ export default function KedheonDesignSystemFinal() {
               }
               desc={L.authDesc}
             />
-            <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-start gap-5 text-left">
-              {/* 실제 발급 QR — 샘플 이미지가 아니라 서명 토큰 URL을 qrcode 로 그린다.
-                  배지·이름표는 QR 위에 겹치지 않고 상자 아래에 둔다(모서리 파인더 훼손 방지). */}
-              <div className="w-full max-w-[280px] md:w-60 shrink-0 mx-auto md:mx-0 space-y-1.5">
-                <div className="relative bg-white border border-neutral-200 rounded-xl shadow-sm w-full aspect-square flex items-center justify-center overflow-hidden">
-                  {qrIssue && !qrExpired ? (
+                        <div
+              className={`bg-neutral-50 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] text-left flex flex-col md:flex-row items-start ${
+                qrIssue && !qrExpired ? 'p-4 md:p-6 gap-4 md:gap-5' : 'p-3.5 md:p-5'
+              }`}
+            >
+              {/* 실제 발급 QR — 서명 토큰 URL을 qrcode 로 그린다(샘플 이미지 아님).
+                  발급 전에는 빈 정사각 자리·'미리보기' 라벨을 그리지 않고 폼만 남겨 모바일 높이를 줄인다.
+                  배지·이름표는 QR 아래에 두어 모서리 파인더를 가리지 않는다. */}
+              {qrIssue && !qrExpired && (
+                <div className="w-full md:w-auto shrink-0 mx-auto md:mx-0 flex flex-col items-center gap-1.5">
+                  <div className="bg-white border border-neutral-200 rounded-xl shadow-sm w-[200px] md:w-[228px] aspect-square flex items-center justify-center overflow-hidden p-1.5">
                     <img
                       src={qrIssue.dataUrl}
                       alt={L.qrAlt}
-                      width={208}
-                      height={208}
-                      className="w-full h-full p-2 object-contain"
+                      width={220}
+                      height={220}
+                      className="w-full h-full object-contain"
                     />
-                  ) : (
-                    <div className="px-3 text-center">
-                      <span aria-hidden="true" className="block t-stat text-neutral-300">▦</span>
-                      <p className="t-tag text-neutral-500 leading-snug mt-1">
-                        {qrExpired ? L.expired : L.qrPlaceholder}
-                      </p>
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center justify-center gap-1.5 min-w-0">
-                  {qrIssue && !qrExpired && (
+                  </div>
+                  <div className="flex items-center justify-center gap-1.5 min-w-0">
                     <span className={`shrink-0 t-tag px-1.5 py-0.5 rounded-full uppercase ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
                       {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
                     </span>
-                  )}
-                  <span className="t-tag text-neutral-600 truncate">{qrIssue ? qrIssue.label : L.authSample}</span>
+                    <span className="t-tag text-neutral-600 truncate">{qrIssue.label}</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="flex-1 w-full space-y-3 min-w-0">
-                <div className="bg-white p-4 rounded-xl border border-neutral-200 space-y-3">
-                  <p className="text-black t-tag uppercase border-l-2 border-black pl-2">{L.walletType}</p>
-                  <div className="flex gap-2" role="group" aria-label={L.walletType}>
-                    <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
-                    <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+              <div className="flex-1 w-full space-y-2.5 min-w-0">
+                <div className="bg-white p-3 md:p-4 rounded-xl border border-neutral-200 space-y-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <p className="text-black t-tag uppercase border-l-2 border-black pl-2 shrink-0">{L.walletType}</p>
+                    <div className="flex flex-1 gap-1.5 min-w-0" role="group" aria-label={L.walletType}>
+                      <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
+                      <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+                    </div>
                   </div>
                   {qrState.type === 'BUSINESS' && (
                     <div>
@@ -1307,11 +1305,11 @@ export default function KedheonDesignSystemFinal() {
                         placeholder={L.bizPlaceholder}
                         maxLength={40}
                         autoComplete="organization"
-                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-2 py-1.5"
                       />
                     </div>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label htmlFor="qr-amount" className="block t-tag uppercase text-neutral-500 mb-1">{L.amountLabel}</label>
                       <input
@@ -1331,7 +1329,7 @@ export default function KedheonDesignSystemFinal() {
                           if (Number.isFinite(n) && n > 0) setQrState(s => ({ ...s, amount: n.toFixed(2) }));
                         }}
                         aria-describedby="qr-amount-hint"
-                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-2 py-1.5"
                       />
                       <span id="qr-amount-hint" className="block t-tag text-neutral-400 mt-0.5">0.01 ~ 10000 π</span>
                     </div>
@@ -1345,7 +1343,7 @@ export default function KedheonDesignSystemFinal() {
                         placeholder={L.memoPlaceholder}
                         maxLength={120}
                         autoComplete="off"
-                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-2 py-1.5"
                       />
                     </div>
                   </div>
@@ -1356,7 +1354,7 @@ export default function KedheonDesignSystemFinal() {
                   onClick={handleQrIssue}
                   disabled={qrBusy}
                   aria-busy={qrBusy}
-                  className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md disabled:opacity-60"
+                  className="w-full bg-black text-white py-2.5 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md disabled:opacity-60"
                 >
                   {qrBusy ? '…' : qrIssue ? L.newQr : L.activate}
                 </button>
@@ -1411,7 +1409,7 @@ export default function KedheonDesignSystemFinal() {
                   )}
                 </div>
 
-                <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-2 rounded-r-lg"><SafeText text={L.authNote} /></p>
+                <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-1.5 rounded-r-lg"><SafeText text={L.authNote} /></p>
               </div>
             </div>
 
