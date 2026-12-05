@@ -21,7 +21,7 @@ import { trackEvent } from './components/analytics';
  *  · 보유 자산(BEOM)은 서버 원장(/api/beom)만 표시한다. 미로그인이면 0 BEOM + 안내.
  *  · 기본 탭은 PIONEER — 접속 즉시 자산·Kedheon.pi Pass·출석 리워드·연계 앱 허브.
  *  · ROOKIE 8단계 가이드·초대코드 클릭 공개·가입 퍼널(trackEvent)은 그대로 유지.
- *  · 03 팬심 보상 / 04 굿즈 장터(동작하지 않던 데모)는 제거. 보안 QR 은 샘플 미리보기.
+ *  · 03 팬심 보상 / 04 굿즈 장터(동작하지 않던 데모)는 제거. 보안 QR 은 서명 토큰 실발급(5분 만료).
  *  · 글로벌 파트너십은 /api/partnerships → kedheon-db 실저장(접수번호 PTN-YYMMDD-XXXX).
  */
 
@@ -39,6 +39,11 @@ interface Dictionary {
   convDoneAlert: string; convAlreadyAlert: string; convFailAlert: string;
   auth: string; authDesc: string; authSample: string; authNote: string;
   walletType: string; personal: string; corporate: string; bizPlaceholder: string; encodedQR: string; activate: string;
+  amountLabel: string; memoLabel: string; memoPlaceholder: string; newQr: string;
+  openPay: string; copyLink: string; linkCopied: string; copyFail: string;
+  expiresIn: string; expired: string; demoBadge: string; demoNote: string;
+  liveBadge: string; liveNote: string; payeeLabel: string; qrAlt: string; qrPlaceholder: string;
+  amountError: string; bizError: string; issueFail: string;
   partnership: string; partnershipDesc: string; partnerLead: string;
   corpName: string; manager: string; email: string; contact: string; vision: string; submit: string;
   ticketLabel: string; propRequired: string; propDoneAlert: string; propFailAlert: string;
@@ -48,6 +53,24 @@ interface Dictionary {
 }
 
 const PI_INVITE_CODE = 'ohsangjo';
+
+/** QR 만료 카운트다운 mm:ss */
+function formatQrClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** /api/qr/issue 응답 — 실제 발급된 보안 QR 토큰 */
+interface QrIssueResponse {
+  ok?: boolean;
+  error?: string;
+  token?: string;
+  url?: string;
+  exp?: number;
+  mode?: 'LIVE' | 'DEMO';
+  authError?: string | null;
+  payload?: { label?: string; amount?: number; memo?: string; payeeUsername?: string | null };
+}
 
 /**
  * 3단 개편 문구 — KR/EN 두 벌. 나머지 8개 언어는 EN으로 폴백한다.
@@ -130,12 +153,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "오늘 출석·기여 리워드는 이미 적립되었습니다. 내일 다시 오세요!",
     convFailAlert: "지금은 적립하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     auth: "스마트 보안 QR",
-    authDesc: "지갑 주소를 노출하지 않는 일회용 결제 QR — 아래는 실제 동작을 보여 주는 샘플 화면입니다.",
-    authSample: "SAMPLE",
-    authNote: "샘플 미리보기입니다. 결제·차감은 일어나지 않으며, 실제 스마트 보안 QR 결제는 준비 중입니다.",
-    walletType: "지갑 보호 타입", personal: "개인용", corporate: "기업용",
-    bizPlaceholder: "기업명 또는 사업자명을 입력하세요", encodedQR: "Encoded QR",
-    activate: "보안 QR 미리보기 열기",
+    authDesc: "지갑 주소를 노출하지 않는 일회용 결제 QR입니다. 금액을 입력해 지금 발급하고, 스캔한 사람이 Pi로 결제합니다.",
+    authSample: "미리보기",
+    authNote: "일회용 서명 토큰이 담긴 실제 보안 QR입니다. 지갑 주소는 노출되지 않으며 5분 후 자동 만료됩니다.",
+    walletType: "지갑 유형", personal: "개인", corporate: "사업자",
+    bizPlaceholder: "사업자명을 입력하세요", encodedQR: "Encoded QR",
+    activate: "보안 QR 생성하기",
+    amountLabel: "요청 금액 (π)", memoLabel: "결제 메모 (선택)", memoPlaceholder: "예: 12월 이용료",
+    newQr: "새로 발급", openPay: "스캔 결제 화면 열기", copyLink: "결제 링크 복사",
+    linkCopied: "결제 링크가 복사되었습니다.", copyFail: "복사하지 못했습니다. 주소창의 링크를 길게 눌러 복사해 주세요.",
+    expiresIn: "만료까지", expired: "만료된 QR입니다. 새로 발급해 주세요.",
+    demoBadge: "체험용", demoNote: "체험용 QR — 실제 수취 연결은 Pi Browser 로그인 후 발급할 때 자동 적용됩니다.",
+    liveBadge: "LIVE", liveNote: "Pi 인증에 연결된 실제 보안 QR입니다.", payeeLabel: "수취 계정",
+    qrAlt: "스마트 보안 결제 QR", qrPlaceholder: "금액을 입력하고 보안 QR 생성하기를 누르면 스캔 가능한 실제 QR이 표시됩니다.",
+    amountError: "금액은 0.01 ~ 10000 π 사이로 입력해 주세요.", bizError: "사업자명을 2자 이상 입력해 주세요.",
+    issueFail: "QR을 발급하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     partnership: "글로벌 파트너십",
     partnershipDesc: "글로벌 파트너십을 위한 비즈니스 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
     partnerLead: "제안은 서버에 접수되며, 접수번호로 진행 상황을 확인할 수 있습니다.",
@@ -185,12 +217,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "Today's attendance reward is already credited. Come back tomorrow!",
     convFailAlert: "Reward could not be credited now. Please try again shortly.",
     auth: "SMART SECURITY QR",
-    authDesc: "A one-time payment QR that never exposes your wallet address — the screen below is a sample preview.",
-    authSample: "SAMPLE",
-    authNote: "Sample preview. No payment or deduction happens here; live smart-QR payment is in preparation.",
-    walletType: "Wallet protection type", personal: "Personal", corporate: "Corporate",
-    bizPlaceholder: "Enter company or business name", encodedQR: "Encoded QR",
-    activate: "OPEN QR PREVIEW",
+    authDesc: "A one-time payment QR that never exposes a wallet address. Enter an amount, issue it now, and the person who scans pays in Pi.",
+    authSample: "PREVIEW",
+    authNote: "A real security QR carrying a one-time signed token. No wallet address is exposed, and it expires automatically after 5 minutes.",
+    walletType: "Wallet type", personal: "Personal", corporate: "Business",
+    bizPlaceholder: "Enter your business name", encodedQR: "Encoded QR",
+    activate: "GENERATE SECURITY QR",
+    amountLabel: "AMOUNT (π)", memoLabel: "MEMO (OPTIONAL)", memoPlaceholder: "e.g. December service fee",
+    newQr: "ISSUE NEW", openPay: "OPEN SCAN PAYMENT SCREEN", copyLink: "COPY PAYMENT LINK",
+    linkCopied: "Payment link copied.", copyFail: "Could not copy. Press and hold the link in the address bar to copy it.",
+    expiresIn: "Expires in", expired: "This QR has expired. Issue a new one.",
+    demoBadge: "DEMO", demoNote: "Demo QR — the real payee link is applied automatically when issued after signing in with Pi Browser.",
+    liveBadge: "LIVE", liveNote: "A live security QR linked to your Pi authentication.", payeeLabel: "Payee account",
+    qrAlt: "Smart security payment QR", qrPlaceholder: "Enter an amount and press Generate Security QR to see a real, scannable QR here.",
+    amountError: "Enter an amount between 0.01 and 10000 π.", bizError: "Enter a business name of at least 2 characters.",
+    issueFail: "Could not issue the QR. Please try again shortly.",
     partnership: "GLOBAL PARTNERSHIP",
     partnershipDesc: "Submit a business proposal for global partnership. Sign in with π KYC to submit.",
     partnerLead: "Your proposal is stored on our server; use the receipt number to follow up.",
@@ -240,12 +281,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "今天的签到奖励已经领取，明天再来！",
     convFailAlert: "暂时无法发放。请稍后再试。",
     auth: "智能安全 QR",
-    authDesc: "不暴露钱包地址的一次性支付 QR — 下方为示例预览。",
-    authSample: "示例",
-    authNote: "示例预览，不会发生支付或扣减。真正的安全 QR 支付正在准备中。",
-    walletType: "钱包保护类型", personal: "个人", corporate: "企业",
-    bizPlaceholder: "请输入公司或企业名称", encodedQR: "加密二维码",
-    activate: "打开 QR 预览",
+    authDesc: "不暴露钱包地址的一次性支付 QR。输入金额即可生成，扫码者用 Pi 支付。",
+    authSample: "预览",
+    authNote: "内含一次性签名令牌的真实安全 QR。不暴露钱包地址，5 分钟后自动失效。",
+    walletType: "钱包类型", personal: "个人", corporate: "商户",
+    bizPlaceholder: "请输入商户名称", encodedQR: "加密二维码",
+    activate: "生成安全 QR",
+    amountLabel: "请求金额 (π)", memoLabel: "支付备注（可选）", memoPlaceholder: "例：12月服务费",
+    newQr: "重新生成", openPay: "打开扫码支付页面", copyLink: "复制支付链接",
+    linkCopied: "已复制支付链接。", copyFail: "复制失败，请长按地址栏中的链接复制。",
+    expiresIn: "剩余有效时间", expired: "QR 已过期，请重新生成。",
+    demoBadge: "体验用", demoNote: "体验用 QR —— 使用 Pi Browser 登录后生成时会自动绑定真实收款账户。",
+    liveBadge: "LIVE", liveNote: "已连接 Pi 认证的真实安全 QR。", payeeLabel: "收款账户",
+    qrAlt: "智能安全支付 QR", qrPlaceholder: "输入金额并点击生成安全 QR，这里会显示可扫描的真实 QR。",
+    amountError: "请输入 0.01 ~ 10000 π 之间的金额。", bizError: "商户名称至少输入 2 个字。",
+    issueFail: "QR 生成失败，请稍后重试。",
     partnership: "全球合作伙伴",
     partnershipDesc: "接收全球合作商业提案。通过 π KYC 登录后可提交。",
     partnerLead: "提案将保存到服务器，可用受理编号查询进度。",
@@ -295,12 +345,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "本日の出席リワードは受け取り済みです。明日またどうぞ！",
     convFailAlert: "いまは加算できませんでした。しばらくしてからお試しください。",
     auth: "スマートセキュリティ QR",
-    authDesc: "ウォレットアドレスを公開しない一回限りの決済 QR — 下は動作を示すサンプル画面です。",
-    authSample: "サンプル",
-    authNote: "サンプルプレビューです。決済・減算は起こりません。本番の QR 決済は準備中です。",
-    walletType: "ウォレット保護タイプ", personal: "個人", corporate: "法人",
-    bizPlaceholder: "会社名を入力してください", encodedQR: "エンコードQR",
-    activate: "QR プレビューを開く",
+    authDesc: "ウォレットアドレスを公開しない一回限りの決済 QR です。金額を入力してすぐ発行でき、読み取った人が Pi で支払います。",
+    authSample: "プレビュー",
+    authNote: "一回限りの署名トークン入りの本物のセキュリティ QR です。ウォレットアドレスは表示されず、5 分で自動的に失効します。",
+    walletType: "ウォレット種別", personal: "個人", corporate: "事業者",
+    bizPlaceholder: "事業者名を入力してください", encodedQR: "エンコードQR",
+    activate: "セキュリティ QR を発行",
+    amountLabel: "請求金額 (π)", memoLabel: "決済メモ（任意）", memoPlaceholder: "例：12月利用料",
+    newQr: "再発行", openPay: "スキャン決済画面を開く", copyLink: "決済リンクをコピー",
+    linkCopied: "決済リンクをコピーしました。", copyFail: "コピーできませんでした。アドレスバーのリンクを長押ししてコピーしてください。",
+    expiresIn: "有効期限まで", expired: "期限切れの QR です。再発行してください。",
+    demoBadge: "体験用", demoNote: "体験用 QR — Pi Browser でログインして発行すると受取口座が自動で紐づきます。",
+    liveBadge: "LIVE", liveNote: "Pi 認証に紐づいた本番のセキュリティ QR です。", payeeLabel: "受取アカウント",
+    qrAlt: "スマートセキュリティ決済 QR", qrPlaceholder: "金額を入力し「セキュリティ QR を発行」を押すと、読み取り可能な本物の QR がここに表示されます。",
+    amountError: "金額は 0.01 〜 10000 π の範囲で入力してください。", bizError: "事業者名を 2 文字以上入力してください。",
+    issueFail: "QR を発行できませんでした。しばらくしてから再度お試しください。",
     partnership: "グローバルパートナーシップ",
     partnershipDesc: "グローバルパートナーシップのご提案を受け付けます。π KYC ログイン後に送信できます。",
     partnerLead: "提案はサーバーに保存され、受付番号で確認できます。",
@@ -350,12 +409,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "La recompensa de hoy ya está acreditada. ¡Vuelve mañana!",
     convFailAlert: "No se pudo acreditar ahora. Inténtalo de nuevo en un momento.",
     auth: "QR DE SEGURIDAD INTELIGENTE",
-    authDesc: "QR de pago de un solo uso que no expone tu dirección — abajo hay una vista de muestra.",
-    authSample: "MUESTRA",
-    authNote: "Vista de muestra. No se realiza ningún pago ni descuento; el pago QR real está en preparación.",
-    walletType: "Tipo de protección", personal: "Personal", corporate: "Empresa",
-    bizPlaceholder: "Nombre de la empresa", encodedQR: "QR Codificado",
-    activate: "ABRIR VISTA QR",
+    authDesc: "QR de pago de un solo uso que nunca expone la dirección de tu billetera. Introduce un importe, emítelo ahora y quien lo escanee paga en Pi.",
+    authSample: "VISTA PREVIA",
+    authNote: "QR de seguridad real con un token firmado de un solo uso. No se expone la dirección de la billetera y caduca automáticamente a los 5 minutos.",
+    walletType: "Tipo de billetera", personal: "Personal", corporate: "Empresa",
+    bizPlaceholder: "Introduce el nombre de la empresa", encodedQR: "QR Codificado",
+    activate: "GENERAR QR DE SEGURIDAD",
+    amountLabel: "IMPORTE (π)", memoLabel: "NOTA (OPCIONAL)", memoPlaceholder: "Ej.: cuota de diciembre",
+    newQr: "EMITIR NUEVO", openPay: "ABRIR PANTALLA DE PAGO", copyLink: "COPIAR ENLACE DE PAGO",
+    linkCopied: "Enlace de pago copiado.", copyFail: "No se pudo copiar. Mantén pulsado el enlace en la barra de direcciones para copiarlo.",
+    expiresIn: "Caduca en", expired: "Este QR ha caducado. Emite uno nuevo.",
+    demoBadge: "DEMO", demoNote: "QR de prueba: el vínculo real con el beneficiario se aplica al emitirlo tras iniciar sesión en Pi Browser.",
+    liveBadge: "LIVE", liveNote: "QR de seguridad real vinculado a tu autenticación Pi.", payeeLabel: "Cuenta receptora",
+    qrAlt: "QR de pago de seguridad inteligente", qrPlaceholder: "Introduce un importe y pulsa Generar QR de seguridad para ver aquí un QR real y escaneable.",
+    amountError: "Introduce un importe entre 0.01 y 10000 π.", bizError: "Introduce un nombre de empresa de al menos 2 caracteres.",
+    issueFail: "No se pudo emitir el QR. Inténtalo de nuevo en un momento.",
     partnership: "ALIANZA GLOBAL",
     partnershipDesc: "Envía una propuesta de negocio para alianzas globales. Inicia sesión con π KYC para enviarla.",
     partnerLead: "La propuesta se guarda en el servidor; usa el número de recibo para seguimiento.",
@@ -405,12 +473,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "Hôm nay đã nhận thưởng điểm danh. Mai quay lại nhé!",
     convFailAlert: "Chưa thể cộng thưởng. Vui lòng thử lại sau.",
     auth: "MÃ QR BẢO MẬT",
-    authDesc: "QR thanh toán dùng một lần, không lộ địa chỉ ví — dưới đây là màn hình mẫu.",
-    authSample: "MẪU",
-    authNote: "Bản xem trước mẫu. Không có thanh toán hay trừ tiền; QR thanh toán thật đang được chuẩn bị.",
-    walletType: "Loại bảo vệ ví", personal: "Cá nhân", corporate: "Doanh nghiệp",
-    bizPlaceholder: "Nhập tên công ty", encodedQR: "QR Mã hóa",
-    activate: "MỞ XEM TRƯỚC QR",
+    authDesc: "QR thanh toán dùng một lần, không lộ địa chỉ ví. Nhập số tiền và phát hành ngay; người quét sẽ trả bằng Pi.",
+    authSample: "XEM TRƯỚC",
+    authNote: "QR bảo mật thật chứa mã ký dùng một lần. Không lộ địa chỉ ví và tự hết hạn sau 5 phút.",
+    walletType: "Loại ví", personal: "Cá nhân", corporate: "Doanh nghiệp",
+    bizPlaceholder: "Nhập tên doanh nghiệp", encodedQR: "QR Mã hóa",
+    activate: "TẠO QR BẢO MẬT",
+    amountLabel: "SỐ TIỀN (π)", memoLabel: "GHI CHÚ (TÙY CHỌN)", memoPlaceholder: "Ví dụ: phí tháng 12",
+    newQr: "PHÁT HÀNH MỚI", openPay: "MỞ TRANG THANH TOÁN QUÉT", copyLink: "SAO CHÉP LIÊN KẾT",
+    linkCopied: "Đã sao chép liên kết thanh toán.", copyFail: "Không sao chép được. Nhấn giữ liên kết trên thanh địa chỉ để sao chép.",
+    expiresIn: "Còn lại", expired: "QR đã hết hạn. Hãy phát hành QR mới.",
+    demoBadge: "DÙNG THỬ", demoNote: "QR dùng thử — liên kết người nhận thật được áp dụng tự động khi phát hành sau khi đăng nhập Pi Browser.",
+    liveBadge: "LIVE", liveNote: "QR bảo mật thật đã liên kết xác thực Pi của bạn.", payeeLabel: "Tài khoản nhận",
+    qrAlt: "QR thanh toán bảo mật", qrPlaceholder: "Nhập số tiền và nhấn Tạo QR bảo mật để thấy QR thật có thể quét tại đây.",
+    amountError: "Nhập số tiền từ 0.01 đến 10000 π.", bizError: "Nhập tên doanh nghiệp từ 2 ký tự.",
+    issueFail: "Không thể phát hành QR. Vui lòng thử lại sau.",
     partnership: "ĐỐI TÁC TOÀN CẦU",
     partnershipDesc: "Gửi đề xuất kinh doanh cho hợp tác toàn cầu. Đăng nhập bằng π KYC để gửi.",
     partnerLead: "Đề xuất được lưu trên máy chủ; dùng mã tiếp nhận để theo dõi.",
@@ -460,12 +537,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "La récompense du jour est déjà créditée. Revenez demain !",
     convFailAlert: "Crédit impossible pour l'instant. Réessayez bientôt.",
     auth: "QR DE SÉCURITÉ",
-    authDesc: "QR de paiement à usage unique sans exposer votre adresse — ci-dessous un aperçu d'exemple.",
-    authSample: "EXEMPLE",
-    authNote: "Aperçu d'exemple. Aucun paiement ni débit ; le paiement QR réel est en préparation.",
-    walletType: "Type de protection", personal: "Personnel", corporate: "Entreprise",
-    bizPlaceholder: "Nom de l'entreprise", encodedQR: "QR Encodé",
-    activate: "OUVRIR L'APERÇU QR",
+    authDesc: "Un QR de paiement à usage unique qui n’expose jamais l’adresse du portefeuille. Saisissez un montant, émettez-le et la personne qui le scanne paie en Pi.",
+    authSample: "APERÇU",
+    authNote: "Un vrai QR de sécurité contenant un jeton signé à usage unique. Aucune adresse de portefeuille n’est exposée ; il expire automatiquement après 5 minutes.",
+    walletType: "Type de portefeuille", personal: "Personnel", corporate: "Entreprise",
+    bizPlaceholder: "Saisissez le nom de l’entreprise", encodedQR: "QR Encodé",
+    activate: "GÉNÉRER LE QR DE SÉCURITÉ",
+    amountLabel: "MONTANT (π)", memoLabel: "NOTE (FACULTATIF)", memoPlaceholder: "Ex. : abonnement de décembre",
+    newQr: "ÉMETTRE À NOUVEAU", openPay: "OUVRIR L’ÉCRAN DE PAIEMENT", copyLink: "COPIER LE LIEN DE PAIEMENT",
+    linkCopied: "Lien de paiement copié.", copyFail: "Copie impossible. Appuyez longuement sur le lien dans la barre d’adresse pour le copier.",
+    expiresIn: "Expire dans", expired: "Ce QR a expiré. Émettez-en un nouveau.",
+    demoBadge: "DÉMO", demoNote: "QR de démo — le lien bénéficiaire réel s’applique automatiquement lors d’une émission après connexion via Pi Browser.",
+    liveBadge: "LIVE", liveNote: "QR de sécurité réel lié à votre authentification Pi.", payeeLabel: "Compte bénéficiaire",
+    qrAlt: "QR de paiement sécurisé", qrPlaceholder: "Saisissez un montant et appuyez sur Générer le QR de sécurité pour afficher ici un vrai QR scannable.",
+    amountError: "Saisissez un montant entre 0,01 et 10 000 π.", bizError: "Saisissez un nom d’entreprise d’au moins 2 caractères.",
+    issueFail: "Impossible d’émettre le QR. Réessayez dans un instant.",
     partnership: "PARTENARIAT MONDIAL",
     partnershipDesc: "Déposez une proposition commerciale de partenariat mondial. Connectez-vous avec π KYC pour envoyer.",
     partnerLead: "La proposition est enregistrée sur notre serveur ; gardez le numéro de reçu.",
@@ -515,12 +601,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "A recompensa de hoje já foi creditada. Volte amanhã!",
     convFailAlert: "Não foi possível creditar agora. Tente novamente em breve.",
     auth: "QR DE SEGURANÇA",
-    authDesc: "QR de pagamento de uso único que não expõe seu endereço — abaixo uma prévia de exemplo.",
-    authSample: "EXEMPLO",
-    authNote: "Prévia de exemplo. Não há pagamento nem desconto; o QR real está em preparação.",
-    walletType: "Tipo de proteção", personal: "Pessoal", corporate: "Empresa",
-    bizPlaceholder: "Nome da empresa", encodedQR: "QR Codificado",
-    activate: "ABRIR PRÉVIA DO QR",
+    authDesc: "Um QR de pagamento de uso único que nunca expõe o endereço da carteira. Informe um valor, emita agora e quem escanear paga em Pi.",
+    authSample: "PRÉVIA",
+    authNote: "QR de segurança real com token assinado de uso único. Nenhum endereço de carteira é exposto e ele expira automaticamente após 5 minutos.",
+    walletType: "Tipo de carteira", personal: "Pessoal", corporate: "Empresa",
+    bizPlaceholder: "Informe o nome da empresa", encodedQR: "QR Codificado",
+    activate: "GERAR QR DE SEGURANÇA",
+    amountLabel: "VALOR (π)", memoLabel: "OBSERVAÇÃO (OPCIONAL)", memoPlaceholder: "Ex.: mensalidade de dezembro",
+    newQr: "EMITIR NOVO", openPay: "ABRIR TELA DE PAGAMENTO", copyLink: "COPIAR LINK DE PAGAMENTO",
+    linkCopied: "Link de pagamento copiado.", copyFail: "Não foi possível copiar. Pressione e segure o link na barra de endereços para copiar.",
+    expiresIn: "Expira em", expired: "Este QR expirou. Emita um novo.",
+    demoBadge: "DEMO", demoNote: "QR de teste — o vínculo real com o beneficiário é aplicado ao emitir após entrar no Pi Browser.",
+    liveBadge: "LIVE", liveNote: "QR de segurança real vinculado à sua autenticação Pi.", payeeLabel: "Conta recebedora",
+    qrAlt: "QR de pagamento seguro", qrPlaceholder: "Informe um valor e toque em Gerar QR de segurança para ver aqui um QR real e escaneável.",
+    amountError: "Informe um valor entre 0.01 e 10000 π.", bizError: "Informe um nome de empresa com pelo menos 2 caracteres.",
+    issueFail: "Não foi possível emitir o QR. Tente novamente em instantes.",
     partnership: "PARCERIA GLOBAL",
     partnershipDesc: "Envie uma proposta comercial de parceria global. Entre com π KYC para enviar.",
     partnerLead: "A proposta é guardada no servidor; use o número de recibo para acompanhar.",
@@ -570,12 +665,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "Награда за сегодня уже начислена. Вернитесь завтра!",
     convFailAlert: "Сейчас начислить не удалось. Повторите позже.",
     auth: "БЕЗОПАСНЫЙ QR",
-    authDesc: "Одноразовый платёжный QR без раскрытия адреса кошелька — ниже пример.",
-    authSample: "ПРИМЕР",
-    authNote: "Пример предпросмотра. Платёж и списание не происходят; настоящий QR готовится.",
-    walletType: "Тип защиты кошелька", personal: "Личный", corporate: "Корпоративный",
-    bizPlaceholder: "Название компании", encodedQR: "Закодированный QR",
-    activate: "ОТКРЫТЬ ПРЕДПРОСМОТР QR",
+    authDesc: "Одноразовый платёжный QR, не раскрывающий адрес кошелька. Укажите сумму и выпустите QR — сканирующий платит в Pi.",
+    authSample: "ПРОСМОТР",
+    authNote: "Настоящий защищённый QR с одноразовым подписанным токеном. Адрес кошелька не раскрывается, срок действия — 5 минут.",
+    walletType: "Тип кошелька", personal: "Личный", corporate: "Бизнес",
+    bizPlaceholder: "Введите название организации", encodedQR: "Закодированный QR",
+    activate: "СОЗДАТЬ ЗАЩИЩЁННЫЙ QR",
+    amountLabel: "СУММА (π)", memoLabel: "ПРИМЕЧАНИЕ (НЕОБЯЗ.)", memoPlaceholder: "Например: взнос за декабрь",
+    newQr: "ВЫПУСТИТЬ НОВЫЙ", openPay: "ОТКРЫТЬ ЭКРАН ОПЛАТЫ", copyLink: "СКОПИРОВАТЬ ССЫЛКУ",
+    linkCopied: "Ссылка на оплату скопирована.", copyFail: "Не удалось скопировать. Нажмите и удерживайте ссылку в адресной строке.",
+    expiresIn: "Осталось", expired: "Срок действия QR истёк. Выпустите новый.",
+    demoBadge: "ТЕСТ", demoNote: "Тестовый QR — реальная привязка получателя применяется при выпуске после входа в Pi Browser.",
+    liveBadge: "LIVE", liveNote: "Настоящий защищённый QR, привязанный к вашей аутентификации Pi.", payeeLabel: "Счёт получателя",
+    qrAlt: "Защищённый платёжный QR", qrPlaceholder: "Укажите сумму и нажмите «Создать защищённый QR», чтобы увидеть здесь настоящий QR для сканирования.",
+    amountError: "Укажите сумму от 0,01 до 10 000 π.", bizError: "Введите название организации не короче 2 символов.",
+    issueFail: "Не удалось выпустить QR. Повторите попытку позже.",
     partnership: "ГЛОБАЛЬНОЕ ПАРТНЁРСТВО",
     partnershipDesc: "Отправьте деловое предложение о глобальном партнёрстве. Войдите через π KYC.",
     partnerLead: "Предложение сохраняется на сервере; используйте номер для связи.",
@@ -625,12 +729,21 @@ const DICT: Record<Lang, Dictionary> = {
     convAlreadyAlert: "Hadiah hari ini sudah diklaim. Kembali besok!",
     convFailAlert: "Belum bisa menambahkan. Coba lagi nanti.",
     auth: "QR AMAN",
-    authDesc: "QR pembayaran sekali pakai tanpa membuka alamat dompet — di bawah ini pratinjau contoh.",
-    authSample: "CONTOH",
-    authNote: "Pratinjau contoh. Tidak ada pembayaran atau pemotongan; QR asli sedang disiapkan.",
-    walletType: "Jenis perlindungan", personal: "Pribadi", corporate: "Perusahaan",
-    bizPlaceholder: "Nama perusahaan", encodedQR: "QR Enkode",
-    activate: "BUKA PRATINJAU QR",
+    authDesc: "QR pembayaran sekali pakai yang tidak pernah membuka alamat dompet. Masukkan jumlah, terbitkan sekarang, dan pemindai membayar dengan Pi.",
+    authSample: "PRATINJAU",
+    authNote: "QR keamanan asli dengan token bertanda tangan sekali pakai. Alamat dompet tidak dibuka dan QR kedaluwarsa otomatis setelah 5 menit.",
+    walletType: "Jenis dompet", personal: "Pribadi", corporate: "Usaha",
+    bizPlaceholder: "Masukkan nama usaha", encodedQR: "QR Enkode",
+    activate: "BUAT QR KEAMANAN",
+    amountLabel: "JUMLAH (π)", memoLabel: "CATATAN (OPSIONAL)", memoPlaceholder: "Contoh: iuran Desember",
+    newQr: "TERBITKAN BARU", openPay: "BUKA LAYAR PEMBAYARAN PINDAI", copyLink: "SALIN TAUTAN PEMBAYARAN",
+    linkCopied: "Tautan pembayaran disalin.", copyFail: "Tidak dapat menyalin. Tekan lama tautan di bilah alamat untuk menyalin.",
+    expiresIn: "Berakhir dalam", expired: "QR ini sudah kedaluwarsa. Terbitkan yang baru.",
+    demoBadge: "UJI COBA", demoNote: "QR uji coba — tautan penerima sebenarnya diterapkan otomatis saat diterbitkan setelah masuk dengan Pi Browser.",
+    liveBadge: "LIVE", liveNote: "QR keamanan asli yang terhubung ke autentikasi Pi Anda.", payeeLabel: "Akun penerima",
+    qrAlt: "QR pembayaran keamanan", qrPlaceholder: "Masukkan jumlah lalu tekan Buat QR Keamanan untuk melihat QR asli yang dapat dipindai di sini.",
+    amountError: "Masukkan jumlah antara 0.01 dan 10000 π.", bizError: "Masukkan nama usaha minimal 2 karakter.",
+    issueFail: "Gagal menerbitkan QR. Coba lagi sebentar lagi.",
     partnership: "KEMITRAAN GLOBAL",
     partnershipDesc: "Kirim proposal bisnis untuk kemitraan global. Masuk dengan π KYC untuk mengirim.",
     partnerLead: "Proposal disimpan di server; gunakan nomor tanda terima untuk menindaklanjuti.",
@@ -709,7 +822,29 @@ export default function KedheonDesignSystemFinal() {
   const [tab, setTab] = useState<'ROOKIE' | 'PIONEER'>('PIONEER');
   /** 보유 BEOM — 서버 원장(/api/beom)의 합계만 쓴다. 미로그인은 0. */
   const [beomToken, setBeomToken] = useState(0);
-  const [qrState, setQrState] = useState({ type: 'PERSONAL', biz: '', active: false });
+  /** 스마트 보안 QR — 입력값(지갑 유형·사업자명·금액·메모)과 실제 발급 결과 */
+  const [qrState, setQrState] = useState<{ type: 'PERSONAL' | 'BUSINESS'; biz: string; amount: string; memo: string }>({
+    type: 'PERSONAL',
+    biz: '',
+    amount: '1',
+    memo: ''
+  });
+  const [qrIssue, setQrIssue] = useState<null | {
+    dataUrl: string;
+    url: string;
+    token: string;
+    mode: 'LIVE' | 'DEMO';
+    exp: number;
+    label: string;
+    amount: number;
+    memo: string;
+    payeeUsername: string | null;
+    authError: string | null;
+  }>(null);
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrLeft, setQrLeft] = useState(0);
+  /** alert() 금지 — QR 발급·복사 안내도 화면 안 문장(aria-live)으로 준다. */
+  const [qrNotice, setQrNotice] = useState<{ kind: 'ok' | 'info' | 'error'; text: string } | null>(null);
   const [partner, setPartner] = useState({ corp: '', manager: '', email: '', contact: '', msg: '' });
   const [partnerTicket, setPartnerTicket] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -781,6 +916,113 @@ export default function KedheonDesignSystemFinal() {
     trackEvent('invite_copy', { trigger: 'invite_box' });
     setCopyNotice(L.copiedAlert);
   }, [L.copiedAlert]);
+
+  // ── 스마트 보안 QR : 실제 발급(/api/qr/issue) → 5분 카운트다운 → /qr 결제 화면 ──
+  //  · 로그인(Pi KYC) 상태면 accessToken을 함께 보내 서버가 /v2/me로 발급자를 확인하고
+  //    mode=LIVE · payeeUid 로 묶는다. 로그인 없이도 막지 않고 DEMO로 발급한다.
+  useEffect(() => {
+    if (!qrIssue) {
+      setQrLeft(0);
+      return;
+    }
+    const tick = () => setQrLeft(Math.max(0, qrIssue.exp - Math.floor(Date.now() / 1000)));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [qrIssue]);
+
+  const qrExpired = Boolean(qrIssue) && qrLeft <= 0;
+
+  const handleQrIssue = useCallback(async () => {
+    if (qrBusy) return;
+    const amount = Number(qrState.amount.replace(',', '.'));
+    if (!Number.isFinite(amount) || amount < 0.01 || amount > 10000) {
+      setQrNotice({ kind: 'error', text: L.amountError });
+      return;
+    }
+    if (qrState.type === 'BUSINESS' && qrState.biz.trim().length < 2) {
+      setQrNotice({ kind: 'error', text: L.bizError });
+      return;
+    }
+
+    setQrBusy(true);
+    setQrNotice(null);
+    try {
+      const res = await fetch('/api/qr/issue', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+        },
+        body: JSON.stringify({
+          kind: qrState.type,
+          label: qrState.type === 'BUSINESS' ? qrState.biz.trim() : undefined,
+          amount,
+          memo: qrState.memo.trim() || undefined,
+          lang
+        }),
+        cache: 'no-store'
+      });
+      const data = (await res.json().catch(() => null)) as QrIssueResponse | null;
+      if (!res.ok || !data?.ok || !data.url || !data.token) {
+        setQrNotice({ kind: 'error', text: data?.error || L.issueFail });
+        return;
+      }
+
+      // 표준 스캐너가 읽는 실제 QR(PNG DataURL) — 이미지 샘플이 아니라 서명 토큰 URL 그 자체다.
+      const QRCode = (await import('qrcode')).default;
+      const dataUrl = await QRCode.toDataURL(data.url, {
+        width: 512,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#ffffff' }
+      });
+
+      setQrIssue({
+        dataUrl,
+        url: data.url,
+        token: data.token,
+        mode: data.mode === 'LIVE' ? 'LIVE' : 'DEMO',
+        exp: Number(data.exp) || Math.floor(Date.now() / 1000) + 300,
+        label: String(data.payload?.label || L.personal),
+        amount: Number(data.payload?.amount) || amount,
+        memo: String(data.payload?.memo || ''),
+        payeeUsername: data.payload?.payeeUsername ?? null,
+        authError: data.authError ?? null
+      });
+      if (data.authError) setQrNotice({ kind: 'info', text: data.authError });
+      trackEvent('qr_issue', { mode: data.mode === 'LIVE' ? 'live' : 'demo', kind: qrState.type, lang });
+    } catch {
+      setQrNotice({ kind: 'error', text: L.issueFail });
+    } finally {
+      setQrBusy(false);
+    }
+  }, [qrBusy, qrState, accessToken, lang, L]);
+
+  const handleQrCopy = useCallback(async () => {
+    if (!qrIssue) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(qrIssue.url);
+      ok = true;
+    } catch {
+      // Pi Browser(WebView) 구형은 클립보드 API를 거부할 수 있다 — textarea 폴백 1회
+      try {
+        const el = document.createElement('textarea');
+        el.value = qrIssue.url;
+        el.setAttribute('readonly', '');
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(el);
+      } catch {
+        ok = false;
+      }
+    }
+    setQrNotice({ kind: ok ? 'ok' : 'error', text: ok ? L.linkCopied : L.copyFail });
+  }, [qrIssue, L]);
 
   const handleFinanceConversion = useCallback(async () => {
     // Daily attendance & contribution reward (+50 BEOM) — 실행 권한 게이트
@@ -1016,32 +1258,158 @@ export default function KedheonDesignSystemFinal() {
               }
               desc={L.authDesc}
             />
-            <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-center gap-5 text-left">
-              <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52 shrink-0">
-                <span className="absolute top-1.5 left-1.5 t-tag bg-black text-white px-1.5 py-0.5 rounded uppercase">{L.authSample}</span>
-                <img
-                  src={qrState.type === 'PERSONAL' ? '/qr-personal.png' : '/qr-business.png'}
-                  className={`w-full h-full p-4 object-contain transition-all ${qrState.active ? 'opacity-100' : 'opacity-30 grayscale'}`}
-                  alt="QR sample"
-                  width={208}
-                  height={208}
-                />
-                <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
-                  {qrState.biz || (qrState.type === 'PERSONAL' ? L.personal : L.corporate)}
-                </p>
+            <div className="bg-neutral-50 p-4 md:p-6 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] flex flex-col md:flex-row items-start gap-5 text-left">
+              {/* 실제 발급 QR — 샘플 이미지가 아니라 서명 토큰 URL을 qrcode 로 그린다 */}
+              <div className="relative bg-white border border-neutral-200 rounded-xl flex flex-col items-center justify-center shadow-sm w-40 h-40 md:w-52 md:h-52 shrink-0 mx-auto md:mx-0 overflow-hidden">
+                {qrIssue && !qrExpired ? (
+                  <img
+                    src={qrIssue.dataUrl}
+                    alt={L.qrAlt}
+                    width={208}
+                    height={208}
+                    className="w-full h-full p-3 object-contain"
+                  />
+                ) : (
+                  <div className="px-3 text-center">
+                    <span aria-hidden="true" className="block t-stat text-neutral-300">▦</span>
+                    <p className="t-tag text-neutral-500 leading-snug mt-1">
+                      {qrExpired ? L.expired : L.qrPlaceholder}
+                    </p>
+                  </div>
+                )}
+                {qrIssue && !qrExpired && (
+                  <span className={`absolute top-1.5 left-1.5 t-tag px-1.5 py-0.5 rounded uppercase ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
+                    {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
+                  </span>
+                )}
+                {qrIssue && (
+                  <p className="absolute bottom-1.5 t-tag bg-neutral-100 px-2 py-0.5 rounded-full mb-0 uppercase text-center max-w-[90%] truncate">
+                    {qrIssue.label}
+                  </p>
+                )}
               </div>
-              <div className="flex-1 w-full space-y-3">
-                <div className="bg-white p-4 rounded-xl border border-neutral-200">
-                  <p className="text-black t-tag uppercase mb-3 border-l-2 border-black pl-2">{L.walletType}</p>
-                  <div className="flex gap-2 mb-3">
-                    <button onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
-                    <button onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+
+              <div className="flex-1 w-full space-y-3 min-w-0">
+                <div className="bg-white p-4 rounded-xl border border-neutral-200 space-y-3">
+                  <p className="text-black t-tag uppercase border-l-2 border-black pl-2">{L.walletType}</p>
+                  <div className="flex gap-2" role="group" aria-label={L.walletType}>
+                    <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
+                    <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
                   </div>
                   {qrState.type === 'BUSINESS' && (
-                    <input value={qrState.biz} onChange={e => setQrState({ ...qrState, biz: e.target.value.toUpperCase() })} placeholder={L.bizPlaceholder} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2 mb-2" />
+                    <div>
+                      <label htmlFor="qr-biz" className="block t-tag uppercase text-neutral-500 mb-1">{L.bizPlaceholder}</label>
+                      <input
+                        id="qr-biz"
+                        value={qrState.biz}
+                        onChange={e => setQrState({ ...qrState, biz: e.target.value.toUpperCase() })}
+                        placeholder={L.bizPlaceholder}
+                        maxLength={40}
+                        autoComplete="organization"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                      />
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="qr-amount" className="block t-tag uppercase text-neutral-500 mb-1">{L.amountLabel}</label>
+                      <input
+                        id="qr-amount"
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={qrState.amount}
+                        onChange={e => {
+                          const raw = e.target.value.replace(',', '.').replace(/[^\d.]/g, '');
+                          const [head, ...rest] = raw.split('.');
+                          const next = rest.length ? `${head}.${rest.join('').slice(0, 2)}` : head;
+                          setQrState(s => ({ ...s, amount: next.slice(0, 9) }));
+                        }}
+                        onBlur={() => {
+                          const n = Number(qrState.amount);
+                          if (Number.isFinite(n) && n > 0) setQrState(s => ({ ...s, amount: n.toFixed(2) }));
+                        }}
+                        aria-describedby="qr-amount-hint"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                      />
+                      <span id="qr-amount-hint" className="block t-tag text-neutral-400 mt-0.5">0.01 ~ 10000 π</span>
+                    </div>
+                    <div>
+                      <label htmlFor="qr-memo" className="block t-tag uppercase text-neutral-500 mb-1">{L.memoLabel}</label>
+                      <input
+                        id="qr-memo"
+                        type="text"
+                        value={qrState.memo}
+                        onChange={e => setQrState({ ...qrState, memo: e.target.value })}
+                        placeholder={L.memoPlaceholder}
+                        maxLength={120}
+                        autoComplete="off"
+                        className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-2"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleQrIssue}
+                  disabled={qrBusy}
+                  aria-busy={qrBusy}
+                  className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md disabled:opacity-60"
+                >
+                  {qrBusy ? '…' : qrIssue ? L.newQr : L.activate}
+                </button>
+
+                {qrIssue && !qrExpired && (
+                  <div className="bg-white border border-neutral-200 rounded-xl p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className={`t-tag px-2 py-0.5 rounded-full ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
+                        {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
+                      </span>
+                      <span className="t-tag text-neutral-500">
+                        {L.expiresIn}{' '}
+                        <span translate="no" role="timer" aria-live="off" className="notranslate font-mono text-black">
+                          {formatQrClock(qrLeft)}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="t-body text-black break-words">
+                      {qrIssue.label}
+                      {' · '}
+                      <span translate="no" className="notranslate">{qrIssue.amount.toFixed(2)} π</span>
+                      {qrIssue.memo && <span className="block t-sub text-neutral-500">{qrIssue.memo}</span>}
+                    </p>
+                    {qrIssue.mode === 'LIVE' ? (
+                      <p className="t-tag text-neutral-600">
+                        {L.payeeLabel}:{' '}
+                        <span translate="no" className="notranslate">@{qrIssue.payeeUsername || 'pioneer'}</span> ✓ — {L.liveNote}
+                      </p>
+                    ) : (
+                      <p className="t-tag text-neutral-600">{L.demoNote}</p>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <a href={qrIssue.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 border border-black text-black py-2.5 rounded-lg t-tag hover:bg-black hover:text-white transition-all">
+                        {L.openPay} <span aria-hidden="true">↗</span>
+                      </a>
+                      <button type="button" onClick={handleQrCopy} className="border border-neutral-300 text-black py-2.5 rounded-lg t-tag hover:border-black transition-all">
+                        {L.copyLink}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {qrIssue && qrExpired && (
+                  <p className="t-sub text-[#dc2626] bg-white border border-neutral-300 rounded-lg px-3 py-2">{L.expired}</p>
+                )}
+
+                <div aria-live="polite" role="status" className="min-h-[1px]">
+                  {qrNotice && (
+                    <p className={`t-sub px-3 py-2 rounded-lg border ${qrNotice.kind === 'error' ? 'text-[#dc2626] border-[#dc2626]/40 bg-white' : 'text-neutral-700 border-neutral-300 bg-white'}`}>
+                      {qrNotice.text}
+                    </p>
                   )}
                 </div>
-                <button onClick={() => { if (!requireAuth(L.activate)) return; setQrState(s => ({ ...s, active: true })); }} className="w-full bg-black text-white py-3 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md">{L.activate}{!authenticated && ' 🔒'}</button>
+
                 <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-2 rounded-r-lg"><SafeText text={L.authNote} /></p>
               </div>
             </div>
