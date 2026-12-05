@@ -1268,13 +1268,13 @@ export default function KedheonDesignSystemFinal() {
                   배지·이름표는 QR 아래에 두어 모서리 파인더를 가리지 않는다. */}
               {qrIssue && !qrExpired && (
                 <div className="w-full md:w-auto shrink-0 mx-auto md:mx-0 flex flex-col items-center gap-1.5">
-                  <div className="bg-white border border-neutral-200 rounded-xl shadow-sm w-[200px] md:w-[228px] aspect-square flex items-center justify-center overflow-hidden p-1.5">
+                  <div className="bg-white border border-neutral-200 rounded-xl shadow-sm p-2 flex items-center justify-center">
                     <img
                       src={qrIssue.dataUrl}
                       alt={L.qrAlt}
                       width={220}
                       height={220}
-                      className="w-full h-full object-contain"
+                      className="w-[186px] h-[186px] md:w-[220px] md:h-[220px] object-contain"
                     />
                   </div>
                   <div className="flex items-center justify-center gap-1.5 min-w-0">
@@ -1283,6 +1283,13 @@ export default function KedheonDesignSystemFinal() {
                     </span>
                     <span className="t-tag text-neutral-600 truncate">{qrIssue.label}</span>
                   </div>
+                  {/* 만료 카운트다운은 QR 바로 아래 — 스캔하는 사람과 발급한 사람이 같은 화면에서 본다. */}
+                  <span className="t-tag text-neutral-500">
+                    {L.expiresIn}{' '}
+                    <span translate="no" role="timer" aria-live="off" className="notranslate font-mono text-black">
+                      {formatQrClock(qrLeft)}
+                    </span>
+                  </span>
                 </div>
               )}
 
@@ -1361,17 +1368,6 @@ export default function KedheonDesignSystemFinal() {
 
                 {qrIssue && !qrExpired && (
                   <div className="bg-white border border-neutral-200 rounded-xl p-3 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className={`t-tag px-2 py-0.5 rounded-full ${qrIssue.mode === 'LIVE' ? 'bg-black text-white' : 'bg-white text-neutral-700 border border-dashed border-neutral-400'}`}>
-                        {qrIssue.mode === 'LIVE' ? L.liveBadge : L.demoBadge}
-                      </span>
-                      <span className="t-tag text-neutral-500">
-                        {L.expiresIn}{' '}
-                        <span translate="no" role="timer" aria-live="off" className="notranslate font-mono text-black">
-                          {formatQrClock(qrLeft)}
-                        </span>
-                      </span>
-                    </div>
                     <p className="t-body text-black break-words">
                       {qrIssue.label}
                       {' · '}
