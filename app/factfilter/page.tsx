@@ -1079,6 +1079,21 @@ const CEXIO_CHECK: CheckBlock = {
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
 const LATEST_CHECKS: CheckBlock[] = [BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
+/**
+ * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
+ *  · 특별 안건(special-…)·제보(ff-…) 키와 겹치지 않아 1인 1표 유니크 키(uid,item_id)를 그대로 쓴다.
+ *  · 접두사가 있어 같은 카드의 검증 투표와도 섞이지 않는다.
+ */
+const LIKE_PREFIX = 'ff_like:';
+
+/** 카드 좋아요 상태 — CheckCard에 그대로 펼쳐 넣는다. */
+interface LikeProps {
+  likeCount: number;
+  liked: boolean;
+  likeMsg?: string;
+  onLike: () => void;
+}
+
 /** 슬러그 표기 흔들림 흡수 — `PI Growth`, `pi_growth`, `topic-pi-growth` 모두 같은 주제로 본다. */
 const normalizeTopicSlug = (raw: string): string =>
   raw
@@ -1115,7 +1130,11 @@ const CheckCard = ({
   primary,
   focus = false,
   dimmed = false,
-  onFocus
+  onFocus,
+  likeCount = 0,
+  liked = false,
+  likeMsg,
+  onLike
 }: {
   check: CheckBlock;
   ko: boolean;
@@ -1123,6 +1142,10 @@ const CheckCard = ({
   focus?: boolean;
   dimmed?: boolean;
   onFocus?: () => void;
+  likeCount?: number;
+  liked?: boolean;
+  likeMsg?: string;
+  onLike?: () => void;
 }) => (
   <section
     id={`topic-${check.slug}`}
@@ -1223,6 +1246,46 @@ const CheckCard = ({
           </a>
         ))}
       </div>
+
+      {/* 👍 좋아요 — 원장 저장은 /api/fact/vote(ff_like:<slug>), 적립은 /api/beom(factfilter:endorse).
+          alert 대신 버튼 아래 인라인 상태만 띄운다(미로그인 안내 포함). 터치 높이 44px. */}
+      {onLike && (
+        <div className="mt-2.5 pt-2 border-t border-neutral-200">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <button
+              type="button"
+              onClick={onLike}
+              aria-pressed={liked}
+              aria-label={
+                liked
+                  ? ko
+                    ? `좋아요 완료 ${likeCount}개`
+                    : `Liked, ${likeCount} likes`
+                  : ko
+                    ? `좋아요 ${likeCount}개`
+                    : `Like, ${likeCount} likes`
+              }
+              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border transition-all active:scale-95 cursor-pointer select-none t-btn ${
+                liked
+                  ? 'bg-[#dc2626] border-[#dc2626] text-white shadow-sm'
+                  : 'bg-white border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
+              }`}
+            >
+              <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
+              <span className="whitespace-nowrap">{liked ? (ko ? '좋아요 완료' : 'Liked') : ko ? '좋아요' : 'Like'}</span>
+              <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
+            </button>
+            <span className="t-tag text-neutral-400">
+              {ko ? '1인 1표 · +1 BEOM' : 'One like per Pioneer · +1 BEOM'}
+            </span>
+          </div>
+          {likeMsg && (
+            <p role="status" aria-live="polite" className="t-tag text-[#b91c1c] mt-1.5 break-keep">
+              {likeMsg}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   </section>
 );
@@ -1236,12 +1299,14 @@ const LatestFactCheck = ({
   ko,
   focusSlug,
   onClearFocus,
-  onFocusTopic
+  onFocusTopic,
+  likeProps
 }: {
   ko: boolean;
   focusSlug?: string | null;
   onClearFocus?: () => void;
   onFocusTopic?: (slug: string) => void;
+  likeProps?: (slug: string) => LikeProps;
 }) => {
   const focused = focusSlug ? LATEST_CHECKS.find(c => c.slug === focusSlug) : undefined;
   const rest = focused ? LATEST_CHECKS.filter(c => c.slug !== focused.slug) : LATEST_CHECKS;
@@ -1262,7 +1327,7 @@ const LatestFactCheck = ({
             </button>
           </div>
 
-          <CheckCard check={focused} ko={ko} primary={false} focus />
+          <CheckCard check={focused} ko={ko} primary={false} focus {...(likeProps ? likeProps(focused.slug) : {})} />
 
           <div className="flex items-center gap-2 pt-1">
             <span className="h-px flex-1 bg-neutral-200" />
@@ -1281,6 +1346,7 @@ const LatestFactCheck = ({
           primary={!focused && i === 0}
           dimmed={Boolean(focused)}
           onFocus={focused && onFocusTopic ? () => onFocusTopic(c.slug) : undefined}
+          {...(likeProps ? likeProps(c.slug) : {})}
         />
       ))}
     </div>
@@ -1671,6 +1737,11 @@ export default function FactFilterPage() {
   const [serverVotes, setServerVotes] = useState<Record<string, number>>({});
   const [serverVerdicts, setServerVerdicts] = useState<Record<string, Record<string, number>>>({});
   const [myVotes, setMyVotes] = useState<Record<string, string>>({});
+  /** 👍 카드 좋아요 인라인 상태 문구(슬러그별) — alert 없이 버튼 아래에만 띄운다. */
+  const [likeMessages, setLikeMessages] = useState<Record<string, string>>({});
+  /** 좋아요 연타·중복 요청 잠금(키 단위) */
+  const likePending = useRef<Set<string>>(new Set());
+  const likeTimers = useRef<Record<string, number>>({});
 
   // 국가 축 — 조회 국가(원장·검증 사례) / 제보 국가
   const [viewCountry, setViewCountry] = useState('GLOBAL');
@@ -1894,18 +1965,30 @@ export default function FactFilterPage() {
   });
 
   /** 서버 원장 적립 — /api/beom의 고정 적립액만 쓴다(화면이 포인트를 만들어 내지 않는다). */
-  const awardBeom = async (action: 'verify' | 'report' | 'seal' | 'endorse') => {
-    if (!accessToken) return;
+  const awardBeom = async (
+    action: 'verify' | 'report' | 'seal' | 'endorse'
+  ): Promise<{ recorded: boolean; delta: number; already: boolean }> => {
+    const none = { recorded: false, delta: 0, already: false };
+    if (!accessToken) return none;
     try {
       const res = await fetch('/api/beom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({ app: 'factfilter', action })
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; beomTotal?: number } | null;
-      if (res.ok && data?.ok && typeof data.beomTotal === 'number') setBeomTotal(Number(data.beomTotal) || 0);
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; recorded?: boolean; already?: boolean; delta?: number; beomTotal?: number }
+        | null;
+      if (!res.ok || !data?.ok) return none;
+      if (typeof data.beomTotal === 'number') setBeomTotal(Number(data.beomTotal) || 0);
+      return {
+        recorded: Boolean(data.recorded),
+        delta: Number(data.delta ?? 0) || 0,
+        already: Boolean(data.already)
+      };
     } catch {
       /* 적립 실패는 접수 자체를 막지 않는다 — 총액은 다음 조회에서 맞춰진다. */
+      return none;
     }
   };
 
@@ -2187,6 +2270,112 @@ export default function FactFilterPage() {
       });
   };
 
+  /**
+   * 👍 카드 좋아요 — alert 없이 인라인 상태만.
+   *  · 미로그인: 안내만 띄우고 요청하지 않는다(공개 집계는 그대로 보인다).
+   *  · 이미 누른 카드: 중복 요청·중복 적립을 막고 "이미 좋아요를 눌렀어요"만.
+   *  · 로그인: fact_votes(ff_like:<slug>) 1인 1표 → /api/beom factfilter:endorse(+1, 하루 30회).
+   */
+  const setLikeMessage = (slug: string, msg: string) => {
+    setLikeMessages(prev => ({ ...prev, [slug]: msg }));
+    const prevTimer = likeTimers.current[slug];
+    if (prevTimer) window.clearTimeout(prevTimer);
+    likeTimers.current[slug] = window.setTimeout(() => {
+      setLikeMessages(prev => {
+        if (!(slug in prev)) return prev;
+        const next = { ...prev };
+        delete next[slug];
+        return next;
+      });
+      delete likeTimers.current[slug];
+    }, 5000);
+  };
+
+  const handleLike = (slug: string) => {
+    const key = `${LIKE_PREFIX}${slug}`;
+    if (myVotes[key] === 'endorse') {
+      setLikeMessage(slug, ko ? '이미 좋아요를 눌렀어요' : 'You already liked this.');
+      return;
+    }
+    if (!accessToken) {
+      setLikeMessage(slug, ko ? 'Pi 로그인 후 좋아요 · BEOM 적립' : 'Sign in with Pi to like and earn BEOM.');
+      return;
+    }
+    if (likePending.current.has(key)) return;
+    likePending.current.add(key);
+
+    // 낙관적 표시 — 서버 응답 전에 버튼이 즉시 반응하고, 실패하면 되돌린다.
+    const before = serverVotes[key] || 0;
+    setMyVotes(prev => ({ ...prev, [key]: 'endorse' }));
+    setServerVotes(prev => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+    setLikeMessage(slug, ko ? '원장에 기록 중…' : 'Saving to the ledger…');
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/fact/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ itemId: key, verdict: 'endorse' })
+        });
+        const data = (await res.json().catch(() => null)) as
+          | { ok?: boolean; recorded?: boolean; count?: number; verdicts?: Record<string, number>; error?: string }
+          | null;
+
+        if (!res.ok || !data?.ok || !data.recorded) {
+          // 저장되지 않은 좋아요를 성공처럼 두지 않는다.
+          setMyVotes(prev => {
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+          setServerVotes(prev => ({ ...prev, [key]: before }));
+          setLikeMessage(
+            slug,
+            ko ? '원장에 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Could not save your like. Please try again shortly.'
+          );
+          return;
+        }
+
+        setMyVotes(prev => ({ ...prev, [key]: 'endorse' }));
+        if (typeof data.count === 'number') setServerVotes(prev => ({ ...prev, [key]: data.count as number }));
+        if (data.verdicts) setServerVerdicts(prev => ({ ...prev, [key]: data.verdicts || {} }));
+
+        const beom = await awardBeom('endorse');
+        if (beom.recorded && beom.delta > 0) {
+          setLikeMessage(slug, ko ? `좋아요 완료 · +${beom.delta} BEOM 적립!` : `Liked · +${beom.delta} BEOM`);
+        } else if (beom.already) {
+          setLikeMessage(
+            slug,
+            ko ? '좋아요 완료 · 오늘 BEOM 적립 한도(30회)는 이미 채웠어요' : 'Liked · today’s BEOM cap (30) is already full'
+          );
+        } else {
+          setLikeMessage(slug, ko ? '좋아요 완료 · 원장에 기록했어요' : 'Liked · recorded on the ledger');
+        }
+      } catch {
+        setMyVotes(prev => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+        setServerVotes(prev => ({ ...prev, [key]: before }));
+        setLikeMessage(
+          slug,
+          ko ? '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Could not reach the server. Please try again shortly.'
+        );
+      } finally {
+        likePending.current.delete(key);
+      }
+    })();
+  };
+
+  /** 카드 좋아요 상태 묶음 — CheckCard에 그대로 펼친다. */
+  const likeProps = (slug: string): LikeProps => ({
+    likeCount: serverVotes[`${LIKE_PREFIX}${slug}`] || 0,
+    liked: myVotes[`${LIKE_PREFIX}${slug}`] === 'endorse',
+    likeMsg: likeMessages[slug],
+    onLike: () => handleLike(slug)
+  });
+
   const endorse = (id: string) => {
     if (!requireAuth(ko ? '검증 지지 투표' : 'Endorse Proof')) return;
 
@@ -2357,7 +2546,13 @@ export default function FactFilterPage() {
         {activeTab === 'CHECK' && (
           <div className="space-y-3">
             {/* 최상단 — 최신 팩트체크(12-01: FlappyPi 개발 중단·빌더 선별 → 11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
-            <LatestFactCheck ko={ko} focusSlug={focusSlug} onClearFocus={clearFocus} onFocusTopic={focusTopic} />
+            <LatestFactCheck
+              ko={ko}
+              focusSlug={focusSlug}
+              onClearFocus={clearFocus}
+              onFocusTopic={focusTopic}
+              likeProps={likeProps}
+            />
             <SpecialAgenda
               ko={ko}
               counts={serverVerdicts[SPECIAL_AGENDA_ID] || {}}
