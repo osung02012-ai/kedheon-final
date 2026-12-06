@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'satoshi-50btc-2026',
+    date: '2026.12.07',
+    titleKo: '사토시 지갑 이동 루머 팩트체크 — 50 BTC는 움직였지만 사토시는 아니었다',
+    titleEn: 'Fact-Check: Satoshi’s Wallet Did Not Move — 50 BTC Moved, and So Did One Arkham Label',
+    descKo:
+      '사토시 지갑이 17년 만에 50 BTC를 옮겼다는 소문은 사실이 아닙니다. 2009년 채굴 보상이 새 지갑으로 간 것이고, 아캄은 그 주소의 사토시 표기를 지우며 같은 초기 채굴자의 이동이라 밝혔습니다. “아캄 해킹” 주장도 허위 정보입니다.',
+    descEn:
+      'Satoshi’s wallet did not move: a 50 BTC reward from 2009 went to a fresh self-custody address under a mislabelled Arkham tag, which Arkham removed while attributing the coins to another early miner. The “Arkham was hacked” story is also false.',
+  },
+  {
     slug: 'openai-pbqp-2026',
     date: '2026.12.05',
     titleKo: 'OpenAI P=BQP 증명 루머 팩트체크 — 공식 부인, P-256은 비트코인 곡선 아니다',

@@ -18,7 +18,7 @@ const OG_IMAGE = '/factfilter-og.png';
 /** 토픽 파라미터가 없을 때(=앱 기본 화면)의 제목·설명. layout.tsx 와 같은 톤을 유지한다. */
 const BASE_TITLE = 'FactFilter · 케데헌 AI 팩트체크 원장';
 const BASE_DESCRIPTION =
-  '케데헌(Kedheon)의 팩트체크 앱 FactFilter — OpenAI P=BQP 루머 · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
+  '케데헌(Kedheon)의 팩트체크 앱 FactFilter — 사토시 지갑 이동 루머 · OpenAI P=BQP · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
 
 type FactFilterPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

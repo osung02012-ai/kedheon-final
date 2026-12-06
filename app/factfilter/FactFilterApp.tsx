@@ -1191,8 +1191,154 @@ const OPENAI_PBQP_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-07 — “사토시 지갑 이동” 루머 · 아캄(Arkham) 라벨 해명 (최상단)
+ *  · 실제 이체: 2026-12-05 10:26 UTC 전파 → 10:53 UTC 블록 978,871 확정.
+ *    블록 30,178(2009-12-18 12:56 UTC 채굴) 보상 50 BTC · 주소 16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM
+ *    → P2PK에서 새 P2WSH 주소로 50.00000969 BTC, 수수료 1,219 sat, 6,175일 만의 첫 이동.
+ *  · 아캄 공식 X 해명: 2026-12-05 11:20:50 UTC (2129174152028307731) — 경보(10:29 UTC MLM) 51분 뒤,
+ *    이체 확정 27분 뒤. “130 other block rewards … 124 … same transaction behavior” →
+ *    “likely attributable to that entity, not Satoshi Nakamoto”. 사토시 표기 삭제·초기 채굴자로 재분류.
+ *  · 두 번째 허위: 10:48 UTC Solid Intel “Arkham 해킹” → 아캄 “entirely false … fabricated tweet for clicks”,
+ *    코인텔레그래프 정정, MLM 사과. 일부 매체의 ‘무단 접근 인정’ 보도는 아캄 공식 채널에서 확인되지 않음.
+ *  · 독립 분석: Mononautical “just mislabeled” · CryptoQuant Julio Moreno 파토시(파란선) vs 다른 광부(주황선) ·
+ *    Kairos Research 논스 적합 19%(무작위 기대 19.5%)·파토시 집합 아님 · Galaxy 12-03 최고(最古) 16건 모두 패턴 밖.
+ *  · 확산 규모: 12-07 03:56 KST OnchainBeat 285건·14,250 BTC / Bitcoin.com 12-07 06:40 KST 281건·14,050 BTC.
+ *    전부 새 주소로만 이동, 거래소 입금·2차 이동 없음. 2020-05 크레이그 라이트 반박 서명 144주소 중 99개(4,950 BTC) 포함.
+ *  · 시장: 급락은 12-02 양자 권고·ETF 유출·금리 경계·Metaplanet 매도 허용이 먼저 만든 것. 라벨은 추가 하락 재료.
+ *    Polymarket ‘2026 사토시 이동’ 시장은 라벨 철회 시 무효로 정산 규칙 변경.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세·가격 숫자 없음.
+ */
+const SATOSHI_LABEL_CHECK: CheckBlock = {
+  slug: 'satoshi-50btc-2026',
+  country: 'GLOBAL',
+  date: '2026.12.07',
+  title: '[루머 팩트체크] “사토시 지갑이 17년 만에 움직였다” — 움직인 것은 50 BTC와 아캄의 라벨이었다',
+  titleEn: '[Fact-Check] “Satoshi’s Wallet Moved After 17 Years” — What Moved Was 50 BTC and One Arkham Label',
+  sub: '결론부터: 12월 5일 17년 만에 움직인 50 BTC는 실제 거래가 맞습니다. 2009년 12월 18일 블록 30,178의 채굴 보상이 새 지갑으로 옮겨진 것이고, 체인에 남은 것은 그 사실뿐입니다. 문제는 그 주소에 아캄 화면이 ‘사토시 나카모토’ 라벨을 붙이고 있었다는 점입니다. 아캄은 이체가 확정된 지 27분 뒤 “12월 3일 이후 같은 초기 채굴자가 130건을 옮겼고 그중 124건이 같은 방식”이라며 “사토시가 아니라 그 주체일 가능성이 높다”고 밝혔고, 라벨을 지웠습니다. 뒤이어 퍼진 “아캄이 해킹당해 가짜 라벨이 붙었다”는 이야기는 아캄이 조작된 트윗이라며 부인했고, 이를 보도한 매체들이 정정했습니다. 사토시로 추정되는 약 109만 BTC는 2010년 7월 이후 움직이지 않았습니다. 이번 주 급락은 이 라벨이 아니라 양자 우려·ETF 자금 유출·금리 경계가 먼저 만든 것이고, 라벨은 그 위에 한 번 더 얹힌 재료였습니다.',
+  subEn: 'Bottom line: the 50 BTC that moved on 5 December after nearly 17 years did move — a block reward from block 30,178, mined on 18 December 2009, went to a new wallet, and that is all the chain shows. What turned it into a market event was the “Satoshi Nakamoto” label Arkham’s explorer carried on that address. Twenty-seven minutes after the transfer confirmed, Arkham said the same early miner had moved 130 such rewards since 3 December, 124 of them built the same way, and that the coins were “likely attributable to that entity, not Satoshi Nakamoto”; it removed the label. The story that followed — that Arkham was hacked and a fake Satoshi label planted — was called a fabricated tweet by Arkham, and outlets that repeated it issued corrections. The roughly 1.09 million BTC attributed to Satoshi has not moved since July 2010. This week’s sell-off was made by quantum fears, ETF outflows and rate anxiety before the label arrived; the label was one more ingredient on top.',
+  lead: '사토시 나카모토의 지갑은 움직이지 않았습니다. 2009년 채굴 보상 50 BTC가 새 지갑으로 갔을 뿐이고, 그 주소에 붙어 있던 ‘사토시’ 표기는 아캄이 지웠습니다. 아캄은 “해킹으로 라벨이 조작됐다”는 주장도 허위 정보라고 밝혔습니다.',
+  leadEn: 'Satoshi’s wallet did not move. A 50 BTC reward from 2009 went to a fresh self-custody address under a mislabelled Arkham tag, which Arkham has removed — and it called the “labels were hacked” story misinformation.',
+  rumors: [
+    '“사토시 나카모토의 지갑이 17년 만에 50 BTC를 옮겼다 — 사토시가 매도를 시작했고, 109만 BTC가 시장에 풀릴 수 있다”',
+    '“아캄이 해킹당해 지갑에 가짜 ‘사토시’ 라벨이 붙었다 — 온체인 분석 데이터도 조작됐다”',
+    '“이번 이체는 양자컴퓨터가 사토시 지갑의 암호를 푼 증거다”'
+  ],
+  rumorsEn: [
+    '“Satoshi Nakamoto’s wallet moved 50 BTC after 17 years — he has started selling, and his 1.09 million BTC could hit the market.”',
+    '“Arkham was hacked and a fake ‘Satoshi’ label was planted on the wallet — the on-chain intelligence itself was tampered with.”',
+    '“This transfer is proof that a quantum computer has broken Satoshi’s wallet.”'
+  ],
+  facts: [
+    {
+      tag: '① 원문 — 실제로 움직인 50 BTC',
+      tagEn: '① The primary record — the 50 BTC that actually moved',
+      text: '2026년 12월 5일 10:26 UTC(한국시간 19:26), 초기 주소 16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM가 50 BTC를 새 지갑으로 옮겼습니다. 코인은 2009년 12월 18일 12:56 UTC에 채굴된 블록 30,178의 보상으로, 6,175일 동안 한 번도 움직이지 않던 물량입니다. 이체는 공개키가 그대로 드러나는 P2PK 출력에서 나와, 지출 조건이 해시 뒤로 가려지는 새 P2WSH 주소 한 곳으로 50.00000969 BTC가 들어갔고 수수료는 1,219사토시였습니다. 같은 주소에 있던 548사토시 이하 소액 입금 4건도 함께 쓸려 나갔습니다. 거래는 10:53 UTC 블록 978,871에서 확정됐습니다. 체인에 남은 것은 “오래된 보상이 새 주소로 갔다”는 사실뿐이고, 누가 열쇠를 쥐고 있는지, 왜 옮겼는지, 팔았는지는 이 기록에 없습니다.',
+      textEn: 'At 10:26 UTC on 5 December 2026 (19:26 KST), the early address 16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM moved 50 BTC to a new wallet. The coins were the block reward for block 30,178, mined at 12:56 UTC on 18 December 2009, and had not moved for 6,175 days. The spend came out of a pay-to-public-key (P2PK) output, which leaves the public key visible on-chain, and sent 50.00000969 BTC to a single new pay-to-witness-script-hash (P2WSH) address, where the spending conditions sit behind a hash. The fee was 1,219 satoshis, and four dust deposits of 548 satoshis or less at the same address were swept along. The transaction confirmed at 10:53 UTC in block 978,871. What the chain records is that an old reward went to a new address; it does not record who holds the key, why they moved it, or whether anything was sold.'
+    },
+    {
+      tag: '② 아캄의 해명 — 경보 51분 뒤 “사토시가 아니라 그 주체”',
+      tagEn: '② Arkham’s answer — 51 minutes after the alert, “not Satoshi”',
+      text: '이체가 확정되기 전인 10:29 UTC, 온체인 경보 채널 MLM이 아캄 화면의 ‘사토시 나카모토’ 라벨을 근거로 사토시 지갑이 움직였다고 알렸습니다. 아캄은 11:20:50 UTC 공식 X에 입장을 냈습니다 — 경보가 뜬 지 51분, 이체가 확정된 지 27분 뒤입니다. 원문은 이렇습니다: “이 주소는 파토시 패턴과 일치하는 특징을 보였다. 그러나 12월 3일 이후 2009~2010년의 50 BTC 블록 보상 130건이 더 이동했고, 그중 124건이 같은 거래 행동을 보였다. 따라서 이 움직임은 사토시 나카모토가 아니라 그 주체에게 돌릴 가능성이 높다.” 아캄은 해당 주소의 사토시 표기를 지우고 초기 채굴자로 다시 분류했습니다. 아캄이 사토시로 묶어 둔 물량은 약 2만1,900개 주소·109만4,000 BTC이고, 마지막 이동은 2010년 7월입니다.',
+      textEn: 'At 10:29 UTC, before the transfer had even confirmed, the on-chain alert channel MLM reported that Satoshi’s wallet had moved — citing Arkham’s “Satoshi Nakamoto” label on the address. Arkham posted its position on X at 11:20:50 UTC: 51 minutes after the alert and 27 minutes after the transfer confirmed. Its words: “This morning, an early Bitcoin address (16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM) exhibiting characteristics consistent with the ‘Patoshi’ pattern broadcast a transaction moving 50 BTC. Since December 3, 130 other block rewards of 50 BTC dating back to 2009–2010 have been moved, 124 of which exhibit the same transaction behavior. We believe these movements are therefore likely attributable to that entity, not Satoshi Nakamoto.” Arkham removed the Satoshi label from the address and reclassified it as an early miner. The Satoshi entity it does maintain covers about 21,900 addresses and 1.094 million BTC, and last moved in July 2010.'
+    },
+    {
+      tag: '③ 왜 사토시가 아닌가 — 파토시 목록 밖, 독립 분석 3건',
+      tagEn: '③ Why it is not Satoshi — outside the Patoshi set, three independent checks',
+      text: '아캄의 라벨을 떼고 체인만 봐도 결론은 같습니다. 블록 30,178은 제임슨 롭이 공개한 ‘파토시 후보’ 2만1,953개 목록에 들어 있지만, 후보 목록은 확정 명단이 아닙니다. 멤풀.스페이스 개발자 모노너티컬은 이 블록의 엑스트라논스가 파토시가 아니라 다른 초기 채굴자의 궤적에 붙어 있다며 “그냥 잘못 분류된 것”이라고 했습니다. 크립토퀀트의 줄리오 모레노는 차트에서 파토시(파란선)와 다른 채굴자(주황선)를 갈라 보여 주며 “사토시 코인은 움직이지 않았다”고 했고, 카이로스 리서치는 이 광부의 블록 논스가 파토시의 좁은 범위에 19%만 걸려 무작위 기대치(19.5%)와 같다며 파토시가 아니라고 판정했습니다. 갤럭시 리서치도 12월 3일 처음 움직인 가장 오래된 16건이 모두 파토시 패턴 밖이었다고 확인했습니다. 파토시 패턴 자체가 2013년 세르히오 레르네르가 정리한 경험적 추정이고, 소유권의 암호학적 증명이 아닙니다. 비트멕스 리서치와 암호학자 아담 백이 오래전부터 제기한 한계가 이번에 실제 사례로 드러난 것입니다.',
+      textEn: 'Take Arkham’s label away and the chain says the same thing. Block 30,178 appears on Jameson Lopp’s public list of 21,953 suspected Patoshi blocks — but that list is candidates, not a roll call. Mononautical, a mempool.space developer, found the block’s extra nonce sitting on another early miner’s trajectory rather than the Patoshi one and called it “just mislabeled.” CryptoQuant’s Julio Moreno plotted Patoshi (blue line) against a different miner (orange line) and concluded “the Satoshi coins did not move”; Kairos Research found this miner’s block nonces fall in Patoshi’s narrow range only 19% of the time, the same as the 19.5% random expectation, and ruled it not Patoshi. Galaxy Research confirmed that all 16 of the oldest rewards moved on 3 December fell outside the pattern entirely. The Patoshi pattern is a heuristic Sergio Demian Lerner described in 2013, not cryptographic proof of ownership — a limit BitMEX Research and cryptographer Adam Back have raised for years, and this week it became a concrete case.'
+    },
+    {
+      tag: '④ ‘아캄 해킹’ — 아캄이 직접 부인한 두 번째 허위',
+      tagEn: '④ The “Arkham hack” — a second false story Arkham denied itself',
+      text: '두 번째 이야기도 사실이 아닙니다. 10:48 UTC, 솔리드 인텔이 “아캄이 시스템이 해킹당해 가짜 사토시 라벨이 추가됐다고 밝혔다”고 올렸고, 그 글이 여러 매체로 번졌습니다. 아캄은 “그 트윗은 전적으로 거짓이며 아캄은 그런 성명을 낸 적이 없다. 조회수를 노린 조작된 트윗”이라고 반박했고, 같은 공식 글에서 “아캄 라벨이 어떤 식으로 손상됐다는 허위 게시물이 오늘 많았다. 이것들은 잘못된 정보”라고 못 박았습니다. 솔리드 인텔은 정정했고, 이를 보도한 코인텔레그래프도 “아캄이 보안 침해를 발표한 적 없다”고 정정했습니다. 먼저 사토시라고 잘못 알린 MLM도 사과했습니다. 일부 매체는 “아캄이 무단 접근을 인정했다”고 썼지만, 그 근거가 된 아캄 성명은 공식 X·웹 어디에도 없습니다. 확인된 것은 라벨이 붙었다가 지워졌다는 사실이고, 해킹은 확인되지 않았습니다.',
+      textEn: 'The second story is not true either. At 10:48 UTC the account Solid Intel posted that Arkham had said its system was hacked to add a fake Satoshi label, and the claim travelled into news coverage. Arkham replied that “this tweet … is entirely false and Arkham has made no such statement. It is a fabricated tweet for clicks,” and in the same official post: “There have also been many false posts today stating Arkham’s labels were compromised in some way. These are misinformation.” Solid Intel corrected itself, and Cointelegraph, which had repeated the claim, issued a correction stating that Arkham never announced a security breach. MLM, which first flagged the wallet as Satoshi’s, apologised. Some outlets wrote that Arkham had admitted unauthorised access, but the Arkham statement behind that is absent from its official X and website. What is confirmed is that a label was there and was removed; a hack is not.'
+    },
+    {
+      tag: '⑤ 진짜 주인 — 2009년 12월 채굴자, 285건·14,250 BTC',
+      tagEn: '⑤ The real owner — a December 2009 miner, 285 rewards and 14,250 BTC',
+      text: '움직인 코인의 주인은 사토시가 아니라 2009년 12월과 2010년 1월에 집중적으로 채굴한 한 명으로 보입니다. 이동은 12월 3일 04:27 UTC에 시작됐고, 12월 7일 03:56 KST 기준 온체인비트 집계로 285건·14,250 BTC입니다(비트코인닷컴은 같은 무렵 281건·14,050 BTC로 집계 — 집계 기준 차이). 모두 2009년 12월 4일~2010년 6월 24일에 채굴된 50 BTC 보상이고, 건마다 새 주소로만 들어갔으며 그 뒤 2차 이동도 거래소 입금도 확인되지 않습니다. 단서는 있습니다. 2020년 5월 크레이그 라이트의 “나는 사토시” 주장을 반박하며 서명한 144개 주소 가운데 99개(4,950 BTC)가 이번 이동 목록에 이름을 올렸습니다 — 그 서명에 쓴 열쇠와 같은 주소라는 뜻입니다. 카이로스 리서치는 이 광부가 아직 278건·약 1만3,900 BTC를 더 쥐고 있을 것으로 추정합니다. 양자컴퓨터에 대비해 공개키 노출을 줄이는 이동이라는 해석이 있지만, 동기는 확인되지 않았습니다.',
+      textEn: 'The coins most likely belong not to Satoshi but to one miner who was heavily active in December 2009 and January 2010. The movement began at 04:27 UTC on 3 December and reached 285 rewards and 14,250 BTC by 03:56 KST on 7 December, per OnchainBeat’s count (Bitcoin.com counted 281 rewards and 14,050 BTC around the same time — a difference in method). All are 50 BTC rewards mined between 4 December 2009 and 24 June 2010, each sent to its own new address, with no onward transfer and no exchange deposit confirmed. There is a clue: of the 144 addresses that signed the May 2020 message rejecting Craig Wright’s claim to be Satoshi, 99 (4,950 BTC) now appear in this month’s spending records — the same addresses that signed that message. Kairos Research estimates this miner still holds about 278 rewards, roughly 13,900 BTC. Some read the move as reducing public-key exposure ahead of quantum computing, but the motive is not established.'
+    },
+    {
+      tag: '⑥ 시장 — 급락의 원인은 라벨이 아니다',
+      tagEn: '⑥ The market — the label was not what caused the fall',
+      text: '이번 주 급락의 원인은 사토시가 아닙니다. 비트코인은 12월 2일 미 정부·NSA의 양자내성암호 전환 권고와 빅테크 공동성명, ETF 자금 유출, 12월 9일 금리 결정 경계, 대형 보유사의 매도 허용이 겹치며 12월 3일부터 이미 크게 밀렸고, 12월 5일 이체가 나오기 전에 저점을 찍었습니다. 라벨이 붙은 뒤 한 차례 더 밀렸다가 아캄의 해명이 나오자 낙폭을 되돌렸습니다. 다만 라벨 하나가 예측시장까지 흔들었습니다 — 폴리마켓의 “2026년 사토시 이동” 시장은 라벨이 붙자 급등했다가, “아캄이 라벨을 철회하면 이동으로 치지 않는다”는 정산 규칙이 더해지면서 급락했습니다. 라벨 하나가 가격과 정산 규칙을 동시에 흔든 사례입니다.',
+      textEn: 'This week’s slide was not caused by Satoshi. Bitcoin was already falling hard from 3 December on the U.S. government and NSA call to migrate to post-quantum cryptography plus the Big Tech statement, spot ETF outflows, nerves before the 9 December rate decision and a large holder opening the door to sales; it set its low before the 5 December transfer appeared. The label pushed it down once more, and Arkham’s clarification took that leg back. But one label also moved prediction markets: Polymarket’s “will Satoshi move Bitcoin in 2026” market spiked when the label appeared, then collapsed after the rules were clarified to say a transfer from a wallet whose Satoshi label Arkham withdraws does not count. One label moved both the price and the settlement rules.'
+    },
+    {
+      tag: '⑦ 확인하는 법 — 무엇이 나와야 ‘사토시가 움직였다’인가',
+      tagEn: '⑦ How to tell — what has to appear before “Satoshi moved” is true',
+      text: '“사토시가 움직였다”고 말하려면 세 가지가 필요합니다 — ① 아캄이 사토시로 묶은 주소(약 2만1,900개) 안의 주소가 실제로 서명해 이동할 것, ② 그 코인이 거래소 입금 주소로 갈 것, ③ 아캄이 주소를 특정해 공식 채널에서 확인해 줄 것. 스크린샷 한 장, 라벨 하나, “17년 만의 이동”이라는 제목만으로는 성립하지 않습니다. 공개 주소에는 누구나 코인을 보낼 수 있어서, 그 주소에 소액이 들어온 것은 주인의 지출이 아닙니다. 이번에도 사토시 라벨 주소로 소액 입금이 여러 건 들어온 화면이 돌았지만, 그건 제3자의 입금일 뿐입니다. 라벨은 신원이 아닙니다. 이 혼란에 얹어 “양자 안전 지갑으로 옮기라”며 시드 구문을 요구하는 메시지는 사기입니다.',
+      textEn: 'Three things have to happen before “Satoshi moved” is true: (1) an address inside the roughly 21,900 that Arkham attributes to Satoshi actually signs a spend; (2) the coins reach an exchange deposit address; and (3) Arkham identifies the address and confirms it on its official channels. A screenshot, a label and a headline about “the first move in 17 years” do not meet that bar. Anyone can send coins to a public address, so small deposits arriving at a labelled address are not the owner spending. Screenshots of several small deposits to the Satoshi-labelled address circulated this time, and they were third-party deposits. A label is not an identity. And messages riding this confusion to ask for a seed phrase so you can “move to a quantum-safe wallet” are a scam.'
+    }
+  ],
+  sources: [
+    {
+      label: '아캄 공식 X 해명(12-05 11:20 UTC)',
+      labelEn: 'Arkham’s official statement on X (5 Dec, 11:20 UTC)',
+      url: 'https://x.com/arkham/status/2129174152028307731'
+    },
+    {
+      label: '아캄 리서치 원문 — “사토시 아닐 가능성”',
+      labelEn: 'Arkham Research — “likely not Satoshi”',
+      url: 'https://arkm.com/research/early-patoshi-bitcoin-address-moves-50-btc-likely-not-satoshi-on-chain-data'
+    },
+    {
+      label: '아캄 익스플로러 — 문제의 주소',
+      labelEn: 'Arkham explorer — the address in question',
+      url: 'https://arkm.com/explorer/address/16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM'
+    },
+    {
+      label: 'mempool.space — 50 BTC 이체 원장',
+      labelEn: 'mempool.space — the 50 BTC transaction',
+      url: 'https://mempool.space/tx/31fa458a6a5abf63a74c832ca904f2207a56cfa6fa1c8f73ff486e1f2dd93140'
+    },
+    {
+      label: '온체인비트 — 초기 보상 이동 집계(285건)',
+      labelEn: 'OnchainBeat — count of early rewards moved (285)',
+      url: 'https://onchainbeat.com/news/2026/12/139-early-bitcoin-mining-rewards-move-in-three-days/'
+    },
+    {
+      label: '비트코인닷컴 — 가짜 사토시 소동·해킹설 반박',
+      labelEn: 'Bitcoin.com News — the false Satoshi scare and the hack denial',
+      url: 'https://news.bitcoin.com/featured/bitcoins-false-satoshi-movement-scare-unravels-as-arkham-debunks-hack-claims/'
+    },
+    {
+      label: '비트코인닷컴 — 14,050 BTC·2020 크레이그 라이트 반박 주소',
+      labelEn: 'Bitcoin.com News — 14,050 BTC and the 2020 Craig Wright rebuttal addresses',
+      url: 'https://news.bitcoin.com/featured/satoshi-era-bitcoin-whale-moves-14050-btc-worth-nearly-648-million/'
+    },
+    {
+      label: '크립토퀀트 줄리오 모레노 차트 — “사토시 코인 안 움직였다”',
+      labelEn: 'CryptoQuant’s Julio Moreno — “Satoshi’s coins haven’t moved”',
+      url: 'https://kunkafa.com/news/satoshi-bitcoin-50-btc-transfer-cryptoquant-mining-chart'
+    },
+    {
+      label: '카이로스 리서치 — 블록 30,178은 파토시가 아니다',
+      labelEn: 'Kairos Research — block 30,178 is not Patoshi',
+      url: 'https://www.htx.com/en-us/news/who-is-the-ancient-miner-mistakenly-rumored-to-be-satoshi-na-Ry2gIJkX/'
+    },
+    {
+      label: '뉴스1 — “사토시 지갑 이동” 루머 확산',
+      labelEn: 'News1 — the “Satoshi wallet” rumour spreads',
+      url: 'https://www.fnnews.com/news/202612052127132946'
+    },
+    {
+      label: '위키트리 — 국내 확산 정리·파토시 한계',
+      labelEn: 'Wikitree — Korean coverage and the Patoshi limit',
+      url: 'https://www.wikitree.co.kr/articles/1180701'
+    },
+    {
+      label: '크립토디스럽트 — 시장 반응·예측시장 정산',
+      labelEn: 'Crypto Disrupt — market reaction and prediction-market settlement',
+      url: 'https://cryptodisrupt.com/satoshi-didnt-move-50-btc-arkham-walks-back-claim-bitcoin-rebounds/'
+    }
+  ]
+};
+
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1247,6 +1393,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'satoshi-50btc-2026': {
+    category: { ko: '암호화폐 · 온체인', en: 'Crypto · On-chain' },
+    verdict: { ko: '사실 아님', en: 'Not true' },
+    tone: 'red'
+  },
   'openai-pbqp-2026': {
     category: { ko: '암호화폐 · 보안', en: 'Crypto · Security' },
     verdict: { ko: '사실 아님', en: 'Not true' },
