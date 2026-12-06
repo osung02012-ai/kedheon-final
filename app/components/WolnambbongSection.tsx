@@ -43,7 +43,7 @@ type TabId = 'play' | 'chips' | 'invite';
 
 const T = {
   KR: {
-    identity: '숫자 화투 48장 · 30초 한 판 · AI 2~4인 · 오프라인 2~6인',
+    identity: 'AI 2~4인 · 오프라인 2~6인 · 기록은 이 브라우저에만',
     cardNote: 'AI 2~4인 · 오프라인 2~6인 · 기록은 이 브라우저에만',
     chipLabel: '내 칩',
     chipNote: '게임과 같은 지갑',
@@ -57,7 +57,7 @@ const T = {
     playTitle: '게임 방법',
     playStart: '지금 플레이',
     playRules: '세 번째 카드가 두 패 사이에 들어오면 승리합니다.',
-    playModes: '혼자서도, AI와도, 한 기기로 여럿이 돌려도 됩니다.',
+    playModes: '칩이 부족하면 아래 칩 충전 탭에서 발자국 미션으로 받습니다.',
     playNote: '칩은 무료 활동 점수입니다. 판 기록은 이 브라우저에만 남습니다.',
     invitedArrival: '친구 초대 링크로 도착했습니다 — 한 판 하면 초대한 친구에게 칩이 갑니다.',
     lowTitle: '칩이 부족합니다',
@@ -95,7 +95,7 @@ const T = {
     }
   },
   EN: {
-    identity: '48 numbered hwatu cards · 30 sec a round · AI 2–4 · pass-and-play 2–6',
+    identity: 'AI 2–4 players · pass-and-play 2–6 · records stay in this browser',
     cardNote: 'AI 2–4 players · pass-and-play 2–6 · records stay in this browser',
     chipLabel: 'MY CHIPS',
     chipNote: 'same wallet as the game',
@@ -109,7 +109,7 @@ const T = {
     playTitle: 'How to play',
     playStart: 'Play now',
     playRules: 'Win when the third card lands between the two hands.',
-    playModes: 'Play solo, against AI, or pass one phone around with friends.',
+    playModes: 'Low on chips? Claim a footprint mission in the Refill tab.',
     playNote: 'Chips are free activity points. Match records stay in this browser.',
     invitedArrival: 'You arrived from a friend’s invite — finish one round and your friend earns chips.',
     lowTitle: 'Out of chips',
@@ -505,7 +505,6 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               <p className="t-card text-black">{L.playTitle}</p>
               <p className="t-body text-neutral-600">{L.playRules}</p>
               <p className="t-sub text-neutral-500">{L.playModes}</p>
-              <p className="t-tag text-neutral-400 pt-0.5">{L.cardNote}</p>
             </div>
             {low && mounted && (
               <div className="border-2 border-[#dc2626] rounded-xl px-3 py-2.5 flex items-start justify-between gap-2">
@@ -522,7 +521,6 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 </button>
               </div>
             )}
-            <p className="t-tag text-neutral-400">{L.playNote}</p>
           </div>
         )}
 
