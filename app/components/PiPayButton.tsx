@@ -88,10 +88,10 @@ export default function PiPayButton({
         type="button"
         onClick={handleClick}
         disabled={paying || done}
-        className={`w-full flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-black transition-all active:scale-95 ${
+        className={`w-full flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-black transition-all active:scale-95 ${
           done
-            ? 'bg-neutral-100 text-neutral-500'
-            : 'bg-black text-white shadow-sm hover:bg-[#dc2626]'
+            ? 'bg-neutral-100 text-neutral-500 border-neutral-200'
+            : 'bg-white text-black border-neutral-900 hover:bg-neutral-50'
         } ${paying ? 'opacity-60' : ''}`}
       >
         <span translate="no" className="notranslate text-[#7d4698] leading-none">π</span>

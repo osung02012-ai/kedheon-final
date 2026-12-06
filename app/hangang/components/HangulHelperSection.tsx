@@ -274,8 +274,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
               aria-selected={on}
               aria-controls={`hangul-panel-${t.id}`}
               onClick={() => goTab(t.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 min-h-[46px] rounded-xl border px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                on ? 'bg-black text-white border-black' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-[46px] rounded-xl border-2 px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                on ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
               }`}
             >
               <span aria-hidden className="text-[length:calc(13px*var(--pi-scale))] leading-none">{t.icon}</span>
@@ -303,8 +303,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   type="button"
                   aria-pressed={mode === id}
                   onClick={() => { setMode(id); setMsg(''); setLabDetail(false); }}
-                  className={`min-h-[40px] rounded-xl border t-tag transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                    mode === id ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-black hover:text-black'
+                  className={`min-h-[40px] rounded-xl border-2 t-tag transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                    mode === id ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                   }`}
                 >
                   {label}
@@ -535,8 +535,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   type="button"
                   onClick={() => { setOsId(g.id); setMsg(''); }}
                   aria-pressed={g.id === osId}
-                  className={`shrink-0 flex items-center gap-1 min-h-[40px] rounded-xl px-2.5 t-tag border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                    g.id === osId ? 'bg-black text-white border-black' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+                  className={`shrink-0 flex items-center gap-1 min-h-[40px] rounded-xl px-2.5 t-tag border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                    g.id === osId ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                   }`}
                 >
                   <span aria-hidden>{g.icon}</span>
@@ -608,8 +608,8 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   type="button"
                   onClick={() => { pickCat(c.id); setMsg(''); }}
                   aria-pressed={cat === c.id}
-                  className={`flex items-center justify-center gap-1 min-h-[38px] rounded-xl px-1 t-tag border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                    cat === c.id ? 'bg-black text-white border-black' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+                  className={`flex items-center justify-center gap-1 min-h-[38px] rounded-xl px-1 t-tag border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                    cat === c.id ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                   }`}
                 >
                   <span aria-hidden>{c.icon}</span>
@@ -818,7 +818,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                 <div className="flex gap-1.5 mt-1.5">
                   <a
                     href="#journey-fanroom"
-                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl border border-neutral-300 t-tag text-neutral-700 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl border-2 border-neutral-300 t-tag text-neutral-700 hover:border-neutral-900 hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                   >
                     💜 {ko ? 'K-팬심방' : 'Fan room'}
                   </a>
@@ -826,7 +826,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                     href="https://xaea12.kedheon.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl bg-black text-white t-tag hover:bg-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl border-2 border-neutral-900 bg-white text-black t-tag hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                   >
                     🎴 XAEA12 월남뽕
                   </a>

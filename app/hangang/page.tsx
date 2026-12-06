@@ -222,8 +222,10 @@ export default function HangangPage() {
                 aria-controls={`hub-panel-${h.id}`}
                 id={`hub-tab-${h.id}`}
                 onClick={() => setTab(h.id)}
-                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2 py-2 rounded-xl border transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                  on ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-200 hover:border-black'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2 py-2 rounded-xl border-2 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                  on
+                    ? 'bg-neutral-50 text-black border-neutral-900'
+                    : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                 }`}
               >
                 <span aria-hidden translate="no" className="notranslate shrink-0 t-card leading-none">{h.icon}</span>

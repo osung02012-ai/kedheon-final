@@ -876,7 +876,7 @@ export default function CivilPage() {
         {/* Official ballot link generator */}
         <div>
           <SectionHead no="03" title={T.linkTitle} desc={T.linkDesc} />
-          <div className="bg-black rounded-2xl p-4 md:p-5 space-y-3 text-left">
+          <div className="bg-white border-2 border-neutral-900 rounded-2xl p-4 md:p-5 space-y-3 text-left">
             <select
               value={linkAgenda}
               onChange={e => setLinkAgenda(e.target.value)}
@@ -888,7 +888,7 @@ export default function CivilPage() {
                 </option>
               ))}
             </select>
-            <p translate="no" className="notranslate text-gray-400 t-tag font-mono break-all bg-white/10 rounded-lg px-3 py-2">
+            <p translate="no" className="notranslate text-neutral-500 t-tag font-mono break-all bg-neutral-50 border border-neutral-200 rounded-lg px-3 py-2">
               https://kedheon.com/civil?vote={linkAgenda}
             </p>
             <button

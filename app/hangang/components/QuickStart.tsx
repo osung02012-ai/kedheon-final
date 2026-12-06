@@ -48,12 +48,12 @@ export default function QuickStart({
               aria-pressed={on}
               aria-label={T(it.key)}
               onClick={() => onPick(it.id)}
-              className={`flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl border transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+              className={`flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-xl border-2 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                 on
-                  ? 'bg-black text-white border-black'
+                  ? 'bg-neutral-50 text-black border-neutral-900'
                   : it.urgent
                     ? 'border-[#dc2626] text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
-                    : 'border-neutral-200 text-black hover:border-black'
+                    : 'border-neutral-200 text-black hover:border-neutral-400'
               }`}
             >
               <span aria-hidden translate="no" className="notranslate shrink-0 t-card leading-none">

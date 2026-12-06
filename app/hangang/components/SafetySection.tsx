@@ -26,11 +26,11 @@ export default function SafetySection({ lang }: { lang: Lang }) {
             key={h.num}
             href={`tel:${h.tel}`}
             aria-label={`${h.label} ${h.num}`}
-            className="bg-black rounded-xl p-3 text-left transition-colors group hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+            className="bg-white border-2 border-neutral-900 rounded-xl p-3 text-left transition-colors group hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
           >
-            <p translate="no" className="notranslate t-stat text-white group-hover:text-[#dc2626]">{h.num}</p>
-            <p className="text-white/70 t-tag mt-1">{h.label}</p>
-            <p className="text-white/40 t-tag mt-1">{h.sub}</p>
+            <p translate="no" className="notranslate t-stat text-black group-hover:text-[#dc2626]">{h.num}</p>
+            <p className="text-neutral-600 t-tag mt-1">{h.label}</p>
+            <p className="text-neutral-400 t-tag mt-1">{h.sub}</p>
           </a>
         ))}
       </div>

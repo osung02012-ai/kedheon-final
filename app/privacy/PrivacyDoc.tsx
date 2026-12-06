@@ -517,11 +517,11 @@ export default function PrivacyDoc() {
         </div>
 
         {/* ── 문의 안내 ─────────────────────────────────────── */}
-        <section className="mt-3 bg-black rounded-2xl px-4 py-4 text-left">
-          <h2 className="text-white t-section border-l-4 border-white pl-3">
+        <section className="mt-3 bg-white border-2 border-neutral-900 rounded-2xl px-4 py-4 text-left">
+          <h2 className="text-black t-section border-l-4 border-[#dc2626] pl-3">
             {ko ? '문의' : 'Contact'}
           </h2>
-          <p className="text-white/70 t-sub mt-2">
+          <p className="text-neutral-600 t-sub mt-2">
             {ko
               ? '개인정보 열람·정정·삭제 요청이나 문의는 아래 주소로 보내주세요.'
               : 'Send access, correction or deletion requests and any questions to the address below.'}

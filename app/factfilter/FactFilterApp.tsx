@@ -1255,17 +1255,17 @@ const CheckCard = ({
   >
     <div
       className={`flex items-center justify-between gap-2 px-3 py-1.5 ${
-        focus ? 'bg-[#dc2626]' : primary ? 'bg-black' : 'bg-neutral-50 border-b border-[#E5E7EB]'
+        focus ? 'bg-[#dc2626]' : primary ? 'bg-white border-b-2 border-neutral-900' : 'bg-neutral-50 border-b border-[#E5E7EB]'
       }`}
     >
       <span
         className={`flex items-center gap-1.5 t-tag font-bold uppercase min-w-0 ${
-          focus || primary ? 'text-white' : 'text-[#dc2626]'
+          focus ? 'text-white' : primary ? 'text-black' : 'text-[#dc2626]'
         }`}
       >
         <span
           className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${
-            focus || primary ? 'bg-white' : 'bg-[#dc2626]'
+            focus ? 'bg-white' : 'bg-[#dc2626]'
           }`}
         />
         <span className="truncate">
@@ -1294,7 +1294,7 @@ const CheckCard = ({
         )}
         <span
           translate="no"
-          className={`notranslate t-tag whitespace-nowrap ${focus || primary ? 'text-white/70' : 'text-neutral-500'}`}
+          className={`notranslate t-tag whitespace-nowrap ${focus ? 'text-white/70' : 'text-neutral-500'}`}
         >
           {check.date}
         </span>
@@ -2580,9 +2580,9 @@ export default function FactFilterPage() {
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key as any)}
-              className={`shrink-0 md:flex-1 px-3 py-2 rounded-xl t-btn whitespace-nowrap transition-all text-center cursor-pointer active:scale-95 ${
+              className={`shrink-0 md:flex-1 px-3 py-2 rounded-xl border-2 t-btn whitespace-nowrap transition-all text-center cursor-pointer active:scale-95 ${
                 activeTab === t.key
-                  ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                  ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
               }`}
             >
               {t.label}
@@ -2790,7 +2790,7 @@ export default function FactFilterPage() {
           />
           <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-4 text-left">
             {submitted && (
-              <div className="bg-black text-white rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div className="bg-white border-2 border-neutral-900 text-black rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <p className="t-body">
                   ✅ {countryOf(submitted.country).flag} {ko ? countryOf(submitted.country).ko : countryOf(submitted.country).en}
                   {ko
@@ -2799,7 +2799,7 @@ export default function FactFilterPage() {
                 </p>
                 <button
                   onClick={() => setActiveTab('LEDGER')}
-                  className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-black t-tag hover:bg-[#dc2626] hover:text-white transition-all"
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-black text-white t-tag hover:bg-[#dc2626] transition-all"
                 >
                   {ko ? '원장에서 확인 →' : 'View on ledger →'}
                 </button>
@@ -2819,9 +2819,9 @@ export default function FactFilterPage() {
                       type="button"
                       key={c.key}
                       onClick={() => setReportType(c.key as any)}
-                      className={`py-2 rounded-xl t-tag transition-all cursor-pointer active:scale-95 ${
+                      className={`py-2 rounded-xl border-2 t-tag transition-all cursor-pointer active:scale-95 ${
                         reportType === c.key
-                          ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                          ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                       }`}
                     >
                       {c.label}

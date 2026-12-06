@@ -81,12 +81,12 @@ export default function CourseSection({ lang }: { lang: Lang }) {
               setMsg('');
             }}
             aria-pressed={zoneKey === z.key}
-            className={`notranslate shrink-0 px-3 py-2 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-              zoneKey === z.key ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+            className={`notranslate shrink-0 px-3 py-2 rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+              zoneKey === z.key ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
             }`}
           >
             <span className="block t-tag">{z.code}</span>
-            <span className={`block t-tag mt-0.5 ${zoneKey === z.key ? 'text-white/60' : 'text-gray-400'}`}>
+            <span className={`block t-tag mt-0.5 ${zoneKey === z.key ? 'text-neutral-500' : 'text-gray-400'}`}>
               {tr(z.sub, lang)}
             </span>
           </button>

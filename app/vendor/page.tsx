@@ -585,13 +585,13 @@ export default function VendorPage() {
                   if (form.open === 'post') form.toggle('post');
                 }}
                 aria-pressed={on}
-                className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2 transition-all active:scale-[0.98] ${
-                  on ? 'bg-black border-black text-white shadow-sm' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-400'
+                className={`flex flex-col items-center gap-0.5 rounded-xl border-2 px-1 py-2 transition-all active:scale-[0.98] ${
+                  on ? 'bg-neutral-50 border-neutral-900 text-black' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-400'
                 }`}
               >
                 <span aria-hidden translate="no" className="notranslate text-[length:calc(15px*var(--pi-scale))] leading-none">{r.icon}</span>
                 <span className="t-tag whitespace-nowrap">{T(r.short)}</span>
-                <span translate="no" className={`notranslate t-tag font-mono ${on ? 'text-white/50' : 'text-gray-300'}`}>{n}</span>
+                <span translate="no" className={`notranslate t-tag font-mono ${on ? 'text-neutral-500' : 'text-gray-300'}`}>{n}</span>
               </button>
             );
           })}
@@ -1346,7 +1346,7 @@ export default function VendorPage() {
               <button
                 type="button"
                 onClick={() => setAreaOpen(false)}
-                className="w-full bg-black text-white t-btn py-2.5 rounded-lg active:scale-95 transition-transform"
+                className="w-full bg-white border-2 border-neutral-900 text-black t-btn py-2.5 rounded-lg hover:bg-neutral-50 active:scale-95 transition-transform"
               >
                 {T('areaSet')} ✓
               </button>

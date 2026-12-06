@@ -1172,10 +1172,10 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </div>
 
-            <div className="w-full bg-black rounded-2xl p-4 md:p-6 text-left flex flex-col md:flex-row items-center gap-4 relative overflow-hidden mt-2">
+            <div className="w-full bg-white border-2 border-neutral-900 rounded-2xl p-4 md:p-6 text-left flex flex-col md:flex-row items-center gap-4 relative overflow-hidden mt-2">
                 <div className="absolute -right-4 -top-4 w-16 h-16 bg-[#dc2626] rotate-45 opacity-20"></div>
                 <div className="flex-1 z-10">
-                    <h3 className="text-white t-card uppercase border-l-4 border-[#dc2626] pl-2">
+                    <h3 className="text-black t-card uppercase border-l-4 border-[#dc2626] pl-2">
                       <SafeText text={L.devRecruitTitle} />
                     </h3>
                     <p className="text-neutral-500 t-sub mt-2">
@@ -1187,9 +1187,9 @@ export default function KedheonDesignSystemFinal() {
                 </button>
             </div>
 
-            <div className="p-6 bg-black text-white rounded-2xl text-center cursor-pointer active:scale-95 mt-2" onClick={() => { if (!showInviteCode) trackEvent('invite_reveal', { lang }); setShowInviteCode(true); handleCopy(); }}>
+            <div className="p-6 bg-white border-2 border-neutral-900 text-black rounded-2xl text-center cursor-pointer active:scale-95 mt-2 hover:bg-neutral-50 transition-colors" onClick={() => { if (!showInviteCode) trackEvent('invite_reveal', { lang }); setShowInviteCode(true); handleCopy(); }}>
                <p className="t-sub text-gray-500 mb-1">{showInviteCode ? L.copyPrompt : L.inviteReveal}</p>
-               <div translate="no" className="notranslate t-code text-white">{showInviteCode ? PI_INVITE_CODE : '••••••••'}</div>
+               <div translate="no" className="notranslate t-code text-black">{showInviteCode ? PI_INVITE_CODE : '••••••••'}</div>
             </div>
             <div aria-live="polite" role="status" className="min-h-[18px] text-center">
               {copyNotice && <p className="t-sub text-[#dc2626]"><SafeText text={copyNotice} /></p>}
@@ -1352,7 +1352,7 @@ export default function KedheonDesignSystemFinal() {
                   onClick={handleQrIssue}
                   disabled={qrBusy}
                   aria-busy={qrBusy}
-                  className="w-full bg-black text-white py-2.5 rounded-lg t-btn hover:bg-[#dc2626] transition-all shadow-md disabled:opacity-60"
+                  className="w-full bg-white border-2 border-neutral-900 text-black py-2.5 rounded-lg t-btn hover:bg-neutral-50 transition-all disabled:opacity-60"
                 >
                   {qrBusy ? '…' : qrIssue ? L.newQr : L.activate}
                 </button>
@@ -1443,8 +1443,8 @@ export default function KedheonDesignSystemFinal() {
 
             <SectionHeader no="04" title={L.partnership} desc={L.partnershipDesc} />
             {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 */}
-            <details className="bg-black rounded-2xl overflow-hidden">
-              <summary className="cursor-pointer select-none list-none px-5 py-4 md:px-6 flex items-center justify-between gap-2 text-white hover:bg-white/5 transition-colors">
+            <details className="bg-white border-2 border-neutral-900 rounded-2xl overflow-hidden">
+              <summary className="cursor-pointer select-none list-none px-5 py-4 md:px-6 flex items-center justify-between gap-2 text-black hover:bg-neutral-50 transition-colors">
                 <span className="flex items-center gap-2 min-w-0">
                   <span translate="no" className="notranslate t-tag bg-[#dc2626] text-white rounded px-1.5 py-0.5 leading-none shrink-0">B2B</span>
                   <span className="t-card truncate"><SafeText text={H.partnerToggle} /></span>
@@ -1452,25 +1452,25 @@ export default function KedheonDesignSystemFinal() {
                 <span className="shrink-0 t-tag text-neutral-400"><SafeText text={H.partnerHint} /> ▾</span>
               </summary>
               <div className="px-5 pb-5 md:px-6 md:pb-6 space-y-4 relative">
-                <p className="text-neutral-400 t-sub relative"><SafeText text={L.partnerLead} /></p>
+                <p className="text-neutral-500 t-sub relative"><SafeText text={L.partnerLead} /></p>
                 {partnerTicket && (
-                  <div className="bg-white/10 border border-white/30 rounded-xl p-4 z-10 relative">
-                    <p className="text-neutral-400 t-tag uppercase">{L.ticketLabel}</p>
-                    <p translate="no" className="notranslate text-white t-card font-mono mt-1">{partnerTicket}</p>
-                    <p className="text-neutral-300 t-sub mt-1"><SafeText text={L.propDoneAlert} /></p>
+                  <div className="bg-neutral-50 border border-neutral-300 rounded-xl p-4 z-10 relative">
+                    <p className="text-neutral-500 t-tag uppercase">{L.ticketLabel}</p>
+                    <p translate="no" className="notranslate text-black t-card font-mono mt-1">{partnerTicket}</p>
+                    <p className="text-neutral-600 t-sub mt-1"><SafeText text={L.propDoneAlert} /></p>
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 z-10 relative">
-                    <input value={partner.corp} onChange={e => setPartner({ ...partner, corp: e.target.value })} placeholder={L.corpName} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.manager} onChange={e => setPartner({ ...partner, manager: e.target.value })} placeholder={L.manager} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.email} onChange={e => setPartner({ ...partner, email: e.target.value })} type="email" inputMode="email" placeholder={L.email} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
-                    <input value={partner.contact} onChange={e => setPartner({ ...partner, contact: e.target.value })} type="tel" inputMode="tel" placeholder={L.contact} className="bg-white/10 border border-white/25 rounded-lg p-3 t-body text-white placeholder-white/40 outline-none focus:bg-white/15 focus:border-white/60" />
+                    <input value={partner.corp} onChange={e => setPartner({ ...partner, corp: e.target.value })} placeholder={L.corpName} className="bg-neutral-50 border border-neutral-300 rounded-lg p-3 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black" />
+                    <input value={partner.manager} onChange={e => setPartner({ ...partner, manager: e.target.value })} placeholder={L.manager} className="bg-neutral-50 border border-neutral-300 rounded-lg p-3 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black" />
+                    <input value={partner.email} onChange={e => setPartner({ ...partner, email: e.target.value })} type="email" inputMode="email" placeholder={L.email} className="bg-neutral-50 border border-neutral-300 rounded-lg p-3 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black" />
+                    <input value={partner.contact} onChange={e => setPartner({ ...partner, contact: e.target.value })} type="tel" inputMode="tel" placeholder={L.contact} className="bg-neutral-50 border border-neutral-300 rounded-lg p-3 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black" />
                 </div>
-                <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-white/10 border border-white/25 rounded-lg p-4 t-body text-white placeholder-white/40 h-24 outline-none focus:bg-white/15 focus:border-white/60 z-10 relative text-left" />
+                <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-neutral-50 border border-neutral-300 rounded-lg p-4 t-body text-black placeholder-neutral-400 h-24 outline-none focus:bg-white focus:border-black z-10 relative text-left" />
                 <button onClick={handlePartnerSubmit} disabled={sending} className="w-full bg-[#dc2626] text-white py-3.5 rounded-full t-btn hover:bg-white hover:text-black transition-all uppercase z-10 relative active:scale-95 shadow-xl disabled:opacity-60">{L.submit}{!authenticated && ' 🔒'}</button>
                 <div aria-live="polite" role="status" className="min-h-[18px]">
                   {partnerNotice && (
-                    <p className="t-sub text-[#fca5a5] bg-white/10 border border-white/20 rounded-lg px-3 py-2"><SafeText text={partnerNotice} /></p>
+                    <p className="t-sub text-[#b91c1c] bg-red-50 border border-[#dc2626]/30 rounded-lg px-3 py-2"><SafeText text={partnerNotice} /></p>
                   )}
                 </div>
               </div>

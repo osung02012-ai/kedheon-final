@@ -53,12 +53,12 @@ export default function ZoneSection({ lang }: { lang: Lang }) {
             translate="no"
             onClick={() => setZoneKey(z.key)}
             aria-pressed={zoneKey === z.key}
-            className={`notranslate shrink-0 px-3 py-2 rounded-xl text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-              zone.key === z.key ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+            className={`notranslate shrink-0 px-3 py-2 rounded-xl border-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+              zone.key === z.key ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
             }`}
           >
             <span className="block t-card">{z.code}</span>
-            <span className={`block t-tag mt-1 ${zone.key === z.key ? 'text-white/60' : 'text-gray-300'}`}>{tr(z.sub, lang)}</span>
+            <span className={`block t-tag mt-1 ${zone.key === z.key ? 'text-neutral-500' : 'text-gray-400'}`}>{tr(z.sub, lang)}</span>
           </button>
         ))}
       </div>

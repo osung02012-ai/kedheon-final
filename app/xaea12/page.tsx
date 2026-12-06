@@ -541,8 +541,8 @@ export default function Xaea12Page() {
           <button
             type="button"
             onClick={checkIn}
-            className={`w-full mt-3 rounded-lg t-btn px-3 py-2.5 transition-all active:scale-95 ${
-              checkedToday ? 'bg-neutral-100 text-neutral-500' : 'bg-black hover:bg-[#dc2626] text-white'
+            className={`w-full mt-3 rounded-lg t-btn border-2 px-3 py-2.5 transition-all active:scale-95 ${
+              checkedToday ? 'bg-neutral-100 text-neutral-500 border-neutral-200' : 'bg-white border-neutral-900 text-black hover:bg-neutral-50'
             }`}
           >
             {checkedToday ? `✓ ${T('checkinDone')}` : T('checkinBtn')}
@@ -573,8 +573,8 @@ export default function Xaea12Page() {
               key={tab.key}
               type="button"
               onClick={() => setApp(tab.key)}
-              className={`shrink-0 px-3 py-2 rounded-xl text-left transition-all ${
-                app === tab.key ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+              className={`shrink-0 px-3 py-2 rounded-xl border-2 text-left transition-all ${
+                app === tab.key ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
               }`}
             >
               <span className="block t-card whitespace-nowrap">
@@ -591,7 +591,7 @@ export default function Xaea12Page() {
             <button
               type="button"
               onClick={() => setFormOpen(true)}
-              className="w-full bg-white border border-black text-black t-btn px-4 py-2.5 rounded-lg transition-all hover:bg-black hover:text-white active:scale-95"
+              className="w-full bg-white border-2 border-neutral-900 text-black t-btn px-4 py-2.5 rounded-lg transition-all hover:bg-neutral-50 active:scale-95"
             >
               + {T('formOpen')}
             </button>
@@ -701,7 +701,7 @@ export default function Xaea12Page() {
               <button
                 type="button"
                 onClick={submitStory}
-                className="w-full mt-1.5 bg-black hover:bg-[#dc2626] text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
+                className="w-full mt-1.5 bg-white border-2 border-neutral-900 hover:bg-neutral-50 text-black t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
               >
                 {T('formSubmit')}
               </button>
@@ -791,7 +791,7 @@ export default function Xaea12Page() {
                         }}
                         aria-expanded={recOpen}
                         className={`bg-white border t-btn px-2 py-2 rounded-lg transition-all active:scale-95 ${
-                          recOpen ? 'border-[#dc2626] text-[#dc2626]' : 'border-black text-black hover:bg-black hover:text-white'
+                          recOpen ? 'border-[#dc2626] text-[#dc2626]' : 'border-neutral-900 text-black hover:bg-neutral-50'
                         }`}
                       >
                         {T('recordBtn')}

@@ -33,11 +33,11 @@ export default function JourneyRail({
               aria-pressed={on}
               aria-label={`${s.no} ${tr(s.label, lang)}`}
               onClick={() => onPick(s.id)}
-              className={`shrink-0 rounded-xl px-3 py-2 text-left transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                on ? 'bg-black text-white' : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+              className={`shrink-0 rounded-xl border-2 px-3 py-2 text-left transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                on ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white border-neutral-200 hover:border-neutral-400 text-neutral-700'
               }`}
             >
-              <span className={`block t-tag ${on ? 'text-white/60' : 'text-[#dc2626]'}`} aria-hidden>
+              <span className="block t-tag text-[#dc2626]" aria-hidden>
                 {s.no}
               </span>
               <span className="block t-tag mt-0.5 whitespace-nowrap">
