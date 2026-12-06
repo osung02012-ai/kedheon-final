@@ -9,7 +9,7 @@ import { rateLimit } from '../../../../lib/rateLimit';
  *  body: { id }   Authorization: Bearer <Pi accessToken>
  *  - 같은 uid가 같은 글에 한 번 더 누르면 공감이 풀린다(토글).
  *  - 공감한 uid 목록(liked_uids)과 수(likes)를 함께 갱신해 새로고침해도 상태가 유지된다.
- *  - 같은 uid 60초 쿨타임(연타 방지). 인증 없이는 아무것도 바꾸지 않는다.
+ *  - 같은 uid 2.5초 쿨타임(연타·중복 클릭 방지). 인증 없이는 아무것도 바꾸지 않는다.
  */
 
 export const runtime = 'nodejs';
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
   if (!supabaseConfigured()) return json({ ok: false, error: 'db_unconfigured' }, 503);
 
-  const limited = rateLimit(`hangangfan:like:${uid}`, 1, 60_000);
+  const limited = rateLimit(`hangangfan:like:${uid}`, 1, 2_500);
   if (!limited.ok) return json({ ok: false, error: 'cooldown', retry: limited.retryAfterSeconds }, 429);
 
   const rows = await sbSelect<FanRow>('hangang_fan_posts', `select=id,likes,liked_uids&id=eq.${id}&limit=1`);

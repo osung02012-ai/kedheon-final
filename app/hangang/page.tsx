@@ -137,7 +137,7 @@ export default function HangangPage() {
   const pickSection = (id: string) => setSection(prev => (prev === id ? null : id));
 
   return (
-    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-32 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a

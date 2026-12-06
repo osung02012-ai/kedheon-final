@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SectionHead from './SectionHead';
 import PiPayButton from '../../components/PiPayButton';
 import { usePi } from '../../components/PiProvider';
 import {
   BOOST_PI,
+  COMMENT_MAX,
   FAN_COUNTRIES,
   FAN_COUNTRY_FLAG,
   FAN_COUNTRY_ORDER,
@@ -15,20 +16,26 @@ import {
   FAN_TOPICS,
   HOST_BADGE_AT,
   INFLOW_BEOM,
+  POST_MAX,
+  isYoutubeShort,
   parseRoom,
   roomIdOf,
+  youtubeId,
   type FanCountry,
   type FanTopic
 } from '../lib/fanroom';
 import { tr, ui, type Lang } from '../lib/i18n';
 
 /**
- * 💬 팬심방 — 나라 × 주제 방
+ * 💬 팬심방 — 나라 × 주제 커뮤니티방
  *
- *  · 방 목록은 서버 요약(`/api/hangang/fanroom?rooms=1`) 하나로 그린다. 방은 첫 글을 남기면 열린다.
- *  · 방 하나를 열면 그 방 글만 보고, 방장이면 공유 링크·상단 부스트(0.5 Pi)·유입 보상을 쓴다.
- *  · 읽기는 누구나. 글·공감·부스트는 π KYC 로그인 뒤에만(requireAuth).
- *  · 부스트 결제가 확인되면 서버가 숨김 표식 행을 남기고, 24시간 목록 맨 위 🔥 배지로 노출된다.
+ *  실제 팬·동네 커뮤니티(위버스 피드, 당근 동네생활)의 기본기를 그대로 갖춘다:
+ *   · 방 머리글 — 방 이름·방장·인기방장 배지·한 줄 소개(방장이 수정)·글/공감/유입 현황·공유 버튼
+ *   · 글쓰기 — 여러 줄 본문 + 📷 사진(올리기 전 브라우저에서 960px·JPEG로 줄임) + 🎬 유튜브/쇼츠 링크
+ *   · 피드 — 작성자·방장/내 글 배지·시각·내 글 삭제, 사진(탭하면 크게), 영상(방 안에서 재생)
+ *   · 액션 바 — ❤️ 공감 N · 💬 댓글 N (그 자리에서 댓글 목록·답글 입력)
+ *  · 읽기는 누구나. 글·사진·댓글·공감은 π KYC 로그인 뒤에만(requireAuth).
+ *  · 사진은 Supabase Storage 공개 버킷에, 안 되면 DB 폴백으로 — 어느 쪽이든 화면에는 그대로 뜬다.
  */
 
 type RoomSummary = {
@@ -44,19 +51,44 @@ type RoomSummary = {
   boostUntil: string | null;
 };
 
+type PostMedia = { img?: string; video?: string; short?: boolean };
+
+type Comment = {
+  id: number;
+  body: string;
+  username: string;
+  mine: boolean;
+  isHost: boolean;
+  createdAt: string | null;
+};
+
 type FanPost = {
   id: number;
   room: string;
   topic: FanTopic;
   body: string;
+  media: PostMedia | null;
   likes: number;
   username: string;
   mine: boolean;
   liked: boolean;
+  isHost: boolean;
+  commentCount: number;
+  comments: Comment[];
   createdAt: string | null;
 };
 
+type RoomMeta = {
+  host: { username: string; mine: boolean };
+  inflow: number;
+  notice: string;
+  boosted: boolean;
+};
+
 type SortKey = 'popular' | 'inflow' | 'new';
+
+const IMG_EDGE = 960;
+const IMG_CHARS_MAX = 520_000;
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -84,8 +116,93 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** 고른 사진을 브라우저에서 바로 줄인다 — 긴 변 960px·JPEG. EXIF·위치정보는 다시 그리며 사라진다. */
+async function compressImage(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('decode'));
+      el.src = url;
+    });
+    const scale = Math.min(1, IMG_EDGE / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    for (const quality of [0.72, 0.6, 0.5]) {
+      const data = canvas.toDataURL('image/jpeg', quality);
+      if (data.length <= IMG_CHARS_MAX) return data;
+    }
+    return canvas.toDataURL('image/jpeg', 0.45);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 function roomName(country: FanCountry, topic: FanTopic, lang: Lang) {
   return `${FAN_COUNTRY_FLAG[country]} ${tr(FAN_COUNTRIES[country], lang)} · ${FAN_TOPIC_EMOJI[topic]} ${tr(FAN_TOPICS[topic], lang)}`;
+}
+
+function fmtTime(iso: string | null, lang: Lang) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const diff = Date.now() - d.getTime();
+  if (diff >= 0 && diff < 60_000) return lang === 'KR' ? '방금' : 'now';
+  if (diff >= 0 && diff < 3_600_000) {
+    const m = Math.max(1, Math.floor(diff / 60_000));
+    return lang === 'KR' ? `${m}분 전` : `${m}m`;
+  }
+  return d.toLocaleString(lang === 'KR' ? 'ko-KR' : 'en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+/** 유튜브 카드 — 썸네일을 누르면 그 자리에서 재생(개인정보 보호 임베드는 nocookie). */
+function YouTubeCard({ id, short, label }: { id: string; short?: boolean; label: string }) {
+  const [playing, setPlaying] = useState(false);
+  const frame = short ? 'w-full aspect-[9/16]' : 'w-full aspect-video';
+  return (
+    <div className={`mt-2 rounded-xl overflow-hidden border border-neutral-200 bg-black ${short ? 'max-w-[220px]' : ''}`}>
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
+          title={label}
+          className={frame}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          loading="lazy"
+        />
+      ) : (
+        <button type="button" onClick={() => setPlaying(true)} className="relative block w-full" aria-label={label}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+            alt=""
+            loading="lazy"
+            className={`${frame} object-cover`}
+          />
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
+            <span className="w-12 h-12 rounded-full bg-black/75 text-white flex items-center justify-center text-[length:calc(18px*var(--pi-scale))]">▶</span>
+          </span>
+          <span className="absolute left-2 bottom-2 t-tag bg-black/80 text-white rounded px-1.5 py-0.5" aria-hidden>
+            YouTube
+          </span>
+        </button>
+      )}
+    </div>
+  );
 }
 
 export default function FanRoomSection({
@@ -109,13 +226,34 @@ export default function FanRoomSection({
   const [openRoom, setOpenRoom] = useState<string | null>(initialRoom ?? null);
 
   const [posts, setPosts] = useState<FanPost[]>([]);
+  const [meta, setMeta] = useState<RoomMeta | null>(null);
   const [postsLoaded, setPostsLoaded] = useState(false);
+
   const [body, setBody] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const [videoUrl, setVideoUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
   const [rewardMsg, setRewardMsg] = useState('');
   const [boostMsg, setBoostMsg] = useState('');
+
+  const [openComments, setOpenComments] = useState<number | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [sendingComment, setSendingComment] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
+
+  const [noticeEditing, setNoticeEditing] = useState(false);
+  const [noticeDraft, setNoticeDraft] = useState('');
+  const [noticeBusy, setNoticeBusy] = useState(false);
+
+  const [lightbox, setLightbox] = useState<string | null>(null);
+
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
 
   const auth = useMemo(() => (accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined), [accessToken]);
 
@@ -138,8 +276,18 @@ export default function FanRoomSection({
           headers: auth,
           cache: 'no-store'
         });
-        const data = (await res.json().catch(() => null)) as { ok?: boolean; posts?: FanPost[] } | null;
-        if (data?.ok && Array.isArray(data.posts)) setPosts(data.posts);
+        const data = (await res.json().catch(() => null)) as
+          | { ok?: boolean; posts?: FanPost[]; host?: RoomMeta['host']; inflow?: number; notice?: string; boosted?: boolean }
+          | null;
+        if (data?.ok && Array.isArray(data.posts)) {
+          setPosts(data.posts);
+          setMeta({
+            host: data.host ?? { username: '', mine: false },
+            inflow: Number(data.inflow ?? 0) || 0,
+            notice: data.notice ?? '',
+            boosted: Boolean(data.boosted)
+          });
+        }
       } catch {
         /* 무시 */
       } finally {
@@ -157,12 +305,32 @@ export default function FanRoomSection({
     if (!openRoom) return;
     setPostsLoaded(false);
     setPosts([]);
+    setMeta(null);
+    setOpenComments(null);
+    setNoticeEditing(false);
+    setErr('');
+    setMsg('');
     void loadPosts(openRoom);
   }, [openRoom, loadPosts]);
 
-  const active = parseRoom(openRoom ?? roomIdOf(country, cat || 'free'));
+  /* 성공·안내 문구는 4초 뒤 스스로 사라진다 — 빨간 오류만 남겨 두지 않는다. */
+  useEffect(() => {
+    if (!msg) return;
+    const timer = window.setTimeout(() => setMsg(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [msg]);
 
-  const roomCard = (key: string) => rooms.find(r => r.key === key);
+  /* 사진 크게 보기 — Esc로 닫기 */
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
+
+  const active = parseRoom(openRoom ?? roomIdOf(country, cat || 'free'));
 
   /** 국가 칩 + 주제 칩 + 정렬로 카드 목록을 만든다. 글이 없는 방도 '열 수 있는 방'으로 보여 준다. */
   const cards = useMemo(() => {
@@ -204,35 +372,95 @@ export default function FanRoomSection({
 
   const boosted = (r: RoomSummary) => Boolean(r.boostUntil && Date.parse(r.boostUntil) > Date.now());
 
+  const videoPreviewId = useMemo(() => youtubeId(videoUrl), [videoUrl]);
+
+  const pickPhoto = async (file: File | null | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setErr(T('photoFail'));
+      return;
+    }
+    setPhotoBusy(true);
+    setErr('');
+    try {
+      const data = await compressImage(file);
+      setPhoto(data);
+    } catch {
+      setErr(T('photoFail'));
+    } finally {
+      setPhotoBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
   const submit = async () => {
     const text = body.trim();
-    if (text.length < 2) {
+    const videoRaw = videoUrl.trim();
+    if (videoRaw && !videoPreviewId) {
+      setErr(T('videoBad'));
+      setMsg('');
+      return;
+    }
+    if (!text && !photo && !videoPreviewId) {
       setErr(T('needBody'));
       setMsg('');
       return;
     }
-    if (!requireAuth(T('title'))) return;
+    if (!requireAuth(T('write'))) return;
     if (!accessToken) return;
     setBusy(true);
     setErr('');
+    setMsg('');
     try {
+      let imageUrl = '';
+      if (photo) {
+        const up = await fetch('/api/hangang/fanroom/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ data: photo })
+        });
+        const upData = (await up.json().catch(() => null)) as { ok?: boolean; url?: string } | null;
+        if (!up.ok || !upData?.ok || !upData.url) {
+          setErr(T('photoFail'));
+          return;
+        }
+        imageUrl = upData.url;
+      }
+
       const res = await fetch('/api/hangang/fanroom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify({ room: active.key, topic: active.topic, body: text.slice(0, 300) })
+        body: JSON.stringify({
+          room: active.key,
+          topic: active.topic,
+          body: text.slice(0, POST_MAX),
+          image: imageUrl,
+          video: videoRaw,
+          short: videoRaw ? isYoutubeShort(videoRaw) : false
+        })
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; post?: FanPost; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; post?: FanPost; error?: string; retry?: number } | null;
       if (res.ok && data?.ok && data.post) {
         setPosts(prev => [data.post as FanPost, ...prev]);
         setBody('');
-        setMsg(T('saved'));
+        setPhoto(null);
+        setVideoUrl('');
+        setShowVideo(false);
         setPostsLoaded(true);
+        setMsg(T('saved'));
         void loadRooms();
         onEarn?.('fanpost');
         return;
       }
-      if (data?.error === 'cooldown') setErr(ui('cooldownWait', lang));
-      else setErr(ui('saveFailed', lang));
+      if (data?.error === 'cooldown') {
+        setErr(`${data.retry ?? 5}${T('retryIn')}`);
+      } else if (data?.error === 'daily_limit') {
+        setErr(ui('cooldownWait', lang));
+      } else if (data?.error === 'video_invalid') {
+        setErr(T('videoBad'));
+      } else {
+        setErr(ui('saveFailed', lang));
+      }
     } catch {
       setErr(ui('saveFailed', lang));
     } finally {
@@ -268,10 +496,91 @@ export default function FanRoomSection({
     }
   };
 
+  const sendComment = async (post: FanPost) => {
+    const text = (drafts[post.id] ?? '').trim();
+    if (!text) return;
+    if (!requireAuth(T('comment'))) return;
+    if (!accessToken) return;
+    setSendingComment(post.id);
+    setErr('');
+    try {
+      const res = await fetch('/api/hangang/fanroom/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ id: post.id, body: text.slice(0, COMMENT_MAX) })
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; comment?: Comment; error?: string } | null;
+      if (res.ok && data?.ok && data.comment) {
+        const saved = data.comment;
+        setPosts(prev =>
+          prev.map(p =>
+            p.id === post.id
+              ? { ...p, comments: [...p.comments, saved], commentCount: p.commentCount + 1 }
+              : p
+          )
+        );
+        setDrafts(prev => ({ ...prev, [post.id]: '' }));
+        return;
+      }
+      if (data?.error === 'cooldown') setErr(T('comment'));
+      else setErr(ui('saveFailed', lang));
+    } catch {
+      setErr(ui('saveFailed', lang));
+    } finally {
+      setSendingComment(null);
+    }
+  };
+
+  const removePost = async (post: FanPost) => {
+    if (!accessToken) return;
+    setConfirmDelete(null);
+    try {
+      const res = await fetch(`/api/hangang/fanroom?id=${post.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (res.ok && data?.ok) {
+        setPosts(prev => prev.filter(p => p.id !== post.id));
+        setMsg(T('deleted'));
+        void loadRooms();
+      } else {
+        setErr(ui('saveFailed', lang));
+      }
+    } catch {
+      setErr(ui('saveFailed', lang));
+    }
+  };
+
   const share = async () => {
     const url = `${window.location.origin}/?tab=fan&room=${active.key}`;
     const ok = await copyText(url);
     setMsg(ok ? T('copied') : url);
+  };
+
+  const saveNotice = async () => {
+    if (!accessToken) return;
+    setNoticeBusy(true);
+    setErr('');
+    try {
+      const res = await fetch('/api/hangang/fanroom/notice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ room: active.key, topic: active.topic, text: noticeDraft })
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; notice?: string; error?: string } | null;
+      if (res.ok && data?.ok) {
+        setMeta(prev => (prev ? { ...prev, notice: data.notice ?? '' } : prev));
+        setNoticeEditing(false);
+        setMsg(T('saved'));
+      } else {
+        setErr(data?.error === 'not_host' ? T('boostOnlyHost') : ui('saveFailed', lang));
+      }
+    } catch {
+      setErr(ui('saveFailed', lang));
+    } finally {
+      setNoticeBusy(false);
+    }
   };
 
   const claimReward = async () => {
@@ -318,7 +627,9 @@ export default function FanRoomSection({
     }
   };
 
-  const current = roomCard(active.key);
+  const likeCount = posts.reduce((n, p) => n + p.likes, 0);
+
+  const noticeText = meta?.notice?.trim() ?? '';
 
   return (
     <section id="journey-fanroom" className="scroll-mt-3">
@@ -474,22 +785,89 @@ export default function FanRoomSection({
             </button>
           </div>
 
-          <div className="mt-1.5 bg-white border border-neutral-200 rounded-2xl p-3 text-left">
+          {/* ── 방 머리글 (정체성 · 방장 · 소개 · 현황 · 공유) ── */}
+          <div className="mt-1.5 bg-white border-2 border-black rounded-2xl p-3 text-left">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="t-card text-black">{roomName(active.country, active.topic, lang)}</p>
-                <p className="t-tag text-gray-400 mt-0.5">
-                  {current?.host ? `${T('host')} π ${current.host}` : T('openFirst')}
+                <h3 className="t-card text-black break-keep">{roomName(active.country, active.topic, lang)}</h3>
+                <p className="t-tag text-gray-500 mt-0.5 flex flex-wrap items-center gap-1">
+                  <span>
+                    {meta?.host.username
+                      ? `${T('host')} π ${meta.host.username}`
+                      : T('openFirst')}
+                  </span>
+                  {meta?.host.mine && <span className="bg-neutral-100 text-neutral-700 rounded-full px-1.5 py-0.5">{T('myRoom')}</span>}
+                  {meta && meta.inflow >= HOST_BADGE_AT && (
+                    <span className="bg-black text-white rounded-full px-1.5 py-0.5">🏅 {T('popularHost')}</span>
+                  )}
                 </p>
               </div>
-              {current && boosted(current) && (
+              {meta?.boosted && (
                 <span className="shrink-0 t-tag bg-[#dc2626] text-white rounded-full px-2 py-0.5">🔥 {T('boostActive')}</span>
               )}
             </div>
 
-            <p className="t-tag text-gray-500 mt-1.5">
-              {T('posts')} {current?.posts ?? posts.length} · ♥ {current?.likes ?? 0} · {T('inflow')} {current?.inflow ?? 0}
+            {/* 한 줄 소개 — 방장은 바로 고칠 수 있다 */}
+            {noticeEditing ? (
+              <div className="mt-2">
+                <textarea
+                  value={noticeDraft}
+                  onChange={e => setNoticeDraft(e.target.value)}
+                  maxLength={120}
+                  placeholder={T('introPh')}
+                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body p-2 h-16 outline-none focus:bg-white focus:border-black"
+                />
+                <div className="flex gap-1.5 mt-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void saveNotice()}
+                    disabled={noticeBusy}
+                    className="bg-black text-white t-btn px-3 py-1.5 rounded-lg disabled:opacity-60"
+                  >
+                    {T('introSave')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNoticeEditing(false)}
+                    className="t-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600"
+                  >
+                    {T('cancel')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
+                <p className="t-body text-neutral-700 whitespace-pre-line break-words">
+                  {noticeText || T('introDefault')}
+                </p>
+                {meta?.host.mine && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoticeDraft(noticeText);
+                      setNoticeEditing(true);
+                    }}
+                    className="t-tag text-neutral-500 underline underline-offset-2 hover:text-black mt-1"
+                  >
+                    ✎ {T('editIntro')}
+                  </button>
+                )}
+              </div>
+            )}
+
+            <p className="t-tag text-gray-500 mt-2">
+              {T('posts')} <span translate="no" className="notranslate">{posts.length}</span> · ❤️{' '}
+              <span translate="no" className="notranslate">{likeCount}</span> · {T('inflow')}{' '}
+              <span translate="no" className="notranslate">{meta?.inflow ?? 0}</span>
             </p>
+
+            <button
+              type="button"
+              onClick={() => void share()}
+              className="mt-2 w-full min-h-[44px] bg-black hover:bg-[#dc2626] text-white t-btn rounded-xl transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+            >
+              🔗 {T('share')}
+            </button>
 
             {/* 부스트 — 누구나 방을 밀어 줄 수 있다(0.5 Pi · 24시간). 방장은 그만큼 유입을 받는다. */}
             <div className="mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5">
@@ -516,81 +894,309 @@ export default function FanRoomSection({
             </div>
           </div>
 
-          {/* 글쓰기 */}
-          <div className="mt-2 bg-white border border-neutral-200 rounded-2xl p-3">
+          {/* ── 글쓰기 ── */}
+          <div className="mt-2 bg-white border-2 border-black rounded-2xl p-3 text-left">
             <label className="block">
               <span className="block t-tag uppercase text-gray-400 mb-1">{T('write')}</span>
               <textarea
+                ref={textRef}
                 value={body}
                 onChange={e => {
                   setBody(e.target.value);
                   if (err) setErr('');
                   if (msg) setMsg('');
                 }}
-                maxLength={300}
+                maxLength={POST_MAX}
+                rows={3}
                 placeholder={T('writePh')}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 h-16 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 min-h-[84px] focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
               />
             </label>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-2">
-              <p className="t-tag text-gray-400">{accessToken ? T('shared') : T('loginHint')}</p>
+
+            {/* 고른 사진 미리보기 — 올리기 전에 지울 수 있다 */}
+            {photo && (
+              <div className="mt-2 flex items-start gap-2">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo} alt="" className="w-24 h-24 object-cover rounded-lg border border-neutral-200" />
+                  <button
+                    type="button"
+                    onClick={() => setPhoto(null)}
+                    aria-label={T('delete')}
+                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black text-white t-tag leading-none"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="t-tag text-gray-400 pt-1">{T('photo')} · 960px</p>
+              </div>
+            )}
+
+            {/* 고른 영상 미리보기 */}
+            {showVideo && (
+              <div className="mt-2">
+                <input
+                  type="url"
+                  inputMode="url"
+                  value={videoUrl}
+                  onChange={e => {
+                    setVideoUrl(e.target.value);
+                    if (err) setErr('');
+                  }}
+                  placeholder={T('videoPh')}
+                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none px-2.5 py-2 focus:bg-white focus:border-black"
+                />
+                {videoUrl.trim() && !videoPreviewId && <p className="t-tag text-[#dc2626] mt-1">{T('videoBad')}</p>}
+                {videoPreviewId && (
+                  <div className="mt-1.5 flex items-start gap-2">
+                    <div className="relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://i.ytimg.com/vi/${videoPreviewId}/hqdefault.jpg`}
+                        alt=""
+                        className="w-32 h-[72px] object-cover rounded-lg border border-neutral-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVideoUrl('');
+                          setShowVideo(false);
+                        }}
+                        aria-label={T('delete')}
+                        className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black text-white t-tag leading-none"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <p className="t-tag text-gray-400 pt-1">▶ {T('video')}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={e => void pickPhoto(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={photoBusy}
+                aria-label={T('photo')}
+                className="t-btn min-h-[40px] px-3 rounded-lg border border-neutral-300 text-neutral-700 hover:border-black hover:text-black disabled:opacity-60"
+              >
+                📷 {photoBusy ? '…' : T('photo')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowVideo(v => !v)}
+                aria-pressed={showVideo}
+                aria-label={T('video')}
+                className={`t-btn min-h-[40px] px-3 rounded-lg border transition-colors ${
+                  showVideo ? 'bg-neutral-900 text-white border-neutral-900' : 'border-neutral-300 text-neutral-700 hover:border-black hover:text-black'
+                }`}
+              >
+                🎬 {T('video')}
+              </button>
+              <span translate="no" className="notranslate t-tag text-gray-400 ml-auto">
+                {body.length}/{POST_MAX}
+              </span>
               <button
                 type="button"
                 onClick={() => void submit()}
                 disabled={busy}
-                className="shrink-0 self-end bg-black hover:bg-[#dc2626] disabled:opacity-60 text-white t-btn px-4 py-2.5 rounded-lg transition-all active:scale-95"
+                className="shrink-0 min-h-[44px] bg-black hover:bg-[#dc2626] disabled:opacity-60 text-white t-btn px-4 rounded-lg transition-all active:scale-95"
               >
-                {T('submit')}{!authenticated && ' 🔒'}
+                {busy ? T('posting') : T('submit')}
+                {!authenticated && ' 🔒'}
               </button>
             </div>
+
             <div aria-live="polite" role="status">
               {err && <p className="t-tag text-[#dc2626] mt-1">{err}</p>}
               {!err && msg && <p className="t-tag text-[#dc2626] mt-1">{msg}</p>}
             </div>
+            <p className="t-tag text-gray-400 mt-1">{accessToken ? T('shared') : T('loginHint')}</p>
           </div>
 
-          {/* 글 목록 */}
-          <div className="space-y-1.5 mt-2">
+          {/* ── 피드 ── */}
+          <div className="space-y-2 mt-2">
             {posts.map(p => (
-              <article key={p.id} className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5 text-left">
+              <article key={p.id} className="bg-white border border-neutral-200 rounded-2xl p-3 text-left">
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
-                    <span aria-hidden>{FAN_TOPIC_EMOJI[p.topic]}</span> {tr(FAN_TOPICS[p.topic], lang)}
+                  <span translate="no" className="notranslate t-tag text-gray-500">
+                    π {p.username || 'π'}
                   </span>
-                  {p.username && <span translate="no" className="notranslate t-tag text-gray-400">π {p.username}</span>}
+                  {p.isHost && (
+                    <span className="t-tag bg-black text-white rounded-full px-1.5 py-0.5">👑 {T('host')}</span>
+                  )}
                   {p.mine && <span className="t-tag text-[#dc2626]">{T('mine')}</span>}
+                  <span className="ml-auto t-tag text-gray-400">{fmtTime(p.createdAt, lang)}</span>
+                  {p.mine && confirmDelete !== p.id && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(p.id)}
+                      className="t-tag text-gray-400 hover:text-[#dc2626] underline underline-offset-2"
+                    >
+                      {T('delete')}
+                    </button>
+                  )}
                 </div>
-                <p className="t-body text-black mt-1.5 whitespace-pre-line break-words">{p.body}</p>
-                <div className="flex items-center justify-between gap-2 mt-1.5">
-                  <span className="t-tag text-gray-400">
-                    {p.createdAt
-                      ? new Date(p.createdAt).toLocaleString(lang === 'KR' ? 'ko-KR' : 'en-US', {
-                          month: '2-digit',
-                          day: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })
-                      : ''}
-                  </span>
+
+                {confirmDelete === p.id && (
+                  <div className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-neutral-50 border border-neutral-200 px-2 py-1.5">
+                    <span className="t-tag text-neutral-700">{T('deleteAsk')}</span>
+                    <button
+                      type="button"
+                      onClick={() => void removePost(p)}
+                      className="t-tag bg-[#dc2626] text-white rounded px-2 py-1"
+                    >
+                      {T('delete')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(null)}
+                      className="t-tag text-neutral-500 rounded px-2 py-1 border border-neutral-200"
+                    >
+                      {T('cancel')}
+                    </button>
+                  </div>
+                )}
+
+                {p.body && <p className="t-body text-black mt-1.5 whitespace-pre-line break-words">{p.body}</p>}
+
+                {p.media?.img && (
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(p.media?.img ?? null)}
+                    aria-label={T('viewPhoto')}
+                    className="mt-2 block w-full rounded-xl overflow-hidden border border-neutral-200 bg-neutral-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.media.img}
+                      alt=""
+                      loading="lazy"
+                      className="w-full max-h-[70vh] md:max-h-[420px] object-contain"
+                    />
+                  </button>
+                )}
+
+                {p.media?.video && <YouTubeCard id={p.media.video} short={p.media.short} label={T('video')} />}
+
+                <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-neutral-100">
                   <button
                     type="button"
                     onClick={() => void toggleLike(p)}
                     aria-pressed={p.liked}
                     aria-label={`${T(p.liked ? 'liked' : 'like')} ${p.likes}`}
-                    className={`shrink-0 t-tag rounded-full px-2.5 py-1 border transition-colors ${
+                    className={`min-h-[36px] t-tag rounded-full px-2.5 border transition-colors ${
                       p.liked
                         ? 'bg-[#dc2626] text-white border-[#dc2626]'
                         : 'bg-white text-neutral-600 border-neutral-200 hover:border-[#dc2626] hover:text-[#dc2626]'
                     }`}
                   >
-                    <span aria-hidden>♥</span> <span translate="no" className="notranslate">{p.likes}</span>
+                    <span aria-hidden>❤️</span> {p.liked ? T('liked') : T('like')}{' '}
+                    <span translate="no" className="notranslate">
+                      {p.likes}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpenComments(prev => (prev === p.id ? null : p.id))}
+                    aria-expanded={openComments === p.id}
+                    aria-controls={`comments-${p.id}`}
+                    className={`min-h-[36px] t-tag rounded-full px-2.5 border transition-colors ${
+                      openComments === p.id
+                        ? 'bg-black text-white border-black'
+                        : 'bg-white text-neutral-600 border-neutral-200 hover:border-black hover:text-black'
+                    }`}
+                  >
+                    <span aria-hidden>💬</span> {T('comment')}{' '}
+                    <span translate="no" className="notranslate">
+                      {p.commentCount}
+                    </span>
                   </button>
                 </div>
+
+                {openComments === p.id && (
+                  <div id={`comments-${p.id}`} className="mt-2">
+                    {p.comments.length === 0 ? (
+                      <p className="t-tag text-gray-400">{T('commentEmpty')}</p>
+                    ) : (
+                      <ul className="space-y-1.5">
+                        {p.comments.map(c => (
+                          <li key={c.id} className="flex flex-wrap items-baseline gap-x-1.5">
+                            <span translate="no" className="notranslate t-tag text-neutral-500 shrink-0">
+                              π {c.username || 'π'}
+                              {c.isHost && ' 👑'}
+                            </span>
+                            <span className="t-body text-neutral-800 break-words">{c.body}</span>
+                            <span className="t-tag text-gray-300 ml-auto shrink-0">{fmtTime(c.createdAt, lang)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <input
+                        type="text"
+                        value={drafts[p.id] ?? ''}
+                        onChange={e => setDrafts(prev => ({ ...prev, [p.id]: e.target.value }))}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            void sendComment(p);
+                          }
+                        }}
+                        maxLength={COMMENT_MAX}
+                        placeholder={T('commentPh')}
+                        aria-label={T('comment')}
+                        className="flex-1 min-w-0 bg-neutral-50 border border-neutral-300 rounded-full t-body text-black placeholder-neutral-400 outline-none px-3 py-2 focus:bg-white focus:border-black"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void sendComment(p)}
+                        disabled={sendingComment === p.id || !(drafts[p.id] ?? '').trim()}
+                        className="shrink-0 min-h-[36px] bg-black hover:bg-[#dc2626] disabled:opacity-50 text-white t-btn px-3 rounded-full"
+                      >
+                        {T('commentSend')}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </article>
             ))}
           </div>
 
           {postsLoaded && posts.length === 0 && <p className="t-body text-gray-400 mt-2 text-left">{T('empty')}</p>}
+
+          {/* 하단 독 여백 — 안드로이드 내비게이션 바와 겹치지 않게 */}
+          <div className="h-8" aria-hidden />
+        </div>
+      )}
+
+      {/* 사진 크게 보기 */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={T('viewPhoto')}
+          className="fixed inset-0 z-[2500] bg-black/90 flex items-center justify-center p-3"
+          onClick={() => setLightbox(null)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={lightbox} alt="" className="max-h-full max-w-full object-contain" onClick={e => e.stopPropagation()} />
+          <button
+            type="button"
+            onClick={() => setLightbox(null)}
+            className="absolute top-4 right-4 min-h-[40px] px-3 rounded-full bg-white text-black t-btn"
+          >
+            {T('close')}
+          </button>
         </div>
       )}
     </section>

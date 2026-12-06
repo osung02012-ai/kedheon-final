@@ -103,6 +103,120 @@ export function parseRoom(value: string | null | undefined, topicFallback?: stri
   return { key: roomIdOf('GLOBAL', topic), country: 'GLOBAL', topic };
 }
 
+/* ── 글·댓글·사진·영상 (DB 스키마 변경 없이 기존 칸에 담는다) ──────────
+ *  · 사진/영상은 글 본문 끝에 표식 한 줄로 붙인다:  본문 + "\n\n⟦M⟧{json}"
+ *    → 공개 API는 이 표식을 풀어 text 와 media 로 나눠 준다. 옛 글(표식 없음)은 그대로 본문만.
+ *  · 댓글은 `hidden=true` 행으로 남기고 zone 을 'C:<방 열쇠>' 로 둔다.
+ *    → 글 목록·집계(hidden=false)와 완전히 분리되고, 방 단위로 한 번에 읽는다.
+ *  · 방 소개/공지는 zone 'N:<방 열쇠>' 의 hidden 행(body='ANN|...') 하나.
+ *  · 사진 폴백 저장은 zone 'MEDIA' 의 hidden 행(body='IMGB|data:image/...').
+ * ------------------------------------------------------------------ */
+
+export const MEDIA_MARK = '⟦M⟧';
+
+export interface PostMedia {
+  img?: string;
+  video?: string;
+  short?: boolean;
+}
+
+/** 본문 + 미디어 표식. 미디어가 없으면 본문 그대로. */
+export function encodePostBody(text: string, media: PostMedia | null | undefined): string {
+  const clean = text.split(MEDIA_MARK).join('').trim();
+  const payload: PostMedia = {};
+  if (media?.img) payload.img = media.img;
+  if (media?.video) payload.video = media.video;
+  if (media?.short) payload.short = true;
+  if (!payload.img && !payload.video) return clean;
+  return `${clean}\n\n${MEDIA_MARK}${JSON.stringify(payload)}`;
+}
+
+/** 저장된 본문 → { text, media }. 표식이 깨져 있으면 본문 전체를 글자로 읽는다. */
+export function decodePostBody(raw: string | null | undefined): { text: string; media: PostMedia | null } {
+  const body = raw ?? '';
+  const at = body.lastIndexOf(MEDIA_MARK);
+  if (at < 0) return { text: body.trim(), media: null };
+  const text = body.slice(0, at).replace(/\s+$/, '');
+  try {
+    const parsed = JSON.parse(body.slice(at + MEDIA_MARK.length)) as PostMedia;
+    const media: PostMedia = {};
+    if (typeof parsed.img === 'string' && parsed.img) media.img = parsed.img;
+    if (typeof parsed.video === 'string' && parsed.video) media.video = parsed.video;
+    if (parsed.short === true) media.short = true;
+    return { text, media: media.img || media.video ? media : null };
+  } catch {
+    return { text: body.replace(MEDIA_MARK, '').trim(), media: null };
+  }
+}
+
+/** 댓글 행의 zone — 방 열쇠 앞에 'C:' (예: C:KR-KPOP). */
+export function commentZone(roomKey: string): string {
+  return `C:${roomKey}`;
+}
+
+/** 방 소개·공지 행의 zone — 'N:' (예: N:KR-KPOP). */
+export function noticeZone(roomKey: string): string {
+  return `N:${roomKey}`;
+}
+
+/** 댓글 행 본문 — '<글 id>|<내용>'. */
+export function encodeComment(postId: number, text: string): string {
+  return `${postId}|${text.replace(/\r?\n/g, ' ').trim()}`;
+}
+
+export function decodeComment(body: string | null | undefined): { postId: number; text: string } | null {
+  const raw = body ?? '';
+  const at = raw.indexOf('|');
+  if (at <= 0) return null;
+  const postId = Number.parseInt(raw.slice(0, at), 10);
+  if (!Number.isInteger(postId) || postId <= 0) return null;
+  return { postId, text: raw.slice(at + 1) };
+}
+
+/** 유튜브 URL → 11자리 영상 id. watch·shorts·youtu.be·embed·live 를 모두 받는다. */
+export function youtubeId(input: string | null | undefined): string | null {
+  const raw = (input ?? '').trim();
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+  let id: string | null = null;
+  if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] ?? null;
+  else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'watch') id = url.searchParams.get('v');
+    else if (['shorts', 'embed', 'live', 'v'].includes(parts[0])) id = parts[1] ?? null;
+  }
+  if (!id) return null;
+  return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/** 유튜브 쇼츠인가(세로 영상) */
+export function isYoutubeShort(input: string | null | undefined): boolean {
+  return /(youtube\.com|youtu\.be)\/shorts\//i.test((input ?? '').trim());
+}
+
+/** 본문에 섞인 유튜브 URL 하나를 찾는다(자동 감지). */
+export function youtubeUrlInText(text: string): string | null {
+  const m = /(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?[^\s]+|shorts\/[^\s]+|live\/[^\s]+)|youtu\.be\/[^\s]+)/i.exec(text);
+  return m ? m[0] : null;
+}
+
+/** 감지된 유튜브 주소를 본문에서 걷어낸다 — 플레이어 카드가 그 자리를 대신한다. */
+export function stripYoutubeUrl(text: string, found: string | null): string {
+  if (!found) return text;
+  return text.replace(found, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+}
+
+/** 댓글 한 줄 최대 길이 */
+export const COMMENT_MAX = 200;
+/** 글 본문 최대 길이 */
+export const POST_MAX = 500;
+
 /** 부스트 1회 = 0.5 Pi · 24시간 목록 맨 위. (실제 Pi 결제가 붙는 유일한 팬심방 상품) */
 export const BOOST_PI = 0.5;
 export const BOOST_HOURS = 24;
@@ -113,16 +227,16 @@ export const HOST_BADGE_AT = 10;
 export const FAN_LABEL = {
   title: ['팬심방', 'Fan rooms', '粉丝房', 'ファンルーム', 'Salas de fans', 'Phòng fan', 'Salles de fans', 'Salas de fãs', 'Фан-комнаты', 'Ruang fan'],
   desc: [
-    '나라와 주제로 방을 고르고 한 줄 남기세요. 첫 글을 남긴 사람이 그 방의 방장이 됩니다.',
-    'Pick a country and a topic, then leave a line. Whoever posts first becomes that room’s host.',
-    '按国家和主题选房，留一句话。第一个发帖的人成为该房房主。',
-    '国とトピックで部屋を選び、ひとこと。最初に投稿した人がその部屋のオーナーになります。',
-    'Elige país y tema y deja un mensaje. Quien publica primero es el anfitrión de la sala.',
-    'Chọn quốc gia và chủ đề rồi để lại một dòng. Người đăng đầu tiên là chủ phòng.',
-    'Choisissez un pays et un thème puis laissez un message. Le premier à publier devient hôte de la salle.',
-    'Escolha país e tema e deixe um recado. Quem publica primeiro vira anfitrião da sala.',
-    'Выберите страну и тему и оставьте строку. Первый автор становится хозяином комнаты.',
-    'Pilih negara dan topik, lalu tinggalkan pesan. Yang posting pertama jadi tuan rumah ruangan.'
+    '나라와 주제로 방을 고르고 사진·영상·한 줄로 나누세요. 첫 글을 남긴 사람이 그 방의 방장이 됩니다.',
+    'Pick a country and a topic, then share photos, videos and lines. Whoever posts first becomes that room’s host.',
+    '按国家和主题选房，分享照片、视频和一句话。第一个发帖的人成为该房房主。',
+    '国とトピックで部屋を選び、写真・動画・ひとことを共有。最初に投稿した人がその部屋のオーナーに。',
+    'Elige país y tema y comparte fotos, vídeos y mensajes. Quien publica primero es el anfitrión.',
+    'Chọn quốc gia và chủ đề rồi chia sẻ ảnh, video và lời nhắn. Người đăng đầu tiên là chủ phòng.',
+    'Choisissez un pays et un thème puis partagez photos, vidéos et messages. Le premier à publier devient hôte.',
+    'Escolha país e tema e compartilhe fotos, vídeos e recados. Quem publica primeiro vira anfitrião.',
+    'Выберите страну и тему и делитесь фото, видео и строками. Первый автор становится хозяином комнаты.',
+    'Pilih negara dan topik, lalu bagikan foto, video dan pesan. Yang posting pertama jadi tuan rumah.'
   ],
   country: ['국가', 'Country', '国家', '国', 'País', 'Quốc gia', 'Pays', 'País', 'Страна', 'Negara'],
   topic: ['주제', 'Topic', '主题', 'トピック', 'Tema', 'Chủ đề', 'Thème', 'Tema', 'Тема', 'Topik'],
@@ -148,7 +262,7 @@ export const FAN_LABEL = {
     'Записей нет. Напишите первым и станьте хозяином.',
     'Belum ada postingan. Posting dulu dan jadi tuan rumah.'
   ],
-  write: ['이 방에 한 줄', 'Write in this room', '在本房留言', 'この部屋にひとこと', 'Escribe en esta sala', 'Viết trong phòng này', 'Écrire dans cette salle', 'Escrever nesta sala', 'Написать в комнату', 'Tulis di ruangan ini'],
+  write: ['이 방에 글 남기기', 'Write in this room', '在本房发帖', 'この部屋に投稿', 'Escribe en esta sala', 'Viết trong phòng này', 'Écrire dans cette salle', 'Escrever nesta sala', 'Написать в комнату', 'Tulis di ruangan ini'],
   writePh: [
     '예: 이번 주 잠실 콘서트 같이 가실 분?',
     'e.g. Anyone going to the Jamsil show this week?',
@@ -294,5 +408,128 @@ export const FAN_LABEL = {
     ' penggemar dikreditkan +BEOM.'
   ],
   popularHost: ['인기 방장', 'Popular host', '人气房主', '人気オーナー', 'Anfitrión popular', 'Chủ phòng nổi bật', 'Hôte populaire', 'Anfitrião popular', 'Популярный хозяин', 'Tuan rumah populer'],
-  roomOf: ['방', 'room', '房间', '部屋', 'sala', 'phòng', 'salle', 'sala', 'комната', 'ruangan']
+  roomOf: ['방', 'room', '房间', '部屋', 'sala', 'phòng', 'salle', 'sala', 'комната', 'ruangan'],
+  /* ── 방 머리글 ─────────────────────────────────────── */
+  editIntro: ['소개 수정', 'Edit intro', '编辑介绍', '紹介を編集', 'Editar', 'Sửa giới thiệu', 'Modifier', 'Editar', 'Изменить', 'Ubah'],
+  introPh: [
+    '이 방에서 나눌 이야기를 한 줄로 적어 주세요.',
+    'One line about what this room is for.',
+    '用一句话写下这个房间聊什么。',
+    'この部屋で話すことをひとこと。',
+    'Una línea sobre de qué se habla aquí.',
+    'Một dòng về chủ đề của phòng này.',
+    'Une ligne sur le thème de cette salle.',
+    'Uma linha sobre o tema desta sala.',
+    'Одна строка о теме комнаты.',
+    'Satu baris tentang isi ruangan ini.'
+  ],
+  introSave: ['소개 저장', 'Save intro', '保存介绍', '紹介を保存', 'Guardar', 'Lưu', 'Enregistrer', 'Salvar', 'Сохранить', 'Simpan'],
+  introDefault: [
+    '이 방에서 나눌 이야기를 방장이 아직 적지 않았습니다. 첫 글과 사진으로 방을 열어 주세요.',
+    'The host has not written an intro yet. Open the room with a first post and photo.',
+    '房主还没有写介绍。用第一帖和照片打开这个房间吧。',
+    'オーナーの紹介はまだありません。最初の投稿と写真で部屋を始めましょう。',
+    'El anfitrión aún no escribió una presentación.',
+    'Chủ phòng chưa viết giới thiệu.',
+    'L’hôte n’a pas encore écrit de présentation.',
+    'O anfitrião ainda não escreveu uma apresentação.',
+    'Хозяин ещё не написал описание.',
+    'Tuan rumah belum menulis perkenalan.'
+  ],
+  /* ── 글쓰기 ───────────────────────────────────────── */
+  photo: ['사진', 'Photo', '照片', '写真', 'Foto', 'Ảnh', 'Photo', 'Foto', 'Фото', 'Foto'],
+  video: ['영상', 'Video', '视频', '動画', 'Video', 'Video', 'Vidéo', 'Vídeo', 'Видео', 'Video'],
+  videoPh: [
+    '유튜브·쇼츠 주소를 붙여넣으세요',
+    'Paste a YouTube or Shorts link',
+    '粘贴 YouTube 或 Shorts 链接',
+    'YouTube・ショートのURLを貼り付け',
+    'Pega un enlace de YouTube',
+    'Dán liên kết YouTube',
+    'Collez un lien YouTube',
+    'Cole um link do YouTube',
+    'Вставьте ссылку YouTube',
+    'Tempel tautan YouTube'
+  ],
+  videoBad: [
+    '유튜브 주소를 알아보지 못했습니다.',
+    'That link is not a YouTube video.',
+    '无法识别 YouTube 链接。',
+    'YouTubeのURLを認識できません。',
+    'No reconozco ese enlace de YouTube.',
+    'Không nhận ra liên kết YouTube.',
+    'Lien YouTube non reconnu.',
+    'Não reconheço esse link do YouTube.',
+    'Не удалось распознать ссылку YouTube.',
+    'Tautan YouTube tidak dikenali.'
+  ],
+  photoFail: [
+    '사진을 올리지 못했습니다. 조금 작은 사진으로 다시 시도해 주세요.',
+    'Could not upload the photo. Try a smaller one.',
+    '照片上传失败，请换小一点的照片。',
+    '写真をアップロードできませんでした。小さい写真で再試行を。',
+    'No se pudo subir la foto. Prueba con una más pequeña.',
+    'Không tải được ảnh. Thử ảnh nhỏ hơn.',
+    'Photo non envoyée. Essayez plus petite.',
+    'Não foi possível enviar a foto. Tente uma menor.',
+    'Не удалось загрузить фото. Попробуйте поменьше.',
+    'Gagal mengunggah foto. Coba yang lebih kecil.'
+  ],
+  posting: ['올리는 중…', 'Posting…', '发布中…', '投稿中…', 'Publicando…', 'Đang đăng…', 'Envoi…', 'Enviando…', 'Публикую…', 'Mengirim…'],
+  retryIn: [
+    '초 뒤에 다시 남길 수 있어요.',
+    's until you can post again.',
+    '秒后可再次发布。',
+    '秒後にまた投稿できます。',
+    ' s para volver a publicar.',
+    ' giây nữa mới đăng lại được.',
+    ' s avant de republier.',
+    ' s para publicar de novo.',
+    ' с до новой записи.',
+    ' detik lagi untuk posting.'
+  ],
+  /* ── 게시글 ───────────────────────────────────────── */
+  comment: ['댓글', 'Comments', '评论', 'コメント', 'Comentarios', 'Bình luận', 'Commentaires', 'Comentários', 'Комментарии', 'Komentar'],
+  commentPh: [
+    '따뜻한 한마디를 남겨 보세요',
+    'Leave a reply…',
+    '留下一条回复…',
+    'ひとこと返信する…',
+    'Deja una respuesta…',
+    'Để lại trả lời…',
+    'Laissez une réponse…',
+    'Deixe uma resposta…',
+    'Оставьте ответ…',
+    'Tinggalkan balasan…'
+  ],
+  commentSend: ['등록', 'Send', '发送', '送信', 'Enviar', 'Gửi', 'Envoyer', 'Enviar', 'Отправить', 'Kirim'],
+  commentEmpty: [
+    '아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.',
+    'No replies yet — be the first.',
+    '还没有评论，来写第一条吧。',
+    'まだコメントがありません。最初のひとことを。',
+    'Aún sin respuestas: sé el primero.',
+    'Chưa có trả lời — hãy là người đầu tiên.',
+    'Aucune réponse : soyez le premier.',
+    'Sem respostas: seja o primeiro.',
+    'Ответов нет — будьте первым.',
+    'Belum ada balasan — jadi yang pertama.'
+  ],
+  delete: ['삭제', 'Delete', '删除', '削除', 'Eliminar', 'Xóa', 'Supprimer', 'Excluir', 'Удалить', 'Hapus'],
+  deleteAsk: [
+    '이 글을 삭제할까요?',
+    'Delete this post?',
+    '要删除这条帖子吗？',
+    'この投稿を削除しますか？',
+    '¿Eliminar esta publicación?',
+    'Xóa bài này?',
+    'Supprimer ce post ?',
+    'Excluir esta publicação?',
+    'Удалить эту запись?',
+    'Hapus postingan ini?'
+  ],
+  cancel: ['취소', 'Cancel', '取消', 'キャンセル', 'Cancelar', 'Hủy', 'Annuler', 'Cancelar', 'Отмена', 'Batal'],
+  deleted: ['삭제했습니다.', 'Deleted.', '已删除。', '削除しました。', 'Eliminado.', 'Đã xóa.', 'Supprimé.', 'Excluído.', 'Удалено.', 'Dihapus.'],
+  viewPhoto: ['사진 크게 보기', 'View photo', '查看大图', '写真を拡大', 'Ver foto', 'Xem ảnh', 'Voir la photo', 'Ver foto', 'Открыть фото', 'Lihat foto'],
+  close: ['닫기', 'Close', '关闭', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup']
 } satisfies Record<string, L10>;

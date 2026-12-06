@@ -171,6 +171,65 @@ export async function sbSum(table: string, column: string, query: string): Promi
   return { ok: true, sum };
 }
 
+/**
+ * Supabase Storage 업로드 — 팬심방 사진 전용 공개 버킷.
+ *
+ *  - 버킷은 처음 업로드 때 한 번만 만든다(public). 이미 있으면 그대로 쓴다.
+ *  - 업로드 뒤 공개 URL을 실제로 한 번 읽어(1바이트) 진짜 공개되는지 확인한다.
+ *    확인되지 않으면 실패로 돌려주고, 호출부는 DB 폴백으로 넘어간다.
+ *  - 서비스 키는 여기 밖으로 나가지 않는다.
+ */
+export const STORAGE_BUCKET = 'hangang-fan';
+
+let bucketReady: boolean | null = null;
+
+async function ensureBucket(): Promise<boolean> {
+  if (bucketReady !== null) return bucketReady;
+  const res = await fetch(`${supabaseUrl()}/storage/v1/bucket`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey(),
+      Authorization: `Bearer ${serviceKey()}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ id: STORAGE_BUCKET, name: STORAGE_BUCKET, public: true }),
+    cache: 'no-store'
+  });
+  /* 200 = 새로 만듦, 400/409 = 이미 있음 */
+  bucketReady = res.ok || res.status === 400 || res.status === 409;
+  return bucketReady;
+}
+
+export async function sbStorageUpload(
+  path: string,
+  bytes: Uint8Array,
+  contentType: string
+): Promise<{ ok: boolean; url: string | null; error: string | null }> {
+  if (!supabaseConfigured()) return { ok: false, url: null, error: 'supabase not configured' };
+  try {
+    if (!(await ensureBucket())) return { ok: false, url: null, error: 'bucket unavailable' };
+    const res = await fetch(`${supabaseUrl()}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey(),
+        Authorization: `Bearer ${serviceKey()}`,
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=31536000',
+        'x-upsert': 'false'
+      },
+      body: bytes as unknown as BodyInit,
+      cache: 'no-store'
+    });
+    if (!res.ok) return { ok: false, url: null, error: `storage ${res.status}` };
+    const url = `${supabaseUrl()}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+    const check = await fetch(url, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' });
+    if (!(check.ok || check.status === 206)) return { ok: false, url: null, error: `public ${check.status}` };
+    return { ok: true, url, error: null };
+  } catch (err) {
+    return { ok: false, url: null, error: err instanceof Error ? err.message : 'storage network error' };
+  }
+}
+
 /** PostgREST 필터용 문자열 값(작은따옴표·쉼표·괄호·별표·역슬래시 방어). */
 export function sbValue(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
