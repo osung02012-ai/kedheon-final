@@ -261,7 +261,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
       <div
         role="tablist"
         aria-label={ko ? '한글 도우미 5개 탭' : 'Hangul helper, 5 tabs'}
-        className="flex gap-1 overflow-x-auto no-scrollbar mt-2"
+        className="grid grid-cols-5 gap-1 mt-2"
       >
         {TABS.map(t => {
           const on = tab === t.id;
@@ -274,13 +274,14 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
               aria-selected={on}
               aria-controls={`hangul-panel-${t.id}`}
               onClick={() => goTab(t.id)}
-              className={`shrink-0 flex items-center gap-1 min-h-[42px] rounded-xl px-2.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-[46px] rounded-xl border px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                 on ? 'bg-black text-white border-black' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
               }`}
             >
               <span aria-hidden className="text-[length:calc(13px*var(--pi-scale))] leading-none">{t.icon}</span>
-              <span translate="no" className="notranslate t-tag font-mono opacity-60">{t.no}</span>
-              <span className="t-tag">{T(t.label)}</span>
+              <span className="t-tag leading-none whitespace-nowrap">
+                <span translate="no" className="notranslate font-mono opacity-60">{t.no}</span> {T(t.label)}
+              </span>
             </button>
           );
         })}
@@ -600,19 +601,19 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
         {/* ══ 03 문화 문구 ══════════════════════════════════════ */}
         {tab === 'culture' && (
           <div>
-            <div role="group" aria-label={ko ? '문구 카테고리' : 'Phrase categories'} className="flex gap-1 overflow-x-auto pb-1 no-scrollbar">
+            <div role="group" aria-label={ko ? '문구 카테고리' : 'Phrase categories'} className="grid grid-cols-3 gap-1">
               {CULTURE_CATS.map(c => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => { pickCat(c.id); setMsg(''); }}
                   aria-pressed={cat === c.id}
-                  className={`shrink-0 flex items-center gap-1 min-h-[40px] rounded-xl px-2.5 t-tag border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                  className={`flex items-center justify-center gap-1 min-h-[38px] rounded-xl px-1 t-tag border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                     cat === c.id ? 'bg-black text-white border-black' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
                   }`}
                 >
                   <span aria-hidden>{c.icon}</span>
-                  {T(c.label)}
+                  <span className="whitespace-nowrap">{T(c.label)}</span>
                 </button>
               ))}
             </div>
@@ -781,21 +782,22 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                 </div>
 
                 {/* ① 글로벌 영어 닉네임 3안 */}
-                <p className="t-tag uppercase text-gray-400 text-left mt-2 mb-1">
-                  {ko ? '영어 닉네임 3안' : 'ENGLISH NICKNAMES'}
-                </p>
+                <div className="flex items-center justify-between gap-2 mt-2 mb-1">
+                  <p className="t-tag uppercase text-gray-400 text-left">{ko ? '영어 닉네임 3안' : 'ENGLISH NICKNAMES'}</p>
+                  <MoreToggle open={nameDetail} onClick={() => setNameDetail(v => !v)} ko={ko} />
+                </div>
                 <ul className="space-y-1">
                   {result.english.map(idea => (
-                    <li key={idea.id} className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2.5 py-1.5">
+                    <li key={idea.id} className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2.5 py-1">
                       <div className="min-w-0 text-left">
-                        <span className="t-tag text-gray-400">{T(idea.label)}</span>
+                        <span className="t-tag text-gray-400 leading-none">{T(idea.label)}</span>
                         <p translate="no" className="notranslate t-card font-bold text-black leading-tight truncate">{idea.value}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => void copy(idea.id, idea.value)}
                         aria-label={ko ? `${idea.value} 복사` : `Copy ${idea.value}`}
-                        className={`shrink-0 t-tag rounded-lg border px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                        className={`shrink-0 t-tag rounded-lg border px-2 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                           copied === idea.id ? 'bg-black text-white border-black' : 'border-neutral-300 text-neutral-600 hover:border-black hover:text-black'
                         }`}
                       >
@@ -805,9 +807,6 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   ))}
                 </ul>
 
-                <div className="flex items-center gap-2 mt-1">
-                  <MoreToggle open={nameDetail} onClick={() => setNameDetail(v => !v)} ko={ko} />
-                </div>
                 {nameDetail && (
                   <p className="t-tag text-gray-500 text-left mt-1 leading-snug">
                     {ko
@@ -816,10 +815,10 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                   </p>
                 )}
 
-                <div className="flex gap-1.5 mt-2">
+                <div className="flex gap-1.5 mt-1.5">
                   <a
                     href="#journey-fanroom"
-                    className="flex-1 min-h-[40px] grid place-items-center rounded-xl border border-neutral-300 t-tag text-neutral-700 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl border border-neutral-300 t-tag text-neutral-700 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                   >
                     💜 {ko ? 'K-팬심방' : 'Fan room'}
                   </a>
@@ -827,7 +826,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
                     href="https://xaea12.kedheon.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 min-h-[40px] grid place-items-center rounded-xl bg-black text-white t-tag hover:bg-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    className="flex-1 min-h-[38px] grid place-items-center rounded-xl bg-black text-white t-tag hover:bg-[#dc2626] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                   >
                     🎴 XAEA12 월남뽕
                   </a>
