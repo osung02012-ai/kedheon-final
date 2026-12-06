@@ -625,9 +625,9 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         <div aria-live="polite" role="status" className="min-h-[1px]">
           {notice && (
             <p
-              className={`t-sub mt-2 px-3 py-1.5 rounded-lg border ${
+              className={`t-sub mt-2 px-2.5 py-1.5 rounded-r-lg border-l-[3px] ${
                 notice.kind === 'error'
-                  ? 'text-[#dc2626] border-[#dc2626]/40 bg-white'
+                  ? 'text-[#dc2626] border-[#dc2626] bg-red-50/40'
                   : notice.kind === 'ok'
                     ? 'text-black border-neutral-900 bg-neutral-50'
                     : 'text-neutral-600 border-neutral-300 bg-white'
