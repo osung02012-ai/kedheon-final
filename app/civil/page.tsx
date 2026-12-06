@@ -674,7 +674,7 @@ export default function CivilPage() {
                   {ko ? viewInfo.ko : viewInfo.en}
                   <span className="text-gray-400 font-mono t-tag ml-1">{viewInfo.code}</span>
                 </p>
-                <p className="text-neutral-500 t-sub">{roomAgendas.length} {T.roomCount}</p>
+                <p className="text-neutral-500 t-sub">{roomAgendas.length}{T.roomCount}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
