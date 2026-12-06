@@ -1289,8 +1289,8 @@ export default function KedheonDesignSystemFinal() {
                   <div className="flex items-center gap-2.5">
                     <p className="text-black t-tag uppercase border-l-2 border-black pl-2 shrink-0">{L.walletType}</p>
                     <div className="flex flex-1 gap-1.5 min-w-0" role="group" aria-label={L.walletType}>
-                      <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.personal}</button>
-                      <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-500'}`}>{L.corporate}</button>
+                      <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md border-2 t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-500 border-neutral-200 hover:border-neutral-400'}`}>{L.personal}</button>
+                      <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md border-2 t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-500 border-neutral-200 hover:border-neutral-400'}`}>{L.corporate}</button>
                     </div>
                   </div>
                   {qrState.type === 'BUSINESS' && (
