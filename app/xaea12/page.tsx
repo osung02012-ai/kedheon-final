@@ -367,8 +367,6 @@ export default function Xaea12Page() {
         {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
         {/* 이 앱은 '월남뽕을 하는 앱'이 아니라 게임 허브다 — 게임은 아래 01 카드로 들어간다. */}
         <AppIdentity
-          name="XAEA12"
-          kicker="GAME POINT HUB"
           identity={T('appIdentity')}
           summary={T('appSummary')}
           detail={`${T('heroTitle')} — ${T('heroDesc')} ${T('heroTag1')} · ${T('heroTag2')}`}

@@ -454,8 +454,6 @@ export default function VendorPage() {
 
         {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
         <AppIdentity
-          name="Vendor"
-          kicker="REAL-ECONOMY EXCHANGE"
           identity={T('appIdentity')}
           summary={T('appSummary')}
           detail={`${T('slogan')} — ${T('heroDesc')}`}

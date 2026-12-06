@@ -762,7 +762,7 @@ export const UI = {
   ],
 
   statMatch: [
-    '100% 매칭 완료',
+    '100% 채워지면 마감',
     'closes at 100 %',
     '达 100% 自动关闭',
     '100% で締切',
@@ -774,7 +774,7 @@ export const UI = {
     'tutup di 100%',
   ],
   statMatchS: [
-    '매칭완료',
+    '마감선',
     'closes',
     '自动关闭',
     '締切',

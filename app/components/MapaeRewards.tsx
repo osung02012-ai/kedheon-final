@@ -22,7 +22,7 @@ const MAPAE_IMAGES = ['/images/mapae-origin.jpg', '/images/mapae-hunter.jpg', '/
 
 const T = {
   KR: {
-    eyebrow: 'MY REWARDS · 선착순 3,141명',
+    eyebrow: 'MY REWARDS',
     title: '내 보상',
     attendance: '출석 +50 BEOM',
     attendanceNote: '하루 1회 · Kedheon.pi Pass 사용자는 ×1.5',
@@ -44,14 +44,14 @@ const T = {
     ],
     beomFootnote: 'BEOM은 앱 안 활동을 나타내는 지표입니다. 현금·환전 불가, 재산적 가치 없음.',
     moreToggle: '패스 등급 · BEOM 사용처 자세히 보기',
-    mapaeEyebrow: 'BUM MAPAE · 디지털 기념 배지 3종',
+    mapaeEyebrow: 'BEOM MAPAE · 디지털 기념 배지 3종',
     mapae: [
       { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', cond: '내 앱(ROOKIE) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
       { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', cond: '일반 파이 유저 + Pi KYC 로그인 + 연계 앱 활동 1회', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
       { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '그림자·광채', cond: '기본 활동 + 월남뽕 게임 참여 + 추가 생태계 기여 완수', alt: '그림자와 광채가 번지는 금빛 범 마패 — HONOR 최고의 영예' }
     ],
     zoomHint: '눌러서 확대',
-    zoomEyebrow: 'BUM MAPAE · 확대 보기',
+    zoomEyebrow: 'BEOM MAPAE · 확대 보기',
     zoomCondTitle: '획득 조건',
     zoomClose: '확대 보기 닫기',
     zoomPrev: '이전 마패',
@@ -63,7 +63,7 @@ const T = {
     limit: '선착순 3,141명'
   },
   EN: {
-    eyebrow: 'MY REWARDS · first 3,141',
+    eyebrow: 'MY REWARDS',
     title: 'My rewards',
     attendance: 'Attendance +50 BEOM',
     attendanceNote: 'Once a day · ×1.5 with Kedheon.pi Pass',
@@ -85,14 +85,14 @@ const T = {
     ],
     beomFootnote: 'BEOM is an indicator of activity inside the apps. Not cash, not exchangeable, no property value.',
     moreToggle: 'Pass tiers · where BEOM is used',
-    mapaeEyebrow: 'BUM MAPAE · three digital commemorative badges',
+    mapaeEyebrow: 'BEOM MAPAE · three digital commemorative badges',
     mapae: [
       { en: 'ORIGIN', ko: 'The first start', short: 'Origin', mat: 'Hanji paper', cond: 'New sign-up through ROOKIE + Pi KYC login + first attendance', alt: 'Beom mapae in a gold frame on hanji paper — ORIGIN' },
       { en: 'HUNTER', ko: 'Activity hunter', short: 'Hunter', mat: 'Ink paper', cond: 'General Pi user + Pi KYC login + one linked-app activity', alt: 'Jade-green beom mapae on ink paper — HUNTER' },
-      { en: 'HONOR', ko: 'Highest honor', short: 'Honor', mat: 'Shadow & glow', cond: 'Base activity + Wolnambbong chair (game play) + further ecosystem contribution', alt: 'Golden beom mapae with shadow and glow — HONOR' }
+      { en: 'HONOR', ko: 'Highest honor', short: 'Honor', mat: 'Shadow & glow', cond: 'Base activity + a round of Wolnambbong + further ecosystem contribution', alt: 'Golden beom mapae with shadow and glow — HONOR' }
     ],
     zoomHint: 'Tap to enlarge',
-    zoomEyebrow: 'BUM MAPAE · enlarged view',
+    zoomEyebrow: 'BEOM MAPAE · enlarged view',
     zoomCondTitle: 'How to earn',
     zoomClose: 'Close enlarged view',
     zoomPrev: 'Previous mapae',

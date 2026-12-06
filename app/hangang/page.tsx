@@ -348,8 +348,6 @@ export default function HangangPage() {
         {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
         {/* 대표 얼굴은 심볼 36px 로만 둔다 — 큰 그림은 유치해 보인다. 긴 안내는 '자세히' 안으로. */}
         <AppIdentity
-          name="Hangang"
-          kicker="K-CULTURE PASS"
           identity={T('appIdentity')}
           summary={T('appSummary')}
           detail={`${T('heroTitle')} — ${T('heroDesc')} ${T('heroTag1')} · ${T('heroTag2')}`}

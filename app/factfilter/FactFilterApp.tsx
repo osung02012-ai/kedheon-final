@@ -395,13 +395,13 @@ const FLEET_APPS = [
   { name: 'Vendor', url: 'https://vendor.kedheon.com', ko: '거래 · 238개국', en: 'Trade · 238 countries' }
 ];
 
-/** 상단 피처드 — 오늘의 진짜뉴스(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
+/** 상단 피처드 — 진짜뉴스 원문 대조(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
 const SummitFactCheck = ({ ko }: { ko: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
     <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
       <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
         <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
-        {ko ? '피처드 · 오늘의 진짜뉴스' : 'Featured · Today’s real news'}
+        {ko ? '피처드 · 진짜뉴스 원문 대조' : 'Featured · verified from primary sources'}
       </span>
       <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
         2026.11.20 · Day 3
@@ -470,7 +470,7 @@ interface ArchivedFake {
 }
 
 /**
- * 오늘의 가짜뉴스 박제 (2026-11-20)
+ * 가짜뉴스 박제 아카이브 (2026-11-20 게시분 3건)
  *  01. Fast-Track 지갑 49.7만 개 '대신 열어준다' · 유료 KYC 사칭
  *  02. 코인원 CoOne 'PC앱 50만 원' 사칭 피싱 · 머스크 딥페이크 2배 송금 사기
  *  03. GTA 6 비트코인 보상 루머 · DCTY 편승 토큰
@@ -685,7 +685,7 @@ const QUANTUM_CHECK: CheckBlock = {
     {
       tag: '1차 원문 — “즉각적이고 광범위한 위협은 아니다”',
       tagEn: 'The primary text — “no immediate and widespread threat”',
-      text: '2026년 12월 2일 백악관 국가사이버국장실(ONCD)·NSA·CISA가 함께 낸 공동성명의 결론은 전환 촉구입니다. 원문은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다(do not present an immediate and widespread threat)”고 못 박았습니다. AI 기업들이 일부 현용 암호의 안전성에 영향을 주는 발견을 공개했다는 점은 인정하지만, 그것이 오늘 지갑 키가 풀린다는 뜻은 아닙니다. 이 문서에도, 같은 날 나온 빅테크 성명에도 실제로 해독된 암호·침해된 지갑·탈취된 자금의 사례는 없습니다. 바이낸스도 12월 3일 성명에서 “비트코인 암호가 깨졌다는 증거는 없다, 거래소·온체인 자산에 당장 할 조치는 없다”고 밝혔습니다.',
+      text: '2026년 12월 2일 백악관 국가사이버국장실(ONCD)·NSA·CISA가 함께 낸 공동성명의 결론은 전환 촉구입니다. 원문은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다(do not present an immediate and widespread threat)”고 못 박았습니다. AI 기업들이 일부 현용 암호의 안전성에 영향을 주는 발견을 공개했다는 점은 인정하지만, 그것이 당장 지갑 키가 풀린다는 뜻은 아닙니다. 이 문서에도, 같은 날 나온 빅테크 성명에도 실제로 해독된 암호·침해된 지갑·탈취된 자금의 사례는 없습니다. 바이낸스도 12월 3일 성명에서 “비트코인 암호가 깨졌다는 증거는 없다, 거래소·온체인 자산에 당장 할 조치는 없다”고 밝혔습니다.',
       textEn: 'The joint statement issued on 2 December 2026 by the White House Office of the National Cyber Director, the NSA and CISA is a call to migrate. Its text states that “recent SI advances do not present an immediate and widespread threat to that cryptography.” It acknowledges that AI companies have disclosed findings affecting the security of some cryptography in use — but that does not mean wallet keys are open today. Neither that document nor the Big Tech statement issued the same day cites a decrypted cipher, a compromised wallet or stolen funds. Binance said on 3 December that there is no evidence Bitcoin’s cryptography has been broken and that customers need take no immediate action with exchange or on-chain assets.'
     },
     {
@@ -695,10 +695,10 @@ const QUANTUM_CHECK: CheckBlock = {
       textEn: 'The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle issued a joint statement (reports list eight to nine signatories). It says one thing: they “strongly support” U.S. government guidance urging organizations to move to NIST post-quantum cryptography standards and to “accelerate the migration as soon as possible.” The “quantum” here is a long-horizon problem awaiting quantum computers that do not yet exist. The executive order behind the guidance — EO 14412 of 22 June 2026, “Securing the Nation Against Advanced Cryptographic Attacks” — sets federal deadlines of 31 December 2030 for key establishment on high-value assets and high-impact systems, 31 December 2031 for digital signatures, and 2035 for remaining systems. That is three to nine years out, not tonight. This week’s sell-off came from two things together: the unusually urgent tone (Cloudflare’s CEO writing “do not ignore this”) and forced liquidation of leveraged long positions into already fragile sentiment. Prices moved on the possibility of a faster timeline, not on a broken cipher.'
     },
     {
-      tag: '오늘 실제로 조심할 것 — ‘양자 안전 지갑’ 사칭',
-      tagEn: 'What to watch today — “quantum-safe wallet” impersonation',
-      text: '당장 지갑이 뚫리는 것이 아니므로 개인이 오늘 급히 할 일은 없습니다. 실제로 위험한 것은 그 공포를 파는 쪽입니다 — “양자 공격이 온다, 지금 ‘양자 안전’ 주소로 자금을 옮겨라”, “지갑을 양자보안으로 업그레이드하려면 시드 구문을 입력하라”는 메시지·광고·사칭 사이트입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 공식 지갑 업데이트로 배포되지 누군가 보낸 링크나 ‘안전 주소’로의 송금으로 이뤄지지 않습니다. 바이낸스도 “양자 안전 지갑으로 자금을 옮기라고, 외부 링크로 암호화를 업그레이드하라고, 시드 구문·API 키를 넘기라고 요구하지 않는다”고 공지했습니다. 시드 구문이나 프라이빗 키를 요구하는 순간, 그것이 사기입니다.',
-      textEn: 'Nothing about your wallet is broken today, so there is nothing an individual must do urgently. The real danger is the side selling that fear: messages, ads and copycat sites saying “quantum attacks are coming — move your funds to a ‘quantum-safe’ address now,” or “enter your seed phrase to upgrade your wallet to quantum security.” Quantum readiness is a protocol-level upgrade by each network, shipped through official wallet updates — never by sending coins to an address someone gave you. Binance has stated it will never ask users to transfer funds to a “quantum-safe wallet,” follow an external link to upgrade encryption, or hand over a seed phrase or API keys. The moment a seed phrase or private key is requested, it is a scam.'
+      tag: '지금 실제로 조심할 것 — ‘양자 안전 지갑’ 사칭',
+      tagEn: 'What to watch right now — “quantum-safe wallet” impersonation',
+      text: '당장 지갑이 뚫리는 것이 아니므로 개인이 당장 급히 할 일은 없습니다. 실제로 위험한 것은 그 공포를 파는 쪽입니다 — “양자 공격이 온다, 지금 ‘양자 안전’ 주소로 자금을 옮겨라”, “지갑을 양자보안으로 업그레이드하려면 시드 구문을 입력하라”는 메시지·광고·사칭 사이트입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 공식 지갑 업데이트로 배포되지 누군가 보낸 링크나 ‘안전 주소’로의 송금으로 이뤄지지 않습니다. 바이낸스도 “양자 안전 지갑으로 자금을 옮기라고, 외부 링크로 암호화를 업그레이드하라고, 시드 구문·API 키를 넘기라고 요구하지 않는다”고 공지했습니다. 시드 구문이나 프라이빗 키를 요구하는 순간, 그것이 사기입니다.',
+      textEn: 'Nothing about your wallet is broken right now, so there is nothing an individual must do urgently. The real danger is the side selling that fear: messages, ads and copycat sites saying “quantum attacks are coming — move your funds to a ‘quantum-safe’ address now,” or “enter your seed phrase to upgrade your wallet to quantum security.” Quantum readiness is a protocol-level upgrade by each network, shipped through official wallet updates — never by sending coins to an address someone gave you. Binance has stated it will never ask users to transfer funds to a “quantum-safe wallet,” follow an external link to upgrade encryption, or hand over a seed phrase or API keys. The moment a seed phrase or private key is requested, it is a scam.'
     },
     {
       tag: '파이 지갑 24단어 니모닉 — 무작위 해독은 사실상 불가능',
@@ -916,7 +916,7 @@ const PI_GROWTH_CHECK: CheckBlock = {
  * 2026-12-01 — 162조 미래대응기금 여야 공방 (한국 정치·재정, 진영 무관 수치·원문 대조)
  *  · 2026-12-02 오전 갱신: 여야 원내대표 합의 — 정부안 대비 4.1조 순증(6.2조 감액·10.3조 증액),
  *    추가 국채 없이 미래대응기금 재원 충당 · 자체변경한도 30%→20% · 여유자금 국채상환 근거 신설
- *    · 지방재정 15.8조 지원 · 국고채 순증 발행 17.5조 축소 · 오늘 오후 6시 본회의 처리 예정
+ *    · 지방재정 15.8조 지원 · 국고채 순증 발행 17.5조 축소 · 12월 2일 오후 6시 본회의 처리 예정
  *    (연합뉴스TV 속보 09:33 · 중앙일보 합의문 09:23 · 연합뉴스 속보 09:24·09:25)
  *  · 1차 원문 대조: 연합뉴스 예결소위(11-27) · 뉴스핌 예정처 분석(11-30) · 뉴시스 여야 공방(11-29)
  *    · 세계일보 예정처 토론회(11-02) · 매일경제 30% 조항(11-27)
@@ -931,7 +931,7 @@ const BUDGET_CHECK: CheckBlock = {
   date: '2026.12.02',
   title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
   titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
-  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 12월 2일 오전 여야가 극적 합의했습니다 — 정부안 대비 4조1,000억 원 순증(6조2,000억 원 감액·10조3,000억 원 증액)이고, 증액분은 추가 국채 발행 없이 미래대응기금 재원으로 충당하며 오늘 오후 6시 본회의에서 처리할 예정입니다. (미래대응기금 자체변경한도는 30%→20%로 축소·여유자금 국채 상환 근거 신설에 합의했고, 사업별 세부 조정 내역은 본회의 상정안 공개 후 확정됩니다.)',
+  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 12월 2일 오전 여야가 극적 합의했습니다 — 정부안 대비 4조1,000억 원 순증(6조2,000억 원 감액·10조3,000억 원 증액)이고, 증액분은 추가 국채 발행 없이 미래대응기금 재원으로 충당하며, 같은 날 오후 6시 본회의에서 처리할 예정이었습니다. (미래대응기금 자체변경한도는 30%→20%로 축소·여유자금 국채 상환 근거 신설에 합의했고, 사업별 세부 조정 내역은 본회의 상정안 공개 후 확정됩니다.)',
   subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The bill was automatically tabled at the 1 December plenary; on the morning of 2 December the ruling and opposition parties reached a bipartisan deal — a net increase of 4.1 trillion won over the government draft (6.2 trillion cut, 10.3 trillion added), covered by Future Response Fund resources with no additional bond issuance — set for a 6 PM plenary vote today. (The fund’s self-adjustment limit is cut from 30% to 20% and a legal basis for using surplus funds to repay debt is created; line-item details will be fixed when the bill text is tabled at the plenary.)',
   rumors: ['“162조 미래대응기금, 전액 백지 깜깜이 예산 vs 과거에도 다 하던 관행?”'],
   rumorsEn: ['“The 162 trillion won Future Response Fund: a blank-check budget from top to bottom — or just the usual practice?”'],
@@ -1134,7 +1134,7 @@ const OPENAI_PBQP_CHECK: CheckBlock = {
     {
       tag: '⑤ 그래서 지금 할 일 — 루머가 부르는 행동이 곧 위험이다',
       tagEn: '⑤ What to do now — the action the rumour asks for is the risk',
-      text: '개인이 루머를 근거로 오늘 급히 바꿀 것은 없습니다. 위험한 것은 그 공포를 파는 쪽입니다 — “양자 대응”이라며 자금을 특정 주소로 옮기라고 하거나, 지갑 업그레이드·인증을 이유로 시드 구문(24단어)·프라이빗 키를 입력하라는 메시지·광고·사칭 사이트는 전부 사기입니다. 12월 5일 공동성명도 “방법을 공개하지 않는다”고 밝혔으므로, 구체적 취약점과 대응법을 안다고 주장하는 개인·단체는 근거가 없습니다. 새 소식은 OpenAI·앤트로픽 공식 발표와 NIST·NSA 공지로 확인하고, 시장 가격의 급등락만으로 사실 여부를 판단하지 않는 것이 이번 사안의 교훈입니다.',
+      text: '개인이 루머를 근거로 당장 급히 바꿀 것은 없습니다. 위험한 것은 그 공포를 파는 쪽입니다 — “양자 대응”이라며 자금을 특정 주소로 옮기라고 하거나, 지갑 업그레이드·인증을 이유로 시드 구문(24단어)·프라이빗 키를 입력하라는 메시지·광고·사칭 사이트는 전부 사기입니다. 12월 5일 공동성명도 “방법을 공개하지 않는다”고 밝혔으므로, 구체적 취약점과 대응법을 안다고 주장하는 개인·단체는 근거가 없습니다. 새 소식은 OpenAI·앤트로픽 공식 발표와 NIST·NSA 공지로 확인하고, 시장 가격의 급등락만으로 사실 여부를 판단하지 않는 것이 이번 사안의 교훈입니다.',
       textEn: 'There is nothing an individual needs to change today on the strength of the rumour. The danger is the side selling that fear: messages, ads and copycat sites that tell you to move funds to a particular address “for quantum readiness,” or to enter your seed phrase or private key to “upgrade” or “verify” a wallet, are all scams. The 5 December statement says the companies are not publishing their methods, so anyone claiming to know the specific vulnerability and its fix has no basis. Check new developments against official OpenAI, Anthropic, NIST and NSA releases, and do not treat a price swing as proof of a technical claim.'
     }
   ],
@@ -1172,7 +1172,7 @@ const OPENAI_PBQP_CHECK: CheckBlock = {
   ]
 };
 
-/** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
+/** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
 const LATEST_CHECKS: CheckBlock[] = [OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
@@ -1387,7 +1387,7 @@ const CheckCard = ({
 );
 
 /**
- * 최신 팩트체크 — 최상단 배치 (오늘 건 → 바로 아래 최근 건)
+ * 최신 팩트체크 — 최상단 배치 (가장 최근 건 → 바로 아래 이전 건)
  *  · focusSlug가 있으면 그 주제를 맨 위 확대 슬롯으로 끌어올리고, 나머지는 톤다운해 아래에 둔다.
  *  · focusSlug가 없으면 기존 레이아웃 그대로(일반 접속).
  */
@@ -1449,13 +1449,13 @@ const LatestFactCheck = ({
   );
 };
 
-/** 피처드 2 — 오늘의 가짜뉴스 박제 카드 (3건) */
+/** 피처드 2 — 가짜뉴스 박제 아카이브 카드 (3건) */
 const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
   <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
     <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
       <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
         <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
-        {ko ? '가짜뉴스 박제 · 오늘' : 'Fake news archived · today'}
+        {ko ? '가짜뉴스 박제 · 아카이브' : 'Fake news archive'}
       </span>
       <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
         2026.11.20
@@ -1464,7 +1464,7 @@ const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
 
     <div className="px-3 py-2.5 md:p-4">
       <h2 className="t-section text-black">
-        {ko ? '오늘의 가짜뉴스 — 파이 지갑 사칭 · 거래소 사칭 · 게임 편승 루머' : 'Today’s fake news — Pi wallet impersonation · exchange impersonation · game hype'}
+        {ko ? '3건의 가짜뉴스 — 파이 지갑 사칭 · 거래소 사칭 · 게임 편승 루머' : 'Three fake-news cases — Pi wallet impersonation · exchange impersonation · game hype'}
       </h2>
       <p className="t-sub text-neutral-500 mt-0.5">
         {ko
@@ -2547,8 +2547,6 @@ export default function FactFilterPage() {
 
         {/* Hero — 6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
-          name="FactFilter"
-          kicker="TRUTH LEDGER"
           identity={ko ? '1차 원문 대조 기반 실시간 팩트체크 원장' : 'A live fact-check ledger built on primary sources'}
           summary={
             ko
@@ -2623,7 +2621,7 @@ export default function FactFilterPage() {
         {/* TAB 1: AI FACT CHECK */}
         {activeTab === 'CHECK' && (
           <div className="space-y-3">
-            {/* 최상단 — 최신 팩트체크(12-01: FlappyPi 개발 중단·빌더 선별 → 11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
+            {/* 최상단 — 최신 팩트체크(12-05 … 11-30) · 특별 안건(토론형) · 진짜뉴스 원문 대조(서밋 Day 3) · 가짜뉴스 박제 아카이브 */}
             <LatestFactCheck
               ko={ko}
               focusSlug={focusSlug}

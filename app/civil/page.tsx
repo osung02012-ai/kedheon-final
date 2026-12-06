@@ -31,7 +31,8 @@ interface Agenda {
   titleEn: string;
   yes: number;
   no: number;
-  deadline: string;
+  /** 투표 마감 시각(epoch ms). 없으면 마감일 없는 상시 안건이다 — D-day 를 지어내지 않는다. */
+  closesAt?: number;
   baseVoters?: number;
   proposed?: boolean;
 }
@@ -47,148 +48,148 @@ const AGENDAS: Agenda[] = [
     id: 'global-kyc-vote', country: 'GLOBAL', tag: '선거 공정성', tagEn: 'Election Integrity',
     title: '부정선거 및 개표 조작 방지를 위한 블록체인 실명 KYC 투표 의무화',
     titleEn: 'Mandatory on-chain KYC voting to prevent election fraud and vote-count manipulation',
-    yes: 88, no: 12, deadline: 'D-4', baseVoters: 4200
+    yes: 88, no: 12, baseVoters: 4200
   },
   {
     id: 'global-pi-fund', country: 'GLOBAL', tag: '생태계 기금', tagEn: 'Ecosystem Fund',
     title: '1조 파이(Pi) 생태계 기금 운용 — 1인 1표 온체인 감사',
     titleEn: '1T Pi ecosystem fund governance — one person, one vote on-chain audit',
-    yes: 91, no: 9, deadline: 'D-9', baseVoters: 6120
+    yes: 91, no: 9, baseVoters: 6120
   },
   {
     id: 'global-public-budget', country: 'GLOBAL', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '모든 국가의 공공예산·조달 계약 실시간 온체인 공개 표준 제정',
     titleEn: 'Global standard for real-time on-chain disclosure of public budgets and procurement',
-    yes: 84, no: 16, deadline: 'D-14', baseVoters: 5310
+    yes: 84, no: 16, baseVoters: 5310
   },
   // ── 대한민국 ──
   {
     id: 'kr-tax-hunter', country: 'KR', tag: 'Tax Hunter', tagEn: 'Tax Hunter',
     title: '세금 낭비 감시: 지자체 불요불급 전시성 공공 예산 100% 삭감 청원',
     titleEn: 'Tax Hunter: petition to cut 100% of wasteful exhibition-style local government budgets',
-    yes: 94, no: 6, deadline: 'D-12', baseVoters: 4200
+    yes: 94, no: 6, baseVoters: 4200
   },
   {
     id: 'kr-solar-power', country: 'KR', tag: '소상공인·에너지', tagEn: 'SME & Energy',
     title: '소상공인 전기료 부담 경감 및 공장·창고 지붕 태양광 규제 완화',
     titleEn: 'Relief on SME electricity bills and deregulation of rooftop solar on factories and warehouses',
-    yes: 89, no: 11, deadline: 'D-7', baseVoters: 3870
+    yes: 89, no: 11, baseVoters: 3870
   },
   // ── 미국 ──
   {
     id: 'us-onchain-audit', country: 'US', tag: '선거 검증', tagEn: 'Election Audit',
     title: '연방 선거 전자투표 온체인 검증 의무화',
     titleEn: 'Mandatory on-chain verification of federal electronic ballots',
-    yes: 76, no: 24, deadline: 'D-15', baseVoters: 5120
+    yes: 76, no: 24, baseVoters: 5120
   },
   {
     id: 'us-budget-open', country: 'US', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방 예산 집행 실시간 공개 및 시민 감사 의무화',
     titleEn: 'Real-time public disclosure of federal spending with citizen audit rights',
-    yes: 81, no: 19, deadline: 'D-21', baseVoters: 4760
+    yes: 81, no: 19, baseVoters: 4760
   },
   // ── 일본 ──
   {
     id: 'jp-web3-tax', country: 'JP', tag: 'Web3 세제', tagEn: 'Web3 Tax',
     title: 'Web3 자산 양도차익 과세 체계 개편 및 스테이블코인 실명 결제 허용',
     titleEn: 'Reform of Web3 capital gains taxation and real-name stablecoin payments',
-    yes: 73, no: 27, deadline: 'D-18', baseVoters: 3980
+    yes: 73, no: 27, baseVoters: 3980
   },
   {
     id: 'jp-subsidy-ledger', country: 'JP', tag: '보조금 감사', tagEn: 'Subsidy Audit',
     title: '지방자치단체 보조금 집행 내역 온체인 공개',
     titleEn: 'On-chain disclosure of municipal subsidy spending',
-    yes: 85, no: 15, deadline: 'D-25', baseVoters: 3540
+    yes: 85, no: 15, baseVoters: 3540
   },
   // ── 베트남 ──
   {
     id: 'vn-budget-audit', country: 'VN', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 공공예산 시민 실시간 감사 공개',
     titleEn: 'Real-time citizen audit of local public budgets',
-    yes: 87, no: 13, deadline: 'D-11', baseVoters: 3140
+    yes: 87, no: 13, baseVoters: 3140
   },
   {
     id: 'vn-pi-fee', country: 'VN', tag: '디지털 행정', tagEn: 'Digital Admin',
     title: '디지털 행정 수수료 파이(Pi) 결제 도입',
     titleEn: 'Adoption of Pi payments for digital government service fees',
-    yes: 79, no: 21, deadline: 'D-20', baseVoters: 2890
+    yes: 79, no: 21, baseVoters: 2890
   },
   // ── 중국 ──
   {
     id: 'cn-local-budget', country: 'CN', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 공공사업 예산 집행 내역 실시간 온체인 공개',
     titleEn: 'Real-time on-chain disclosure of local public works spending',
-    yes: 82, no: 18, deadline: 'D-16', baseVoters: 5210
+    yes: 82, no: 18, baseVoters: 5210
   },
   // ── 인도 ──
   {
     id: 'in-evm-hash', country: 'IN', tag: '선거 검증', tagEn: 'Election Audit',
     title: '전자투표기(EVM) 결과 해시 공개 및 개표 독립 검증 의무화',
     titleEn: 'Public hashing of EVM results with mandatory independent count verification',
-    yes: 86, no: 14, deadline: 'D-10', baseVoters: 6640
+    yes: 86, no: 14, baseVoters: 6640
   },
   // ── 브라질 ──
   {
     id: 'br-procurement', country: 'BR', tag: '공공조달', tagEn: 'Procurement',
     title: '연방 공공입찰 결과 온체인 공개 및 시민 감사권 도입',
     titleEn: 'On-chain disclosure of federal tender results with citizen audit rights',
-    yes: 83, no: 17, deadline: 'D-13', baseVoters: 4820
+    yes: 83, no: 17, baseVoters: 4820
   },
   // ── 독일 ──
   {
     id: 'de-budget-ledger', country: 'DE', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방·주 정부 예산 집행 온체인 공개 및 시민 감사 의무화',
     titleEn: 'On-chain disclosure of federal and state budget spending with citizen audit',
-    yes: 80, no: 20, deadline: 'D-19', baseVoters: 3610
+    yes: 80, no: 20, baseVoters: 3610
   },
   // ── 영국 ──
   {
     id: 'gb-vote-record', country: 'GB', tag: '의회 투명성', tagEn: 'Parliamentary Record',
     title: '의회 표결 기록·선거 지출 실시간 온체인 공개',
     titleEn: 'Real-time on-chain publication of parliamentary votes and election spending',
-    yes: 78, no: 22, deadline: 'D-22', baseVoters: 3020
+    yes: 78, no: 22, baseVoters: 3020
   },
   // ── 프랑스 ──
   {
     id: 'fr-budget-audit', country: 'FR', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '국가 예산 집행 온체인 공개 및 공공정책 시민 검증',
     titleEn: 'On-chain disclosure of state spending with citizen policy verification',
-    yes: 77, no: 23, deadline: 'D-17', baseVoters: 2950
+    yes: 77, no: 23, baseVoters: 2950
   },
   // ── 인도네시아 ──
   {
     id: 'id-infra-budget', country: 'ID', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 인프라 예산 집행 온체인 공개 및 시민 감사',
     titleEn: 'On-chain disclosure of local infrastructure budgets with citizen audit',
-    yes: 88, no: 12, deadline: 'D-8', baseVoters: 4210
+    yes: 88, no: 12, baseVoters: 4210
   },
   // ── 나이지리아 ──
   {
     id: 'ng-budget-open', country: 'NG', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방·주 예산 집행 실시간 공개 및 유권자 검증',
     titleEn: 'Real-time disclosure of federal and state spending with voter verification',
-    yes: 90, no: 10, deadline: 'D-6', baseVoters: 3980
+    yes: 90, no: 10, baseVoters: 3980
   },
   // ── 멕시코 ──
   {
     id: 'mx-procurement', country: 'MX', tag: '공공조달', tagEn: 'Procurement',
     title: '연방 공공조달 계약 온체인 투명성 및 시민 감사',
     titleEn: 'On-chain transparency of federal procurement contracts with citizen audit',
-    yes: 85, no: 15, deadline: 'D-23', baseVoters: 3120
+    yes: 85, no: 15, baseVoters: 3120
   },
   // ── 튀르키예 ──
   {
     id: 'tr-count-verify', country: 'TR', tag: '선거 검증', tagEn: 'Election Audit',
     title: '지방선거 개표 결과 온체인 검증 도입',
     titleEn: 'On-chain verification of local election vote counts',
-    yes: 81, no: 19, deadline: 'D-24', baseVoters: 2740
+    yes: 81, no: 19, baseVoters: 2740
   },
   // ── 필리핀 ──
   {
     id: 'ph-budget-audit', country: 'PH', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '국가 예산 온체인 공개 및 공공사업 시민 감사',
     titleEn: 'On-chain national budget disclosure with citizen project audit',
-    yes: 89, no: 11, deadline: 'D-9', baseVoters: 3460
+    yes: 89, no: 11, baseVoters: 3460
   }
 ];
 
@@ -237,7 +238,6 @@ const defaultAgendas = (cc: string): Agenda[] => {
       titleEn,
       yes,
       no: 100 - yes,
-      deadline: `D-${6 + (hh % 20)}`,
       baseVoters: 240 + (hh % 3600)
     };
   };
@@ -428,6 +428,8 @@ export default function CivilPage() {
     locked: ko ? '해당 국가 KYC 시민만 투표 가능 (참관 모드)' : 'Only that country’s KYC citizens can vote (view only)',
     voters: ko ? '명 참여' : ' voters',
     ends: ko ? '마감' : 'Ends',
+    ongoing: ko ? '진행 중' : 'Open',
+    closed: ko ? '마감됨' : 'Closed',
     onchain: ko ? '위변조 불가 온체인 각인' : 'Immutable on-chain record',
     malls: ko ? '글로벌 쇼핑몰 파이 결제 도입 청원' : 'Demand Pi Payment at Global Malls',
     mallsDesc: ko ? '10대 글로벌 쇼핑몰에 파이 결제 도입을 요구하는 시민 서명입니다.' : 'Citizen petition asking the top 10 global malls to accept Pi.',
@@ -502,7 +504,7 @@ export default function CivilPage() {
       titleEn: titleEn,
       yes: 0,
       no: 0,
-      deadline: 'D-30',
+      closesAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
       baseVoters: 0,
       proposed: true
     };
@@ -590,8 +592,6 @@ export default function CivilPage() {
 
         {/* Hero — 6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
-          name="Civil"
-          kicker="KYC VOTING"
           identity={T.identity}
           summary={T.summary}
           detail={T.heroDesc}
@@ -749,7 +749,13 @@ export default function CivilPage() {
                   {/* ① 안건 제목 — 카드에서 가장 선명하게 (투표 버튼보다 먼저 읽힌다) */}
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="t-subhead text-black min-w-0">{ko ? a.title : a.titleEn}</h3>
-                    <span className="text-gray-400 t-tag font-mono shrink-0 pt-0.5 whitespace-nowrap">{T.ends} {a.deadline}</span>
+                    <span className="text-gray-400 t-tag font-mono shrink-0 pt-0.5 whitespace-nowrap">
+                      {a.closesAt
+                        ? Math.ceil((a.closesAt - Date.now()) / 86400000) > 0
+                          ? `${T.ends} D-${Math.ceil((a.closesAt - Date.now()) / 86400000)}`
+                          : T.closed
+                        : T.ongoing}
+                    </span>
                   </div>
 
                   {/* ② 한 줄 메타 — 국가·태그·참여수. 색 배지 대신 옅은 글자로 내린다 */}

@@ -114,7 +114,7 @@ const HERO: Record<'KR' | 'EN', {
     noBadge: 'Badge pending',
     guide: '8-step starter guide',
     core: 'CORE',
-    rewardsTitle: 'Rewards & three Bum mapae',
+    rewardsTitle: 'Rewards & three Beom mapae',
     rewardsDesc: 'Attendance, pass benefits and where BEOM is used in one card — plus three mapae that prove activity (first 3,141).',
     partnerToggle: 'Submit a B2B proposal · get a receipt number',
     partnerHint: 'Tap to expand',
@@ -1204,8 +1204,6 @@ export default function KedheonDesignSystemFinal() {
 
             {/* ── 1단 · 앱 정체성 (6대 앱 공통 규격) ─────────────── */}
             <AppIdentity
-              name="Kedheon"
-              kicker="6 APPS · π PORTAL"
               identity={<SafeText text={H.identity} />}
               summary={<SafeText text={H.summary} />}
               detail={<SafeText text={`${H.title[0]} ${H.title[1]} — ${H.sub}`} />}
@@ -1311,7 +1309,7 @@ export default function KedheonDesignSystemFinal() {
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label htmlFor="qr-amount" className="block t-tag uppercase text-neutral-500 mb-1">{L.amountLabel}</label>
+                      <label htmlFor="qr-amount" className="block t-tag text-neutral-500 mb-1">{L.amountLabel}</label>
                       <input
                         id="qr-amount"
                         type="text"

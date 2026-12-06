@@ -8,18 +8,17 @@ import React from 'react';
  *
  *  · 앱에 딱 들어갔을 때 "이 앱은 무슨 앱인가"가 한 덩어리로 읽히도록 6개 앱이 같은 규격을 쓴다:
  *
- *      [심볼 36px]  앱 이름 · 부제(모노)          ← 대표 얼굴(작게)
- *                   굵은 1줄 정체성               ← 이 앱은 무슨 앱인가
+ *      [심볼 36px]  굵은 1줄 정체성               ← 이 앱은 무슨 앱인가
  *      핵심 요약 1줄 ··············· 자세히 ▾      ← 클릭하면 긴 소개가 펼쳐진다
  *      ───────────────────────────────────
  *      footer(상태·수치 1줄, 접지 않음)
  *
  *  · 긴 소개 문단은 접어 두고 `자세히`를 눌렀을 때만 펼친다 — 화면을 늘리지 않는다.
  *  · 심볼은 28~36px 로 절제한다. 그림이 클수록 유치해 보이므로 대표 얼굴은 작게만 둔다.
+ *  · 앱 이름·모노 부제는 바로 위 sticky 상단바가 이미 쓰고 있다. 띠 안에서 같은 이름을 한 번 더
+ *    쓰면 제목이 두 번 반복된 것처럼 보이므로, 이 띠는 '이 앱은 무슨 앱인가' 한 줄부터 시작한다.
  */
 export default function AppIdentity({
-  name,
-  kicker,
   identity,
   summary,
   detail,
@@ -28,10 +27,6 @@ export default function AppIdentity({
   footer,
   right
 }: {
-  /** 앱 이름 — Kedheon · Civil · FactFilter · Hangang · XAEA12 · Vendor */
-  name: string;
-  /** 앱 이름 옆 모노 부제 (예: K-CULTURE PASS) */
-  kicker?: string;
   /** 굵은 1줄 정체성 — "이 앱은 무슨 앱인가" */
   identity: React.ReactNode;
   /** 1줄 핵심 요약 */
@@ -61,23 +56,7 @@ export default function AppIdentity({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-1.5 min-w-0">
-              <span
-                translate="no"
-                className="notranslate t-brand italic uppercase text-black leading-none truncate shrink-0 max-w-[70%]"
-              >
-                {name}
-              </span>
-              {kicker && (
-                <span
-                  translate="no"
-                  className="notranslate t-tag font-mono uppercase text-gray-400 leading-none truncate"
-                >
-                  {kicker}
-                </span>
-              )}
-            </div>
-            <h1 id="app-identity" className="mt-1 text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
+            <h1 id="app-identity" className="text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
               {identity}
             </h1>
           </div>
