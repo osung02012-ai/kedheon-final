@@ -767,7 +767,7 @@ export default function FanRoomSection({
 
       {/* ── 방 하나 열기 ── */}
       {openRoom && (
-        <div>
+        <div className="mx-auto w-full max-w-[820px]">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -979,6 +979,8 @@ export default function FanRoomSection({
                 ref={fileRef}
                 type="file"
                 accept="image/*"
+                aria-label={T('photo')}
+                tabIndex={-1}
                 className="sr-only"
                 onChange={e => void pickPhoto(e.target.files?.[0])}
               />
@@ -1035,16 +1037,18 @@ export default function FanRoomSection({
                     <span className="t-tag bg-black text-white rounded-full px-1.5 py-0.5">👑 {T('host')}</span>
                   )}
                   {p.mine && <span className="t-tag text-[#dc2626]">{T('mine')}</span>}
-                  <span className="ml-auto t-tag text-gray-400">{fmtTime(p.createdAt, lang)}</span>
-                  {p.mine && confirmDelete !== p.id && (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(p.id)}
-                      className="t-tag text-gray-400 hover:text-[#dc2626] underline underline-offset-2"
-                    >
-                      {T('delete')}
-                    </button>
-                  )}
+                  <span className="ml-auto flex items-center gap-2 shrink-0">
+                    <span className="t-tag text-gray-400">{fmtTime(p.createdAt, lang)}</span>
+                    {p.mine && confirmDelete !== p.id && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(p.id)}
+                        className="t-tag text-gray-400 hover:text-[#dc2626] underline underline-offset-2"
+                      >
+                        {T('delete')}
+                      </button>
+                    )}
+                  </span>
                 </div>
 
                 {confirmDelete === p.id && (
@@ -1074,15 +1078,10 @@ export default function FanRoomSection({
                     type="button"
                     onClick={() => setLightbox(p.media?.img ?? null)}
                     aria-label={T('viewPhoto')}
-                    className="mt-2 block w-full rounded-xl overflow-hidden border border-neutral-200 bg-neutral-50"
+                    className="mt-2 block w-full aspect-[4/3] max-h-[420px] rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.media.img}
-                      alt=""
-                      loading="lazy"
-                      className="w-full max-h-[70vh] md:max-h-[420px] object-contain"
-                    />
+                    <img src={p.media.img} alt="" loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 )}
 
