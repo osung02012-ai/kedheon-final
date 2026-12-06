@@ -50,11 +50,11 @@ const T = {
     lowBadge: '칩 부족',
     tabAria: '월남뽕 메뉴',
     tabs: {
-      play: { icon: '🃏', label: '지금 플레이', sub: '바로 시작' },
+      play: { icon: '🃏', label: '지금 플레이', sub: '30초 한 판' },
       chips: { icon: '🎟️', label: '칩 충전', sub: '무료 칩' },
       invite: { icon: '📨', label: '친구 초대', sub: '1명 +2만' }
     },
-    playTitle: '한 판 시작',
+    playTitle: '게임 방법',
     playStart: '지금 플레이',
     playRules: '세 번째 카드가 두 패 사이에 들어오면 승리합니다.',
     playModes: '혼자서도, AI와도, 한 기기로 여럿이 돌려도 됩니다.',
@@ -102,11 +102,11 @@ const T = {
     lowBadge: 'LOW',
     tabAria: 'Wolnambbong menu',
     tabs: {
-      play: { icon: '🃏', label: 'Play now', sub: 'start right away' },
+      play: { icon: '🃏', label: 'Play now', sub: '30 sec a round' },
       chips: { icon: '🎟️', label: 'Refill', sub: 'free chips' },
       invite: { icon: '📨', label: 'Invite', sub: '+20k per friend' }
     },
-    playTitle: 'Start a round',
+    playTitle: 'How to play',
     playStart: 'Play now',
     playRules: 'Win when the third card lands between the two hands.',
     playModes: 'Play solo, against AI, or pass one phone around with friends.',
@@ -437,7 +437,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
           on ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
         }`}
       >
-        <span aria-hidden translate="no" className="notranslate t-card leading-none">
+        <span aria-hidden translate="no" className="notranslate leading-none text-[length:calc(16px*var(--pi-scale))]">
           {t.icon}
         </span>
         <span className="t-tag font-bold leading-tight">{t.label}</span>
