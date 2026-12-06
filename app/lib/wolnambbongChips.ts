@@ -13,6 +13,7 @@
  */
 
 export const BANK_KEY = 'wnb.bank_v1';
+export const TABLE_KEY = 'wnb.table_v1';
 export const DEVICE_KEY = 'wnb_device_v1';
 export const LOOP_KEY = 'wnb.kedheon.v1';
 
@@ -56,8 +57,6 @@ export interface LoopBox {
   /** 이 기기가 본진에서 받은 무료 칩 합계(표시용) */
   granted: number;
 }
-
-const EMPTY_WALLET: Wallet = { chips: 0, seedDay: '', grade: 0, init: false };
 
 export function emptyBox(): LoopBox {
   return { day: '', welcome: 0, missions: {}, invitesPaid: 0, invitesToday: 0, granted: 0 };
@@ -145,6 +144,25 @@ export function grantChips(amount: number): number {
   const next: Wallet = { ...w, chips: w.chips + add, init: true };
   writeWallet(next);
   return next.chips;
+}
+
+/** 진행 중인 판의 내 자리 머니 — 게임이 적어 두는 wnb.table_v1 (없으면 0) */
+export function readTableChips(): number {
+  try {
+    const o = JSON.parse(rawGet(TABLE_KEY) || 'null');
+    const n = Math.floor(Number(o && o.chips));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * 지금 보여 줄 칩 — 게임의 bankInit 과 같은 규칙(지갑 vs 판 잔액 중 큰 값).
+ * 판이 돌아가는 동안에는 지갑이 0 이므로 이 값이 아니면 '칩 0'으로 잘못 보인다.
+ */
+export function chipsNow(): number {
+  return Math.max(readWallet().chips, readTableChips());
 }
 
 /** 기기 ID — 게임(deviceId)과 같은 형식·같은 키. 없으면 만들어 저장한다. */

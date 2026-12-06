@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BANK_KEY,
+  TABLE_KEY,
+  chipsNow,
   FOOTPRINT_CHIPS,
   FOOTPRINT_DAILY_MAX,
   INVITE_CHIPS,
@@ -16,7 +18,6 @@ import {
   kstDay,
   missionsLeft,
   readLoop,
-  readWallet,
   rollDay,
   writeLoop,
   type LoopBox,
@@ -191,8 +192,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   /** 칩 충전 — 지갑에 더하고 루프 상태(받은 합계)도 함께 남긴다 */
   const give = useCallback(
     (amount: number, base?: LoopBox): LoopBox => {
-      const nextChips = grantChips(amount);
-      setChips(nextChips);
+      grantChips(amount);
+      setChips(chipsNow());
       const from = base || boxRef.current;
       const next = { ...from, granted: from.granted + amount };
       commit(next);
@@ -205,7 +206,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   useEffect(() => {
     const dev = ensureDevice();
     setDevice(dev);
-    setChips(readWallet().chips);
+    setChips(chipsNow());
     let b = rollDay(readLoop(), kstDay());
     if (!b.welcome) {
       b = { ...b, welcome: Date.now() };
@@ -227,9 +228,9 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
 
   /* ── 지갑 동기화: 게임이 지갑을 고치면(다른 창·iframe) 바로 반영 ───── */
   useEffect(() => {
-    const sync = () => setChips(readWallet().chips);
+    const sync = () => setChips(chipsNow());
     const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === BANK_KEY) sync();
+      if (!e.key || e.key === BANK_KEY || e.key === TABLE_KEY) sync();
     };
     window.addEventListener('storage', onStorage);
     window.addEventListener('focus', sync);
@@ -368,7 +369,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
     const params = new URLSearchParams({ embed: '1' });
     if (refCode) params.set('ref', refCode);
     setFrameSrc(`/wolnambbong.html?${params.toString()}`);
-    setChips(readWallet().chips);
+    setChips(chipsNow());
     setPlaying(true);
   };
 
@@ -376,7 +377,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
     (toChips?: boolean) => {
       setPlaying(false);
       setFrameSrc('');
-      setChips(readWallet().chips);
+      setChips(chipsNow());
       if (toChips) {
         setTab('chips');
         setNotice({ kind: 'info', text: L.lowBody });
