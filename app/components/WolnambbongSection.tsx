@@ -485,7 +485,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         {(['play', 'chips', 'invite'] as TabId[]).map(tabBtn)}
       </div>
 
-      <div className="px-4 pb-4 md:px-5 md:pb-5 pt-3 md:max-w-3xl">
+      <div className="px-4 pb-4 md:px-5 md:pb-5 pt-3">
         {/* ── 지금 플레이 ─────────────────────────────────────────── */}
         {tab === 'play' && (
           <div role="tabpanel" id="wnb-panel-play" aria-labelledby="wnb-tab-play" className="space-y-2.5">
@@ -497,7 +497,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             <button
               type="button"
               onClick={openPlay}
-              className="w-full bg-[#dc2626] text-white t-btn font-bold px-4 py-3 rounded-xl hover:bg-black transition-all active:scale-[0.99]"
+              className="w-full md:w-auto bg-[#dc2626] text-white t-btn font-bold px-4 md:px-6 py-3 rounded-xl hover:bg-black transition-all active:scale-[0.99]"
             >
               {L.playStart} →
             </button>
@@ -603,7 +603,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             <button
               type="button"
               onClick={() => void copyInvite()}
-              className="w-full border-2 border-neutral-900 text-black t-btn font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-900 hover:text-white transition-colors active:scale-[0.99]"
+              className="w-full md:w-auto md:min-w-[280px] border-2 border-neutral-900 text-black t-btn font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-900 hover:text-white transition-colors active:scale-[0.99]"
             >
               {copied ? `✓ ${L.inviteCopy}` : L.inviteCopy}
             </button>
