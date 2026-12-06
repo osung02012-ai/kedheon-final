@@ -599,10 +599,11 @@ function BotPanel({ app }: { app: AppKey }) {
         aria-expanded={open}
         aria-controls="beom-guide-panel"
         onClick={() => { setStatus(''); setOpen(v => !v); }}
-        className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-black text-white pl-3 pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-colors active:scale-95 cursor-pointer"
+        className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-3 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-colors active:scale-95 cursor-pointer"
       >
         <span aria-hidden className="text-[18px] leading-none">🐆</span>
-        <span className="t-btn whitespace-nowrap">{t.title}</span>
+        {/* 390px 폰에서는 내용을 가리지 않도록 아이콘만 — 이름은 aria-label이 읽어 준다. */}
+        <span className="t-btn whitespace-nowrap hidden min-[420px]:inline">{t.title}</span>
       </button>
 
       {open && (
