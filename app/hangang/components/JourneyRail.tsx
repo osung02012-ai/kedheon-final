@@ -23,14 +23,13 @@ export default function JourneyRail({
       <p className="t-tag text-gray-400 text-left mb-1" aria-hidden>
         {tr(JLABEL.railHint, lang)}
       </p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="list">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         {STEP_RAIL.map(s => {
           const on = active === s.id;
           return (
             <button
               key={s.id}
               type="button"
-              role="listitem"
               aria-pressed={on}
               aria-label={`${s.no} ${tr(s.label, lang)}`}
               onClick={() => onPick(s.id)}

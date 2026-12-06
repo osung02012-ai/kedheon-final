@@ -97,8 +97,9 @@ export default function CourseSection({ lang }: { lang: Lang }) {
         {course.days.map(day => (
           <div key={day.day} className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5">
             <p className="t-card text-black">
-              <span className="text-[#dc2626] mr-1" translate="no">{day.day}</span>
-              {lang === 'CN' ? `${T('day')}${day.day}天` : lang === 'JP' ? `${day.day}${T('day')}` : `${T('day')} ${day.day}`}
+              <span className="text-[#dc2626] mr-1" translate="no">
+                {lang === 'KR' ? `${day.day}일차` : lang === 'CN' ? `第${day.day}天` : lang === 'JP' ? `${day.day}日目` : `Day ${day.day}`}
+              </span>
             </p>
             <ul className="mt-1 space-y-1">
               {day.items.map((it, i) => (

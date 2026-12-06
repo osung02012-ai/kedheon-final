@@ -250,7 +250,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
   return (
     <section id="hangul" tabIndex={-1} className="scroll-mt-3 focus:outline-none">
       <SectionHead
-        no="09"
+        no="🔤"
         title={ko ? '한글 자판 · K-팬 도우미' : 'Hangul keyboard · K-fan helper'}
         desc={ko
           ? '탭 하나만 골라 바로 실행합니다.'
