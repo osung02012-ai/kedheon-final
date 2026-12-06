@@ -4091,6 +4091,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     A.appendChild(b);
   }
 
+  /* 🃏 케데헌 본진 연동 — 본진 화면(iframe, ?embed=1)에서 열렸고 칩이 바닥나면
+     '케데헌에서 무료 칩 받기' 한 줄을 붙여 본진 충전 화면으로 돌려보낸다(무료 칩 순환 루프).
+     · 본진은 같은 오리진(kedheon.com) 부모 창 — 자식은 'wnb:exit' 만 알린다.
+     · 환금성 없음: 무료 활동 점수이며 Pi 결제·현금과 무관하다. */
+  function embedMode() { try { return /[?&]embed=1/.test(location.search || ''); } catch (e) { return false; } }
+  function embedFrame() { try { return !!(window.parent && window.parent !== window); } catch (e) { return false; } }
+  function addKedheonRow(A) {
+    if (!A || !S || !embedMode() || !embedFrame()) return;
+    var p = S.players && S.players[0];
+    if (p && !p.bankrupt && p.chips >= S.ante * 3) return;
+    var b = document.createElement('button');
+    b.className = 'ghost wide';
+    b.id = 'kdFreeBtn';
+    b.textContent = (ui.lang === 'en' ? '🎁 Free chips in Kedheon' : '🎁 케데헌에서 무료 칩 받기');
+    b.onclick = function () {
+      try { window.parent.postMessage({ type: 'wnb:exit', reason: 'chips' }, location.origin); } catch (e) {}
+    };
+    A.appendChild(b);
+  }
+
   /* 🧪 연습 모드 — 머니가 마르면 언제든 테스트 시드로 리필(횟수 제한 없음) */
   function addPracticeRow(A, L, turnIdx) {
     if (!PRAC.on || !A || !S) return;
@@ -5578,6 +5598,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var pvb = $('#pracFillBtn');
       if (pvb) pvb.onclick = function () { pracRefill(); };
       $('#againBtn').onclick = backToSetup;
+      addKedheonRow(A);
       return;
     }
 
@@ -5591,6 +5612,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       bindBetUI();
       addCouponRow(A, W.betLimits(S), 0);
       addPracticeRow(A, W.betLimits(S), 0);
+      addKedheonRow(A);
       return;
     }
 
@@ -7938,6 +7960,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   refreshSeedState();         /* 다른 기기에서 오늘 시드를 받았는지 확인 */
   fbFlush();                  /* 기기에 남은 제보가 있으면 다시 보낸다 */
   if (ui.mode === 'online') ON.prepare();
+})();
+</script>
+<script>
+/* 🃏 케데헌 본진 임베드(?embed=1) — 본진의 전체 화면 게임 틀 안에서 열렸을 때
+   상단 '← XAEA12' 링크를 '✕ KEDHEON'(본진으로 나가기)으로 바꾼다.
+   누르면 본진 부모 창에 'wnb:exit' 를 보내 게임 화면만 닫게 한다(페이지 이동 없음). */
+(function () {
+  try {
+    if (!/[?&]embed=1/.test(location.search || '')) return;
+    var back = document.querySelector('header.top a.back');
+    if (!back) return;
+    back.setAttribute('href', '#');
+    back.setAttribute('title', 'Kedheon');
+    back.setAttribute('aria-label', 'Kedheon');
+    back.innerHTML = '<span aria-hidden="true">&#10005;</span><span class="lbl">KEDHEON</span>';
+    back.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'wnb:exit', reason: 'close' }, location.origin);
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
 })();
 </script>
 </body>

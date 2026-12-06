@@ -13,6 +13,7 @@ import AppIdentity from './components/AppIdentity';
 import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
 import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
+import WolnambbongSection from './components/WolnambbongSection';
 import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
 
@@ -119,6 +120,21 @@ const HERO: Record<'KR' | 'EN', {
     partnerToggle: 'Submit a B2B proposal · get a receipt number',
     partnerHint: 'Tap to expand',
     skip: 'Skip to main content'
+  }
+};
+
+/**
+ * 01 월남뽕 섹션 머리글 — KR/EN 두 벌(나머지 언어는 EN 폴백, HERO와 같은 규칙).
+ * 게임 본문·칩 루프 문구는 components/WolnambbongSection 안에서 같은 규칙으로 갖고 있다.
+ */
+const WNB_HEAD: Record<'KR' | 'EN', { title: string; desc: string }> = {
+  KR: {
+    title: '월남뽕 · K-HWATU BETWEEN',
+    desc: '숫자 화투 48장으로 두 패 사이를 맞히는 30초 심리전 — 설치도 로그인도 없이 바로 한 판. 칩은 무료 활동 점수입니다.'
+  },
+  EN: {
+    title: 'Wolnambbong · K-HWATU BETWEEN',
+    desc: 'A 30-second Korean card game on 48 numbered hwatu cards — no install, no sign-in. Chips are free activity points.'
   }
 };
 
@@ -1247,8 +1263,16 @@ export default function KedheonDesignSystemFinal() {
 
             <PiReadOnlyBanner />
 
-            {/* ── 2단 · 01 스마트 보안 QR (접지 않음) ──────────────── */}
-            <SectionHeader no="01" title={L.auth} desc={L.authDesc} />
+            {/* ── 2단 · 01 월남뽕 — 핵심 체류·유입 게임(설치·로그인 없이) ── */}
+            <SectionHeader
+              no="01"
+              title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
+              desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
+            />
+            <WolnambbongSection lang={lang} />
+
+            {/* ── 2단 · 02 스마트 보안 QR (접지 않음) ──────────────── */}
+            <SectionHeader no="02" title={L.auth} desc={L.authDesc} />
                         <div
               className={`bg-neutral-50 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] text-left flex flex-col md:flex-row items-start ${
                 qrIssue && !qrExpired ? 'p-4 md:p-6 gap-4 md:gap-5' : 'p-3.5 md:p-5'
@@ -1407,7 +1431,7 @@ export default function KedheonDesignSystemFinal() {
             </div>
 
             {/* ── 2단 · 02 Kedheon.pi 연계 앱 (Kedheon 포함 6대) ─── */}
-            <SectionHeader no="02" id="hub" title={L.hubTitle} desc={L.hubDesc} />
+            <SectionHeader no="03" id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[...L.apps].sort((a, b) => HUB_ORDER.indexOf(a.url) - HUB_ORDER.indexOf(b.url)).map(a => (
                 <a
@@ -1428,7 +1452,7 @@ export default function KedheonDesignSystemFinal() {
             </div>
 
             {/* ── 3단 · 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
-            <SectionHeader no="03" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            <SectionHeader no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
             <MapaeRewards
               lang={lang}
               beomTotal={beomToken}
@@ -1441,7 +1465,7 @@ export default function KedheonDesignSystemFinal() {
             {/* 내 패스 상태·갱신 — 보상 카드 바로 아래 */}
             <PassCard lang={lang} />
 
-            <SectionHeader no="04" title={L.partnership} desc={L.partnershipDesc} />
+            <SectionHeader no="05" title={L.partnership} desc={L.partnershipDesc} />
             {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 */}
             <details className="bg-white border-2 border-neutral-900 rounded-2xl overflow-hidden">
               <summary className="cursor-pointer select-none list-none px-5 py-4 md:px-6 flex items-center justify-between gap-2 text-black hover:bg-neutral-50 transition-colors">
