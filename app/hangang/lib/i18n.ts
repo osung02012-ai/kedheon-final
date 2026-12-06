@@ -79,6 +79,33 @@ export const UI = {
     'Без номера и карты — от Сеула до Чеджу',
     'Tanpa nomor & kartu — Seoul ke Jeju'
   ],
+  appIdentity: [
+    '한강·K-컬처·한글을 체험하는 한국 팬 가이드',
+    'A Korea fan guide for Hangang, K-culture and Hangul',
+    '体验汉江、K-文化、韩语的韩国粉丝指南',
+    '漢江・K-カルチャー・ハングルを体験する韓国ファンガイド',
+    'Guía para fans de Corea: Hangang, K-cultura y hangul',
+    'Cẩm nang fan Hàn Quốc: Hangang, K-culture và Hangul',
+    'Guide fan de Corée : Hangang, K-culture et hangul',
+    'Guia de fã da Coreia: Hangang, K-cultura e hangul',
+    'Гид фаната Кореи: Ханган, K-культура и хангыль',
+    'Panduan penggemar Korea: Hangang, K-budaya, dan Hangul'
+  ],
+  appSummary: [
+    '7개 권역 숙소·공연·맛집·교통을 Pi 하나로',
+    'Stays, shows, food and transit in 7 regions with one Pi',
+    '7 大圈住宿·演出·美食·交通，一张 Pi 通行',
+    '7エリアの宿・公演・グルメ・交通を Pi ひとつで',
+    'Alojamiento, shows, comida y transporte en 7 regiones con un Pi',
+    'Lưu trú, show, ẩm thực, di chuyển 7 vùng với một Pi',
+    'Hébergement, spectacles, food et transports dans 7 régions avec un seul Pi',
+    'Hospedagem, shows, comida e transporte em 7 regiões com um Pi',
+    'Жильё, концерты, еда и транспорт 7 регионов с одним Pi',
+    'Penginapan, pertunjukan, kuliner, transportasi 7 wilayah dengan satu Pi'
+  ],
+  moreLabel: [
+    '자세히', 'More', '详情', '詳細', 'Más', 'Chi tiết', 'Plus', 'Mais', 'Подробнее', 'Detail'
+  ],
   heroDesc: [
     'Pi KYC로 콘서트·숙박·한복·교통까지 전국 7개 권역 한 번에.',
     'Pi KYC covers concerts, stays, hanbok and transit across 7 regions.',

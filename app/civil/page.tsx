@@ -10,6 +10,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
 
 /**
@@ -381,6 +382,11 @@ export default function CivilPage() {
 
   const T = {
     subtitle: ko ? 'KYC 실명 1인 1표 거버넌스' : 'KYC One Person One Vote Governance',
+    identity: ko ? '실명 시민이 참여하는 공공 투표 · 제안 원장' : 'A public vote and proposal ledger run by verified citizens',
+    summary: ko
+      ? `π KYC 1인 1표 · ${COUNTRIES.length}개국 투표방`
+      : `One person, one vote with π KYC · ${COUNTRIES.length} country rooms`,
+    more: ko ? '자세히' : 'More',
     heroTitle: ko ? '1인 1표 직접민주주의' : 'One Person, One Vote',
     heroDesc: ko
       ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 안건을 올릴 수 있습니다 — 봇·알바가 판치는 Web2 투표의 한계를 블록체인 원장으로 넘어섭니다.`
@@ -582,28 +588,30 @@ export default function CivilPage() {
 
       <main className="w-full max-w-5xl px-4 py-3 space-y-3">
 
+        {/* Hero — 6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
+        <AppIdentity
+          name="Civil"
+          kicker="KYC VOTING"
+          identity={T.identity}
+          summary={T.summary}
+          detail={T.heroDesc}
+          detailLabel={T.more}
+          symbol={
+            <span className="w-full h-full flex items-center justify-center bg-black text-white t-card" aria-hidden="true">
+              C
+            </span>
+          }
+        />
         <PiReadOnlyBanner />
-        {/* Hero */}
-        <div className="flex flex-col md:flex-row items-stretch gap-2 md:gap-3">
-          <div className="flex-1 bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] px-3 py-2.5 md:p-5 relative overflow-hidden text-left flex flex-col justify-center">
-            <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[#dc2626] t-tag uppercase">{T.subtitle}</span>
-              <span translate="no" className="notranslate bg-black text-white t-tag px-1.5 py-0.5 rounded">🌍 {T.globalCoverage}</span>
-            </div>
-            <h1 className="t-hero text-black uppercase mt-1">{T.heroTitle}</h1>
-            <p className="text-gray-500 t-sub mt-1">{T.heroLead}</p>
-            <p className="hidden md:block text-gray-500 t-sub mt-1.5">{T.heroMore}</p>
+        <div className="bg-white rounded-2xl border border-neutral-200 px-3 py-2.5 md:p-4 text-left md:flex md:items-center md:gap-6">
+          <div className="flex items-baseline justify-between gap-2 md:block md:shrink-0">
+            <p className="text-gray-400 t-tag uppercase">{T.pointLabel}</p>
+            <p className="t-stat text-black md:mt-1">
+              {points.toLocaleString()} <span translate="no" className="notranslate t-tag text-[#dc2626]">BEOM</span>
+            </p>
           </div>
-
-          <div className="md:w-64 bg-white rounded-2xl border border-neutral-200 px-3 py-2.5 md:p-5 text-left flex flex-col justify-between">
-            <div className="flex items-baseline justify-between gap-2 md:block">
-              <p className="text-gray-400 t-tag uppercase">{T.pointLabel}</p>
-              <p className="t-stat text-black md:mt-1">
-                {points.toLocaleString()} <span translate="no" className="notranslate t-tag text-[#dc2626]">BEOM</span>
-              </p>
-            </div>
-            <div className="mt-2 md:mt-3 space-y-1">
+          <div className="mt-2 md:mt-0 md:flex-1 space-y-1">
+            <div className="flex items-center gap-2 md:items-center md:gap-3">
               <label className="text-black t-tag block">{T.myCountry}</label>
               <div className="flex items-center gap-2">
                 <button
@@ -618,11 +626,11 @@ export default function CivilPage() {
                   </span>
                 </button>
               </div>
-              <p className="text-gray-500 t-tag flex items-center gap-1">
-                <span className="w-2 h-2 bg-green-500 rounded-full inline-block shrink-0"></span>
-                <span className="truncate">{T.verified}: {myCountryInfo.flag} {ko ? myCountryInfo.ko : myCountryInfo.en}</span>
-              </p>
             </div>
+            <p className="text-gray-500 t-tag flex items-center gap-1">
+              <span className="w-2 h-2 bg-green-500 rounded-full inline-block shrink-0"></span>
+              <span className="truncate">{T.verified}: {myCountryInfo.flag} {ko ? myCountryInfo.ko : myCountryInfo.en}</span>
+            </p>
           </div>
         </div>
 

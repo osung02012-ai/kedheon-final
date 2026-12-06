@@ -71,6 +71,33 @@ export function detectLang(): Lang {
  * {c} = 국가명, {n} = 숫자 자리표시자.
  * ------------------------------------------------------------------ */
 export const UI = {
+  appIdentity: [
+    'Pi 결제로 상점을 체험하는 커머스 허브',
+    'A commerce hub where you try real stores with Pi',
+    '用 Pi 支付体验真实商铺的电商中心',
+    'Pi 決済でお店を体験するコマースハブ',
+    'Un centro comercial para probar tiendas reales con Pi',
+    'Trung tâm thương mại — trải nghiệm cửa hàng thật bằng Pi',
+    'Un hub commerçant pour essayer de vraies boutiques avec Pi',
+    'Um hub de comércio para experimentar lojas reais com Pi',
+    'Коммерс-хаб: реальные магазины с оплатой в Pi',
+    'Hub dagang — coba toko nyata dengan Pi'
+  ],
+  appSummary: [
+    '인력·동네 장터·B2B 실물거래 · 238개국',
+    'Labor, neighbourhood market and B2B goods · 238 countries',
+    '人力·邻里集市·B2B 实物交易 · 238 国',
+    '人力・ご近所市・B2B 実物取引・238か国',
+    'Trabajo, mercado de barrio y B2B · 238 países',
+    'Nhân lực · chợ xóm · B2B hàng thật · 238 quốc gia',
+    'Missions, marché de quartier et B2B · 238 pays',
+    'Trabalho, mercado de bairro e B2B · 238 países',
+    'Работа, соседский рынок и B2B · 238 стран',
+    'Tenaga kerja · pasar tetangga · B2B · 238 negara'
+  ],
+  moreLabel: [
+    '자세히', 'More', '详情', '詳細', 'Más', 'Chi tiết', 'Plus', 'Mais', 'Подробнее', 'Detail'
+  ],
   slogan: [
     '바늘부터 인공위성까지 — Pi KYC 1계정 인력·당근·실물 거래소',
     'From a needle to a satellite — work, barter and real goods on one Pi KYC account',

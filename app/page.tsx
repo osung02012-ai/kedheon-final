@@ -9,6 +9,7 @@ import PiReadOnlyBanner from './components/PiReadOnlyBanner';
 import AppDock from './components/AppDock';
 import LegalLinks from './components/LegalLinks';
 import AppHeader from './components/AppHeader';
+import AppIdentity from './components/AppIdentity';
 import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
 import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
@@ -78,6 +79,7 @@ interface QrIssueResponse {
  */
 const HERO: Record<'KR' | 'EN', {
   kicker: string; title: [string, string]; sub: string;
+  identity: string; summary: string; more: string;
   beom: string; login: string; noBadge: string; guide: string; core: string;
   rewardsTitle: string; rewardsDesc: string;
   partnerToggle: string; partnerHint: string; skip: string;
@@ -86,6 +88,9 @@ const HERO: Record<'KR' | 'EN', {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['지갑은 보안 QR로 지키고,', '6개 파이 앱을 하나로'],
     sub: '하나의 π KYC 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
+    identity: '웹2·웹3를 잇는 보안 QR · 패스 허브',
+    summary: '지갑 주소 없이 QR 결제 · 6개 앱을 한 계정으로',
+    more: '자세히',
     beom: '내 BEOM',
     login: 'π KYC 로그인하면 내 BEOM과 배지가 표시됩니다',
     noBadge: '배지 발급 전',
@@ -101,6 +106,9 @@ const HERO: Record<'KR' | 'EN', {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['Guard your wallet with a secure QR,', 'six Pi apps as one'],
     sub: 'One π KYC account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
+    identity: 'The secure-QR & pass hub linking Web2 and Web3',
+    summary: 'QR payments with no wallet address · six apps, one account',
+    more: 'More',
     beom: 'MY BEOM',
     login: 'Sign in with π KYC to see your BEOM and badge',
     noBadge: 'Badge pending',
@@ -1133,9 +1141,9 @@ export default function KedheonDesignSystemFinal() {
       </AppHeader>
 
       <main id="main" className="w-full max-w-5xl px-4 py-3">
-        <PiReadOnlyBanner className="mb-3" />
         {tab === 'ROOKIE' ? (
           <div className="flex flex-col gap-3 animate-in fade-in duration-500">
+            <PiReadOnlyBanner />
             <div className="flex items-center gap-3 px-3 py-2.5 md:flex-col md:items-center md:text-center md:gap-3 md:py-6 bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
               <img src="/kedheon-character.png" className="w-[76px] h-[76px] md:w-52 md:h-52 object-contain drop-shadow-xl shrink-0" alt="K" />
@@ -1194,27 +1202,18 @@ export default function KedheonDesignSystemFinal() {
         ) : (
           <div className="flex flex-col gap-4 py-1 animate-in slide-in-from-bottom-5 duration-700 text-left">
 
-            {/* ── 1단 · 앱 정체성 히어로 ─────────────────────────── */}
-            <section
-              aria-labelledby="hero-title"
-              className="w-full bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden"
-            >
-              <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" aria-hidden="true"></div>
-              <div className="px-4 pt-4 pb-3 md:px-6 md:pt-6 md:pb-4">
-                <p translate="no" className="notranslate t-tag uppercase text-[#dc2626] font-mono leading-none">
-                  {H.kicker}
-                </p>
-                <h1 id="hero-title" className="t-hero text-black mt-2 leading-snug">
-                  <SafeText text={H.title[0]} />
-                  <br />
-                  <span className="text-[#dc2626]"><SafeText text={H.title[1]} /></span>
-                </h1>
-                <p className="t-sub text-neutral-500 mt-2 leading-relaxed max-w-2xl">
-                  <SafeText text={H.sub} />
-                </p>
-              </div>
-              {/* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */}
-              <div className="border-t border-[#E5E7EB] bg-neutral-50 px-4 py-2.5 md:px-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            {/* ── 1단 · 앱 정체성 (6대 앱 공통 규격) ─────────────── */}
+            <AppIdentity
+              name="Kedheon"
+              kicker="KEDHEON.PI PORTAL"
+              identity={<SafeText text={H.identity} />}
+              summary={<SafeText text={H.summary} />}
+              detail={<SafeText text={`${H.title[0]} ${H.title[1]} — ${H.sub}`} />}
+              detailLabel={H.more}
+              symbol={<img src="/kedheon-character.png" alt="K" className="w-full h-full object-cover" />}
+              footer={
+              /* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                   {authenticated ? (
                     <>
@@ -1245,7 +1244,10 @@ export default function KedheonDesignSystemFinal() {
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
-            </section>
+              }
+            />
+
+            <PiReadOnlyBanner />
 
             {/* ── 2단 · 01 스마트 보안 QR (핵심 · 접지 않음) ───────── */}
             <SectionHeader
@@ -1405,7 +1407,13 @@ export default function KedheonDesignSystemFinal() {
                   )}
                 </div>
 
-                <p className="t-sub text-neutral-500 bg-white border-l-[3px] border-neutral-300 px-3 py-1.5 rounded-r-lg"><SafeText text={L.authNote} /></p>
+                {/* 긴 안내 — 화면을 늘리지 않고 '자세히'를 눌렀을 때만 펼친다 */}
+                <details className="bg-white border-l-[3px] border-neutral-300 px-3 py-1.5 rounded-r-lg">
+                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden t-tag text-neutral-500">
+                    <SafeText text={H.more} /> <span aria-hidden="true">▾</span>
+                  </summary>
+                  <p className="t-sub text-neutral-500 mt-1"><SafeText text={L.authNote} /></p>
+                </details>
               </div>
             </div>
 

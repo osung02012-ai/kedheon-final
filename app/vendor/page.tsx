@@ -7,6 +7,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import AppIdentity from '../components/AppIdentity';
 import LangSelect from '../components/LangSelect';
 import AccRow, { useAccordion } from './components/Accordion';
 import CountryPicker from './components/CountryPicker';
@@ -451,41 +452,35 @@ export default function VendorPage() {
 
       <main className="w-full max-w-5xl px-3 py-3">
 
-        <PiReadOnlyBanner className="mb-3" />
+        {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
+        <AppIdentity
+          name="Vendor"
+          kicker="REAL-ECONOMY EXCHANGE"
+          identity={T('appIdentity')}
+          summary={T('appSummary')}
+          detail={`${T('slogan')} — ${T('heroDesc')}`}
+          detailLabel={T('moreLabel')}
+          symbol={
+            <img
+              src="/vendor-hero.png"
+              alt={T('imgAlt')}
+              width={1024}
+              height={1024}
+              className="w-full h-full object-cover"
+            />
+          }
+          right={
+            <span translate="no" className="notranslate bg-black text-white rounded px-1.5 py-0.5 t-tag font-mono leading-none">
+              pivendor.pi
+            </span>
+          }
+        />
 
-        {/* ── 1. 히어로 ─────────────────────────────────────────── */}
-        <section className="relative bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] overflow-hidden px-3 py-2.5 md:px-8 md:py-7">
-          <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" />
-          <div className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-[#dc2626]/5" />
+        <PiReadOnlyBanner className="mt-2" />
 
-          <div className="relative md:grid md:grid-cols-[1.08fr_0.92fr] md:gap-7 md:items-center">
-            <figure className="relative mx-auto w-full max-w-[148px] sm:max-w-[176px] md:order-2 md:max-w-[340px] md:shrink-0">
-              <img
-                src="/vendor-hero.png"
-                alt={T('imgAlt')}
-                width={1024}
-                height={1024}
-                fetchPriority="high"
-                className="w-full aspect-square object-cover rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)]"
-              />
-              <figcaption className="hidden md:block mt-2 text-center t-tag font-mono uppercase text-gray-400">
-                {T('imgCaption')}
-              </figcaption>
-            </figure>
-
-            <div className="min-w-0 text-left mt-2 md:mt-0 md:order-1">
-              <div className="flex items-center justify-between gap-2">
-                <h2 translate="no" className="notranslate t-hero text-black italic uppercase">Vendor</h2>
-                <span translate="no" className="notranslate shrink-0 bg-black text-white rounded-md px-2 py-1 t-tag font-mono">pivendor.pi</span>
-              </div>
-              <p translate="no" className="notranslate t-tag font-mono uppercase text-[#dc2626] mt-0.5">REAL-ECONOMY EXCHANGE</p>
-              <p className="t-card text-black mt-1.5">{T('slogan')}</p>
-              <p className="hidden sm:block t-sub text-gray-500 mt-1 max-w-2xl">{T('heroDesc')}</p>
-            </div>
-          </div>
-
-          {/* 국가 컨택 — 이 나라의 원장으로 들어간다 */}
-          <div className="relative mt-2.5 md:mt-4">
+        {/* 국가 컨택 — 이 나라의 원장으로 들어간다 */}
+        <div className="mt-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] px-3 py-2.5">
+          <div className="relative">
             <div className="flex items-center justify-between gap-2">
               <p className="t-tag uppercase text-gray-400">{T('countryLabel')}</p>
               <span className="t-tag text-gray-300 whitespace-nowrap">
@@ -551,7 +546,7 @@ export default function VendorPage() {
               ))}
             </div>
           </div>
-        </section>
+        </div>
 
         {/* ── 2. 상시 ① 생활권 한 줄 (동네 → 도시 → 국가 → 🌍) ──────── */}
         <div className="mt-2 flex items-center gap-1.5">

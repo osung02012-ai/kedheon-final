@@ -15,6 +15,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import AppIdentity from '../components/AppIdentity';
 import HanbokIcon from '../components/HanbokIcon';
 import LangSelect from '../components/LangSelect';
 import SectionHead from './components/SectionHead';
@@ -344,72 +345,47 @@ export default function HangangPage() {
 
       <main id="main" className="w-full max-w-5xl px-4 py-3">
 
-        <PiReadOnlyBanner className="mb-3" />
-        <PassStrip app="hangang" lang={lang} className="mb-2" />
-        {/* ── 1. 히어로 ─────────────────────────────────────────── */}
-        {/* 첫 화면(390×844)에서 히어로 + '01 전국 7대 권역' 머리까지 같이 보이도록,
-            대표이미지는 모바일 158px 카드로 묶었다(BNPi 기준). 큰 글씨 설정에서
-            히어로가 화면을 덮지 않게 하는 것이 목적이다. 명패(hangang.pi)는 그림 안에 있다.
-            캡션·태그 뱃지·통계 카드박스는 데스크톱 전용. */}
-        <section className="relative bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] overflow-hidden px-3 py-2.5 md:px-8 md:py-8">
-          <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" />
-          <div className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-[#dc2626]/5" />
-
-          <div className="relative md:grid md:grid-cols-[1.08fr_0.92fr] md:gap-7 md:items-center">
-            {/* 모바일: 상단 중앙 대표이미지 카드(그림에 hangang.pi 명패 포함) / 데스크톱: 오른쪽 칸 큰 그림 + 캡션 */}
-            <figure className="relative mx-auto w-full max-w-[158px] sm:max-w-[180px] md:order-2 md:max-w-[340px] md:shrink-0">
-              <img
-                src="/hangang-hero-emerald.jpg"
-                alt={T('imgAlt')}
-                width={1024}
-                height={1024}
-                fetchPriority="high"
-                className="w-full aspect-square object-cover rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)]"
-              />
-              <figcaption className="hidden md:block mt-2 text-center t-tag font-mono uppercase text-gray-400">
-                {T('imgCaption')}
-              </figcaption>
-            </figure>
-
-            <div className="min-w-0 text-left md:order-1 mt-2 md:mt-0">
-              <p translate="no" className="notranslate hidden md:inline-block t-tag font-mono text-[#dc2626] uppercase whitespace-nowrap">
-                hangang.pi · K-Culture Pass
-              </p>
-              <h2 className="t-hero text-black mt-0.5">
-                {T('heroTitle')}
-              </h2>
-              <p className="text-gray-500 t-sub mt-1 max-w-2xl">
-                {T('heroDesc')}
-              </p>
-              <div className="hidden md:flex flex-wrap items-center justify-start gap-1.5 mt-3">
-                <span className="t-tag font-mono uppercase bg-black text-white rounded-md px-2 py-1">
-                  {T('heroTag1')}
-                </span>
-                <span className="t-tag font-mono uppercase bg-neutral-100 text-neutral-600 rounded-md px-2 py-1">
-                  {T('heroTag2')}
-                </span>
-              </div>
+        {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
+        {/* 대표 얼굴은 심볼 36px 로만 둔다 — 큰 그림은 유치해 보인다. 긴 안내는 '자세히' 안으로. */}
+        <AppIdentity
+          name="Hangang"
+          kicker="K-CULTURE PASS"
+          identity={T('appIdentity')}
+          summary={T('appSummary')}
+          detail={`${T('heroTitle')} — ${T('heroDesc')} ${T('heroTag1')} · ${T('heroTag2')}`}
+          detailLabel={T('moreLabel')}
+          symbol={
+            <img
+              src="/hangang-hero-emerald.jpg"
+              alt={T('imgAlt')}
+              width={1024}
+              height={1024}
+              className="w-full h-full object-cover"
+            />
+          }
+          footer={
+            /* 통계: 모바일은 얇은 1줄 4칸 스트립, 데스크톱은 1×4 */
+            <div className="grid grid-cols-4 items-center gap-x-1 md:gap-2 md:max-w-3xl md:mx-auto">
+              {[
+                { v: '0%', label: T('statFee'), short: T('statFeeS') },
+                { v: '7', label: T('statZones'), short: T('statZonesS') },
+                { v: '1330', label: T('statHotline'), short: T('statHotlineS') },
+                { v: `🐾 ${beom}`, label: T('statBeom'), short: T('statBeomS') }
+              ].map((s, i) => (
+                <div key={i} className="flex flex-col items-center gap-0 md:items-start md:gap-0 md:bg-white md:border md:border-neutral-200 md:rounded-xl md:px-2 md:py-2">
+                  <p translate="no" className="notranslate text-black t-tag font-black md:text-[length:var(--t-stat)] whitespace-nowrap">{s.v}</p>
+                  <p className="text-gray-400 t-tag md:mt-0.5 whitespace-nowrap">
+                    <span className="md:hidden">{s.short}</span>
+                    <span className="hidden md:inline">{s.label}</span>
+                  </p>
+                </div>
+              ))}
             </div>
-          </div>
+          }
+        />
 
-          {/* 통계: 모바일은 얇은 1줄 4칸 스트립, 데스크톱은 1×4 카드 */}
-          <div className="relative mt-2.5 grid grid-cols-4 items-center gap-x-1 border-t border-neutral-200 pt-2 md:mt-5 md:gap-2 md:border-0 md:pt-0 md:max-w-3xl md:mx-auto">
-            {[
-              { v: '0%', label: T('statFee'), short: T('statFeeS') },
-              { v: '7', label: T('statZones'), short: T('statZonesS') },
-              { v: '1330', label: T('statHotline'), short: T('statHotlineS') },
-              { v: `🐾 ${beom}`, label: T('statBeom'), short: T('statBeomS') }
-            ].map((s, i) => (
-              <div key={i} className="flex flex-col items-center gap-0 md:items-start md:gap-0 md:bg-white md:border md:border-neutral-200 md:rounded-xl md:px-2 md:py-2">
-                <p translate="no" className="notranslate text-black t-tag font-black md:text-[length:var(--t-stat)] whitespace-nowrap">{s.v}</p>
-                <p className="text-gray-400 t-tag md:mt-0.5 whitespace-nowrap">
-                  <span className="md:hidden">{s.short}</span>
-                  <span className="hidden md:inline">{s.label}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <PiReadOnlyBanner className="mt-2" />
+        <PassStrip app="hangang" lang={lang} className="mt-2" />
 
         {/* ── 지금 어디에 계신가요? — 히어로 바로 아래 직행 길잡이 ──── */}
         <QuickStart lang={lang} />

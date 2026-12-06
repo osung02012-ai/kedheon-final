@@ -91,6 +91,33 @@ export const UI = {
     'BOPIES в BoPi World, Sigil и Gems в Pi ELF, 🐾 BEOM в Hangang и Kedheon — опубликуйте нехватку прямо перед покупкой дома или предмета, и пионеры с запасом пришлют её через функцию «Подарок» того приложения. XAEA12 — хаб, который точно фиксирует каждый подарок.',
     'BOPIES di BoPi World, Sigil dan Gems di Pi ELF, 🐾 BEOM di Hangang dan Kedheon — unggah kekurangan tepat sebelum membeli rumah atau item, lalu pioneer yang punya sisa mengirimnya lewat fitur Hadiah aplikasi itu. XAEA12 adalah hub yang mencatat setiap hadiah dengan tepat.',
   ],
+  appIdentity: [
+    '미니게임으로 BEOM 보상을 모으는 Pi 게임 허브',
+    'A Pi game hub where mini-games earn BEOM rewards',
+    '用迷你游戏攒 BEOM 奖励的 Pi 游戏中心',
+    'ミニゲームで BEOM 報酬を貯める Pi ゲームハブ',
+    'Un centro de juegos Pi donde los minijuegos dan BEOM',
+    'Trung tâm game Pi — chơi mini game nhận BEOM',
+    'Un hub de jeux Pi où les mini-jeux rapportent des BEOM',
+    'Um hub de jogos Pi onde minijogos rendem BEOM',
+    'Игровой хаб Pi: мини-игры приносят BEOM',
+    'Hub game Pi — main mini game dapat BEOM',
+  ],
+  appSummary: [
+    '월남뽕 미니게임 · 출석 보상 · 명예의 전당',
+    'Wolnambbong mini-game · check-in rewards · hall of honour',
+    '月南朋小游戏 · 签到奖励 · 荣誉殿堂',
+    '月南朋ミニゲーム・出席報酬・名誉の殿堂',
+    'Minijuego Wolnambbong · recompensas · salón de honor',
+    'Mini game Wolnambbong · thưởng điểm danh · bảng danh dự',
+    'Mini-jeu Wolnambbong · récompenses · panthéon',
+    'Minijogo Wolnambbong · recompensas · salão de honra',
+    'Мини-игра Wolnambbong · награды · зал славы',
+    'Mini game Wolnambbong · hadiah · aula kehormatan',
+  ],
+  moreLabel: [
+    '자세히', 'More', '详情', '詳細', 'Más', 'Chi tiết', 'Plus', 'Mais', 'Подробнее', 'Detail'
+  ],
   heroTag1: [
     '1단계 · 게임 포인트 허브',
     'Stage 1 · game-point hub',

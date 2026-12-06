@@ -14,6 +14,7 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
+import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
 
 /**
@@ -2544,49 +2545,31 @@ export default function FactFilterPage() {
 
       <main className="w-full max-w-5xl px-4 py-3 space-y-3">
 
+        {/* Hero — 6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
+        <AppIdentity
+          name="FactFilter"
+          kicker="TRUTH LEDGER"
+          identity={ko ? '1차 원문 대조 기반 실시간 팩트체크 원장' : 'A live fact-check ledger built on primary sources'}
+          summary={
+            ko
+              ? `허위·왜곡 보도 기록 · ${COUNTRIES.length}개국 원장 · 증거 봉인`
+              : `Disinformation ledger · ${COUNTRIES.length} countries · sealed evidence`
+          }
+          detail={
+            ko
+              ? `허위·왜곡 보도를 일삼는 채널과 언론사를 블록체인 원장에 영구 기록합니다. 전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있으며, 100% 실명 KYC 시민의 검증으로 언론의 공신력을 바로 세웁니다. 외압으로도 지울 수 없습니다.`
+              : `Channels and outlets that spread disinformation are recorded permanently on an immutable ledger. Open the ledger of any of the ${COUNTRIES.length} countries to review and report, verified by 100% real-name Pi KYC citizens. No outside pressure can delete a record.`
+          }
+          detailLabel={ko ? '자세히' : 'More'}
+          symbol={
+            <span className="w-full h-full flex items-center justify-center bg-black text-white t-card" aria-hidden="true">
+              F
+            </span>
+          }
+        />
+
         <PiReadOnlyBanner />
         <PassStrip app="factfilter" lang={passLangOf(ko)} className="mb-2" />
-        {/* Hero */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] px-3 py-2.5 md:p-5 relative overflow-hidden text-left">
-          <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
-          <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-block px-2 py-0.5 rounded bg-black text-white t-tag">
-                  {ko ? '⚖️ 언론 견제 & 허위 보도 검증' : '⚖️ Truth Verification Protocol'}
-                </span>
-                <span
-                  translate="no"
-                  className="notranslate inline-block px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 t-tag"
-                >
-                  🌍 {ko ? `${COUNTRIES.length}개국 원장` : `${COUNTRIES.length} countries`}
-                </span>
-                {/* 모바일에서는 100% 카드 대신 얇은 배지 한 칸으로 */}
-                <span translate="no" className="notranslate md:hidden inline-block px-2 py-0.5 rounded bg-red-50 text-[#dc2626] t-tag">
-                  100% KYC
-                </span>
-              </div>
-              <h1 className="t-hero text-black mt-1">
-                {ko ? '허위·왜곡 보도가 숨을 곳은 없다' : 'Nowhere to Hide for Disinformation'}
-              </h1>
-              <p className="text-gray-500 t-sub mt-1 max-w-xl">
-                {ko
-                  ? '허위·왜곡 보도를 일삼는 채널과 언론사를 블록체인 원장에 영구 기록합니다.'
-                  : 'Channels and outlets that spread disinformation are recorded permanently on an immutable ledger.'}
-              </p>
-              <p className="hidden md:block text-gray-500 t-sub mt-1.5 max-w-xl">
-                {ko
-                  ? `전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있으며, 100% 실명 KYC 시민의 검증으로 언론의 공신력을 바로 세웁니다.`
-                  : `Open the ledger of any of the ${COUNTRIES.length} countries to review and report, verified by real-name Pi KYC citizens.`}
-              </p>
-            </div>
-            <div className="hidden md:block bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-center shrink-0">
-              <div className="t-stat text-black">100%</div>
-              <div className="text-neutral-500 t-sub mt-1">{ko ? 'KYC 실명 검증' : 'KYC Verified'}</div>
-              <div className="text-[#dc2626] t-tag mt-1">{ko ? '외압 삭제 불가' : 'Immutable'}</div>
-            </div>
-          </div>
-        </div>
 
         {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다 */}
         <div id="ff-tools" className="flex gap-1.5 overflow-x-auto scroll-mt-24">
