@@ -35,7 +35,7 @@ export default function WolnacheckTmpPage() {
         src="/"
         title="wolna 390"
         onLoad={prep}
-        style={{ width: 390, height: 660, border: 0, background: '#fff' }}
+        style={{ width: 390, height: 800, border: 0, background: '#fff' }}
       />
       <p className="text-black text-sm font-bold mt-6 mb-2">1280px — 월남뽕 (#wolna)</p>
       <iframe
