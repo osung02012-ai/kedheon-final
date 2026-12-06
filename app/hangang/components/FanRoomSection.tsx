@@ -455,7 +455,7 @@ export default function FanRoomSection({
       if (data?.error === 'cooldown') {
         setErr(`${data.retry ?? 5}${T('retryIn')}`);
       } else if (data?.error === 'daily_limit') {
-        setErr(ui('cooldownWait', lang));
+        setErr(T('dailyLimit'));
       } else if (data?.error === 'video_invalid') {
         setErr(T('videoBad'));
       } else {
@@ -523,6 +523,7 @@ export default function FanRoomSection({
         return;
       }
       if (data?.error === 'cooldown') setErr(T('comment'));
+      else if (data?.error === 'daily_limit') setErr(T('dailyLimit'));
       else setErr(ui('saveFailed', lang));
     } catch {
       setErr(ui('saveFailed', lang));
@@ -1020,7 +1021,7 @@ export default function FanRoomSection({
 
             <div aria-live="polite" role="status">
               {err && <p className="t-tag text-[#dc2626] mt-1">{err}</p>}
-              {!err && msg && <p className="t-tag text-[#dc2626] mt-1">{msg}</p>}
+              {!err && msg && <p className="t-tag text-neutral-700 mt-1">✓ {msg}</p>}
             </div>
             <p className="t-tag text-gray-400 mt-1">{accessToken ? T('shared') : T('loginHint')}</p>
           </div>

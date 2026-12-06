@@ -531,5 +531,17 @@ export const FAN_LABEL = {
   cancel: ['취소', 'Cancel', '取消', 'キャンセル', 'Cancelar', 'Hủy', 'Annuler', 'Cancelar', 'Отмена', 'Batal'],
   deleted: ['삭제했습니다.', 'Deleted.', '已删除。', '削除しました。', 'Eliminado.', 'Đã xóa.', 'Supprimé.', 'Excluído.', 'Удалено.', 'Dihapus.'],
   viewPhoto: ['사진 크게 보기', 'View photo', '查看大图', '写真を拡大', 'Ver foto', 'Xem ảnh', 'Voir la photo', 'Ver foto', 'Открыть фото', 'Lihat foto'],
-  close: ['닫기', 'Close', '关闭', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup']
+  close: ['닫기', 'Close', '关闭', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup'],
+  dailyLimit: [
+    '오늘 남길 수 있는 글 수를 다 썼어요. 내일 다시 만나요.',
+    'You have used today’s posts. See you tomorrow.',
+    '今天的发帖数已用完，明天再来吧。',
+    '今日の投稿数を使い切りました。また明日。',
+    'Ya usaste los mensajes de hoy. Hasta mañana.',
+    'Bạn đã dùng hết lượt đăng hôm nay. Hẹn mai.',
+    'Vous avez utilisé vos posts du jour. À demain.',
+    'Você usou os posts de hoje. Até amanhã.',
+    'Посты на сегодня закончились. До завтра.',
+    'Postingan hari ini habis. Sampai besok.'
+  ]
 } satisfies Record<string, L10>;
