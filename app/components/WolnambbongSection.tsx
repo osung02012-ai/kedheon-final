@@ -178,7 +178,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   const [pendingId, setPendingId] = useState<MissionId | null>(null);
 
   const boxRef = useRef<LoopBox>(box);
-  const pendingRef = useRef<{ id: MissionId; away: number; awayAt: number } | null>(null);
+  const pendingRef = useRef<{ id: MissionId; startedAt: number; away: number; awayAt: number } | null>(null);
   const playingRef = useRef(false);
   const inviteAt = useRef(0);
 
@@ -259,32 +259,47 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   );
 
   useEffect(() => {
+    const complete = (id: MissionId) => completeMission(id);
     const leave = () => {
       const p = pendingRef.current;
       if (!p || p.awayAt || playingRef.current) return;
       p.awayAt = Date.now();
     };
+    /* 돌아오면 끝난다 — ① 탭이 다시 보이거나 창에 초점이 오면(주 경로)
+       ② 그래도 안 잡히는 브라우저(헤드리스·일부 WebView)를 위해, 화면을 한 번
+          누르거나 스크롤하면 그때 다녀온 시간을 다시 센다(보조 경로). */
     const back = () => {
       const p = pendingRef.current;
       if (!p || !p.awayAt) return;
       p.away += Math.max(0, Date.now() - p.awayAt);
       p.awayAt = 0;
       if (playingRef.current) return;
-      if (p.away >= MISSION_MIN_AWAY_MS) completeMission(p.id);
+      if (p.away >= MISSION_MIN_AWAY_MS) complete(p.id);
       else
         setNotice({
           kind: 'info',
           text: L.missionAway(Math.ceil((MISSION_MIN_AWAY_MS - p.away) / 1000))
         });
     };
+    const touch = () => {
+      const p = pendingRef.current;
+      if (!p || playingRef.current) return;
+      /* 떠난 시각이 없으면(가시성 사건이 안 온 환경) 누른 순간까지를 체류로 본다 */
+      const away = p.away + (p.awayAt ? Math.max(0, Date.now() - p.awayAt) : Math.max(0, Date.now() - p.startedAt));
+      if (away >= MISSION_MIN_AWAY_MS) complete(p.id);
+    };
     const onVis = () => (document.visibilityState === 'hidden' ? leave() : back());
     window.addEventListener('blur', leave);
     window.addEventListener('focus', back);
     document.addEventListener('visibilitychange', onVis);
+    document.addEventListener('pointerdown', touch, { passive: true });
+    document.addEventListener('keydown', touch);
     return () => {
       window.removeEventListener('blur', leave);
       window.removeEventListener('focus', back);
       document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('pointerdown', touch);
+      document.removeEventListener('keydown', touch);
     };
   }, [completeMission, L]);
 
@@ -294,7 +309,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       setNotice({ kind: 'info', text: L.missionLeft });
       return;
     }
-    pendingRef.current = { id, away: 0, awayAt: 0 };
+    pendingRef.current = { id, startedAt: Date.now(), away: 0, awayAt: 0 };
     setPendingId(id);
     setNotice({ kind: 'info', text: L.missionAway(Math.ceil(MISSION_MIN_AWAY_MS / 1000)) });
   };
