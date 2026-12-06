@@ -1,20 +1,27 @@
 import { bearerToken, readJson, verifyPiAccessToken } from '../../../lib/piServerAuth';
 import { sbFetch, sbSelect, supabaseConfigured } from '../../../lib/supabaseAdmin';
-import { cleanText, clientIp, hasRecent, isMissingTable, json, usedToday } from '../../../lib/hangangServer';
+import { cleanText, clientIp, isMissingTable, json } from '../../../lib/hangangServer';
 import { rateLimit } from '../../../lib/rateLimit';
-import { FAN_LEGACY_TOPICS, FAN_TOPIC_ORDER, normalizeFanTopic, type FanTopic } from '../../../hangang/lib/fanroom';
+import {
+  FAN_TOPIC_ORDER,
+  normalizeFanTopic,
+  parseRoom,
+  roomIdOf,
+  type FanTopic
+} from '../../../hangang/lib/fanroom';
 
 /**
- * /api/hangang/fanroom — 💜 K-컬처 팬심방 (실DB)
+ * /api/hangang/fanroom — 💬 팬심방 (실DB hangang_fan_posts)
  *
- *  GET  : 누구나 읽는다. ?topic=idol 로 거를 수 있다. (?zone= 은 옛 호환용)
- *         Authorization이 있으면 `liked`(내가 공감했는지)·`mine`을 채워 준다.
- *  POST : { topic, body } — zone 은 화면에서 사라졌다. 오면 'ALL'로 조용히 채운다.
- *         Authorization: Bearer <Pi accessToken> — 검증한 uid만 쓴다.
- *         남용 방지: 같은 uid 60초 쿨타임·하루 10건. 내용 2자 이상 300자 이하.
- *  - 6대 주제: idol · kdh · drama · concert · culture · beauty.
- *    옛 글의 travel/food/goods 는 culture 로 정규화해 읽고, 쓰기도 같은 규칙으로 받는다.
- *  - uid·liked_uids 같은 내부 값은 응답에 넣지 않는다.
+ *  GET ?rooms=1 : 방 목록 요약. 글·공감을 방(zone)별로 묶어 글 수·공감 수·유입(방장 제외 참여자)·
+ *                 방장·최근 글·부스트 남은 시간을 돌려준다. (누구나)
+ *  GET ?room=KR-KPOP : 그 방의 글 목록. Authorization이 있으면 liked·mine을 채운다.
+ *  POST { room | country+topic, topic, body } — 글은 방에만 남는다. Bearer 토큰 필수.
+ *      남용 방지: 같은 uid 60초 쿨타임·하루 10건. 내용 2자 이상 300자 이하.
+ *
+ *  · 방은 별도 테이블이 없다. `zone`(옛 권역 칸)에 방 열쇠를 담아 방을 만든다 — 스키마 변경 없음.
+ *  · 부스트는 `hidden=true` 결제 표식 행(BOOST …)으로 남는다. 목록·글 조회는 hidden=false만 본다.
+ *  · 유입 = 방장을 뺀, 그 방에 글을 남기거나 공감한 사람 수(중복 없음).
  */
 
 export const runtime = 'nodejs';
@@ -24,7 +31,7 @@ const COOLDOWN_MS = 60_000;
 const DAILY_CAP = 10;
 const BODY_MAX = 300;
 const TOPICS = new Set<string>(FAN_TOPIC_ORDER);
-const ZONE_DEFAULT = 'ALL';
+const BOOST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 interface FanRow {
   id: number;
@@ -44,10 +51,12 @@ function likedUids(value: unknown): string[] {
 }
 
 function publicRow(r: FanRow, viewerUid: string) {
+  const ref = parseRoom(r.zone, r.topic ?? undefined);
   return {
     id: r.id,
-    zone: r.zone || ZONE_DEFAULT,
-    topic: normalizeFanTopic(r.topic) as FanTopic,
+    room: ref.key,
+    country: ref.country,
+    topic: ref.topic,
     body: r.body || '',
     likes: Number(r.likes ?? 0) || 0,
     username: r.pi_username || '',
@@ -55,6 +64,100 @@ function publicRow(r: FanRow, viewerUid: string) {
     liked: Boolean(viewerUid) && likedUids(r.liked_uids).includes(viewerUid),
     createdAt: r.created_at
   };
+}
+
+interface RoomSummary {
+  key: string;
+  country: string;
+  topic: FanTopic;
+  posts: number;
+  likes: number;
+  inflow: number;
+  host: string;
+  hostMine: boolean;
+  lastAt: string | null;
+  boostUntil: string | null;
+}
+
+/** 방(zone)별로 글·공감·참여자를 묶는다. */
+function summarize(rows: FanRow[], boosts: FanRow[], viewerUid: string): RoomSummary[] {
+  const map = new Map<string, RoomSummary>();
+  const participants = new Map<string, Set<string>>();
+  const hostUid = new Map<string, { uid: string; at: number; name: string }>();
+
+  for (const r of rows) {
+    const ref = parseRoom(r.zone, r.topic ?? undefined);
+    const row = map.get(ref.key);
+    const at = r.created_at ? Date.parse(r.created_at) : 0;
+    const likes = Number(r.likes ?? 0) || 0;
+    if (row) {
+      row.posts += 1;
+      row.likes += likes;
+      if (!row.lastAt || (r.created_at && Date.parse(row.lastAt) < at)) row.lastAt = r.created_at;
+    } else {
+      map.set(ref.key, {
+        key: ref.key,
+        country: ref.country,
+        topic: ref.topic,
+        posts: 1,
+        likes,
+        inflow: 0,
+        host: '',
+        hostMine: false,
+        lastAt: r.created_at,
+        boostUntil: null
+      });
+    }
+    const set = participants.get(ref.key) ?? new Set<string>();
+    if (r.uid) set.add(r.uid);
+    likedUids(r.liked_uids).forEach(u => set.add(u));
+    participants.set(ref.key, set);
+
+    const host = hostUid.get(ref.key);
+    if (r.uid && (!host || at < host.at)) {
+      hostUid.set(ref.key, { uid: r.uid, at, name: r.pi_username || '' });
+    }
+  }
+
+  const now = Date.now();
+  for (const boost of boosts) {
+    const ref = parseRoom(boost.zone, boost.topic ?? undefined);
+    const until = boost.created_at ? Date.parse(boost.created_at) + BOOST_WINDOW_MS : 0;
+    if (until <= now) continue;
+    const row = map.get(ref.key);
+    const iso = new Date(until).toISOString();
+    if (row) {
+      if (!row.boostUntil || Date.parse(row.boostUntil) < until) row.boostUntil = iso;
+    } else {
+      map.set(ref.key, {
+        key: ref.key,
+        country: ref.country,
+        topic: ref.topic,
+        posts: 0,
+        likes: 0,
+        inflow: 0,
+        host: '',
+        hostMine: false,
+        lastAt: null,
+        boostUntil: iso
+      });
+    }
+  }
+
+  for (const [key, row] of map) {
+    const host = hostUid.get(key);
+    if (host) {
+      row.host = host.name;
+      row.hostMine = Boolean(viewerUid) && host.uid === viewerUid;
+    }
+    const set = participants.get(key);
+    if (set) {
+      /* 유입은 '방장을 뺀 참여자 수' — 보는 사람과 무관하게 같은 값이어야 한다. */
+      row.inflow = Math.max(0, set.size - (host ? 1 : 0));
+    }
+  }
+
+  return [...map.values()];
 }
 
 export async function GET(req: Request) {
@@ -68,46 +171,68 @@ export async function GET(req: Request) {
     if (verified.ok) viewerUid = verified.user.uid;
   }
 
-  if (!supabaseConfigured()) return json({ ok: true, db: 'unconfigured', count: 0, posts: [] });
+  if (!supabaseConfigured()) return json({ ok: true, db: 'unconfigured', rooms: [], posts: [] });
 
   const url = new URL(req.url);
-  const zone = cleanText(url.searchParams.get('zone'), 16).toUpperCase();
-  const topicRaw = cleanText(url.searchParams.get('topic'), 16).toLowerCase();
+  const roomParam = url.searchParams.get('room');
+  const roomsOnly = url.searchParams.get('rooms') === '1';
 
-  const filters = ['hidden=eq.false'];
-  /* 권역은 화면에서 빠졌지만 옛 링크(?zone=SEOUL)는 그대로 동작하게 둔다. */
-  if (zone && zone !== ZONE_DEFAULT) filters.push(`zone=eq.${encodeURIComponent(zone)}`);
-  if (topicRaw) {
-    const topic = normalizeFanTopic(topicRaw);
-    if (TOPICS.has(topic)) {
-      /* culture 는 옛 travel·food·goods 글까지 함께 보여 준다. */
-      if (topic === 'culture') {
-        const keys = ['culture', ...FAN_LEGACY_TOPICS];
-        filters.push(`or=(${keys.map(k => `topic.eq.${k}`).join(',')})`);
-      } else {
-        filters.push(`topic=eq.${encodeURIComponent(topic)}`);
-      }
+  const base = 'select=id,uid,pi_username,zone,topic,body,likes,liked_uids,created_at&hidden=eq.false';
+
+  if (roomsOnly) {
+    const [rows, boosts] = await Promise.all([
+      sbSelect<FanRow>('hangang_fan_posts', `${base}&order=created_at.desc&limit=1000`),
+      sbSelect<FanRow>(
+        'hangang_fan_posts',
+        `select=id,uid,zone,topic,created_at&hidden=eq.true&body=like.${encodeURIComponent(
+          'BOOST%'
+        )}&created_at=gte.${encodeURIComponent(new Date(Date.now() - BOOST_WINDOW_MS).toISOString())}&limit=1000`
+      )
+    ]);
+    if (!rows.ok) {
+      return json({ ok: true, db: isMissingTable(rows.status, rows.error) ? 'not_ready' : 'error', rooms: [], posts: [] });
     }
+    return json({
+      ok: true,
+      db: 'ready',
+      rooms: summarize(rows.data ?? [], boosts.ok ? boosts.data ?? [] : [], viewerUid)
+    });
   }
 
+  const ref = parseRoom(roomParam, url.searchParams.get('topic') ?? undefined);
   const rows = await sbSelect<FanRow>(
     'hangang_fan_posts',
-    `select=id,uid,pi_username,zone,topic,body,likes,liked_uids,created_at&${filters.join(
-      '&'
-    )}&order=created_at.desc&limit=100`
+    `${base}&zone=eq.${encodeURIComponent(ref.key)}&order=created_at.desc&limit=100`
   );
-
   if (!rows.ok) {
     return json({
       ok: true,
       db: isMissingTable(rows.status, rows.error) ? 'not_ready' : 'error',
-      count: 0,
+      room: ref.key,
       posts: []
     });
   }
 
+  const boosts = await sbSelect<FanRow>(
+    'hangang_fan_posts',
+    `select=id,uid,zone,topic,created_at&hidden=eq.true&body=like.${encodeURIComponent(
+      'BOOST%'
+    )}&zone=eq.${encodeURIComponent(ref.key)}&created_at=gte.${encodeURIComponent(
+      new Date(Date.now() - BOOST_WINDOW_MS).toISOString()
+    )}&limit=1`
+  );
+
   const posts = (rows.data ?? []).map(r => publicRow(r, viewerUid));
-  return json({ ok: true, db: 'ready', count: posts.length, posts });
+  return json({
+    ok: true,
+    db: 'ready',
+    room: ref.key,
+    country: ref.country,
+    topic: ref.topic,
+    boosted: Boolean(boosts.ok && Array.isArray(boosts.data) && boosts.data.length > 0),
+    count: posts.length,
+    posts
+  });
 }
 
 export async function POST(req: Request) {
@@ -119,34 +244,49 @@ export async function POST(req: Request) {
   const { uid, username } = verified.user;
 
   const input = await readJson(req);
-  /* 권역은 더 이상 입력받지 않는다 — 스키마(not null)를 위해 내부 기본값만 채운다. */
-  const zone = ZONE_DEFAULT;
+  const country = cleanText(input.country, 8).toUpperCase();
   const topicRaw = cleanText(input.topic, 16).toLowerCase();
   const body = cleanText(input.body, BODY_MAX);
 
-  if (!topicRaw) return json({ ok: false, error: 'topic_required' }, 400);
-  /* 옛 키(travel·food·goods)와 모르는 값은 culture 로 정규화해 글을 잃지 않게 한다. */
   const topic = normalizeFanTopic(topicRaw);
   if (!TOPICS.has(topic)) return json({ ok: false, error: 'topic_invalid' }, 400);
   if (body.length < 2) return json({ ok: false, error: 'body_required' }, 400);
 
+  const ref = parseRoom(cleanText(input.room, 16) || roomIdOf(country, topic), topic);
+
   if (!supabaseConfigured()) return json({ ok: false, error: 'db_unconfigured' }, 503);
 
-  const recent = await hasRecent('hangang_fan_posts', uid, COOLDOWN_MS);
-  if (!recent.ok && recent.missing) return json({ ok: false, error: 'db_not_ready' }, 503);
-  if (recent.recent) return json({ ok: false, error: 'cooldown', retry: Math.ceil(COOLDOWN_MS / 1000) }, 429);
+  /* 쿨타임·하루 상한은 '보이는 글'만 센다 — 부스트 결제 표식(숨김 행)은 세지 않는다. */
+  const recent = await sbSelect<{ id: number }>(
+    'hangang_fan_posts',
+    `select=id&uid=eq.${encodeURIComponent(uid)}&hidden=eq.false&created_at=gte.${encodeURIComponent(
+      new Date(Date.now() - COOLDOWN_MS).toISOString()
+    )}&limit=1`
+  );
+  if (!recent.ok) {
+    return json({ ok: false, error: isMissingTable(recent.status, recent.error) ? 'db_not_ready' : 'read_failed' }, 503);
+  }
+  if ((recent.data ?? []).length > 0) return json({ ok: false, error: 'cooldown', retry: 60 }, 429);
 
-  const today = await usedToday('hangang_fan_posts', uid, DAILY_CAP);
-  if (today.ok && today.used >= DAILY_CAP) return json({ ok: false, error: 'daily_limit', used: today.used }, 429);
+  const today = await sbSelect<{ id: number }>(
+    'hangang_fan_posts',
+    `select=id&uid=eq.${encodeURIComponent(uid)}&hidden=eq.false&created_at=gte.${encodeURIComponent(
+      new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00+09:00').toISOString()
+    )}&limit=${DAILY_CAP + 1}`
+  );
+  if (today.ok && (today.data ?? []).length >= DAILY_CAP) return json({ ok: false, error: 'daily_limit' }, 429);
 
   const inserted = await sbFetch<FanRow[]>('hangang_fan_posts', {
     method: 'POST',
-    body: { uid, pi_username: username, zone, topic, body, likes: 0, liked_uids: [] },
+    body: { uid, pi_username: username, zone: ref.key, topic: ref.topic, body, likes: 0, liked_uids: [] },
     prefer: 'return=representation'
   });
 
   if (!inserted.ok) {
-    return json({ ok: false, error: isMissingTable(inserted.status, inserted.error) ? 'db_not_ready' : 'submit_failed', detail: inserted.error }, 503);
+    return json(
+      { ok: false, error: isMissingTable(inserted.status, inserted.error) ? 'db_not_ready' : 'submit_failed', detail: inserted.error },
+      503
+    );
   }
 
   const row = Array.isArray(inserted.data) ? inserted.data[0] : null;

@@ -91,32 +91,73 @@ export const UI = {
     'Гид фаната Кореи: Ханган, K-культура и хангыль',
     'Panduan penggemar Korea: Hangang, K-budaya, dan Hangul'
   ],
-  appSummary: [
-    '7개 권역 숙소·공연·맛집·교통을 Pi 하나로',
-    'Stays, shows, food and transit in 7 regions with one Pi',
-    '7 大圈住宿·演出·美食·交通，一张 Pi 通行',
-    '7エリアの宿・公演・グルメ・交通を Pi ひとつで',
-    'Alojamiento, shows, comida y transporte en 7 regiones con un Pi',
-    'Lưu trú, show, ẩm thực, di chuyển 7 vùng với một Pi',
-    'Hébergement, spectacles, food et transports dans 7 régions avec un seul Pi',
-    'Hospedagem, shows, comida e transporte em 7 regiões com um Pi',
-    'Жильё, концерты, еда и транспорт 7 регионов с одним Pi',
-    'Penginapan, pertunjukan, kuliner, transportasi 7 wilayah dengan satu Pi'
-  ],
   moreLabel: [
     '자세히', 'More', '详情', '詳細', 'Más', 'Chi tiết', 'Plus', 'Mais', 'Подробнее', 'Detail'
   ],
+  appSummary: [
+    '7개 권역 숙소·공연·맛집·교통 정보를 한곳에',
+    'Stays, shows, food and transit info for 7 regions, in one place',
+    '7 大圈住宿·演出·美食·交通信息一站看',
+    '7エリアの宿・公演・グルメ・交通情報をひとつに',
+    'Alojamiento, shows, comida y transporte de 7 regiones, en un lugar',
+    'Lưu trú, show, ẩm thực, di chuyển 7 vùng trong một nơi',
+    'Hébergement, spectacles, food et transports de 7 régions au même endroit',
+    'Hospedagem, shows, comida e transporte de 7 regiões em um só lugar',
+    'Жильё, концерты, еда и транспорт 7 регионов в одном месте',
+    'Info penginapan, pertunjukan, kuliner, transportasi 7 wilayah di satu tempat'
+  ],
   heroDesc: [
-    'Pi KYC로 콘서트·숙박·한복·교통까지 전국 7개 권역 한 번에.',
-    'Pi KYC covers concerts, stays, hanbok and transit across 7 regions.',
-    'Pi KYC 实名认证，演唱会、住宿、韩服、交通一站搞定全国 7 大圈。',
-    'Pi KYC の実名認証で、コンサート・宿泊・韓服・交通を韓国 7 エリアで。',
-    'Pi KYC cubre conciertos, alojamiento, hanbok y transporte en 7 regiones.',
-    'Pi KYC gồm concert, lưu trú, hanbok và di chuyển tại 7 vùng Hàn Quốc.',
-    'Pi KYC couvre concerts, hébergement, hanbok et transports dans 7 régions.',
-    'O Pi KYC cobre shows, hospedagem, hanbok e transporte em 7 regiões.',
-    'Pi KYC: концерты, жильё, ханбок и транспорт в 7 регионах Кореи.',
-    'Pi KYC mencakup konser, penginapan, hanbok, dan transportasi di 7 wilayah.'
+    '공항 도착부터 공연·맛집·궁궐까지, 7개 권역 여행 정보를 한곳에 모았습니다.',
+    'From airport arrival to shows, food and palaces — travel info for 7 regions in one place.',
+    '从落地机场到演出、美食、宫殿，7 大圈旅行信息汇总一处。',
+    '空港到着から公演・グルメ・宮殿まで、7エリアの旅行情報をひとつに。',
+    'De la llegada al aeropuerto a shows, comida y palacios: información de 7 regiones en un lugar.',
+    'Từ sân bay đến show, ẩm thực, cung điện — thông tin 7 vùng ở một nơi.',
+    'De l’arrivée à l’aéroport aux spectacles, restos et palais : 7 régions au même endroit.',
+    'Da chegada ao aeroporto a shows, comida e palácios: 7 regiões em um lugar.',
+    'От прилёта до концертов, еды и дворцов — информация 7 регионов в одном месте.',
+    'Dari bandara sampai pertunjukan, kuliner, istana — info 7 wilayah di satu tempat.'
+  ],
+  heroTag1: [
+    '7개 권역 · 서울~제주',
+    '7 regions · Seoul to Jeju',
+    '7 大圈 · 首尔到济州',
+    '7エリア · ソウル〜済州',
+    '7 regiones · Seúl a Jeju',
+    '7 vùng · Seoul đến Jeju',
+    '7 régions · Séoul à Jeju',
+    '7 regiões · Seul a Jeju',
+    '7 регионов · Сеул–Чеджу',
+    '7 wilayah · Seoul–Jeju'
+  ],
+  heroTag2: [
+    'Pi KYC 1인 1실명',
+    'Pi KYC verified human',
+    'Pi KYC 实名一人',
+    'Pi KYC 実名1名',
+    'Pi KYC verificado',
+    'Pi KYC xác thực',
+    'Pi KYC vérifié',
+    'Pi KYC verificado',
+    'Pi KYC подтверждён',
+    'Pi KYC terverifikasi'
+  ],
+  sec1Title: [
+    '권역별 추천 장소·동선', 'Places & routes by region', '分区推荐地点与路线', 'エリア別おすすめの場所と動線',
+    'Lugares y rutas por región', 'Địa điểm & lộ trình theo vùng', 'Lieux et trajets par région',
+    'Lugares e rotas por região', 'Места и маршруты по регионам', 'Tempat & rute per wilayah'
+  ],
+  zoneOptionsDesc: [
+    '이 권역에서 바로 쓸 수 있는 숙소·문화·음식·교통 12곳',
+    '12 places to use right away in this region',
+    '本区可直接使用的住宿·文化·美食·交通 12 处',
+    'このエリアで使える宿・文化・グルメ・交通12か所',
+    '12 lugares de la región: alojamiento, cultura, comida y transporte',
+    '12 địa điểm dùng ngay tại vùng này',
+    '12 lieux à utiliser dans cette région',
+    '12 lugares para usar nesta região',
+    '12 мест в этом регионе: жильё, культура, еда, транспорт',
+    '12 tempat siap pakai di wilayah ini'
   ],
   skipMain: [
     '본문으로 건너뛰기', 'Skip to main content', '跳到正文', '本文へスキップ', 'Ir al contenido', 'Bỏ qua đến nội dung', 'Aller au contenu', 'Pular para o conteúdo', 'Перейти к содержимому', 'Lompat ke konten'
@@ -151,30 +192,6 @@ export const UI = {
   qsSafety: [
     '긴급 112·1330', 'Emergency 112·1330', '紧急 112·1330', '緊急 112・1330', 'Emergencia 112·1330', 'Khẩn cấp 112·1330', 'Urgence 112·1330', 'Emergência 112·1330', 'Экстренно 112·1330', 'Darurat 112·1330'
   ],
-  bookSaved: [
-    '예약이 서버 원장에 접수되었습니다. 접수번호',
-    'Your booking is saved in the server ledger. Reference',
-    '预订已存入服务器账本。编号',
-    '予約をサーバー台帳に登録しました。受付番号',
-    'La reserva quedó en el registro del servidor. N.º',
-    'Đặt chỗ đã lưu trên máy chủ. Mã',
-    'Réservation enregistrée sur le serveur. N°',
-    'A reserva foi salva no servidor. N.º',
-    'Бронь сохранена на сервере. Номер',
-    'Pesanan tersimpan di server. Nomor'
-  ],
-  requestSaved: [
-    '요청이 서버 원장에 접수되었습니다. 접수번호',
-    'Your request is saved in the server ledger. Reference',
-    '需求已存入服务器账本。编号',
-    '依頼をサーバー台帳に登録しました。受付番号',
-    'La solicitud quedó en el registro del servidor. N.º',
-    'Yêu cầu đã lưu trên máy chủ. Mã',
-    'Demande enregistrée sur le serveur. N°',
-    'O pedido foi salvo no servidor. N.º',
-    'Запрос сохранён на сервере. Номер',
-    'Permintaan tersimpan di server. Nomor'
-  ],
   saveFailed: [
     '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     'Could not save. Please try again in a moment.',
@@ -186,18 +203,6 @@ export const UI = {
     'Não foi possível salvar. Tente de novo em instantes.',
     'Не удалось сохранить. Повторите чуть позже.',
     'Gagal menyimpan. Coba lagi sebentar.'
-  ],
-  saveLoginHint: [
-    'π KYC 로그인 후 서버 원장에 저장됩니다.',
-    'Sign in with π KYC to save it in the server ledger.',
-    'π KYC 登录后存入服务器账本。',
-    'π KYC ログイン後にサーバー台帳へ保存されます。',
-    'Inicie sesión con π KYC para guardarlo en el servidor.',
-    'Đăng nhập π KYC để lưu trên máy chủ.',
-    'Connectez-vous avec π KYC pour l’enregistrer sur le serveur.',
-    'Entre com π KYC para salvar no servidor.',
-    'Войдите через π KYC, чтобы сохранить на сервере.',
-    'Masuk dengan π KYC untuk menyimpan di server.'
   ],
   cooldownWait: [
     '잠시 후 다시 시도해 주세요(연속 저장 방지).',
@@ -213,30 +218,6 @@ export const UI = {
   ],
   serverLedger: [
     '서버 원장 저장', 'server ledger', '服务器账本', 'サーバー台帳', 'registro del servidor', 'máy chủ lưu trữ', 'registre serveur', 'registro do servidor', 'серверный реестр', 'catatan server'
-  ],
-  heroTag1: [
-    '7개 권역 · 서울~제주',
-    '7 regions · Seoul to Jeju',
-    '7 大圈 · 首尔到济州',
-    '7エリア · ソウル〜済州',
-    '7 regiones · Seúl a Jeju',
-    '7 vùng · Seoul đến Jeju',
-    '7 régions · Séoul à Jeju',
-    '7 regiões · Seul a Jeju',
-    '7 регионов · Сеул–Чеджу',
-    '7 wilayah · Seoul–Jeju'
-  ],
-  heroTag2: [
-    'Pi KYC 1인 1실명',
-    'Pi KYC verified human',
-    'Pi KYC 实名一人',
-    'Pi KYC 実名1名',
-    'Pi KYC verificado',
-    'Pi KYC xác thực',
-    'Pi KYC vérifié',
-    'Pi KYC verificado',
-    'Pi KYC подтверждён',
-    'Pi KYC terverifikasi'
   ],
   statFee: [
     '직거래 수수료 0%', '0% direct-deal fee', '直连手续费 0%', '手数料 0%',
@@ -271,106 +252,14 @@ export const UI = {
     'BEOM', 'BEOM', 'BEOM', 'BEOM',
     'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM'
   ],
-  sec1Title: [
-    '전국 7대 권역 패키지 만들기', '7-region all-in-one builder', '全国 7 大圈一站式行程', '全国7エリア オールインワン',
-    'Constructor todo en uno · 7 regiones', 'Combo trọn gói 7 vùng', 'Forfait tout-en-un · 7 régions',
-    'Combo completo · 7 regiões', 'Конструктор «всё включено» · 7 регионов', 'Paket lengkap 7 wilayah'
-  ],
-  sec1Desc: [
-    '권역을 고르고 숙박·문화·음식·교통을 조합하세요. 합계는 Pi, 결제는 KYC 실명 지갑으로.',
-    'Pick a region, then combine stay, culture, food and transit. Priced in Pi, paid from your KYC wallet.',
-    '选择圈区，组合住宿、文化、美食与交通。以 Pi 计价，用 KYC 实名钱包支付。',
-    'エリアを選び、宿泊・文化・グルメ・交通を組み合わせ。料金は Pi、KYC 実名ウォレットで決済。',
-    'Elige una región y combina alojamiento, cultura, comida y transporte. Precio en Pi, pago con tu cartera KYC.',
-    'Chọn vùng rồi ghép lưu trú, văn hoá, ẩm thực và di chuyển. Giá bằng Pi, thanh toán bằng ví KYC.',
-    'Choisissez une région et combinez hébergement, culture, gastronomie et transports. Prix en Pi, paiement par portefeuille KYC.',
-    'Escolha a região e combine hospedagem, cultura, gastronomia e transporte. Preço em Pi, pagamento com carteira KYC.',
-    'Выберите регион и соберите жильё, культуру, еду и транспорт. Цена в Pi, оплата из KYC-кошелька.',
-    'Pilih wilayah, lalu susun penginapan, budaya, kuliner, dan transportasi. Harga dalam Pi, dibayar dari dompet KYC.'
-  ],
   pickStay: ['숙박', 'STAY', '住宿', '宿泊', 'Alojamiento', 'Lưu trú', 'Hébergement', 'Hospedagem', 'Жильё', 'Penginapan'],
   pickCulture: ['문화·관광', 'CULTURE', '文化·观光', '文化・観光', 'Cultura', 'Văn hoá', 'Culture', 'Cultura', 'Культура', 'Budaya'],
   pickFood: ['음식', 'FOOD', '美食', 'グルメ', 'Comida', 'Ẩm thực', 'Gastronomie', 'Gastronomia', 'Еда', 'Kuliner'],
   pickTransit: ['교통', 'TRANSIT', '交通', '交通', 'Transporte', 'Di chuyển', 'Transport', 'Transporte', 'Транспорт', 'Transportasi'],
-  zoneOptionsDesc: [
-    '이 권역의 숙박·문화·음식·교통 12개 옵션',
-    '12 options for this region',
-    '本圈区 12 个选项',
-    'このエリアの12オプション',
-    '12 opciones de esta región',
-    '12 lựa chọn của vùng này',
-    '12 options dans cette région',
-    '12 opções desta região',
-    '12 вариантов в этом регионе',
-    '12 pilihan di wilayah ini'
-  ],
   tipsLabel: [
     '실속 이동·로컬 팁', 'Practical transit & local tips', '实用交通·本地贴士', '実用アクセス・ローカル情報',
     'Transporte y consejos prácticos', 'Di chuyển & mẹo thực tế', 'Transport et conseils pratiques',
     'Transporte e dicas práticas', 'Транспорт и местные советы', 'Transportasi & tips praktis'
-  ],
-  kycBadge: [
-    'KYC 1인 1예약', 'KYC 1 person / 1 booking', 'KYC 实名一人一单', 'KYC 実名1名1予約',
-    'KYC 1 reserva por persona', 'KYC 1 người 1 đơn', 'KYC 1 réservation par personne',
-    'KYC 1 reserva por pessoa', 'KYC 1 бронь на человека', 'KYC 1 orang 1 pesanan'
-  ],
-  saveSpot: [
-    '이 권역 저장', 'Save this region', '收藏此区域', 'この地域を保存',
-    'Guardar esta región', 'Lưu khu vực này', 'Enregistrer cette région',
-    'Salvar esta região', 'Сохранить регион', 'Simpan wilayah ini'
-  ],
-  savedSpot: [
-    '저장됨', 'Saved', '已收藏', '保存済み',
-    'Guardado', 'Đã lưu', 'Enregistré',
-    'Salvo', 'Сохранено', 'Tersimpan'
-  ],
-  savedSpots: [
-    '저장한 권역', 'Saved regions', '已收藏区域', '保存した地域',
-    'Regiones guardadas', 'Khu vực đã lưu', 'Régions enregistrées',
-    'Regiões salvas', 'Сохранённые регионы', 'Wilayah tersimpan'
-  ],
-  totalLabel: [
-    '패키지 합계 · 부가 수수료 0%', 'Package total · 0% added fee', '套餐合计 · 附加费 0%', '合計 · 追加手数料 0%',
-    'Total del paquete · 0% de recargo', 'Tổng gói · phụ phí 0%', 'Total du forfait · 0 % de frais',
-    'Total do pacote · 0% de taxa', 'Итого · доп. комиссия 0%', 'Total paket · biaya tambahan 0%'
-  ],
-  bookBtn: [
-    '예약·문의 (보안 QR)', 'Book / inquire (secure QR)', '预订·咨询（安全 QR）', '予約・問い合わせ（セキュアQR）',
-    'Reservar / consultar (QR seguro)', 'Đặt / hỏi (QR bảo mật)', 'Réserver / demander (QR sécurisé)',
-    'Reservar / consultar (QR seguro)', 'Бронь / вопрос (защищённый QR)', 'Pesan / tanya (QR aman)'
-  ],
-  bookNote: [
-    '결제 전 호스트 KYC 실명과 FactFilter 안전 등급을 확인합니다. 예약 확정 시 +5 BEOM 적립.',
-    'Host KYC identity and FactFilter safety grade are shown before payment. +5 BEOM on confirmation.',
-    '付款前显示房东 KYC 实名与 FactFilter 安全等级。确认预订即获 +5 BEOM。',
-    '支払い前にホストの KYC 実名と FactFilter 安全等級を表示。予約確定で +5 BEOM。',
-    'Antes de pagar verás la identidad KYC del anfitrión y su nivel FactFilter. +5 BEOM al confirmar.',
-    'Trước khi thanh toán, xem danh tính KYC và mức an toàn FactFilter của chủ nhà. +5 BEOM khi xác nhận.',
-    'L’identité KYC de l’hôte et sa note FactFilter s’affichent avant le paiement. +5 BEOM à la confirmation.',
-    'Antes do pagamento você vê a identidade KYC do anfitrião e a nota FactFilter. +5 BEOM na confirmação.',
-    'Перед оплатой видны KYC-личность хозяина и класс безопасности FactFilter. +5 BEOM при подтверждении.',
-    'Identitas KYC tuan rumah dan nilai FactFilter tampil sebelum bayar. +5 BEOM saat konfirmasi.'
-  ],
-  reservedLabel: [
-    '예약 접수', 'reservation received', '已受理预订', '予約受付',
-    'reserva recibida', 'đã nhận đặt chỗ', 'réservation reçue', 'reserva recebida', 'заявка принята', 'pesanan diterima'
-  ],
-  sec2Title: [
-    'K-굿즈 · 한복 · 짐보관 대행', 'K-goods · hanbok · luggage board', 'K-周边 · 韩服 · 寄存代办', 'Kグッズ・韓服・手荷物預かり',
-    'Souvenirs, hanbok y consigna', 'Quà K, hanbok, giữ hành lý', 'Souvenirs, hanbok, consigne',
-    'Souvenirs, hanbok, bagagem', 'Сувениры, ханбок, камера хранения', 'Suvenir, hanbok, penitipan'
-  ],
-  sec2Desc: [
-    '국립박물관 뮷즈부터 경주·부산·제주 특산품, 한복 대여, 짐보관까지 KYC 호스트가 대신합니다. 요청 시 +2 BEOM.',
-    'Museum goods, Gyeongju and Busan specialties, Jeju treats, hanbok rental and luggage storage — handled by KYC hosts. +2 BEOM per request.',
-    '从国立博物馆周边到庆州、釜山、济州特产，韩服租借与行李寄存，均由 KYC 房东代办。每次请求 +2 BEOM。',
-    '国立博物館グッズから慶州・釜山・済州の名産、韓服レンタル、手荷物預かりまで KYC ホストが代行。依頼ごとに +2 BEOM。',
-    'Souvenirs del museo, especialidades de Gyeongju, Busan y Jeju, alquiler de hanbok y consigna, gestionados por anfitriones KYC. +2 BEOM por solicitud.',
-    'Quà bảo tàng, đặc sản Gyeongju–Busan–Jeju, thuê hanbok và giữ hành lý do chủ nhà KYC làm thay. +2 BEOM mỗi yêu cầu.',
-    'Souvenirs de musée, spécialités de Gyeongju, Busan et Jeju, location de hanbok et consigne, gérés par des hôtes KYC. +2 BEOM par demande.',
-    'Souvenirs de museu, especialidades de Gyeongju, Busan e Jeju, aluguel de hanbok e consigna, feitos por anfitriões KYC. +2 BEOM por pedido.',
-    'Сувениры музея, specialties Кёнджу, Пусана и Чеджу, прокат ханбока и камера хранения — через KYC-хозяев. +2 BEOM за запрос.',
-    'Suvenir museum, khas Gyeongju–Busan–Jeju, sewa hanbok, dan penitipan barang diurus host KYC. +2 BEOM per permintaan.'
   ],
   sec3Title: [
     '한국 여행 실속 정보', 'Korea travel utility pack', '韩国旅行实用包', '韓国旅行 実用パック',
@@ -478,80 +367,6 @@ export const UI = {
     'Экстренно: 112 / 119. Языковая помощь: 1330 (07:00–24:00, 8 языков). В Сеуле звоните 120 для ночного сопровождения (будни 22:00–01:00). Для DMZ и Пханмунджома нужны паспорт и бронь заранее.',
     'Darurat: 112 / 119. Bantuan bahasa: 1330 (07:00–24:00, 8 bahasa). Di Seoul, hubungi 120 untuk pengantaran pulang malam (hari kerja 22.00–01.00). DMZ dan Panmunjom wajib paspor dan reservasi.'
   ],
-  requestLabel: [
-    '직접 요청 등록 · KYC 호스트 매칭', 'Register a request · KYC host matching', '直接登记需求 · KYC 房东匹配', '直接リクエスト · KYC ホスト照合',
-    'Registrar solicitud · anfitrión KYC', 'Gửi yêu cầu · ghép chủ nhà KYC', 'Déposer une demande · hôte KYC',
-    'Registrar pedido · anfitrião KYC', 'Свой запрос · подбор KYC-хозяина', 'Ajukan permintaan · host KYC'
-  ],
-  reqPlaceholder: [
-    '예: 11월 18일 경주 불국사, 한복 2시간 + 황남빵 3개',
-    'e.g. Nov 18 Bulguksa in Gyeongju, 2h hanbok + 3 Hwangnam breads',
-    '例：11 月 18 日庆州佛国寺，韩服 2 小时 + 皇南饼 3 个',
-    '例：11月18日 慶州・仏国寺、韓服2時間＋皇南パン3個',
-    'Ej.: 18 nov. Bulguksa (Gyeongju), hanbok 2 h + 3 panes Hwangnam',
-    'VD: 18/11 Bulguksa Gyeongju, hanbok 2 giờ + 3 bánh Hwangnam',
-    'Ex. : 18 nov. Bulguksa (Gyeongju), hanbok 2 h + 3 pains Hwangnam',
-    'Ex.: 18 nov. Bulguksa (Gyeongju), hanbok 2 h + 3 pães Hwangnam',
-    'Напр.: 18 ноября Пульгукса (Кёнджу), ханбок на 2 ч + 3 хлеба Хваннам',
-    'Contoh: 18 Nov Bulguksa Gyeongju, hanbok 2 jam + 3 roti Hwangnam'
-  ],
-  reqNote: [
-    '요청 즉시 실명 KYC 호스트에게만 공개되고, FactFilter 안전 등급 A 호스트가 우선 매칭됩니다.',
-    'Visible only to KYC-verified hosts; FactFilter grade A hosts are matched first.',
-    '需求仅向 KYC 实名房东公开，优先匹配 FactFilter 安全等级 A 的房东。',
-    '依頼は KYC 実名ホストのみに公開され、FactFilter 安全等級 A のホストが優先されます。',
-    'Solo lo ven anfitriones con KYC; se asignan primero los de grado A en FactFilter.',
-    'Chỉ chủ nhà đã KYC thấy; ưu tiên chủ nhà hạng A của FactFilter.',
-    'Visible seulement par les hôtes vérifiés KYC ; les hôtes FactFilter A sont servis en premier.',
-    'Visível só para anfitriões com KYC; os de grau A no FactFilter são atendidos primeiro.',
-    'Видно только KYC-хозяевам; первыми подбираются хозяева класса A FactFilter.',
-    'Hanya terlihat oleh host ter-KYC; host kelas A FactFilter didahulukan.'
-  ],
-  submitBtn: [
-    '요청 등록 (+2 BEOM)', 'Submit (+2 BEOM)', '提交需求（+2 BEOM）', '依頼する（+2 BEOM）',
-    'Enviar (+2 BEOM)', 'Gửi (+2 BEOM)', 'Envoyer (+2 BEOM)', 'Enviar (+2 BEOM)', 'Отправить (+2 BEOM)', 'Kirim (+2 BEOM)'
-  ],
-  matchingHost: [
-    '호스트 매칭 중', 'matching host', '匹配房东中', 'ホスト照合中',
-    'buscando anfitrión', 'đang ghép chủ nhà', 'recherche d’hôte', 'buscando anfitrião', 'подбор хозяина', 'mencari host'
-  ],
-  modalTitle: [
-    '예약·문의 확인', 'Confirm booking', '确认预订', '予約・問い合わせ確認',
-    'Confirmar reserva', 'Xác nhận đặt chỗ', 'Confirmer la réservation', 'Confirmar reserva', 'Подтверждение брони', 'Konfirmasi pesanan'
-  ],
-  modalQR: ['케데헌 보안 QR', 'Kedheon secure QR', 'Kedheon 安全 QR', 'Kedheon セキュアQR', 'QR seguro de Kedheon', 'QR bảo mật Kedheon', 'QR sécurisé Kedheon', 'QR seguro Kedheon', 'Защищённый QR Kedheon', 'QR aman Kedheon'],
-  modalQRDesc: [
-    'Pi Browser에서 스캔하면 KYC 실명 지갑으로 결제·확인이 이어집니다.',
-    'Scan in Pi Browser to pay and confirm with your KYC wallet.',
-    '在 Pi Browser 扫码，即用 KYC 实名钱包付款确认。',
-    'Pi Browser でスキャンすると KYC 実名ウォレットで決済・確認できます。',
-    'Escanea en Pi Browser para pagar y confirmar con tu cartera KYC.',
-    'Quét trong Pi Browser để thanh toán và xác nhận bằng ví KYC.',
-    'Scannez dans Pi Browser pour payer et confirmer avec votre portefeuille KYC.',
-    'Escaneie no Pi Browser para pagar e confirmar com sua carteira KYC.',
-    'Отсканируйте в Pi Browser, чтобы оплатить и подтвердить из KYC-кошелька.',
-    'Pindai di Pi Browser untuk membayar dan konfirmasi dengan dompet KYC.'
-  ],
-  modalConfirm: [
-    '예약 접수 · +5 BEOM 적립', 'Confirm · earn +5 BEOM', '确认预订 · +5 BEOM', '予約確定 · +5 BEOM',
-    'Confirmar · +5 BEOM', 'Xác nhận · +5 BEOM', 'Confirmer · +5 BEOM', 'Confirmar · +5 BEOM', 'Подтвердить · +5 BEOM', 'Konfirmasi · +5 BEOM'
-  ],
-  modalDemo: [
-    '이 화면은 데모입니다. 실제 결제·정산은 KYC 호스트 확인 후 Pi로 진행됩니다.',
-    'This screen is a demo. Real payment settles in Pi after host KYC verification.',
-    '本页面为演示。实际支付在房东 KYC 确认后以 Pi 结算。',
-    'この画面はデモです。実際の決済はホストの KYC 確認後に Pi で行われます。',
-    'Esta pantalla es una demo. El pago real se liquida en Pi tras verificar el KYC del anfitrión.',
-    'Màn hình này là bản demo. Thanh toán thật được quyết toán bằng Pi sau khi xác minh KYC chủ nhà.',
-    'Cet écran est une démo. Le paiement réel se règle en Pi après vérification KYC de l’hôte.',
-    'Esta tela é uma demo. O pagamento real é liquidado em Pi após a verificação KYC do anfitrião.',
-    'Это демо. Реальная оплата проходит в Pi после KYC-проверки хозяина.',
-    'Layar ini demo. Pembayaran nyata diselesaikan dalam Pi setelah verifikasi KYC host.'
-  ],
-  alertNote: [
-    '요청 내용을 적어 주세요.', 'Please describe your request.', '请填写需求内容。', 'リクエスト内容を入力してください。',
-    'Describe tu solicitud.', 'Vui lòng mô tả yêu cầu.', 'Décrivez votre demande.', 'Descreva seu pedido.', 'Опишите запрос.', 'Tulis permintaan Anda.'
-  ],
   alertSoon: [
     ' 서비스 준비 중입니다.', ' service is coming soon.', ' 服务正在准备中。', ' サービスは準備中です。',
     ' en preparación.', ' đang được chuẩn bị.', ' bientôt disponible.', ' em preparação.', ' скоро появится.', ' segera hadir.'
@@ -586,7 +401,39 @@ export const UI = {
     'Pega e tigre · Hangang Guardian',
     'Сорока и тигр · Hangang Guardian',
     'Murai dan macan · Hangang Guardian'
-  ]
+  ],
+  /* ── 클릭형 4탭 허브 (2026-12-06) ───────────────────────── */
+  hubHint: [
+    '탭 하나를 고르면 그 내용만 열립니다.',
+    'Pick one tab — only that part opens.',
+    '选一个选项卡，只展开该内容。',
+    'タブをひとつ選ぶと、その中身だけ開きます。',
+    'Elige una pestaña: solo se abre esa parte.',
+    'Chọn một tab — chỉ phần đó mở ra.',
+    'Choisissez un onglet : seule cette partie s’ouvre.',
+    'Escolha uma aba: só essa parte abre.',
+    'Выберите вкладку — откроется только она.',
+    'Pilih satu tab — hanya bagian itu terbuka.'
+  ],
+  hubGuide: ['여행 가이드', 'Travel guide', '旅行指南', '旅行ガイド', 'Guía de viaje', 'Cẩm nang du lịch', 'Guide de voyage', 'Guia de viagem', 'Гид по стране', 'Panduan wisata'],
+  hubHangul: ['한글 도우미', 'Hangul helper', '韩语助手', 'ハングル補助', 'Ayuda con hangul', 'Trợ giúp Hangul', 'Aide hangul', 'Ajuda com hangul', 'Помощь с хангылем', 'Bantuan Hangul'],
+  hubFan: ['팬심방', 'Fan rooms', '粉丝房', 'ファンルーム', 'Salas de fans', 'Phòng fan', 'Salles de fans', 'Salas de fãs', 'Фан-комнаты', 'Ruang fan'],
+  hubCourse: ['3일 코스', '3-day course', '3 日路线', '3日コース', 'Ruta de 3 días', 'Lịch 3 ngày', 'Parcours 3 jours', 'Roteiro de 3 dias', 'Маршрут на 3 дня', 'Rute 3 hari'],
+  modeWhere: ['지금 어디에 계신가요?', 'Where are you now?', '您现在在哪里？', '今どこですか？', '¿Dónde está ahora?', 'Bạn đang ở đâu?', 'Où êtes-vous ?', 'Onde está agora?', 'Где вы сейчас?', 'Anda di mana?'],
+  modeOrder: ['여정 순서대로', 'In trip order', '按行程顺序', '旅の順番に', 'En orden del viaje', 'Theo thứ tự hành trình', 'Dans l’ordre du voyage', 'Na ordem da viagem', 'По порядку поездки', 'Sesuai urutan perjalanan'],
+  chooseSection: [
+    '위에서 구간을 하나 고르면 그 안내만 여기에 열립니다.',
+    'Pick one stop above — only that guide opens here.',
+    '在上面选一个环节，只在此处展开该指引。',
+    '上で区間をひとつ選ぶと、その案内だけがここに開きます。',
+    'Elige un tramo arriba y aquí solo se abre esa guía.',
+    'Chọn một chặng ở trên — chỉ phần hướng dẫn đó mở ra đây.',
+    'Choisissez une étape ci-dessus : seule cette partie s’ouvre ici.',
+    'Escolha uma etapa acima: só esse guia abre aqui.',
+    'Выберите этап выше — здесь откроется только он.',
+    'Pilih satu tahap di atas — hanya panduannya yang terbuka di sini.'
+  ],
+  statFeeLabel: ['수수료 0%', '0% fee', '手续费 0%', '手数料 0%', 'comisión 0%', 'phí 0%', 'frais 0 %', 'taxa 0%', 'комиссия 0%', 'biaya 0%']
 } satisfies Record<string, L10>;
 
 export type UIKey = keyof typeof UI;

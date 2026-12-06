@@ -43,20 +43,16 @@ export const STEP_RAIL: { id: string; no: string; icon: string; label: L10 }[] =
     label: ['맛집·체험', 'Food', '美食·体验', 'グルメ·体験', 'Comida', 'Ăn uống', 'Restos', 'Comida', 'Еда', 'Kuliner']
   },
   {
-    id: 'journey-goods', no: '06', icon: '🏺',
-    label: ['굿즈·응급', 'Goods', '周边·安全', 'グッズ·安心', 'Souvenirs', 'Quà tặng', 'Souvenirs', 'Souvenirs', 'Сувениры', 'Suvenir']
+    id: 'journey-safety', no: '06', icon: '🆘',
+    label: ['안전·긴급', 'Safety', '安全·紧急', '安全・緊急', 'Seguridad', 'An toàn', 'Sécurité', 'Segurança', 'Безопасность', 'Keamanan']
   },
   {
-    id: 'journey-builder', no: '07', icon: '🧩',
-    label: ['권역 빌더', 'Builder', '区域组合', 'エリア構成', 'Constructor', 'Tạo combo', 'Composeur', 'Montador', 'Сборка', 'Pembuat']
+    id: 'journey-zones', no: '07', icon: '🧩',
+    label: ['권역별 추천', 'By region', '分区推荐', 'エリア別', 'Por región', 'Theo vùng', 'Par région', 'Por região', 'По регионам', 'Per wilayah']
   },
   {
     id: 'journey-tips', no: '08', icon: '💳',
-    label: ['실속 정보', 'Value packs', '实惠包', 'お得パック', 'Packs', 'Gói tiết kiệm', 'Packs malins', 'Pacotes', 'Наборы', 'Paket hemat']
-  },
-  {
-    id: 'journey-fanroom', no: '💜', icon: '💜',
-    label: ['팬심방', 'Fan room', '粉丝房', 'ファン部屋', 'Fan room', 'Phòng fan', 'Fan room', 'Fan room', 'Фан-комната', 'Fan room']
+    label: ['실속 정보', 'Practical tips', '实用信息', '実用情報', 'Datos prácticos', 'Thông tin thực tế', 'Infos pratiques', 'Dicas práticas', 'Практика', 'Info praktis']
   }
 ];
 

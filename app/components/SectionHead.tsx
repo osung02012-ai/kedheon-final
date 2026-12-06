@@ -41,7 +41,7 @@ export default function SectionHead({
           className={`notranslate shrink-0 font-black leading-none ${
             numeric
               ? 't-section-lg text-[#dc2626]'
-              : 'text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] text-neutral-900'
+              : 'text-[length:calc(14px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] text-neutral-900'
           }`}
         >
           {no}

@@ -1,0 +1,103 @@
+'use client';
+
+import React, { useState } from 'react';
+import SectionHead from './SectionHead';
+import AccRow, { useAccordion } from './Accordion';
+import { ZONES, PICK_ORDER, type PickKey } from '../lib/zones';
+import { tr, ui, type Lang, type L10, type UIKey } from '../lib/i18n';
+
+/**
+ * 🧩 07 권역별 추천 — 실제 장소·동선만 적는다.
+ *
+ *  · 예전에는 숙박·문화·음식·교통을 골라 Pi 합계를 내고 '예약'을 받았지만,
+ *    실제로 이행할 파트너가 없어 가짜 결제였다(2026-12-06 주군 지적).
+ *  · 지금은 권역을 고르고, 네 갈래 추천을 1줄 아코디언으로 펼쳐 읽기만 한다. 가격·주문 버튼 없음.
+ */
+
+const PICK_ICON: Record<PickKey, string> = { stay: '🏨', culture: '🎫', food: '🍗', transit: '🚌' };
+const PICK_LABEL_KEY: Record<PickKey, UIKey> = {
+  stay: 'pickStay',
+  culture: 'pickCulture',
+  food: 'pickFood',
+  transit: 'pickTransit'
+};
+
+/** 요금·예약은 각 장소 공식 창구에서 — 앱은 정보만 준다. */
+const NOTE: L10 = [
+  '요금과 예약은 각 장소 공식 창구에서 직접 확인·결재합니다. 앱은 위치·동선 정보만 전합니다.',
+  'Prices and bookings are handled at each venue’s own official counter — the app only gives places and routes.',
+  '票价与预约请在各地官方窗口直接确认与支付。应用只提供地点与路线信息。',
+  '料金・予約は各施設の公式窓口で直接確認・決済してください。アプリは場所と動線の情報だけを伝えます。',
+  'Precios y reservas se gestionan en la taquilla oficial de cada lugar: la app solo da sitios y rutas.',
+  'Giá và đặt chỗ làm tại quầy chính thức của từng nơi — ứng dụng chỉ đưa địa điểm và lộ trình.',
+  'Tarifs et réservations se règlent au guichet officiel de chaque lieu : l’app ne donne que lieux et trajets.',
+  'Preços e reservas são tratados no balcão oficial de cada local — o app só mostra lugares e rotas.',
+  'Цены и брони — в официальной кассе каждого места; приложение даёт только места и маршруты.',
+  'Harga dan pemesanan diurus di loket resmi tiap tempat — aplikasi hanya memberi lokasi dan rute.'
+];
+
+export default function ZoneSection({ lang }: { lang: Lang }) {
+  const [zoneKey, setZoneKey] = useState('SEOUL');
+  const { open, toggle } = useAccordion();
+  const zone = ZONES.find(z => z.key === zoneKey) ?? ZONES[0];
+  const T = (k: UIKey) => ui(k, lang);
+
+  return (
+    <section id="journey-zones" className="scroll-mt-3">
+      <SectionHead no="07" title={T('sec1Title')} desc={T('zoneOptionsDesc')} />
+
+      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        {ZONES.map(z => (
+          <button
+            key={z.key}
+            translate="no"
+            onClick={() => setZoneKey(z.key)}
+            aria-pressed={zoneKey === z.key}
+            className={`notranslate shrink-0 px-3 py-2 rounded-xl text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+              zone.key === z.key ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+            }`}
+          >
+            <span className="block t-card">{z.code}</span>
+            <span className={`block t-tag mt-1 ${zone.key === z.key ? 'text-white/60' : 'text-gray-300'}`}>{tr(z.sub, lang)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2.5">
+        <p className="t-tag uppercase text-neutral-500 mb-1.5">{T('tipsLabel')}</p>
+        <ul className="space-y-1">
+          {zone.tips.map((tip, i) => (
+            <li key={i} className="flex gap-1.5 text-left">
+              <span className="shrink-0 t-tag text-neutral-500">{i + 1}</span>
+              <span className="t-body text-gray-600">{tr(tip, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-2 space-y-1">
+        {PICK_ORDER.map(k => (
+          <AccRow
+            key={k}
+            id={`zone-${k}`}
+            open={open === `zone-${k}`}
+            onToggle={() => toggle(`zone-${k}`)}
+            icon={PICK_ICON[k]}
+            title={T(PICK_LABEL_KEY[k])}
+            meta={<span className="t-tag text-gray-400">{zone.picks[k].length}</span>}
+          >
+            <ul className="space-y-1">
+              {zone.picks[k].map((o, i) => (
+                <li key={i} className="flex gap-1.5">
+                  <span className="shrink-0 t-tag text-[#dc2626]">{i + 1}</span>
+                  <span className="t-body text-neutral-700">{tr(o.t, lang)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="t-tag text-gray-400">{tr(NOTE, lang)}</p>
+          </AccRow>
+        ))}
+      </div>
+    </section>
+  );
+}

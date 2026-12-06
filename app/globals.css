@@ -74,15 +74,15 @@ body {
    *  - 모든 타이포 위계가 이 계수를 곱해 쓰므로, 보정이 본문·버튼·카드에 한 번에 먹는다.
    */
   --pi-scale: 1;
-  /* 모바일 실측 기준 (390px) */
-  --t-hero: calc(18px * var(--pi-scale));      /* 2~3줄 안에 단정하게 */
-  --t-section: calc(15px * var(--pi-scale));
+  /* 모바일 실측 기준 (390px) — 상단 앱 이름(t-brand)이 가장 크다 */
+  --t-hero: calc(16px * var(--pi-scale));      /* 2~3줄 안에 단정하게 */
+  --t-section: calc(14px * var(--pi-scale));
   --t-card: calc(14px * var(--pi-scale));
   --t-sub: calc(12px * var(--pi-scale));
   --t-body: calc(13px * var(--pi-scale));      /* 한 화면에 6~7줄이 여유 있게 */
   --t-tag: calc(11px * var(--pi-scale));       /* 보조·라벨·태그 */
   --t-btn: calc(12px * var(--pi-scale));
-  --t-stat: calc(17px * var(--pi-scale));
+  --t-stat: calc(16px * var(--pi-scale));
   /* 테두리는 검정 2px 대신 옅은 회색 1px + 은은한 그림자 */
   --line: #e5e7eb;
   --line-strong: #d1d5db;
@@ -91,14 +91,14 @@ body {
 
 @media (min-width: 640px) {
   :root {
-    --t-hero: calc(24px * var(--pi-scale));
-    --t-section: calc(17px * var(--pi-scale));
+    --t-hero: calc(18px * var(--pi-scale));
+    --t-section: calc(15px * var(--pi-scale));
     --t-card: calc(15px * var(--pi-scale));
     --t-body: calc(13.5px * var(--pi-scale));
     --t-sub: calc(13px * var(--pi-scale));
     --t-tag: calc(11px * var(--pi-scale));
     --t-btn: calc(12.5px * var(--pi-scale));
-    --t-stat: calc(21px * var(--pi-scale));
+    --t-stat: calc(18px * var(--pi-scale));
   }
 }
 
@@ -116,24 +116,25 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* 대주제 머리글 — 번호와 제목을 같은 크기·굵기로(text-xl md:text-2xl font-black 상당) */
+/* 대주제 머리글 — 앱 이름(t-brand)보다 절대 크지 않게 둔다.
+ * 2026-12-06 주군 지적: 앱 이름보다 본문 제목이 커서 위계가 뒤집혔다. */
 .t-section-lg {
-  font-size: calc(20px * var(--pi-scale));
-  line-height: 1.15;
-  font-weight: 900;
+  font-size: calc(15px * var(--pi-scale));
+  line-height: 1.2;
+  font-weight: 800;
   letter-spacing: -0.02em;
   font-feature-settings: "tnum" 1;
 }
 
 @media (min-width: 640px) {
   .t-section-lg {
-    font-size: calc(24px * var(--pi-scale));
+    font-size: calc(17px * var(--pi-scale));
   }
 }
 
-/* 소주제 제목 — 대주제보다 한 단계 작게(text-base md:text-lg font-bold 상당) */
+/* 소주제 제목 — 대주제보다 한 단계 작게 */
 .t-subhead {
-  font-size: calc(16px * var(--pi-scale));
+  font-size: calc(14px * var(--pi-scale));
   line-height: 1.35;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -141,7 +142,7 @@ body {
 
 @media (min-width: 640px) {
   .t-subhead {
-    font-size: calc(18px * var(--pi-scale));
+    font-size: calc(16px * var(--pi-scale));
   }
 }
 
@@ -204,9 +205,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 상단 브랜드 로고타입 — 5개 앱 공통 */
+/* 상단 브랜드 로고타입 — 6개 앱 공통. 화면에서 가장 큰 글자다. */
 .t-brand {
-  font-size: calc(13px * var(--pi-scale));
+  font-size: calc(19px * var(--pi-scale));
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -214,7 +215,7 @@ body {
 
 @media (min-width: 640px) {
   .t-brand {
-    font-size: calc(14px * var(--pi-scale));
+    font-size: calc(21px * var(--pi-scale));
   }
 }
 

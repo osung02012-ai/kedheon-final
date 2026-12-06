@@ -56,7 +56,7 @@ export default function AppIdentity({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 id="app-identity" className="text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
+            <h1 id="app-identity" className="text-[length:calc(16px*var(--pi-scale))] md:text-[length:calc(17px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
               {identity}
             </h1>
           </div>
