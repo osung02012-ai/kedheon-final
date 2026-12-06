@@ -4,24 +4,37 @@
     <meta charset="utf-8" />
     <title>Kedheon · viewport preview</title>
     <style>
-      body { margin: 0; background: #e5e7eb; display: flex; justify-content: center; padding: 12px; }
-      iframe { border: 0; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
-      #meta { position: fixed; right: 8px; bottom: 6px; font: 11px/1.2 monospace; color: #6b7280; }
+      body { margin: 0; background: #e5e7eb; font: 11px/1.3 monospace; color: #374151; }
+      .row { display: flex; gap: 10px; padding: 10px; align-items: flex-start; }
+      .col { flex: 0 0 auto; }
+      .cap { padding: 3px 2px; }
+      iframe { border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); display: block; }
     </style>
   </head>
   <body>
-    <iframe id="f" title="preview"></iframe>
-    <div id="meta"></div>
+    <div class="row" id="rows"></div>
     <script>
       var q = new URLSearchParams(location.search);
-      var p = q.get('p') || '/hangang';
+      var one = q.get('p');
       var w = Number(q.get('w') || 390);
       var h = Number(q.get('h') || 844);
-      var f = document.getElementById('f');
-      f.style.width = w + 'px';
-      f.style.height = h + 'px';
-      f.src = p + (p.indexOf('?') >= 0 ? '&' : '?') + 'v=m' + w;
-      document.getElementById('meta').textContent = p + ' · ' + w + '×' + h;
+      var apps = one ? [one] : ['/', '/civil', '/factfilter', '/hangang', '/xaea12', '/vendor'];
+      var rows = document.getElementById('rows');
+      apps.forEach(function (p) {
+        var col = document.createElement('div');
+        col.className = 'col';
+        var cap = document.createElement('div');
+        cap.className = 'cap';
+        cap.textContent = p + ' · ' + w + 'px';
+        var f = document.createElement('iframe');
+        f.title = p;
+        f.style.width = w + 'px';
+        f.style.height = h + 'px';
+        f.src = p + (p.indexOf('?') >= 0 ? '&' : '?') + 'v=m' + w + 'x' + Math.round(Math.random() * 1e6);
+        col.appendChild(cap);
+        col.appendChild(f);
+        rows.appendChild(col);
+      });
     </script>
   </body>
 </html>

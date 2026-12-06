@@ -15,11 +15,11 @@ export default function LegalLinks({ className = 'mt-4 mb-2' }: { className?: st
   const linkClass =
     't-tag text-neutral-500 hover:text-[#dc2626] underline underline-offset-2 decoration-neutral-300 hover:decoration-[#dc2626] transition-colors px-1 py-1 text-center sm:whitespace-nowrap';
   return (
-    <div className={`w-full flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 ${className}`}>
+    <div className={`w-full flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-1 gap-y-0.5 ${className}`}>
       <a href="/privacy" className={linkClass}>
         개인정보 처리방침 / Privacy Policy
       </a>
-      <span aria-hidden="true" className="t-tag text-neutral-300">·</span>
+      <span aria-hidden="true" className="t-tag text-neutral-300 hidden sm:inline">·</span>
       <a href="/terms" className={linkClass}>
         이용약관 / Terms of Service
       </a>
