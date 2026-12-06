@@ -86,6 +86,7 @@ const T = {
     inviteOff: '집계 서버에 연결하지 못했습니다. 링크는 그대로 동작하고, 확인되는 대로 칩이 들어옵니다.',
     inviteReward: (n: number, amount: string) => `친구 ${n}명 유입 · +${amount} 칩`,
     inviteCap: '오늘 보상 한도(5명)를 채웠습니다. 남은 유입은 내일 정산됩니다.',
+    ariaName: '월남뽕 · K-HWATU BETWEEN',
     rule: '월남뽕 칩과 🐾 BEOM은 100% 무료 활동 점수입니다. Pi·현금으로 환전·출금·현금화할 수 없고, Pi 결제·도박·베팅과 무관합니다.',
     close: '게임 닫기',
     gameAria: '월남뽕 · K-HWATU BETWEEN 게임',
@@ -138,6 +139,7 @@ const T = {
     inviteOff: 'The counting server is unreachable. Your link still works and chips arrive once it answers.',
     inviteReward: (n: number, amount: string) => `${n} friend(s) joined · +${amount} chips`,
     inviteCap: 'Daily cap (5) reached. Remaining joins settle tomorrow.',
+    ariaName: 'Wolnambbong · K-HWATU BETWEEN',
     rule: 'Wolnambbong chips and 🐾 BEOM are 100% free activity points. They cannot be exchanged, withdrawn or cashed out, and have nothing to do with Pi payments, gambling or betting.',
     close: 'Close game',
     gameAria: 'Wolnambbong · K-HWATU BETWEEN game',
@@ -149,6 +151,30 @@ const T = {
   }
 } as const;
 
+/** 안내 문장은 그릴 때 현재 언어로 만든다 — 언어를 바꿔도 한국어가 남지 않는다 */
+function noticeText(n: Notice, t: (typeof T)['KR'] | (typeof T)['EN']): string {
+  switch (n.k) {
+    case 'welcome':
+      return t.welcomeDone(fmt(WELCOME_CHIPS));
+    case 'missionAway':
+      return t.missionAway(n.sec);
+    case 'missionGranted':
+      return t.missionGranted(t.missions[n.id].name, fmt(FOOTPRINT_CHIPS));
+    case 'missionLeft':
+      return t.missionLeft;
+    case 'inviteReward':
+      return t.inviteReward(n.n, fmt(n.n * INVITE_CHIPS));
+    case 'inviteCap':
+      return t.inviteCap;
+    case 'copy':
+      return n.ok ? t.inviteCopied : t.inviteFail;
+    case 'low':
+      return t.lowBody;
+    default:
+      return '';
+  }
+}
+
 const MISSION_URL: Record<MissionId, string> = {
   factfilter: 'https://factfilter.kedheon.com/?from=kedheon-wnb',
   hangul: 'https://hangang.kedheon.com/?tab=hangul',
@@ -159,7 +185,17 @@ const MISSION_ORDER: MissionId[] = ['factfilter', 'hangul', 'fan'];
 
 const fmt = (n: number) => Math.max(0, Math.floor(n)).toLocaleString('en-US');
 
-type Notice = { kind: 'ok' | 'info' | 'error'; text: string };
+type NoticeKind = 'ok' | 'info' | 'error';
+/** 떠 있는 안내 — 문장이 아니라 '무슨 일이 있었는지'를 담아 두고 그릴 때 현재 언어로 만든다 */
+type Notice =
+  | { kind: NoticeKind; k: 'welcome' }
+  | { kind: NoticeKind; k: 'missionAway'; sec: number }
+  | { kind: NoticeKind; k: 'missionGranted'; id: MissionId }
+  | { kind: NoticeKind; k: 'missionLeft' }
+  | { kind: NoticeKind; k: 'inviteReward'; n: number }
+  | { kind: NoticeKind; k: 'inviteCap' }
+  | { kind: NoticeKind; k: 'copy'; ok: boolean }
+  | { kind: NoticeKind; k: 'low' };
 
 export default function WolnambbongSection({ lang }: { lang: string }) {
   const L = T[(lang === 'KR' ? 'KR' : 'EN') as L2];
@@ -211,7 +247,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
     if (!b.welcome) {
       b = { ...b, welcome: Date.now() };
       give(WELCOME_CHIPS, b);
-      setNotice({ kind: 'ok', text: L.welcomeDone(fmt(WELCOME_CHIPS)) });
+      setNotice({ kind: 'ok', k: 'welcome' });
     } else {
       commit(b);
     }
@@ -254,7 +290,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       pendingRef.current = null;
       setPendingId(null);
       give(FOOTPRINT_CHIPS, next);
-      setNotice({ kind: 'ok', text: L.missionGranted(L.missions[id].name, fmt(FOOTPRINT_CHIPS)) });
+      setNotice({ kind: 'ok', k: 'missionGranted', id });
     },
     [give, L]
   );
@@ -277,10 +313,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       if (playingRef.current) return;
       if (p.away >= MISSION_MIN_AWAY_MS) complete(p.id);
       else
-        setNotice({
-          kind: 'info',
-          text: L.missionAway(Math.ceil((MISSION_MIN_AWAY_MS - p.away) / 1000))
-        });
+        setNotice({ kind: 'info', k: 'missionAway', sec: Math.ceil((MISSION_MIN_AWAY_MS - p.away) / 1000) });
     };
     const touch = () => {
       const p = pendingRef.current;
@@ -307,12 +340,12 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   const startMission = (id: MissionId) => {
     if (box.missions[id]) return;
     if (missionsLeft(box) <= 0) {
-      setNotice({ kind: 'info', text: L.missionLeft });
+      setNotice({ kind: 'info', k: 'missionLeft' });
       return;
     }
     pendingRef.current = { id, startedAt: Date.now(), away: 0, awayAt: 0 };
     setPendingId(id);
-    setNotice({ kind: 'info', text: L.missionAway(Math.ceil(MISSION_MIN_AWAY_MS / 1000)) });
+    setNotice({ kind: 'info', k: 'missionAway', sec: Math.ceil(MISSION_MIN_AWAY_MS / 1000) });
   };
 
   /* ── 친구 유입 보상: 서버 집계(me.invites)와 지급 기록을 맞춘다 ────── */
@@ -345,10 +378,10 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
           invitesToday: cur.invitesToday + pay
         };
         give(pay * INVITE_CHIPS, next);
-        setNotice({ kind: 'ok', text: L.inviteReward(pay, fmt(pay * INVITE_CHIPS)) });
+        setNotice({ kind: 'ok', k: 'inviteReward', n: pay });
       } else if (due > 0 && room === 0) {
         commit(cur);
-        setNotice({ kind: 'info', text: L.inviteCap });
+        setNotice({ kind: 'info', k: 'inviteCap' });
       } else {
         commit(cur);
       }
@@ -380,7 +413,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       setChips(chipsNow());
       if (toChips) {
         setTab('chips');
-        setNotice({ kind: 'info', text: L.lowBody });
+        setNotice({ kind: 'info', k: 'low' });
       }
     },
     [L]
@@ -430,7 +463,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       }
     }
     setCopied(ok);
-    setNotice({ kind: ok ? 'ok' : 'error', text: ok ? L.inviteCopied : L.inviteFail });
+    setNotice({ kind: ok ? 'ok' : 'error', k: 'copy', ok });
   };
 
   const low = chips < LOW_CHIPS;
@@ -465,7 +498,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
   return (
     <section
       id="wolna"
-      aria-label="월남뽕 · K-HWATU BETWEEN"
+      aria-label={L.ariaName}
       className="scroll-mt-24 bg-white rounded-2xl border-2 border-neutral-900 overflow-hidden text-left"
     >
       {/* 1단 · 지갑 상태 (게임과 같은 지갑) + 한 줄 정체성 */}
@@ -647,7 +680,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                     : 'text-neutral-600 border-neutral-300 bg-white'
               }`}
             >
-              {notice.text}
+              {noticeText(notice, L)}
             </p>
           )}
         </div>
