@@ -1,0 +1,124 @@
+/**
+ * FactFilter 팩트체크 토픽 메타데이터 — 사이트맵·공유 메타가 함께 쓰는 단일 목록.
+ *
+ *  · 카드 본문은 app/factfilter/page.tsx(클라이언트)의 LATEST_CHECKS 가 갖고 있고,
+ *    이 파일은 검색·공유에 필요한 슬러그·제목·요약만 서버 쪽에 따로 둔다.
+ *  · 새 팩트체크 카드를 추가하면 page.tsx 의 LATEST_CHECKS 와 이 목록에 함께 추가한다.
+ *  · `?topic=<slug>` 주소의 canonical·OpenGraph·사이트맵 항목이 이 값을 쓴다.
+ */
+export interface FactTopic {
+  /** `?topic=<slug>` 키 — page.tsx 의 CheckBlock.slug 와 같아야 한다. */
+  slug: string;
+  /** 카드 게시일 (YYYY.MM.DD) */
+  date: string;
+  /** 검색 결과 제목 (한국어) — 브랜드명은 붙이지 않고 호출부에서 붙인다. */
+  titleKo: string;
+  titleEn: string;
+  /** 메타 description (한국어, 120~160자) */
+  descKo: string;
+  descEn: string;
+}
+
+export const FACT_TOPICS: FactTopic[] = [
+  {
+    slug: 'openai-pbqp-2026',
+    date: '2026.12.05',
+    titleKo: 'OpenAI P=BQP 증명 루머 팩트체크 — 공식 부인, P-256은 비트코인 곡선 아니다',
+    titleEn: 'Fact-Check: OpenAI Did Not Prove P=BQP — and P-256 Is Not Bitcoin’s Curve',
+    descKo:
+      'OpenAI가 P=BQP를 증명해 암호가 뚫렸다는 주장은 사실이 아닙니다. CRO 마크 첸과 댄 로버츠가 공식 부인했고 논문·알고리즘도 없습니다. 지목된 P-256은 비트코인 서명 곡선(secp256k1)과 다른 곡선입니다.',
+    descEn:
+      'OpenAI has not proved P=BQP. CRO Mark Chen and Dan Roberts denied it publicly, and no paper or code exists. The P-256 curve named in the rumour is not the secp256k1 curve Bitcoin signs with.',
+  },
+  {
+    slug: 'bnp-bopi-coixa-2026',
+    date: '2026.12.04',
+    titleKo: 'BNPi $BOPI·Coixa·Pi DEX 팩트체크 — 상장 확정 아닌 코어팀 승인 대기 계획',
+    titleEn: 'Fact-Check: BNPi $BOPI, Coixa and Pi DEX — a Plan, Not a Confirmed Listing',
+    descKo:
+      'BNPi가 $BOPI를 Pi DEX와 Coixa로 연결하겠다는 계획은 개발자가 밝힌 공식 방향이지만 상장 확정은 아닙니다. 날짜도 코어팀 승인도 없고, 지금 $BOPI를 사고팔 수 있는 거래소는 확인되지 않습니다.',
+    descEn:
+      'BNPi’s plan to connect $BOPI to Pi DEX and Coixa is an official direction, not a confirmed listing: no date, no Core Team approval, and no exchange where $BOPI trades today.',
+  },
+  {
+    slug: 'quantum-pqc-2026',
+    date: '2026.12.02',
+    titleKo: 'AI·양자컴퓨터가 암호를 뚫었다? — 미 정부·빅테크가 말한 건 전환 일정',
+    titleEn: 'Fact-Check: “AI and Quantum Broke Encryption”? What Was Said Was “Migrate Now”',
+    descKo:
+      '“AI·양자컴퓨터가 현용 암호를 뚫었다”는 주장은 과장입니다. 미 정부와 빅테크가 밝힌 것은 양자내성암호로의 전환 일정이며, 실제 서명·암호화가 깨졌다는 발표가 아닙니다.',
+    descEn:
+      'Claims that AI and quantum computers have broken today’s encryption are overstated. The U.S. government and Big Tech announced a migration schedule to post-quantum cryptography, not a break.',
+  },
+  {
+    slug: 'mrpool',
+    date: '2026.12.02',
+    titleKo: '12월 7일 연준·국세청 폐쇄? EBS 긴급방송? — 거짓 주장 팩트체크',
+    titleEn: 'Fact-Check: Dec 7 Fed/IRS Shutdown and Dec 3 EBS Broadcast Are False',
+    descKo:
+      '미국 연방 회계연도는 9월 30일 종료됩니다. 12월 7일 연준·국세청 폐쇄, 12월 3일 EBS 긴급방송, QFS·134개국 1:1 금본위제 전환을 예고한 공식 발표는 없습니다.',
+    descEn:
+      'The U.S. federal fiscal year ends on 30 September. No official body announced a 7 December Fed/IRS shutdown, a 3 December EBS broadcast, or a 134-country gold reset.',
+  },
+  {
+    slug: 'pi-growth',
+    date: '2026.12.02',
+    titleKo: '파이 재단 App Growth Initiative — 최대 2,000만 Pi 예산 배정 공식 발표',
+    titleEn: 'Official: Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
+    descKo:
+      '파이 재단이 생태계 앱 활성화를 위해 최대 2,000만 Pi 규모 마케팅 예산을 걸었습니다. KYC 파이오니어가 적격 앱을 쓰고 초대하면 재단 예산에서 Pi 보상을 받는 구조이며, 세부 요건은 아직 공지 전입니다.',
+    descEn:
+      'The Pi Foundation has put up a marketing budget of up to 20 million Pi for ecosystem apps. KYC-verified Pioneers earn Pi from that budget for using eligible apps and inviting others; exact rules are not announced yet.',
+  },
+  {
+    slug: 'budget',
+    date: '2026.12.02',
+    titleKo: '162조 미래대응기금 여야 공방 — 원문·수치 대조 팩트체크',
+    titleEn: 'Fact-Check: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
+    descKo:
+      '162조 원 미래대응기금을 둘러싼 여야 주장을 예산안 원문과 공식 수치로 대조했습니다. 어느 발언이 원문과 맞고 어디서 어긋나는지, 104.4조 적립과 45.3625조 사업비를 항목별로 나눕니다.',
+    descEn:
+      'We checked both sides’ claims on Korea’s 162 trillion won Future Response Fund against the budget text and official figures — 104.4tn in reserves, 45.3625tn in projects — item by item.',
+  },
+  {
+    slug: 'flappypi',
+    date: '2026.12.01',
+    titleKo: 'FlappyPi 개발 중단과 Pi 생태계 빌더 선별 — 원문 대조',
+    titleEn: 'Fact-Check: FlappyPi Stops Building — and Who Keeps Building on Pi',
+    descKo:
+      'FlappyPi 개발 중단과 파이 생태계 빌더 선별 소식을 1차 원문으로 확인했습니다. 누가 계속 만들고 있는지, 무엇이 사실이고 무엇이 추측인지 구분해 정리합니다.',
+    descEn:
+      'We checked the FlappyPi shutdown and Pi’s builder selection against primary sources — who is still building, what is confirmed, and what is speculation.',
+  },
+  {
+    slug: 'cexio',
+    date: '2026.11.30',
+    titleKo: 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조',
+    titleEn: 'Fact-Check: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
+    descKo:
+      'CEX.IO의 파이 상폐, WLFI 급락, USAID Files 248건 공개를 각각 1차 원문과 대조했습니다. 거래소 공지와 문서 원본을 기준으로 사실과 과장을 나눕니다.',
+    descEn:
+      'CEX.IO’s Pi delisting, the WLFI crash and the release of 248 USAID Files, each checked against the exchange notice and primary documents — fact separated from exaggeration.',
+  },
+];
+
+/** `?topic=` 값 정규화 — page.tsx 의 normalizeTopicSlug 와 같은 규칙. */
+export const normalizeFactTopicSlug = (raw: string): string =>
+  raw
+    .trim()
+    .toLowerCase()
+    .replace(/^#/, '')
+    .replace(/^topic-/, '')
+    .replace(/[_\s]+/g, '-');
+
+export const findFactTopic = (raw: string | null | undefined): FactTopic | undefined => {
+  if (!raw) return undefined;
+  const slug = normalizeFactTopicSlug(raw);
+  if (!slug) return undefined;
+  return FACT_TOPICS.find(t => t.slug === slug);
+};
+
+/** 사이트맵·canonical 에 쓰는 FactFilter 의 정식 주소. */
+export const FACTFILTER_ORIGIN = 'https://factfilter.kedheon.com';
+
+export const factTopicUrl = (slug: string): string => `${FACTFILTER_ORIGIN}/?topic=${slug}`;

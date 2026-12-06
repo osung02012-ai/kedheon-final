@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   description:
     "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), XAEA12, 월남뽕과 Pi 결제·보안 QR·BEOM 리워드까지.",
   metadataBase: new URL("https://kedheon.com"),
+  alternates: { canonical: "https://kedheon.com/" },
   openGraph: {
     title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
     description:
@@ -32,12 +33,22 @@ export const metadata: Metadata = {
     siteName: "케데헌 (Kedheon)",
     locale: "ko_KR",
     type: "website",
+    images: [
+      {
+        url: "/kedheon-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "케데헌(Kedheon) — 흑표범 마패와 KEDHEON.PI 무대",
+        type: "image/jpeg",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
     description:
       "케데헌(Kedheon) — Pi Network 기반 Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12 · 월남뽕을 한곳에서.",
+    images: ["/kedheon-og.jpg"],
   },
   robots: {
     index: true,

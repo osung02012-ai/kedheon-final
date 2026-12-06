@@ -1,0 +1,3205 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { COUNTRIES, COUNTRY_MAP, GLOBAL_COUNTRY, type Country } from '../civil/countries';
+import PiBadge from '../components/PiBadge';
+import PassBadge from '../components/PassBadge';
+import PassStrip from '../components/PassStrip';
+import PassSheet from '../components/PassSheet';
+import { passLangOf, passT } from '../components/pass-i18n';
+import { usePass } from '../components/passStore';
+import PiPayButton from '../components/PiPayButton';
+import { usePi } from '../components/PiProvider';
+import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
+import AppDock from '../components/AppDock';
+import LegalLinks from '../components/LegalLinks';
+import AppHeader from '../components/AppHeader';
+import SectionHead from '../components/SectionHead';
+
+/**
+ * FACTFILTER — AI 팩트체크 & 언론 책임 원장
+ * 디자인 기준: KEDHEON (화이트 #FFFFFF / 블랙 #000000 / 레드 #DC2626)
+ *  - 상단 네비게이션·하단 푸터는 app/page.tsx와 동일 규격
+ *  - 타이포그래피: H1 text-[24px] md:text-[28px] / H2 text-[18px] md:text-[20px] / H3 text-[13px] md:text-[16px] / 본문 text-[11px] md:text-[13px]
+ *  - 국가 축: Civil과 동일한 ISO 3166-1 238개국 검색·선택(GLOBAL 포함) → 국가별 원장 조회·제보 태깅
+ */
+
+interface ReportItem {
+  id: string;
+  country: string;
+  type: string;
+  name: string;
+  title: string;
+  proof: string;
+  status: string;
+  votes: number;
+  typeEn?: string;
+  nameEn?: string;
+  titleEn?: string;
+  proofEn?: string;
+  statusEn?: string;
+}
+
+interface VerifiedCase {
+  country: string;
+  title: string;
+  titleEn: string;
+  status: string;
+  statusEn: string;
+  note: string;
+  noteEn: string;
+  badge: string;
+  border: string;
+}
+
+/** 주요국 빠른 필터 (Civil과 동일 순서) */
+const QUICK_CODES = ['KR', 'US', 'JP', 'CN', 'IN', 'BR', 'DE', 'GB', 'FR', 'ID', 'NG', 'MX', 'TR', 'PH', 'VN'];
+
+const countryOf = (code: string): Country =>
+  code === 'GLOBAL' ? GLOBAL_COUNTRY : COUNTRY_MAP[code] || { code, flag: '🏳️', ko: code, en: code };
+
+/** 서버(/api/fact/reports)가 돌려주는 제보 — 접수자 uid·π 닉네임은 오지 않는다. */
+interface ServerReport {
+  id: number;
+  ticket: string | null;
+  country: string;
+  type: string;
+  targetName: string;
+  targetUrl: string;
+  detail: string;
+  status: string;
+  votes: number;
+  createdAt: string | null;
+}
+
+const REPORT_TYPE_LABEL: Record<string, { ko: string; en: string }> = {
+  channel: { ko: '채널', en: 'Channel' },
+  reporter: { ko: '기자', en: 'Reporter' },
+  outlet: { ko: '언론사', en: 'Outlet' }
+};
+
+/** 서버 제보 → 원장 항목. 접수 직후에는 '검증 대기'로 표시한다(검증 전에 완료로 쓰지 않는다). */
+const toLedgerItem = (r: ServerReport): ReportItem => {
+  const label = REPORT_TYPE_LABEL[r.type] || REPORT_TYPE_LABEL.reporter;
+  const detail = (r.detail || '').trim();
+  const title = detail.length > 80 ? `${detail.slice(0, 80)}…` : detail;
+  const verified = r.status === 'verified';
+  const ticket = r.ticket ? ` (${r.ticket})` : '';
+  return {
+    id: `ff-${r.id}`,
+    country: r.country || 'GLOBAL',
+    type: label.ko,
+    typeEn: label.en,
+    name: r.targetName,
+    nameEn: r.targetName,
+    title,
+    titleEn: title,
+    proof: r.targetUrl,
+    proofEn: r.targetUrl,
+    status: verified ? `검증 완료 (원장 등재)${ticket}` : `접수 완료 · 검증 대기${ticket}`,
+    statusEn: verified ? `Verified (on-ledger)${ticket}` : `Received · pending review${ticket}`,
+    votes: Number(r.votes ?? 0) || 0
+  };
+};
+
+/** SHA-256 → 0x + 64 hex (브라우저 Web Crypto). 실패하면 예외로 끝나고 가짜 값을 만들지 않는다. */
+const sha256Hex = async (text: string): Promise<string> => {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `0x${hex}`;
+};
+
+/** 원장 시드 — 국가(ISO) 태깅. 실제 지목은 전부 OO 가명 처리 */
+const SEED_REPORTS: ReportItem[] = [
+  {
+    id: 'rep-1',
+    country: 'KR',
+    type: '기자',
+    typeEn: 'Reporter',
+    name: '김OO 기자 (OO경제)',
+    nameEn: 'Reporter Kim (OO Economy)',
+    title: 'HACCP 공익신고 내부자 음해성 허위 왜곡 기사',
+    titleEn: 'Defamatory fabricated article targeting an HACCP whistleblower',
+    proof: '고용노동부 및 권익위 공식 조사 결과와 정반대 날조',
+    proofEn: 'Fabricated in direct contradiction to MOEL and ACRC findings',
+    status: '검증 완료 (원장 등재)',
+    statusEn: 'Verified (on-ledger)',
+    votes: 1420
+  },
+  {
+    id: 'rep-2',
+    country: 'KR',
+    type: '유튜브 채널',
+    typeEn: 'YouTube Channel',
+    name: '루머OO 채널',
+    nameEn: 'Rumor Channel OO',
+    title: '조작된 합성 캡처로 기업 갑질 피해자 2차 가해',
+    titleEn: 'Doctored screenshots used to re-victimize a workplace abuse victim',
+    proof: '원본 녹취록 대조 결과 악의적 편집 판명',
+    proofEn: 'Original transcript shows malicious editing',
+    status: '검증 완료 (경고 등급: 위험)',
+    statusEn: 'Verified (risk level: high)',
+    votes: 3890
+  },
+  {
+    id: 'rep-3',
+    country: 'KR',
+    type: '언론사',
+    typeEn: 'Media Outlet',
+    name: 'OO일보 산업부',
+    nameEn: 'OO Daily Industry Desk',
+    title: '임금체불 상습 기업 일방적 홍보 및 기사 거래 의혹',
+    titleEn: 'Suspected paid coverage promoting a habitual wage-theft employer',
+    proof: '피해자 사실 확인 절차 완전 누락 및 허위 보도',
+    proofEn: 'No victim verification; false reporting',
+    status: '시민 검증 진행 중 (신뢰도 14%)',
+    statusEn: 'Citizen review in progress (trust 14%)',
+    votes: 920
+  },
+  {
+    id: 'rep-g1',
+    country: 'GLOBAL',
+    type: 'AI 합성 채널',
+    typeEn: 'AI Synthetic Channel',
+    name: 'Global Rumor Network (OO)',
+    nameEn: 'Global Rumor Network (OO)',
+    title: 'AI 딥페이크로 국가 원수·기업 CEO 사칭 투자 사기 영상 유포',
+    titleEn: 'AI deepfakes impersonating heads of state and CEOs to push investment scams',
+    proof: '원본 연설 영상 프레임 대조 및 정부·기업 공식 부인 성명 확인',
+    proofEn: 'Frame-level comparison with the original speech footage and official denials',
+    status: '검증 완료 (원장 등재)',
+    statusEn: 'Verified (on-ledger)',
+    votes: 6420
+  },
+  {
+    id: 'rep-g2',
+    country: 'GLOBAL',
+    type: '언론사',
+    typeEn: 'Media Outlet',
+    name: 'Daily Insight OO (국제부)',
+    nameEn: 'Daily Insight OO (World Desk)',
+    title: '재난 피해 규모 축소 보도 및 피해자 인터뷰 조작 의혹',
+    titleEn: 'Downplayed disaster casualties using fabricated victim interviews',
+    proof: '현지 구조당국 공식 집계와 3배 이상 불일치',
+    proofEn: 'Contradicts official rescue-authority figures by more than 3x',
+    status: '시민 검증 진행 중 (신뢰도 22%)',
+    statusEn: 'Citizen review in progress (trust 22%)',
+    votes: 2870
+  },
+  {
+    id: 'rep-us1',
+    country: 'US',
+    type: '채널',
+    typeEn: 'Channel',
+    name: 'Patriot Stream OO',
+    nameEn: 'Patriot Stream OO',
+    title: '근거 없는 개표 조작 주장 — 편집된 영상 반복 송출',
+    titleEn: 'Repeated baseless vote-tampering claims built on edited clips',
+    proof: '주 선거관리위원회 감사 결과 및 원본 영상 대조',
+    proofEn: 'State election board audit and comparison with original footage',
+    status: '검증 완료 (경고 등급: 위험)',
+    statusEn: 'Verified (risk level: high)',
+    votes: 5310
+  },
+  {
+    id: 'rep-us2',
+    country: 'US',
+    type: '기자',
+    typeEn: 'Reporter',
+    name: 'J. 밀러 기자 (OO 트리뷴)',
+    nameEn: 'Reporter J. Miller (OO Tribune)',
+    title: '제약사 임상 실패 은폐 보도 대가성 의혹',
+    titleEn: 'Suspected paid coverage concealing a failed drug trial',
+    proof: '공개된 임상 등록 원문과 기사 내용 정면 배치',
+    proofEn: 'Directly contradicts the published trial registry record',
+    status: '시민 검증 진행 중 (신뢰도 31%)',
+    statusEn: 'Citizen review in progress (trust 31%)',
+    votes: 1180
+  },
+  {
+    id: 'rep-jp1',
+    country: 'JP',
+    type: '주간지',
+    typeEn: 'Weekly Magazine',
+    name: 'OO주보 편집부',
+    nameEn: 'OO Weekly Desk',
+    title: '처리수 방류 관련 수치 왜곡 및 전문가 발언 단편 편집',
+    titleEn: 'Distorted discharge figures with clipped expert statements',
+    proof: 'IAEA 보고서 원문과 인용 부분 대조 결과 왜곡 판명',
+    proofEn: 'Quoted passages contradict the IAEA source report',
+    status: '검증 완료 (원장 등재)',
+    statusEn: 'Verified (on-ledger)',
+    votes: 2240
+  },
+  {
+    id: 'rep-gb1',
+    country: 'GB',
+    type: '언론사',
+    typeEn: 'Media Outlet',
+    name: 'OO Herald 데스크',
+    nameEn: 'OO Herald Desk',
+    title: '이민 통계 오독 보도로 여론 왜곡 — 공식 통계와 불일치',
+    titleEn: 'Misread immigration statistics that contradict the official figures',
+    proof: '국가통계청 원자료와 기사 수치 불일치 확인',
+    proofEn: 'Figures disagree with the national statistics office dataset',
+    status: '시민 검증 진행 중 (신뢰도 27%)',
+    statusEn: 'Citizen review in progress (trust 27%)',
+    votes: 1760
+  },
+  {
+    id: 'rep-de1',
+    country: 'DE',
+    type: '채널',
+    typeEn: 'Channel',
+    name: 'OO Kanal',
+    nameEn: 'OO Kanal',
+    title: '기후 정책 보조금 수치 조작 — 연방 회계 원장과 불일치',
+    titleEn: 'Fabricated climate-subsidy figures contradicting the federal audit ledger',
+    proof: '연방 회계감사원 공개 자료와 기사 수치 대조',
+    proofEn: 'Compared against the federal audit office disclosure',
+    status: '검증 완료 (원장 등재)',
+    statusEn: 'Verified (on-ledger)',
+    votes: 980
+  }
+];
+
+/** 최근 시민 팩트체크 검증 사례 — 국가 태깅 */
+const VERIFIED_CASES: VerifiedCase[] = [
+  {
+    country: 'KR',
+    title: '수도권 대형 물류센터 HACCP 위생 위반 묵인 사태',
+    titleEn: 'HACCP hygiene violations at a Greater Seoul logistics hub',
+    status: '✅ FACT (진실)',
+    statusEn: '✅ FACT',
+    note: '국민권익위원회 공익신고자 보호 및 행정처분 원장 일치',
+    noteEn: 'Matches the ACRC whistleblower and enforcement records',
+    badge: 'bg-black text-white',
+    border: 'border-neutral-200'
+  },
+  {
+    country: 'KR',
+    title: '공장 지붕 태양광 설치 시 건물 소유권 침해 루머',
+    titleEn: 'Rumor that rooftop solar voids building ownership',
+    status: '❌ FALSE (허위)',
+    statusEn: '❌ FALSE',
+    note: '한전 PPA 임대차 계약 구조상 건물 소유권 보장 법적 확인',
+    noteEn: 'Ownership is preserved under the PPA lease structure',
+    badge: 'bg-[#dc2626] text-white',
+    border: 'border-[#dc2626]'
+  },
+  {
+    country: 'GLOBAL',
+    title: '글로벌 주요 거래소 파이 코인 기습 상장 루머',
+    titleEn: 'Rumor of a surprise Pi listing on a major exchange',
+    status: '❌ FAKE (가짜뉴스)',
+    statusEn: '❌ FAKE',
+    note: '공식 코어팀 발표 부재 및 피싱 유도 악성 링크 판명',
+    noteEn: 'No core team announcement; a phishing link',
+    badge: 'bg-[#dc2626] text-white',
+    border: 'border-[#dc2626]'
+  },
+  {
+    country: 'GLOBAL',
+    title: '주요국 중앙은행 디지털화폐(CBDC) 전면 시행 확정 루머',
+    titleEn: 'Rumor that major central banks have fully launched CBDCs',
+    status: '❌ FALSE (허위)',
+    statusEn: '❌ FALSE',
+    note: '각국 중앙은행 공식 발표 부재 — 파일럿 단계와 혼동 유도',
+    noteEn: 'No central bank has announced a full launch; pilot stages conflated',
+    badge: 'bg-[#dc2626] text-white',
+    border: 'border-[#dc2626]'
+  },
+  {
+    country: 'US',
+    title: '대형 유통사 대규모 리콜 은폐 루머',
+    titleEn: 'Rumor that a major retailer concealed a mass product recall',
+    status: '❌ FALSE (허위)',
+    statusEn: '❌ FALSE',
+    note: '규제기관 리콜 공시 원문 대조 — 은폐 정황 없음',
+    noteEn: 'Checked against the regulator recall notices; no concealment found',
+    badge: 'bg-[#dc2626] text-white',
+    border: 'border-[#dc2626]'
+  }
+];
+
+interface SummitFact {
+  key: string;
+  head: string;
+  headEn: string;
+  fact: string;
+  factEn: string;
+}
+
+/**
+ * Pi Ecosystem Summit Day 3 — Pi Next 해커톤 공식 요강 (2026-11-19 공개 · 2026-11-20 게시)
+ *  - 1차 출처: minepi.com/pi-next/ (코어팀 공식 해커톤 페이지)
+ *  - 공식 원문만 옮긴다. 추측·전망은 넣지 않는다.
+ */
+const SUMMIT_FACTS: SummitFact[] = [
+  {
+    key: '01',
+    head: 'Pi Next — 20만 USDT 상금 + 최대 2,000만 Pi 마케팅 지원',
+    headEn: 'Pi Next — 200,000 USDT in prizes, up to 20M Pi for marketing',
+    fact: '총상금 200,000 USDT는 심사위원상 50,000(1위 25,000·2위 15,000·3위 10,000)와 커뮤니티 참여상 150,000으로 나뉩니다. 커뮤니티 참여상은 최대 2팀에게 실제 사용자 참여·재방문·커뮤니티 확산으로 평가합니다. 별도로 Pi 재단의 App Growth Initiative가 최대 2,000만 Pi를 앱 사용자 유치에 지원합니다.',
+    factEn: 'The 200,000 USDT pool splits into 50,000 for Judges’ Pick (25,000 / 15,000 / 10,000) and 150,000 for Community Engagement Awards, given to up to 2 teams judged on real user engagement, retention and community traction. Separately, the Pi Foundation’s App Growth Initiative puts up to 20 million Pi behind user acquisition for qualifying apps.'
+  },
+  {
+    key: '02',
+    head: '등록은 Pi 계정으로 — 팀원 전원이 등록해야 심사 대상입니다',
+    headEn: 'Register with a Pi account — every team member must sign up',
+    fact: 'Pi Browser에서 Developer Web Console을 열고 Hackathon 탭에서 등록합니다. 상금 심사 대상이 되려면 팀원 전원이 각자 등록해야 하고, 앱 제출은 팀원 1명만 합니다. SoloHost 트랙은 Pi Desktop에서 앱을 만들어 SoloHost App ID로 제출합니다. 마감은 2027년 1월 5일 23:59 PST, 한국 시간 2027년 1월 6일 16:59입니다.',
+    factEn: 'Register in the Developer Web Console’s Hackathon tab inside Pi Browser. Every team member must register to be eligible, while only one member submits each app. The SoloHost track builds through Pi Desktop and submits a SoloHost App ID. Deadline: Jan 5, 2027 11:59 PM PST (Jan 6, 2027 07:59 UTC).'
+  },
+  {
+    key: '03',
+    head: '심사 기준 6가지 — 결국 "메인넷에서 계속 쓰일 앱"인가',
+    headEn: 'Six judging criteria — is this an app Mainnet users keep using?',
+    fact: '① 메인넷 리스팅 가이드라인 부합 ② Pi 유틸리티와 생태계 요구 부합 ③ 기술 완성도·혁신성 ④ UI/UX·접근성·이용 편의 ⑤ 메인넷에서의 장기 유틸리티 ⑥ 독창성·차별적 사용 사례. 제출물은 3분 이내 공개 데모 영상, 영문 앱 이름·로고·설명·미리보기 이미지, PiNet 연동, 개인정보 처리방침을 갖춰야 합니다.',
+    factEn: '① Alignment with the Mainnet listing guidelines ② Pi utility and ecosystem needs ③ technical completeness and innovation ④ UI/UX, accessibility and navigation ⑤ long-term utility on Mainnet ⑥ uniqueness and distinctive use cases. Submissions need a public demo video under 3 minutes, an English name, logo, description and preview images, PiNet integration, and a privacy policy.'
+  }
+];
+
+const SUMMIT_SOURCES = [
+  {
+    label: '공식 블로그 · Day 2',
+    labelEn: 'Official blog · Day 2',
+    url: 'https://minepi.com/blog/pi-ecosystem-summit-2/'
+  },
+  {
+    label: 'Pi Next 공식 요강',
+    labelEn: 'Official Pi Next rules',
+    url: 'https://minepi.com/pi-next/'
+  },
+  {
+    label: '메인넷 리스팅 요건',
+    labelEn: 'Mainnet listing requirements',
+    url: 'https://developers.minepi.com/docs/build-first-app/MainnetListing'
+  },
+  {
+    label: '공식 서밋 페이지',
+    labelEn: 'Official Summit page',
+    url: 'https://minepi.com/ecosystem-summit/'
+  }
+];
+
+/** 케드헌 5대 축 — 계정(근본) · 투표 · 진실 · 문화 · 기여 중 진실(FactFilter)을 뺀 4개 자리 */
+const FLEET_APPS = [
+  { name: 'Kedheon', url: 'https://kedheon.com', ko: '계정 (근본)', en: 'Account (Root)' },
+  { name: 'Civil', url: 'https://civil.kedheon.com', ko: '투표', en: 'Vote' },
+  { name: 'Hangang', url: 'https://hangang.kedheon.com', ko: '문화', en: 'Culture' },
+  { name: 'XAEA12', url: 'https://xaea12.kedheon.com', ko: '기여', en: 'Contribution' },
+  { name: 'Vendor', url: 'https://vendor.kedheon.com', ko: '거래 · 238개국 실물거래', en: 'Trade · 238 countries' }
+];
+
+/** 상단 피처드 — 오늘의 진짜뉴스(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
+const SummitFactCheck = ({ ko }: { ko: boolean }) => (
+  <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
+    <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
+      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+        {ko ? '피처드 · 오늘의 진짜뉴스' : 'Featured · Today’s real news'}
+      </span>
+      <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
+        2026.11.20 · Day 3
+      </span>
+    </div>
+
+    <div className="px-3 py-2.5 md:p-4">
+      <h2 className="t-section text-black">
+        {ko ? 'Pi Ecosystem Summit Day 3 — Pi Next 해커톤 공식 요강' : 'Pi Ecosystem Summit Day 3 — the Pi Next hackathon (official rules)'}
+      </h2>
+      <p className="t-sub text-neutral-500 mt-0.5">
+        {ko
+          ? '코어팀 공식 해커톤 페이지(11.19) 원문과 1:1로 대조한 요강입니다.'
+          : 'Taken line by line from the Core Team’s official hackathon page (Nov 19).'}
+      </p>
+
+      <div className="mt-2 space-y-1.5">
+        {SUMMIT_FACTS.map(f => (
+          <div key={f.key} className="border-t border-neutral-200 pt-1.5">
+            <p className="t-card text-black flex items-start gap-1.5">
+              <span translate="no" className="notranslate font-mono t-tag text-neutral-400 shrink-0 pt-0.5">{f.key}</span>
+              <span className="min-w-0">{ko ? f.head : f.headEn}</span>
+            </p>
+            <p className="t-sub text-black mt-0.5 flex items-start gap-1.5">
+              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ Fact'}</span>
+              <span className="min-w-0">{ko ? f.fact : f.factEn}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 mt-2">
+        <span className="t-tag text-neutral-400">{ko ? '공식 출처' : 'Sources'}</span>
+        {SUMMIT_SOURCES.map(s => (
+          <a
+            key={s.url}
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+          >
+            🔗 {ko ? s.label : s.labelEn}
+          </a>
+        ))}
+      </div>
+
+    </div>
+  </section>
+);
+
+interface ArchivedFake {
+  key: string;
+  tag: string;
+  tagEn: string;
+  verdict: string;
+  verdictEn: string;
+  head: string;
+  headEn: string;
+  lede: string;
+  ledeEn: string;
+  rumor: string;
+  rumorEn: string;
+  fact: string;
+  factEn: string;
+  sources: { label: string; labelEn: string; url: string }[];
+}
+
+/**
+ * 오늘의 가짜뉴스 박제 (2026-11-20)
+ *  01. Fast-Track 지갑 49.7만 개 '대신 열어준다' · 유료 KYC 사칭
+ *  02. 코인원 CoOne 'PC앱 50만 원' 사칭 피싱 · 머스크 딥페이크 2배 송금 사기
+ *  03. GTA 6 비트코인 보상 루머 · DCTY 편승 토큰
+ */
+const FAKE_ARCHIVES: ArchivedFake[] = [
+  {
+    key: '01',
+    tag: '지갑·KYC 사칭',
+    tagEn: 'Wallet · KYC impersonation',
+    verdict: '❌ 거짓 — 공식 서비스 아님',
+    verdictEn: '❌ FALSE — not an official service',
+    head: '“Fast-Track 지갑 49.7만 개, 돈 내면 대신 열어준다” — 코어팀은 그런 서비스를 운영하지 않습니다',
+    headEn: '“497,000 Fast-Track wallets — pay us and we open them for you” — the Core Team runs no such service',
+    lede: '가스비가 없어 마이그레이션 잔액을 못 찾는 Fast-Track 지갑 약 49만 7천 개를 미끼로, “대신 클레임해 준다·유료로 KYC를 앞당겨 준다”는 사칭이 돌고 있습니다.',
+    ledeEn: 'About 497,000 Fast-Track wallets sit unable to claim their migrated balance because they hold no Pi to cover the gas fee. Offers to “claim it for you” or to “speed up your KYC for a fee” are built on that gap.',
+    rumor: '“Fast-Track 지갑 49.7만 개 문제를 대신 해결해 준다 / 돈을 내면 KYC·이전을 앞당겨 준다”',
+    rumorEn: '“We fix the 497,000 stuck Fast-Track wallets for you — pay and your KYC and migration are fast-tracked.”',
+    fact: '코어팀은 9월 17일 공지에서 해당 지갑의 잔액 클레임을 풀어주는 업데이트를 “1주 안에 배포”한다고 밝혔고, 11월 18일 기준 배포 완료를 공식 확인한 공지는 없습니다. 클레임은 Pi Browser 안 공식 지갑(wallet.pinet.com)에서 본인만 할 수 있고, 코어팀과 공식 지원은 24단어 비밀구절을 절대 묻지 않습니다.',
+    factEn: 'In its 17 September post the Core Team said an update to unblock those balances would be deployed “within the next week”; as of 18 November no official post confirmed the deployment. Claiming is done only by the wallet’s own owner in the official wallet inside Pi Browser (wallet.pinet.com), and neither the Core Team nor official support ever asks for your 24-word passphrase.',
+    sources: [
+      { label: '공식 KYC·마이그레이션 공지', labelEn: 'Official KYC & migration post', url: 'https://minepi.com/blog/kyc-mainnet-migration-9-26/' },
+      { label: '배포 확인 경과(11-18 갱신)', labelEn: 'Deployment status (updated Nov 18)', url: 'https://coindcx.com/blog/news/pi-networks-mainnet-launch-date-and-roadmap' }
+    ]
+  },
+  {
+    key: '02',
+    tag: '거래소 사칭',
+    tagEn: 'Exchange impersonation',
+    verdict: '❌ 사칭 광고 — 공식 앱 아님',
+    verdictEn: '❌ FAKE AD — not an official app',
+    head: '“코인원 PC앱 깔면 50만 원” CoOne 사칭 — 국내 거래소는 PC 설치형 앱을 배포하지 않습니다',
+    headEn: '“Install the Coinone PC app, get 500,000 won” — the CoOne impostor; Korean exchanges ship no desktop installer',
+    lede: '코인원 로고와 색을 도용하고 계정명을 CoOne으로 만든 페이스북 광고가 PC 설치 파일을 유도했습니다. 바로 그 주에 코인원 상담 외주업체 해킹으로 상담 정보가 유출돼 2차 피싱 위험이 커진 상태였습니다.',
+    ledeEn: 'A Facebook ad copied Coinone’s logo and colours, renamed the account CoOne and pushed a Windows/Mac installer. The same week, a hack of Coinone’s outsourced customer-service vendor leaked consultation records — raising the risk of follow-up phishing.',
+    rumor: '“코인원 데스크톱 앱을 설치하면 최대 50만 원 보너스” + 코인원 공식 도메인처럼 보이는 링크 미리보기',
+    rumorEn: '“Install the Coinone desktop app for up to 500,000 won” — plus a link preview showing what looks like Coinone’s real domain.',
+    fact: '코인원을 포함한 국내 거래소는 PC 설치형 데스크톱 프로그램을 배포하지 않습니다. 링크 미리보기 도메인은 변조된 것이고, 받은 설치 파일은 브라우저에 저장된 비밀번호·로그인 세션은 물론 지갑 시드 구문과 프라이빗 키까지 빼가는 정보탈취형 악성코드입니다. 같은 수법이 해외에선 머스크 딥페이크 생중계로 “보내면 2배”를 약속해 수십만 명을 모았고, 한 거래소의 AI 방어가 2시간 만에 470만 달러(약 91%)를 막아냈습니다.',
+    factEn: 'No Korean exchange, Coinone included, distributes a desktop installer. The domain in the link preview was tampered with, and the file is an infostealer that lifts saved browser passwords and exchange sessions along with wallet seed phrases and private keys. Abroad the same play ran a deepfake Elon Musk livestream promising to double whatever was sent, drawing hundreds of thousands of viewers; one exchange’s AI defence blocked 4.7 million dollars (about 91%) of the attempted transfers within roughly two hours.',
+    sources: [
+      { label: '내외경제TV(11-19)', labelEn: 'Naeoe Economy TV (Nov 19)', url: 'https://www.nbntv.co.kr/news/articleView.html?idxno=4027668' },
+      { label: 'The Block(딥페이크 사기 차단)', labelEn: 'The Block (deepfake scam blocked)', url: 'https://www.theblock.co/news/defi/2026-11-17-coinbase-ai-defense-deepfake-elon-musk-442918' },
+      { label: '연합뉴스(코인원 외주 해킹)', labelEn: 'Yonhap (Coinone vendor breach)', url: 'https://www.yna.co.kr/view/AKR20261115020900002' }
+    ]
+  },
+  {
+    key: '03',
+    tag: '게임 편승 루머',
+    tagEn: 'Game hype rumor',
+    verdict: '❌ 거짓 — 게임 머니는 출금 불가',
+    verdictEn: '❌ FALSE — in-game money cannot be withdrawn',
+    head: '“GTA 6 하면 비트코인 준다” — 게임 속 돈은 밖으로 나오지 않습니다',
+    headEn: '“GTA 6 pays you in Bitcoin” — in-game money never leaves the game',
+    lede: '11월 19일 출시와 함께 DCTY(DacityCoin) 같은 이름의 토큰이 쏟아졌습니다. 게임 속 코인은 가상의 소품이고, 실제 코인과는 아무 관계가 없습니다.',
+    ledeEn: 'With the 19 November launch came a flood of tokens named after DCTY (DacityCoin). The coin inside the game is a prop; the tokens have no connection to it.',
+    rumor: '“GTA 6 미션 보상으로 진짜 비트코인을 준다 / 게임 속 코인을 지갑으로 출금할 수 있다”',
+    rumorEn: '“GTA 6 missions pay real Bitcoin — you can withdraw the in-game coin to your wallet.”',
+    fact: '락스타와 테이크투는 암호화폐 기능을 발표한 적이 없고, 게임 속 돈은 락스타 서버에 있는 게임 머니라 출금이 되지 않습니다. 2026년 9월 10일 개정 모드 가이드라인은 모드에서의 암호화폐·NFT 사용과 홍보를 금지합니다. 트레일러에 2초 스친 가상 코인 이름을 딴 솔라나 토큰은 2,900% 급등 뒤 93% 폭락했습니다.',
+    factEn: 'Rockstar and Take-Two have never announced crypto features, and in-game money lives on Rockstar’s servers and cannot be withdrawn. Their mod guidelines, revised on 10 September 2026, prohibit using or promoting cryptocurrency and NFTs in mods. A Solana token named after the coin that flashed for two seconds in the trailer surged roughly 2,900% and then fell 93%.',
+    sources: [
+      { label: 'Crypto Times', labelEn: 'Crypto Times', url: 'https://www.cryptotimes.io/2026/11/17/no-bitcoin-or-crypto-integration-in-gta-6-here-are-rumours-and-truths-ahead-of-game-launch/' },
+      { label: 'Altcoin Buzz', labelEn: 'Altcoin Buzz', url: 'https://www.altcoinbuzz.io/gta-6-crypto-rumors-bitcoin-solana-integration' },
+      { label: 'BeInCrypto(11-19)', labelEn: 'BeInCrypto (Nov 19)', url: 'https://ru.beincrypto.com/rockstar-spryatala-v-gta-6-memkoin/' }
+    ]
+  }
+];
+
+/**
+ * 2026-12-04 — BNPi $BOPI · Coixa(@CoixaFi) · Pi DEX (최상단 · 카페 유입용 상세 카드)
+ *  · 카페 3줄 요약글에서는 거래소명을 XX로 가리고, 정답(Coixa·Pi DEX)은 이 카드에서 공개한다.
+ *  · 원문 3건(직접 확인): 11-22 독일어 답글(2124551861957255258) · 11-27 독일어 답글(2126378389392990569)
+ *    · 12-02 “Can’t wait to see our Tokens on Coixa 🔥🔥”(2128092003548205486).
+ *  · 성장 실측: 12-03 BoPi Avenue 오픈(2128374938188853304) = 첫 달 15,000명 · 어드벤트 NFT 1,000개 완판(12-02)
+ *    · 오픈 하루 만에 앱 5곳(Coixa·Topup Pi·Global Pi Market·Oh My Competitions·FutureCast).
+ *  · 구분: 솔라나 $BOPIS(BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump)는 11-16 공식 답변(2122268564413427763)
+ *    대로 솔라나 유지·BNPi 전량 보유, 앱 내 BOPI와 별개.
+ *  · Coixa = Pi & Stellar DeFi 게이트웨이(자체 보관·마켓·터미널·스왑), 자기 소개에 “Not affiliated with @PiCoreTeam”.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 숫자 없음,
+ *    미확정은 미확정으로 적는다(상장 날짜·코어팀 승인 없음).
+ */
+const BOPI_COIXA_CHECK: CheckBlock = {
+  slug: 'bnp-bopi-coixa-2026',
+  country: 'GLOBAL',
+  date: '2026.12.04',
+  title: '[팩트체크] BNPi $BOPI · Coixa · Pi DEX — “상장 확정”이 아니라 “코어팀 승인을 기다리는 계획”이다',
+  titleEn: '[Fact-Check] BNPi’s $BOPI, Coixa and Pi DEX — a Plan Waiting on the Core Team, Not a Confirmed Listing',
+  sub: '결론부터: BNPi(BoPi World)는 첫 달 15,000명 이상의 플레이어를 모았고, 어드벤트 캘린더 NFT 1,000개를 완판했고, BoPi Avenue를 연 다음 날 앱 5곳이 진열됐습니다. 개발자(@SK_devStudios)는 앱 안에서만 쓰이던 포인트(BOPIES)를 정식 토큰($BOPI)으로 바꿔 자산 거래에 쓰고, 그 토큰을 Pi DEX와 파이·스텔라 겸용 비수탁 서비스 Coixa(@CoixaFi)로 연결하겠다는 계획을 공식 X로 밝혔습니다. 다만 방향이 공식이라는 것과 상장이 확정됐다는 것은 다릅니다 — 날짜도, 코어팀 승인도 아직 없고, 지금 $BOPI를 사고팔 수 있는 거래소는 확인되지 않습니다. 이 카드는 시세가 아니라 원문과 구조를 다룹니다.',
+  subEn: 'Bottom line: BNPi (BoPi World) drew more than 15,000 players in its first month, sold out all 1,000 Advent Calendar NFTs, and had five apps listed on BoPi Avenue the day after it opened. Its developer (@SK_devStudios) has publicly stated on X that the in-app point (BOPIES) is to become a real token, $BOPI, used for asset trading inside the world, and that the token is to connect to Pi DEX and to Coixa (@CoixaFi), a self-custody service covering both Pi and Stellar. But a public direction is not a confirmed listing — no date and no Core Team approval exist yet, and no exchange where $BOPI can currently be bought or sold has been identified. This card covers the source posts and the structure, not any price.',
+  rumors: [
+    '“$BOPI가 XX 거래소와 Pi DEX에 상장 확정됐다 — 지금 사두면 나중에 파이로 바꿀 수 있다”',
+    '“솔라나 $BOPIS를 사면 앱 안 $BOPI와 같은 토큰이라 함께 상장된다”'
+  ],
+  rumorsEn: [
+    '“$BOPI is confirmed for listing on the XX exchange and on Pi DEX — buy now and you can convert to Pi later.”',
+    '“Solana $BOPIS is the same token as the in-app $BOPI, so it gets listed too.”'
+  ],
+  facts: [
+    {
+      tag: '① 원문 3건 — 개발자가 직접 쓴 문장',
+      tagEn: '① The three source posts — the developer’s own words',
+      text: '① 2026-11-22(한국시간 11-23 02:13) 독일어 답글: “BOPI 토큰을 통합해 BoPi World 안의 자산이 BOPIES 대신 BOPI로 거래되게 하는 것이 계획이다. BOPI는 Pi DEX에 출시되어야 하고, 그러면 자산을 간접적으로 Pi로 바꿀 기회가 생긴다. 다만 자산 거래와 관련된 BOPI 토큰의 완전한 통합은 @PiCoreTeam의 확인을 받은 뒤에 시작되며, 우리는 Launchpad/DEX를 통해 토큰을 출시할 수 있다.” 같은 글에서 “이미 많은 커뮤니티가 BOPI 토큰을 채굴하고 있다”고 덧붙였습니다. ② 2026-11-27(한국시간 11-28 03:11) 독일어 답글: “곧 자산 거래용 BOPI 토큰이 통합되고, 그것이 Pi DEX에서 Pi로 바뀔 수 있다. 계획일 뿐 아직 약속하는 것은 아니며, 우리 토큰이 Pi DEX에 들어갈지는 파이 코어팀에 달려 있다.” ③ 2026-12-02 20:40: Coixa(@CoixaFi)의 격려 답글에 “Can’t wait to see our Tokens on Coixa 🔥🔥”라고 답했습니다. 세 문장 모두 “계획·기대”이고, 날짜나 승인을 담은 문장은 없습니다.',
+      textEn: '① 22 November 2026 (02:13 KST on 23 November), a German reply: “The plan is to integrate the BOPI token so that assets inside BoPi World are traded in BOPI instead of BOPIES. BOPI should be published on Pi DEX, and that creates the chance to convert assets into Pi indirectly. The full integration of the BOPI token, where asset trading is concerned, will begin only after confirmation from @PiCoreTeam, and we can launch the token through Launchpad/DEX.” The same reply adds that “many communities already mine the BOPI token.” ② 27 November 2026 (03:11 KST on 28 November), a second German reply: “Soon our BOPI token will be integrated for asset trading, which can then be converted into Pi on Pi DEX. That is the plan; nothing is promised yet, since whether our token gets into Pi DEX depends on the Pi Core Team.” ③ 2 December 2026, 20:40 KST, replying to @CoixaFi’s encouragement: “Can’t wait to see our Tokens on Coixa 🔥🔥”. All three are plans and hopes; none carries a date or an approval.'
+    },
+    {
+      tag: '② 토큰화 구조 — BOPIES(앱 포인트) → BOPI(정식 토큰) → Pi DEX·Coixa',
+      tagEn: '② The tokenisation path — BOPIES (in-app point) → BOPI (real token) → Pi DEX and Coixa',
+      text: '지금 BoPi World 안의 화폐는 BOPIES이고, 개발자는 11-23 중국어 이용자 질문에 “BOPIES는 앱 안에서 쓰는 것이고 Pi로 직접 환전할 수는 없다”고 답했습니다. 즉 크리스탈·피닉스·부동산 같은 프리미엄 자산을 팔아도 그 값은 앱 밖으로 나오지 못합니다. 개발자가 밝힌 계획은 이 화폐를 정식 토큰 BOPI로 대체하는 것입니다 — ① 앱 안 자산 거래가 BOPIES 대신 BOPI로 이뤄지고, ② 그 BOPI가 Pi DEX(코어팀의 Launchpad·DEX)에서 Pi와 교환되며, ③ 파이·스텔라를 함께 다루는 비수탁 서비스 Coixa에도 토큰이 올라가 거래·스왑 통로가 생기는 3단 구조입니다. 바꿔 말하면 “앱 안 포인트가 블록체인 위의 토큰이 되어, Pi DEX와 Coixa라는 두 거래 창구로 나가는” 설계입니다. 다만 2·3단계는 코어팀 승인과 상장에 달려 있어, 아직 열린 통로가 아니라 열 계획입니다.',
+      textEn: 'Inside BoPi World the currency today is BOPIES, and on 23 November the developer answered a Chinese-speaking user that “BOPIES is for use inside the app and cannot be converted directly into Pi.” So even when a player sells a premium asset — a crystal, a phoenix, a home — the value does not leave the app. The plan the developer has stated replaces that currency with the real token BOPI in three steps: (1) asset trading inside the world runs in BOPI instead of BOPIES; (2) that BOPI is swapped for Pi on Pi DEX, the Core Team’s Launchpad and DEX; and (3) the token is also listed on Coixa, the self-custody service that covers both Pi and Stellar, giving it trading and swap rails there. Put simply, an in-app point becomes a token on-chain and exits through two venues, Pi DEX and Coixa. Steps 2 and 3 depend on Core Team approval and listing, so they are a plan to open a path, not a path already open.'
+    },
+    {
+      tag: '③ 숫자 — 무엇이 실제로 확인되나',
+      tagEn: '③ The numbers — what is actually confirmed',
+      text: '2026-12-03 15:25 BoPi Avenue 공식 오픈 글에서 개발자는 “첫 달에 15,000명의 플레이어가 BoPi World에 합류했다”고 밝혔습니다. 같은 글은 BoPi Avenue를 개발자가 앱을 등록하고, 파이오니어가 등록된 앱을 방문하면 보상을 받는 공간이라고 설명합니다. 오픈 다음 날인 12-04에는 Coixa, Topup Pi, Global Pi Market, Oh My Competitions, FutureCast 다섯 앱이 진열됐습니다(각 앱의 입점 공지와 방문 인증 글로 확인). 어드벤트 캘린더 NFT는 12-01 시작해 12-02 저녁 1,000/1,000으로 완판됐고, 개발자는 앞서 이용자 간 집·가구 거래 600여 건, NFT 거래 993건에 34,000+ Pi가 오갔다고 자체 집계를 밝혔습니다. 이 숫자들은 모두 개발자·앱의 자체 집계이고 제3자 감사를 받은 값이 아닙니다.',
+      textEn: 'In the 3 December 2026 BoPi Avenue launch post (15:25 KST) the developer states that “15,000 players joined BoPi World in its first month.” The same post describes BoPi Avenue as a place where developers list apps and Pioneers earn rewards for visiting a listed app. By 4 December, the day after launch, five apps were on it: Coixa, Topup Pi, Global Pi Market, Oh My Competitions and FutureCast (confirmed by each app’s own listing announcement and visit posts). The Advent Calendar NFTs went on sale on 1 December and sold out at 1,000/1,000 on the evening of 2 December, and the developer has reported its own figures of about 600 player-to-player home and furniture trades and 993 NFT sales with 34,000+ Pi exchanged. Every one of these figures is the developer’s or the app’s own count, not a third-party audited number.'
+    },
+    {
+      tag: '④ 유동성 — 이 통로가 열리면 무엇이 달라지나',
+      tagEn: '④ Liquidity — what changes if the path opens',
+      text: 'BOPI가 Pi DEX와 Coixa에서 Pi로 교환되는 통로가 열리면 두 방향이 동시에 생깁니다 — 안에 있는 사람에게는 프리미엄 자산의 값을 Pi로 꺼내는 출구가, 밖에 있는 사람에게는 그 자산을 사기 위해 BOPI를 Pi로 사서 들어오는 입구가. 지금까지 BoPi World의 자산 수요는 앱 안에서만 돌았으므로, 이때 외부 자본이 파이 생태계 안으로 직접 들어오는 첫 통로가 됩니다. Coixa가 파이와 스텔라를 함께 다루는 비수탁 서비스라서, 스텔라 쪽 자본도 같은 앱을 거쳐 파이 생태계 자산으로 접근할 수 있는 경로가 생깁니다. 참고로 BNPi는 11-30 “@CoixaFi를 선택했다 · 30일 동안 10,000 Pi”라고 공개했고, Coixa가 화답한 뒤 12-02 “우리 토큰이 Coixa에서 보이기를 기다린다”는 말이 나왔습니다(10,000 Pi의 성격과 조건은 공개되지 않았습니다). 다만 이 문단은 구조 해석이고, 상장과 유동성 풀이 실제로 열렸을 때 성립하는 이야기입니다.',
+      textEn: 'If BOPI trades against Pi on Pi DEX and Coixa, two directions open at once: for people inside, an exit that turns the value of a premium asset into Pi; for people outside, an entrance that buys BOPI with Pi in order to buy that asset. Until now demand for BoPi World’s assets circulated only inside the app, so this becomes the first route for outside capital to enter the Pi ecosystem directly. Because Coixa is a self-custody service covering both Pi and Stellar, capital on the Stellar side gains a path to Pi-ecosystem assets through the same app. As context, BNPi posted on 30 November that it had “chosen @CoixaFi — 10,000 Pi for 30 days,” and after Coixa replied, the 2 December “can’t wait to see our Tokens on Coixa” followed (the nature and terms of the 10,000 Pi were not disclosed). This paragraph is a reading of the structure; it holds only once a listing and liquidity pools actually exist.'
+    },
+    {
+      tag: '⑤ 미확정 — 날짜도, 승인도, 거래소도 아직',
+      tagEn: '⑤ Not confirmed — no date, no approval, no venue yet',
+      text: '11-22·11-27 두 글 모두 “@PiCoreTeam 확인 후”라는 조건을 달고 있고, 11-27 글은 “계획일 뿐 약속은 아니다”라고 못 박았습니다. 12-04 현재 @SK_devStudios, @CoixaFi, @PiCoreTeam 어디에도 BOPI 상장 날짜를 밝힌 공지는 없습니다. Coixa는 자기 소개에 “@PiCoreTeam과 관련이 없다(Not affiliated with @PiCoreTeam)”고 명시합니다 — Coixa에 올라가는 것은 파이 공식 상장이 아닙니다. 파이의 Launchpad·DEX·AMM은 코어팀이 재확인한 2027년 1분기 로드맵이고, Coixa도 코어팀의 메인넷 DEX·AMM 배포 전에는 실거래가 열리지 않는다고 밝힌 바 있습니다. 그러므로 “상장 확정”도, “곧 거래 가능”도 아닙니다.',
+      textEn: 'Both the 22 and 27 November posts are conditional on confirmation from @PiCoreTeam, and the 27 November post says outright that it is “the plan; nothing is promised yet.” As of 4 December 2026, no post from @SK_devStudios, @CoixaFi or @PiCoreTeam gives a listing date for BOPI. Coixa’s own profile states it is “Not affiliated with @PiCoreTeam” — a listing there is not an official Pi listing. Pi’s Launchpad, DEX and AMM sit in the Q1 2027 roadmap the Core Team has reconfirmed, and Coixa has said real trading opens only after the Core Team deploys the Mainnet DEX and AMM. So this is neither a confirmed listing nor “trading starts soon.”'
+    },
+    {
+      tag: '⑥ 구분 — 솔라나 $BOPIS는 별개 토큰이다',
+      tagEn: '⑥ Keep it separate — Solana’s $BOPIS is a different token',
+      text: '솔라나의 $BOPIS(컨트랙트 BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump)는 앱 안 BOPI와 다른 토큰입니다. 11-16 @SK_devStudios 공식 답변은 “$BOPIS는 당분간 솔라나에 그대로 두고 바꿀 계획이 없다, BNPi가 전량을 계속 보유하며 팔 의향이 없다, 준비되면 커뮤니티에 알리겠다”였습니다. 따라서 “BOPI 상장”을 “$BOPIS 상장”이나 “$BOPIS와 BOPI 교환”으로 읽으면 안 됩니다. 두 토큰의 교환·전환을 보장하는 공식 문서는 어디에도 없습니다.',
+      textEn: 'Solana’s $BOPIS (contract BTaEpkdQs7ztDYwyno1obinwtEL81JHj5ERCVwuQpump) is not the same token as the in-app BOPI. In its official reply of 16 November 2026, @SK_devStudios said $BOPIS “will remain on Solana” with no plans to change it, that BNPi continues to hold its entire position and does not intend to sell, and that it will tell the community when it is ready to move forward. So a “BOPI listing” is not a “$BOPIS listing,” and it is not a swap between the two. No official document guarantees conversion between them.'
+    },
+    {
+      tag: '⑦ 사칭 주의 — 이때 나오는 것이 사기다',
+      tagEn: '⑦ Watch for impersonation — what shows up around this is a scam',
+      text: '비수탁(self-custody) 서비스는 토큰을 올리는 데 이용자의 24단어 비밀구절을 필요로 하지 않습니다. “BOPI 사전 판매”, “상장 전 선착순 배정”, “Coixa·Pi DEX 상장을 도와준다”며 Pi를 보내라거나 비밀구절·프라이빗 키를 입력하라고 하는 메시지는 전부 사기입니다. Coixa도 12-01 “직접 조사하라(DYOR), 자산 책임은 본인에게 있다”고 공지했습니다. BOPI를 “이미 채굴하는 커뮤니티”가 있다는 것은 개발자의 말이며, 이 카드는 특정 채굴 단체나 방법을 검증하지 않았습니다.',
+      textEn: 'A self-custody service does not need anyone’s 24-word passphrase in order to list a token. Any message that offers a “BOPI pre-sale,” a “pre-listing allocation,” or “help getting listed on Coixa or Pi DEX,” and then asks you to send Pi or to enter a passphrase or private key, is a scam. Coixa itself posted on 1 December: do your own research; the assets are your responsibility. That “communities already mine BOPI” is the developer’s statement, and this card has not verified any particular mining group or method.'
+    },
+    {
+      tag: '⑧ 확인하는 법 — 무엇이 나와야 “확정”인가',
+      tagEn: '⑧ How to tell it is real — what has to appear',
+      text: '확정으로 볼 수 있는 것은 세 가지가 실제로 나올 때입니다 — ① @PiCoreTeam의 Launchpad·DEX 상장 공지(토큰 이름과 일정 포함), ② @SK_devStudios의 날짜가 들어간 공식 발표와 Launchpad/DEX 경로 안내, ③ Coixa 마켓·터미널에 BOPI가 실제로 뜨고 유동성 풀이 확인되는 것. 그전까지는 “계획”, “기대”, “승인 대기”로 읽는 것이 원문에 충실합니다.',
+      textEn: 'Something counts as confirmed when three things actually appear: (1) a Launchpad/DEX listing announcement from @PiCoreTeam that names the token and a schedule; (2) an official post from @SK_devStudios with a date and the Launchpad/DEX route; and (3) BOPI visibly trading on Coixa’s market and terminal with a pool behind it. Until then, “plan,” “hope” and “awaiting approval” are what the source posts say.'
+    }
+  ],
+  sources: [
+    {
+      label: '@SK_devStudios 11-22 독일어 원문',
+      labelEn: '@SK_devStudios, 22 Nov (German)',
+      url: 'https://x.com/SK_devStudios/status/2124551861957255258'
+    },
+    {
+      label: '@SK_devStudios 11-27 독일어 원문',
+      labelEn: '@SK_devStudios, 27 Nov (German)',
+      url: 'https://x.com/SK_devStudios/status/2126378389392990569'
+    },
+    {
+      label: '“Tokens on Coixa” 12-02',
+      labelEn: '“Tokens on Coixa,” 2 Dec',
+      url: 'https://x.com/SK_devStudios/status/2128092003548205486'
+    },
+    {
+      label: 'BoPi Avenue 오픈 공지(12-03)',
+      labelEn: 'BoPi Avenue launch post (3 Dec)',
+      url: 'https://x.com/SK_devStudios/status/2128374938188853304'
+    },
+    {
+      label: '$BOPIS 공식 답변(11-16)',
+      labelEn: '$BOPIS official reply (16 Nov)',
+      url: 'https://x.com/SK_devStudios/status/2122268564413427763'
+    },
+    { label: 'Coixa(@CoixaFi) 계정', labelEn: 'Coixa (@CoixaFi) on X', url: 'https://x.com/CoixaFi' },
+    { label: 'Coixa 공식 사이트', labelEn: 'Coixa official site', url: 'https://coixa.xyz' },
+    {
+      label: 'FutureCast 입점 공지(BoPi Avenue)',
+      labelEn: 'FutureCast listing post (BoPi Avenue)',
+      url: 'https://x.com/futurecastfun'
+    }
+  ]
+};
+
+/**
+ * 2026-12-02 — 미 ONCD·NSA·CISA 공동성명 + 빅테크 PQC 공동성명 (최상단)
+ *  · 1차 원문: 2026-12-02 ONCD·NSA·CISA “Joint Statement on Recent Advances in Cryptographic and
+ *    Cybersecurity Capabilities” — “recent SI advances do not present an immediate and widespread
+ *    threat to that cryptography” (즉각적·광범위한 위협 아님). 실제 해독·침해 사례는 문서에 없음.
+ *  · 빅테크: 아마존·앤트로픽·애플·클라우드플레어·구글·메타·MS·오픈AI·오라클(보도별 8~9개사 표기)
+ *    공동성명 = “NIST PQC 표준 전환 지침을 강하게 지지, 가능한 한 빨리 가속”.
+ *  · 기한: 행정명령 14412(2026-06-22 “Securing the Nation Against Advanced Cryptographic Attacks”)
+ *    = HVA·고영향 시스템 키 교환 2030-12-31 · 전자서명 2031-12-31 · 잔여 시스템 2035년.
+ *  · 시장: 12-03 크립토 급락은 성명의 급한 어조 + 레버리지 강제청산(롱 중심)이 겹친 것.
+ *  · 주의: ‘양자 안전 지갑’ 사칭 — 자금 이체·시드 구문 요구는 사기(바이낸스 12-03 공지).
+ *  · 24단어 니모닉(256비트) = BIP-39 엔트로피 256비트 · 그로버 무차별 대입에도 2^128 → 무작위 해독 불가.
+ *    출금 이력으로 공개키가 기록된 주소만 쇼어 알고리즘 장기 과제(현존 양자컴퓨터 없음).
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 숫자 없음.
+ */
+const QUANTUM_CHECK: CheckBlock = {
+  slug: 'quantum-pqc-2026',
+  country: 'GLOBAL',
+  date: '2026.12.02',
+  title: '[루머 팩트체크] “AI·양자컴퓨터가 현용 암호를 뚫었다” — 미 정부·빅테크가 말한 것은 ‘전환 일정’이다',
+  titleEn: '[Fact-Check] “AI and Quantum Have Broken Today’s Encryption” — What the U.S. Government and Big Tech Actually Said Was “Migrate Now”',
+  sub: '결론부터: 이번 공동성명은 “양자내성암호(PQC)로 빨리 갈아타라”는 전환 촉구이지, “지금 암호가 뚫렸다”는 경고가 아닙니다. 12월 2일 미국 국가사이버국장실(ONCD)·NSA·CISA 공동성명은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다”고 원문에 명시했고, 실제로 해독된 암호나 침해된 지갑 사례는 어디에도 없습니다. 다만 이번 주 시장은 이례적으로 급한 어조와 레버리지 강제청산이 겹쳐 크게 흔들렸고, 그 혼란을 노린 ‘양자보안 지갑 업그레이드’ 사칭이 실제로 돌고 있습니다.',
+  subEn: 'Bottom line: this joint statement urges organizations to migrate to post-quantum cryptography — it does not say today’s encryption has been broken. The 2 December statement from the White House Office of the National Cyber Director (ONCD), the NSA and CISA states in its own text that “recent SI advances do not present an immediate and widespread threat to that cryptography,” and no decrypted cipher or compromised wallet appears in it. The market did fall hard this week, but on the unusually urgent tone plus forced deleveraging — and the “upgrade your wallet to quantum-safe” impersonation riding that fear is real.',
+  rumors: [
+    '“미 NSA와 빅테크가 AI·양자컴퓨터로 비트코인·지갑 암호가 이미 뚫렸다고 경고했다 → 지금 가진 코인을 ‘양자 안전’ 지갑이나 주소로 옮겨야 한다”'
+  ],
+  rumorsEn: [
+    '“The NSA and Big Tech have warned that AI and quantum computers have already broken Bitcoin and wallet encryption — move your coins to a ‘quantum-safe’ wallet or address now.”'
+  ],
+  facts: [
+    {
+      tag: '1차 원문 — “즉각적이고 광범위한 위협은 아니다”',
+      tagEn: 'The primary text — “no immediate and widespread threat”',
+      text: '2026년 12월 2일 백악관 국가사이버국장실(ONCD)·NSA·CISA가 함께 낸 공동성명의 결론은 전환 촉구입니다. 원문은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다(do not present an immediate and widespread threat)”고 못 박았습니다. AI 기업들이 일부 현용 암호의 안전성에 영향을 주는 발견을 공개했다는 점은 인정하지만, 그것이 오늘 지갑 키가 풀린다는 뜻은 아닙니다. 이 문서에도, 같은 날 나온 빅테크 성명에도 실제로 해독된 암호·침해된 지갑·탈취된 자금의 사례는 없습니다. 바이낸스도 12월 3일 성명에서 “비트코인 암호가 깨졌다는 증거는 없다, 거래소·온체인 자산에 당장 할 조치는 없다”고 밝혔습니다.',
+      textEn: 'The joint statement issued on 2 December 2026 by the White House Office of the National Cyber Director, the NSA and CISA is a call to migrate. Its text states that “recent SI advances do not present an immediate and widespread threat to that cryptography.” It acknowledges that AI companies have disclosed findings affecting the security of some cryptography in use — but that does not mean wallet keys are open today. Neither that document nor the Big Tech statement issued the same day cites a decrypted cipher, a compromised wallet or stolen funds. Binance said on 3 December that there is no evidence Bitcoin’s cryptography has been broken and that customers need take no immediate action with exchange or on-chain assets.'
+    },
+    {
+      tag: '빅테크가 요구한 것은 ‘전환 일정’ — 기한은 2030~2035년',
+      tagEn: 'What Big Tech asked for is a schedule — deadlines run 2030–2035',
+      text: '같은 날 아마존·앤트로픽·애플·클라우드플레어·구글·메타·마이크로소프트·오픈AI·오라클이 공동성명을 냈습니다(보도에 따라 8~9개사로 표기). 내용은 한 문장입니다 — “미 정부가 NIST 양자내성암호(PQC) 표준으로 옮기라고 한 지침을 강하게 지지하며, 전환을 가능한 한 빨리 가속하자.” 여기서 ‘양자’는 아직 실용화되지 않은 양자컴퓨터에 대비한 장기 과제입니다. 근거가 된 행정명령 14412(2026년 6월 22일 “Securing the Nation Against Advanced Cryptographic Attacks”)의 정부 전환 기한도 고가치 자산·고영향 시스템의 키 교환 2030년 12월 31일, 전자서명 2031년 12월 31일, 잔여 시스템 2035년입니다. 3~9년 뒤를 대비하라는 것이지, 오늘 밤을 대비하라는 것이 아닙니다. 이번 주 급락도 두 가지가 겹친 결과입니다 — 성명의 이례적으로 급한 어조(클라우드플레어 CEO의 “경고를 무시하지 말라”는 발언)가 공포를 키웠고, 약해진 심리에서 상승에 베팅한 레버리지 포지션의 강제청산이 하락을 키웠습니다. 암호가 깨져서가 아니라 일정이 앞당겨질 수 있다는 우려가 가격에 반영된 것입니다.',
+      textEn: 'The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle issued a joint statement (reports list eight to nine signatories). It says one thing: they “strongly support” U.S. government guidance urging organizations to move to NIST post-quantum cryptography standards and to “accelerate the migration as soon as possible.” The “quantum” here is a long-horizon problem awaiting quantum computers that do not yet exist. The executive order behind the guidance — EO 14412 of 22 June 2026, “Securing the Nation Against Advanced Cryptographic Attacks” — sets federal deadlines of 31 December 2030 for key establishment on high-value assets and high-impact systems, 31 December 2031 for digital signatures, and 2035 for remaining systems. That is three to nine years out, not tonight. This week’s sell-off came from two things together: the unusually urgent tone (Cloudflare’s CEO writing “do not ignore this”) and forced liquidation of leveraged long positions into already fragile sentiment. Prices moved on the possibility of a faster timeline, not on a broken cipher.'
+    },
+    {
+      tag: '오늘 실제로 조심할 것 — ‘양자 안전 지갑’ 사칭',
+      tagEn: 'What to watch today — “quantum-safe wallet” impersonation',
+      text: '당장 지갑이 뚫리는 것이 아니므로 개인이 오늘 급히 할 일은 없습니다. 실제로 위험한 것은 그 공포를 파는 쪽입니다 — “양자 공격이 온다, 지금 ‘양자 안전’ 주소로 자금을 옮겨라”, “지갑을 양자보안으로 업그레이드하려면 시드 구문을 입력하라”는 메시지·광고·사칭 사이트입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 공식 지갑 업데이트로 배포되지 누군가 보낸 링크나 ‘안전 주소’로의 송금으로 이뤄지지 않습니다. 바이낸스도 “양자 안전 지갑으로 자금을 옮기라고, 외부 링크로 암호화를 업그레이드하라고, 시드 구문·API 키를 넘기라고 요구하지 않는다”고 공지했습니다. 시드 구문이나 프라이빗 키를 요구하는 순간, 그것이 사기입니다.',
+      textEn: 'Nothing about your wallet is broken today, so there is nothing an individual must do urgently. The real danger is the side selling that fear: messages, ads and copycat sites saying “quantum attacks are coming — move your funds to a ‘quantum-safe’ address now,” or “enter your seed phrase to upgrade your wallet to quantum security.” Quantum readiness is a protocol-level upgrade by each network, shipped through official wallet updates — never by sending coins to an address someone gave you. Binance has stated it will never ask users to transfer funds to a “quantum-safe wallet,” follow an external link to upgrade encryption, or hand over a seed phrase or API keys. The moment a seed phrase or private key is requested, it is a scam.'
+    },
+    {
+      tag: '파이 지갑 24단어 니모닉 — 무작위 해독은 사실상 불가능',
+      tagEn: 'A Pi wallet’s 24-word phrase — random cracking is not feasible',
+      text: '파이 지갑의 24단어 비밀구절(니모닉)은 256비트 엔트로피를 담습니다. 니모닉에서 나오는 개인키의 경우의 수는 2의 256승(2^256)이고, 양자컴퓨터가 그로버 알고리즘으로 무차별 대입을 하더라도 제곱근인 2의 128승(2^128) 수준으로 줄어들 뿐입니다. 2^128은 현실의 어떤 연산으로도 다하려면 우주의 나이를 수백억 번 반복해야 하는 규모라, 니모닉을 무작위로 맞히는 공격은 양자컴퓨터가 나와도 성립하지 않습니다. 별개로, 출금(서명) 이력이 있으면 그때 쓴 공개키가 블록체인에 기록됩니다. 미래의 충분히 큰 양자컴퓨터가 쇼어 알고리즘으로 공개키에서 개인키를 역산할 수 있다는 것이 연구자들이 말하는 장기 위험이고, 그래서 각 체인이 양자내성 서명으로 갈아타는 중입니다. 다만 그런 양자컴퓨터는 아직 없고, 현존하는 위협도 없습니다. 지금 할 일은 니모닉을 사진첩·클라우드·메시지에 두지 않고 종이에 오프라인 보관하는 것, 그리고 ‘양자보안 업그레이드’를 부르는 링크를 열지 않는 것입니다.',
+      textEn: 'A Pi wallet’s 24-word recovery phrase encodes 256 bits of entropy. The private key it yields has 2^256 possibilities; even Grover’s algorithm only halves the exponent, leaving about 2^128 work — a scale no realistic computation can exhaust (you would repeat the age of the universe hundreds of billions of times). So guessing the phrase at random does not become feasible, quantum computer or not. Separately, once you have spent from an address, the public key used for that signature sits on the blockchain: researchers’ long-term concern is that a sufficiently large future quantum computer could run Shor’s algorithm to derive the private key from an exposed public key, which is why networks are moving to post-quantum signatures. No such machine exists today, and there is no present threat. What to do now: keep the phrase offline on paper — not in a photo album, cloud drive or chat — and never open a link urging a “quantum upgrade.”'
+    }
+  ],
+  sources: [
+    {
+      label: 'ONCD·NSA·CISA 공동성명(12-02)',
+      labelEn: 'ONCD, NSA and CISA joint statement (Dec 2)',
+      url: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities'
+    },
+    {
+      label: '백악관 ONCD 성명 원문 PDF',
+      labelEn: 'White House ONCD statement (PDF)',
+      url: 'https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf'
+    },
+    {
+      label: '빅테크 공동성명(12-02)',
+      labelEn: 'Big Tech joint statement (Dec 2)',
+      url: 'https://www.anthropic.com/news/joint-statement-post-quantum-cryptography'
+    },
+    {
+      label: '행정명령 14412 — PQC 전환 기한',
+      labelEn: 'Executive Order 14412 — PQC deadlines',
+      url: 'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/'
+    },
+    {
+      label: '바이낸스 보안 성명(12-03)',
+      labelEn: 'Binance security statement (Dec 3)',
+      url: 'https://crypto.news/binance-bitcoin-post-quantum-security/'
+    },
+    {
+      label: 'CNBC — 경고와 강제청산(12-03)',
+      labelEn: 'CNBC — warnings and forced liquidations (Dec 3)',
+      url: 'https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html'
+    },
+    {
+      label: 'BIP-39 니모닉 규격 — 256비트 엔트로피',
+      labelEn: 'BIP-39 mnemonic spec — 256-bit entropy',
+      url: 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki'
+    }
+  ]
+};
+
+/**
+ * 2026-12-02 — X @MrPool_QQ “12월 7일 Fed·IRS 폐쇄 / 12월 3일 EBS 긴급방송” 루머 (최상단)
+ *  · 검증 대상 원글: x.com/MrPool_QQ/status/2127926904975937719 (12-02 09:44 KST 게시, 조회 3만 회대)
+ *  · 1차 원문 대조: 31 U.S.C. § 1102 — 미 재무부 회계연도는 10월 1일 시작·9월 30일 종료
+ *  · EBS는 QFS·NESARA 서사에서 미국 비상방송시스템(Emergency Broadcast System)을 가리킨다.
+ *    1990년대 종료 후 EAS로 대체 · 한국 EBS 편성표(12-03)에도 특별 편성 없음
+ *  · 바젤 III·ILA·블랙록은 실재하는 키워드이나, NESARA/GESARA 서사에 얹어 날짜만 갈아 끼운 것
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 시세·가격 전망 없음
+ */
+const MRPOOL_CHECK: CheckBlock = {
+  slug: 'mrpool',
+  country: 'GLOBAL',
+  date: '2026.12.02',
+  title: '[루머 팩트체크] “12월 7일 미 연준·국세청 폐쇄 & 12월 3일 EBS 긴급방송” 주장은 거짓',
+  titleEn: '[Fact-Check] Claims of Dec 7 Fed/IRS Shutdown & Dec 3 EBS Blackout Are False',
+  sub: '“12월 7일 회계연도 종료 → 연준·국세청 폐쇄, 12월 3일 EBS 긴급방송 → QFS·134개국 1:1 금본위제 전환”이라는 글이 X에서 3만 회 넘게 조회됐습니다. 결론부터: 날짜가 틀렸습니다. 미국 연방 회계연도는 9월 30일에 끝나고, EBS 방송이나 연준·국세청 폐쇄를 예고한 공식 발표는 어디에도 없습니다. 실재하는 용어(바젤 III·ILA·블랙록)를 NESARA/GESARA 서사에 끼워 넣은 전형적인 날짜 바꿔치기입니다.',
+  subEn: 'A post claiming that “the fiscal year ends on 7 December, so the Fed and IRS shut down, a 3 December EBS broadcast starts QFS, and 134 countries move to a 1:1 gold standard” has passed 30,000 views on X. The date is simply wrong: the U.S. federal fiscal year ends on 30 September, and no official body has announced an EBS broadcast or a Fed/IRS shutdown. It is the familiar NESARA/GESARA narrative with real terms — Basel III, the ILA, BlackRock — bolted on.',
+  rumors: [
+    '“12월 7일 월요일, 미국 회계연도가 끝나며 연준(Fed)·국세청(IRS)이 폐쇄된다. 12월 3일 EBS 긴급방송이 시작되고, QFS 가동과 134개국 1:1 금본위제 전환이 이어진다” — X @MrPool_QQ(12-02)'
+  ],
+  rumorsEn: [
+    '“Monday 7 December: the fiscal year closes, so the Fed and IRS shut down. A 3 December EBS broadcast begins, QFS goes live, and 134 countries move to a 1:1 gold standard.” — @MrPool_QQ on X (2 Dec)'
+  ],
+  facts: [
+    {
+      tag: '회계연도 — 9월 30일 종료, 12월 7일이 아니다',
+      tagEn: 'The fiscal year ends 30 September — not 7 December',
+      text: '미국 연방정부의 회계연도는 매년 10월 1일에 시작해 다음 해 9월 30일에 끝납니다(31 U.S.C. § 1102). 2026 회계연도는 2026년 9월 30일에 이미 끝났고, 12월 7일은 회계연도 경계가 아닙니다. 연방정부 예산 미통과로 인한 셧다운도 회계연도가 바뀌는 10월 1일 전후에 벌어지는 일입니다. 연준은 1913년 연방준비법에 따라 의회가 설립한 중앙은행이고, 국세청은 재무부 산하 기관입니다. 둘 다 회계연도가 끝난다고 문을 닫는 구조가 아닙니다.',
+      textEn: 'The U.S. federal fiscal year begins on 1 October and ends on 30 September (31 U.S.C. § 1102). Fiscal 2026 ended on 30 September 2026; 7 December is not a fiscal boundary. Federal shutdowns happen around 1 October, when the new fiscal year starts without an enacted budget. The Fed is a central bank created by Congress under the Federal Reserve Act of 1913, and the IRS is an agency of the Treasury. Neither closes because a fiscal year ends.'
+    },
+    {
+      tag: 'EBS·QFS·금본위제 — 공식 발표도, 근거도 없다',
+      tagEn: 'EBS, QFS, the gold reset — no announcement, no evidence',
+      text: '12월 3일 EBS 긴급방송, 연준·국세청 폐쇄, 50만 명 엘리트 체포, 134개국 1:1 금본위제 전환 가운데 공식 발표나 1차 자료로 확인되는 것은 하나도 없습니다. 여기서 EBS는 QFS·NESARA 서사가 말하는 미국 비상방송시스템(Emergency Broadcast System)으로, 1990년대에 종료되고 지금은 EAS(긴급경보시스템)가 그 역할을 합니다. 한국 EBS도 12월 3일 특별 편성을 예고한 바 없습니다(편성표는 평소와 같습니다). 134개국 통화를 같은 날 1:1로 금에 고정한다는 계획은 어떤 중앙은행·국제기구 문서에도 없습니다.',
+      textEn: 'Of the 3 December EBS broadcast, the Fed/IRS shutdown, the arrest of 500,000 elites and a 1:1 gold standard across 134 countries, not one is confirmed by an official announcement or a primary document. “EBS” here is the Emergency Broadcast System of QFS/NESARA lore, which ended in the 1990s; the Emergency Alert System fills that role today. Korea’s EBS has announced no special broadcast for 3 December either — its schedule is ordinary. No central-bank or international-body document contains a plan to fix 134 currencies to gold at 1:1 on one day.'
+    },
+    {
+      tag: '실제 키워드에 날짜만 갈아 끼운 NESARA/GESARA 서사',
+      tagEn: 'The NESARA/GESARA story with real terms and a new date',
+      text: '바젤 III, ILA(국제항만노동자협회) 파업, 블랙록은 실제로 존재하는 말입니다. 문제는 이런 실제 키워드를 NESARA/GESARA 음모론에 얹고 날짜만 바꿔 끼운다는 점입니다. NESARA는 1990년대 미국의 사적 정책 제안이었을 뿐 의회에 제출된 법안이 아니고, GESARA 역시 어느 나라에서도 법으로 통과된 적이 없습니다. 항만 노사협상이나 은행 자본규제는 해당 기관 공지와 1차 보도로 확인할 일이고, “코드 12.07” 같은 암호문은 근거가 아닙니다.',
+      textEn: 'Basel III, an ILA (longshoremen’s union) strike and BlackRock are all real things. What the post does is bolt those real terms onto the NESARA/GESARA conspiracy and swap in a new date. NESARA was a private U.S. policy proposal in the 1990s that was never introduced in Congress, and GESARA has never passed into law anywhere. Port labor talks and bank capital rules are checked against the agencies’ own notices and primary reporting; a “code 12.07” is not evidence.'
+    }
+  ],
+  sources: [
+    {
+      label: '검증 대상 원글 — @MrPool_QQ(12-02)',
+      labelEn: 'The post being checked — @MrPool_QQ (Dec 2)',
+      url: 'https://x.com/MrPool_QQ/status/2127926904975937719'
+    },
+    {
+      label: '미 연방 회계연도 10-01~09-30 (31 U.S.C. § 1102)',
+      labelEn: 'U.S. fiscal year, 1 Oct–30 Sep (31 U.S.C. § 1102)',
+      url: 'https://www.law.cornell.edu/uscode/text/31/1102'
+    },
+    {
+      label: 'EBS 편성표(12-03)',
+      labelEn: 'EBS schedule (3 Dec)',
+      url: 'https://www.ebs.co.kr/schedule?channelCd=tv&date=20261203&onor=tv'
+    }
+  ]
+};
+
+/**
+ * 최신 팩트체크 블록 (2026-12-02 그 아래: 파이 재단 App Growth Initiative 최대 2,000만 Pi 공식 발표)
+ *  · 그 아래로 12-02 162조 미래대응기금 → 12-01 FlappyPi → 11-30 CEX.IO·WLFI·USAID 순서 유지
+ *  · 1차 원문 대조 원칙: 언론 보도가 아니라 재단 공식 블로그·코어팀 공지를 기준으로 삼는다
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 미확정 사항은 미확정으로 적는다
+ *  · 거래소 시세·가격 전망은 넣지 않는다(파이 카페 시세 무언급 원칙).
+ */
+interface LatestFact {
+  tag: string;
+  tagEn: string;
+  text: string;
+  textEn: string;
+}
+
+interface CheckSource {
+  label: string;
+  labelEn: string;
+  url: string;
+}
+
+/** 하루치 팩트체크 블록 — 날짜·제목·루머·팩트·출처를 한 덩어리로 묶는다 */
+interface CheckBlock {
+  /** 공유·확대용 주제 키 — `?topic=<slug>` / `#<slug>` 로 들어오면 이 카드가 확대된다. */
+  slug: string;
+  /** 이 주제의 국가 — 포커스되면 상단 국가 탭도 이 값으로 맞춘다(글로벌 웹3 주제 = 'GLOBAL'). */
+  country?: string;
+  date: string;
+  title: string;
+  titleEn: string;
+  sub: string;
+  subEn: string;
+  rumors: string[];
+  rumorsEn: string[];
+  facts: LatestFact[];
+  sources: CheckSource[];
+}
+
+/**
+ * 2026-12-02 — 파이 재단 App Growth Initiative · 최대 2,000만 Pi (공식 발표, 최상단)
+ *  · 원문: minepi.com 에코시스템 서밋 Day 1(11-17) 공지 = “marketing budget of up to 20 million Pi,
+ *    sponsored by the Pi Foundation” · 적격 KYC 파이오니어가 참여 앱 사용·초대 시 Pi 보상
+ *    (초대한 사람·초대받은 사람 모두 가능, 재단 예산) · 개발사 자체 보상 재원 부담 없음
+ *    · 앱 품질·유틸리티·실측 참여도 기준 배분 · 정확한 자격 요건·보상 단가는 추후 공지
+ *  · 2,000만 Pi는 상한액(ceiling)이며 전원 지급·청구(claim)·에어드랍이 아니다.
+ *  · 12-02 09:50 KST bsc.news → cryptonews.net 재보도로 확산, 코어팀 X 재강조로 재점화.
+ *  · 로드맵 맥락: 2027 Q1 메인넷 Launchpad·DEX·AMM(11-27 코어팀 재확인), Pi Next 마감 2027-01-05 23:59 PST.
+ *  · 시세·가격 전망은 싣지 않는다.
+ */
+const PI_GROWTH_CHECK: CheckBlock = {
+  slug: 'pi-growth',
+  country: 'GLOBAL',
+  date: '2026.12.02',
+  title: '[공식] 파이 재단 ‘App Growth Initiative’ 최대 2,000만 Pi 예산 배정',
+  titleEn: '[Official] Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
+  sub: '파이 재단이 생태계 앱 활성화를 위해 최대 2,000만 Pi 규모의 마케팅 예산을 걸었습니다. KYC 인증 파이오니어가 적격 앱을 쓰고 친구를 초대하면 재단 예산에서 직접 Pi 보상을 받는 구조이고, 개발사는 그 보상 재원을 자체 부담하지 않습니다. 다만 세부 자격 요건과 보상 단가는 아직 공지 전입니다 — “전원 지급”도 “청구 링크”도 아닙니다.',
+  subEn: 'The Pi Foundation has put up a marketing budget of up to 20 million Pi to grow ecosystem apps. KYC-verified Pioneers can receive Pi directly from the Foundation-sponsored budget for using eligible apps and inviting others, and developers do not have to fund those rewards themselves. Exact eligibility rules and reward amounts are not announced yet — this is neither a payout to everyone nor a “claim” link.',
+  rumors: [
+    '“파이 재단이 2,000만 Pi를 파이오니어 전원에게 에어드랍한다 / 청구 링크로 받을 수 있다”',
+    '“앱 보상금은 결국 개발사가 자기 Pi를 털어서 대주는 것”'
+  ],
+  rumorsEn: [
+    '“The Pi Foundation is airdropping 20 million Pi to every Pioneer — you can claim it from a link.”',
+    '“These app rewards are really the developer paying out of their own Pi.”'
+  ],
+  facts: [
+    {
+      tag: '공식 발표 — 규모와 배분 기준',
+      tagEn: 'The official announcement — size and allocation',
+      text: '파이 네트워크는 2026년 11월 17일 에코시스템 서밋 Day 1에서 ‘앱 성장 이니셔티브(App Growth Initiative)’를 발표했습니다. 재단(Pi Foundation)이 후원하는 최대 2,000만 Pi 규모의 마케팅 예산으로, 적격 개발사가 자기 앱의 완성도와 성과에 따라 이 예산의 일부를 지원받는 구조입니다. 배분은 앱 품질·유틸리티·실측 사용자 참여도를 기준으로 하고, 성과가 좋은 앱이 더 많은 지원을 받을 수 있습니다. 2,000만 Pi는 상한액이지 확정 지급액이 아니고, 개별 앱이나 개인에게 미리 배정된 금액도 아닙니다.',
+      textEn: 'Pi Network announced the App Growth Initiative on Day 1 of the Ecosystem Summit, 17 November 2026. It is a marketing budget of up to 20 million Pi sponsored by the Pi Foundation, under which eligible developers can qualify for a portion of the budget based on the merit and performance of their apps. Allocation is based on app quality, utility and demonstrated user engagement, and stronger-performing apps may qualify for more support. The 20 million Pi is a ceiling, not a fixed payout, and not an amount pre-assigned to any app or person.'
+    },
+    {
+      tag: '파이오니어 보상 — 구조는 정해졌고 단가는 미정',
+      tagEn: 'Pioneer rewards — the structure is set, the amounts are not',
+      text: '보상은 KYC 인증 파이오니어의 ‘적격 참여’에 붙습니다. 참여 앱을 쓰거나 다른 적격 KYC 파이오니어를 초대할 때, 초대한 사람과 초대받은 사람 모두 재단이 대는 예산에서 Pi를 받을 수 있습니다(재단이 든 공식 예시). 핵심은 개발사가 보상 재원을 자체 조달하지 않아도 된다는 점입니다 — 재단이 사용자 확보 비용을 대신 대고, 개발사는 이미 인증·메인넷 이전을 마친 실사용자에게 닿습니다. 다만 정확한 자격 요건, 1인당 보상 단가, 참여 앱 목록, 지급 일정은 모두 “추후 공지”입니다. 전원 지급 에어드랍도, 지갑을 연결해 받는 청구(claim) 구조도 아니므로 그런 페이지는 사기로 봐야 합니다.',
+      textEn: 'Rewards attach to qualifying participation by KYC-verified Pioneers. When an eligible KYC-verified Pioneer uses a participating app or invites another eligible KYC-verified Pioneer, both the referrer and the new user can receive Pi from the Foundation-sponsored budget — the Foundation’s own example. The key point is that developers do not have to fund the rewards themselves: the Foundation covers user-acquisition costs, and developers reach already-verified, Mainnet-migrated users. Exact eligibility requirements, per-user reward amounts, the list of participating apps and the payout schedule are all “announced later.” This is not an airdrop to everyone and not a wallet-connect claim, so any page promising that is a scam.'
+    },
+    {
+      tag: '왜 지금인가 — 실사용·유틸리티 기준으로 자원을 몰아준다',
+      tagEn: 'Why now — resources go where usage and utility are',
+      text: '같은 서밋에서 AI 보조 개발(개발자 웹 콘솔·MCP), Pi 구독 스마트컨트랙트, Pi 앱 디렉터리 개편(북마크·스테이킹 기반 노출 확대)이 함께 나왔고, Pi Next 해커톤(상금 20만 USDT, 접수 마감 2027년 1월 5일 오후 11시 59분 PST)이 진행 중입니다. 코어팀이 재확인한 2027년 1분기 메인넷 Launchpad·DEX·AMM 로드맵까지 놓고 보면 방향은 하나입니다 — 유저 리텐션과 실질 유틸리티가 붙은 앱에 생태계 자원을 몰아주는 것. 보상이 참여도에 연동되므로, 앱을 등록만 해 두는 것으로는 배분되지 않습니다.',
+      textEn: 'The same summit introduced AI-assisted development (Developer Web Console and MCP), Pi subscription smart contracts and a redesigned Pi App Directory with more discovery surfaces (bookmarks, staking-based visibility), and the Pi Next hackathon is running (200,000 USDT prize pool, submissions close 5 January 2027, 11:59 PM PST). Set against the Q1 2027 Mainnet Launchpad, DEX and AMM roadmap the core team has reconfirmed, the direction is one: push ecosystem resources toward apps with real retention and real utility. Because rewards are tied to participation, merely having an app listed does not earn an allocation.'
+    }
+  ],
+  sources: [
+    {
+      label: '파이 코어팀 X 공지(2,000만 Pi)',
+      labelEn: 'Pi Core Team on X (20M Pi)',
+      url: 'https://x.com/PiCoreTeam/status/2127808119908503828'
+    },
+    {
+      label: '재단 공식 블로그 — 서밋 Day 1(11-17)',
+      labelEn: 'Official blog — Summit Day 1 (Nov 17)',
+      url: 'https://minepi.com/blog/ecosystem-summit-begins/'
+    },
+    {
+      label: '재단 공식 블로그 — 서밋 총정리(11-24)',
+      labelEn: 'Official blog — Summit recap (Nov 24)',
+      url: 'https://minepi.com/blog/ecosystem-summit-recap/'
+    },
+    { label: 'Pi Next 공식 요강', labelEn: 'Pi Next official page', url: 'https://minepi.com/pi-next/' }
+  ]
+};
+
+/**
+ * 2026-12-01 — 162조 미래대응기금 여야 공방 (한국 정치·재정, 진영 무관 수치·원문 대조)
+ *  · 2026-12-02 오전 갱신: 여야 원내대표 합의 — 정부안 대비 4.1조 순증(6.2조 감액·10.3조 증액),
+ *    추가 국채 없이 미래대응기금 재원 충당 · 자체변경한도 30%→20% · 여유자금 국채상환 근거 신설
+ *    · 지방재정 15.8조 지원 · 국고채 순증 발행 17.5조 축소 · 오늘 오후 6시 본회의 처리 예정
+ *    (연합뉴스TV 속보 09:33 · 중앙일보 합의문 09:23 · 연합뉴스 속보 09:24·09:25)
+ *  · 1차 원문 대조: 연합뉴스 예결소위(11-27) · 뉴스핌 예정처 분석(11-30) · 뉴시스 여야 공방(11-29)
+ *    · 세계일보 예정처 토론회(11-02) · 매일경제 30% 조항(11-27)
+ *  · 수치 정합성: 104.4조(적립) + 45.3625조(사업비) + 12.5조(국채 발행 축소) = 162.3조
+ *    (사업비 45.3625조 중 26.4959조=58.4% 기존 이관·통폐합 / 예정처 순수 신규 18.9조 / 야당 집계 신규 79개 20.8조)
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 여야 양측 주장 병기
+ *  · 바로 아래 카드(12-01 FlappyPi, 11-30 CEX.IO·WLFI·USAID)는 그대로 유지한다.
+ */
+const BUDGET_CHECK: CheckBlock = {
+  slug: 'budget',
+  country: 'KR',
+  date: '2026.12.02',
+  title: '162조 미래대응기금 여야 공방 — 원문·수치 대조',
+  titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
+  sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 12월 2일 오전 여야가 극적 합의했습니다 — 정부안 대비 4조1,000억 원 순증(6조2,000억 원 감액·10조3,000억 원 증액)이고, 증액분은 추가 국채 발행 없이 미래대응기금 재원으로 충당하며 오늘 오후 6시 본회의에서 처리할 예정입니다. (미래대응기금 자체변경한도는 30%→20%로 축소·여유자금 국채 상환 근거 신설에 합의했고, 사업별 세부 조정 내역은 본회의 상정안 공개 후 확정됩니다.)',
+  subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The bill was automatically tabled at the 1 December plenary; on the morning of 2 December the ruling and opposition parties reached a bipartisan deal — a net increase of 4.1 trillion won over the government draft (6.2 trillion cut, 10.3 trillion added), covered by Future Response Fund resources with no additional bond issuance — set for a 6 PM plenary vote today. (The fund’s self-adjustment limit is cut from 30% to 20% and a legal basis for using surplus funds to repay debt is created; line-item details will be fixed when the bill text is tabled at the plenary.)',
+  rumors: ['“162조 미래대응기금, 전액 백지 깜깜이 예산 vs 과거에도 다 하던 관행?”'],
+  rumorsEn: ['“The 162 trillion won Future Response Fund: a blank-check budget from top to bottom — or just the usual practice?”'],
+  facts: [
+    {
+      tag: '규모·구성 — 숫자부터',
+      tagEn: 'The size and the make-up, first',
+      text: '정부안 162조3,000억 원은 세 덩어리입니다. 내년 사업비 45조3,625억 원(청년 13조3,296억·성장동력 14조1,638억·지방 10조2,662억·교육·인재 7조6,029억), 국채 신규 발행 축소 12조5,000억 원, 여유자금 적립·운용 104조4,000억 원입니다. 사업비 가운데 26조4,959억 원(58.4%)은 다른 회계·기금에서 옮겨오거나 통폐합한 기존 사업으로, 16개 부처가 집행합니다. 국회예산정책처는 순수 신규사업을 18조9,000억 원으로 분석했고, 국민의힘은 신규 79개 사업 규모를 20조8,000억 원으로 집계합니다. 기획예산처는 104조4,000억 원을 적립하지 않으면 내년 지출 증가율이 27%를 넘는다고 설명합니다.',
+      textEn: 'The government’s 162.3 trillion won plan has three parts: 45.36 trillion won of project spending next year (13.33 trillion for youth, 14.16 trillion for growth engines, 10.27 trillion for regions, 7.60 trillion for education and talent), 12.5 trillion won to cut new bond issuance, and 104.4 trillion won set aside as reserve funds. Of that project spending, 26.50 trillion won — 58.4% — is existing work moved over or merged in from other accounts and funds, carried out by 16 ministries. The National Assembly Budget Office puts genuinely new projects at 18.9 trillion won; the People Power Party counts 79 new projects worth 20.8 trillion won. The Ministry of Strategy and Finance says that without setting aside the 104.4 trillion, next year’s spending growth would exceed 27%.'
+    },
+    {
+      tag: '야당 지적 중 확인된 사실',
+      tagEn: 'What the opposition alleges — and what checks out',
+      text: '11월 27일 예결위 예산소위에서 유상범 의원이 “예타 대상인데 예타를 받은 사업이 있나”라고 묻자 조용범 기획예산처 차관이 “없다”고 답했습니다. 국민의힘 예결소위 간사단은 신규 79개 중 51개 사업에 총사업비가 제시되지 않았고(내년 편성액 16조329억 원), 예타를 면제한 신규사업이 24개, 법률 제·개정이 먼저 필요한 사업이 13개(8조753억 원)라고 밝혔습니다. 국가재정법 개정안이 주요 항목 지출금액의 30%까지 국회 의결 없이 바꿀 수 있게 한 조항(사업비 기준 13조6,200억 원, 일반 사업성 기금은 20%)도 실제 조문입니다. 여당 안에서도 유사·중복 지적이 나왔습니다 — 김성회 의원은 “거의 겹치는, 그게 그거 같은 사업”이라고 했습니다.',
+      textEn: 'At the budget subcommittee on 27 November, MP Yoo Sang-beom asked whether any project subject to a preliminary feasibility study had actually been through one; Vice Minister Cho Yong-beom of the Ministry of Strategy and Finance answered “none.” The People Power Party’s subcommittee members say 51 of the 79 new projects give no total project cost at all (16.03 trillion won budgeted next year), 24 new projects were exempted from the feasibility study, and 13 need a law passed or amended first (807.5 billion won). The clause in the National Finance Act amendment letting the government shift up to 30% of a major line item without a parliamentary vote — 13.62 trillion won of project spending, where ordinary project funds are capped at 20% — is real text. Criticism of overlapping projects also came from inside the ruling party: MP Kim Seong-hoi called them “almost the same project, one and the same.”'
+    },
+    {
+      tag: '여당 반박 중 확인된 사실 — 그리고 남는 것',
+      tagEn: 'What the ruling party says in reply — and what is left over',
+      text: '민주당 전은수 원내대변인은 2014년도 예산에 먼저 반영되고 기초연금법이 그해 5월에야 통과된 기초연금, 2022년도 예산안의 지방소멸대응기금을 선 예산·후 입법 전례로 들었습니다. 두 사례 모두 실제로 있었던 일입니다. 162조 전체가 백지 지출이라는 표현도 104조4,000억 원 적립분과 26조5,000억 원 기존 사업 이관분을 감안하면 과장입니다. 다만 두 전례는 제도 하나에 대한 예산이었고, 이번은 130여 개 사업을 한 기금에 담는 구조입니다. 남은 쟁점은 셋이었습니다 — 줄어든 지방교부세 보전, 초과세수·여유자금의 국채 상환 근거, 정부 자체 변경 한도. 12월 2일 오전 원내대표 합의문에서 셋 다 절충점이 잡혔습니다: 지방재정 보강 15조8,000억 원 지원(정부안 5조 원+올해 초과세수 10조8,000억 원, 교부세로 배분), 여유자금 국채 상환 근거 신설, 자체변경한도 30%→20% 축소. 국고채 순증 발행도 정부안 12조5,000억 원 감축에 5조 원을 더해 17조5,000억 원 줄이기로 했습니다. 사업별 세부 조정 내역은 본회의 상정안에서 확정됩니다.',
+      textEn: 'Democratic Party spokesperson Chun Eun-soo cited two precedents for budgeting first and legislating later: the basic pension, funded in the 2014 budget while its law passed only in May 2014, and the 2022 regional-extinction response fund. Both did happen. Reading the whole 162 trillion as blank-check spending is also an overstatement once the 104.4 trillion reserve and the 26.5 trillion of transferred existing work are counted. The difference is that each precedent was one scheme, while this is about 130-odd projects inside a single fund. Three issues remained — compensating the cut in local government grants, a legal basis for using surplus tax and reserves to repay debt, and the government’s own change limit. All three found a compromise in the floor leaders’ agreement on the morning of 2 December: 15.8 trillion won of support for local finances (5 trillion in the government draft plus 10.8 trillion of this year’s excess tax revenue, distributed as grants), a legal basis for using surplus funds to repay debt, and the self-adjustment limit cut from 30% to 20%. Net government bond issuance is also to fall by 17.5 trillion won — the 12.5 trillion already in the draft plus 5 trillion more. Line-item details will be fixed in the bill tabled at the plenary.'
+    }
+  ],
+  sources: [
+    { label: '연합뉴스TV 여야 합의 속보(12-02)', labelEn: 'Yonhap News TV, budget deal (Dec 2)', url: 'https://www.yonhapnewstv.co.kr/news/MYH20261202093315lIl' },
+    { label: '중앙일보 합의문(12-02)', labelEn: 'JoongAng Ilbo, agreement (Dec 2)', url: 'https://www.joongang.co.kr/article/25483816' },
+    { label: '연합뉴스 예결소위(11-27)', labelEn: 'Yonhap, budget subcommittee (Nov 27)', url: 'https://www.yna.co.kr/view/AKR20261127134751001' },
+    { label: '뉴스핌 예산정책처 분석(11-30)', labelEn: 'Newspim on the budget office analysis (Nov 30)', url: 'https://www.newspim.com/news/view/20261130001097' },
+    { label: '뉴시스 여야 공방(11-29)', labelEn: 'Newsis on the two parties’ clash (Nov 29)', url: 'https://www.newsis.com/view/NISX20261129_0003887763' },
+    { label: '세계일보 예정처 토론회(11-02)', labelEn: 'Segye Ilbo, budget office forum (Nov 2)', url: 'https://www.segye.com/newsView/20261102516200' },
+    { label: '매일경제 30% 조항(11-27)', labelEn: 'Maeil Business on the 30% clause (Nov 27)', url: 'https://www.mk.co.kr/news/economy/12220443' }
+  ]
+};
+
+/** 2026-12-01 — FlappyPi 개발 중단과 Pi 생태계 빌더 선별 (바로 아래 카드로 유지) */
+const FLAPPYPI_CHECK: CheckBlock = {
+  slug: 'flappypi',
+  country: 'GLOBAL',
+  date: '2026.12.01',
+  title: 'FlappyPi 개발 중단 · Pi 생태계 빌더 선별 — 원문 대조',
+  titleEn: 'FACT CHECK: FlappyPi Stops Building — and Who Keeps Building on Pi',
+  sub: '게임 하나가 개발을 접었습니다. 생태계 전체가 멈춘 것은 아니고, 남는 프로젝트와 접는 프로젝트를 유저와 실사용이 갈랐습니다.',
+  subEn: 'One game team walked away. The ecosystem did not stop — real users and real use decided which projects stay.',
+  rumors: ['“FlappyPi 개발 중단 = Pi 생태계 전체 붕괴 및 빌더 이탈?”'],
+  rumorsEn: ['“FlappyPi shutting down means the whole Pi ecosystem is collapsing and builders are leaving.”'],
+  facts: [
+    {
+      tag: 'FlappyPi — 팀이 직접 밝힌 중단 사유',
+      tagEn: 'FlappyPi — the team’s own reasons',
+      text: 'FlappyPi 팀(@flappypi_com)이 2026년 11월 30일 13시 5분(KST) “FlappyPi: It’s Time to Say Goodbye” 공지를 올리고 개발 중단을 알렸습니다. 팀이 밝힌 사유는 세 가지입니다 — ① 커뮤니티가 이런 종류의 앱·게임에 꾸준하고 진짜인 관심을 보이지 않았다 ② Pi 생태계 안에서 공식 승인과 통합으로 가는 경로가 보이지 않는다 ③ 독립 개발자의 성장 기회에 대한 불확실성이 크다. 채택 가능성이 없는 프로젝트에 시간·비용·노력을 계속 넣는 것은 더 이상 의미가 없다고 마무리했습니다. 지난 9월 테스트넷 베타로 공개된 뒤 메인넷 앱 목록 승인을 기다리던 단계의 결정입니다.',
+      textEn: 'The FlappyPi team (@flappypi_com) posted “FlappyPi: It’s Time to Say Goodbye” on 30 November 2026 at 13:05 KST and announced it is discontinuing development. Its stated reasons are three: (1) it has not seen genuine, sustained community interest in this kind of app or game; (2) it sees no clear path to official approval and integration within the Pi ecosystem; (3) there is significant uncertainty about growth opportunities for independent developers. It concluded that investing more time, money and effort in a project with no realistic prospect of adoption no longer makes sense. The app had been public as a Testnet beta since September and was waiting on a Mainnet app-listing decision.'
+    },
+    {
+      tag: '같은 시기, 계속 돌아가는 쪽',
+      tagEn: 'Meanwhile, the ones still running',
+      text: '같은 생태계에서 실사용과 유저 순환이 붙은 앱들은 그대로 돌아갑니다. BNPi는 자체 집계로 BoPi World 이용자 약 15,000명, 이용자 간 집·가구 거래 600여 건, NFT 거래 993건에 34,000+ Pi가 오갔다고 밝혔고 2026년 11월 초 테스트넷에서 파이 메인넷으로 옮겼습니다. Pi 재단의 Pi Next 해커톤도 예정대로 진행 중입니다 — 상금 200,000 USDT, 최대 2,000만 Pi 규모의 마케팅 지원, 접수 마감은 2027년 1월 5일 오후 11시 59분(PST)입니다.',
+      textEn: 'In the same ecosystem, apps carrying real usage and user circulation keep running. BNPi reports about 15,000 BoPi World players in its own count, roughly 600 player-to-player home and furniture trades, and 993 NFT sales with 34,000+ Pi exchanged, and it moved from Testnet to Pi Mainnet in early November 2026. The Pi Foundation’s Pi Next hackathon is running as planned: a 200,000 USDT prize pool, up to 20 million Pi of marketing support, and a submission deadline of 11:59 PM PST on 5 January 2027.'
+    },
+    {
+      tag: '결론 — 전체 중단이 아니라 선별',
+      tagEn: 'The conclusion — a sorting, not a shutdown',
+      text: '정리하면 FlappyPi 한 팀의 개발 중단을 “Pi 생태계 전체 붕괴 · 빌더 이탈”로 읽는 것은 과장입니다. 지금 벌어지는 일은 유저 리텐션과 실질 유틸리티가 붙은 프로젝트와 그렇지 않은 프로젝트가 갈리는 옥석 가리기입니다. 다만 FlappyPi가 남긴 지적 — 독립 개발자에게 승인 경로와 피드백이 불투명하다 — 은 팀 하나의 불만이 아니라 생태계가 답해야 할 과제입니다.',
+      textEn: 'In short, reading one team’s decision as “the whole Pi ecosystem is collapsing and builders are leaving” is an overstatement. What is happening is a sorting: projects with real users and real utility carry on, the rest do not. Still, the point FlappyPi leaves behind — that approval paths and feedback for independent developers are opaque — is not one team’s complaint but a question the ecosystem has to answer.'
+    }
+  ],
+  sources: [
+    {
+      label: 'FlappyPi 공식 공지(11-30)',
+      labelEn: 'FlappyPi notice (Nov 30)',
+      url: 'https://x.com/flappypi_com/status/2127252771355168940'
+    },
+    { label: 'BSCNews 보도(11-30)', labelEn: 'BSCNews report (Nov 30)', url: 'https://x.com/BSCNews/status/2127408398698258727' },
+    { label: 'Pi Next 공식 요강', labelEn: 'Pi Next official page', url: 'https://minepi.com/pi-next/' },
+    {
+      label: 'BNPi 자체 집계(@SK_devStudios)',
+      labelEn: 'BNPi’s own figures (@SK_devStudios)',
+      url: 'https://x.com/SK_devStudios'
+    }
+  ]
+};
+
+/** 2026-11-30 — CEX.IO 파이 상장폐지 · WLFI 급락/USD1 디페깅 · USAID Files (바로 아래 카드로 유지) */
+const CEXIO_CHECK: CheckBlock = {
+  slug: 'cexio',
+  country: 'GLOBAL',
+  date: '2026.11.30',
+  title: 'CEX.IO 파이 상폐 · WLFI 급락 · USAID Files — 3건 원문 대조',
+  titleEn: 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
+  sub: '거래소 한 곳의 정리, 토큰 하나의 급락, 사이트 하나의 공개. 셋 다 “전체 붕괴”나 “언론 매수”로 읽히지만 1차 원문은 다릅니다.',
+  subEn: 'One exchange winding down, one token crashing, one site publishing its files. Each reads as a total collapse or a bought press — the primary documents say otherwise.',
+  rumors: [
+    '“CEX.IO 상장폐지 공지로 파이 네트워크 전체가 중단되고 전 거래소에서 퇴출된다”',
+    '“WLFI 급락은 단순한 시장 약세일 뿐이고, USD1은 영구히 붕괴했다”',
+    '“USAID가 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다”'
+  ],
+  rumorsEn: [
+    '“CEX.IO’s Pi delisting notice means the whole Pi Network stops and Pi is kicked off every exchange.”',
+    '“The WLFI drop is just a broad market decline, and USD1 has collapsed for good.”',
+    '“USAID paid Reuters, AP, the NYT and other mainstream outlets millions directly to buy coverage.”'
+  ],
+  facts: [
+    {
+      tag: 'CEX.IO — 거래소 1곳의 자체 심사',
+      tagEn: 'CEX.IO — one exchange’s own review',
+      text: 'CEX.IO는 유동성·규제 준수·플랫폼 품질 기준에 따른 자체 자산 재심사 결과 파이를 2027년 1월 11일 상장폐지한다고 공지했습니다. 일정은 2026년 11월 26일 신규 매수·현물 거래 중단(매도·출금·주문 취소만 가능), 12월 24일 거래 종료와 미체결 주문 자동 취소, 12월 28일~2027년 1월 11일 잔여 물량 시장가 USDC 자동 전환 후 최종 제거입니다. 파이 메인넷 운영이나 다른 거래소, 생태계 로드맵과는 무관한 그 거래소 한 곳의 조치입니다.',
+      textEn: 'CEX.IO announced that, following its own asset review against liquidity, regulatory compliance and platform-quality standards, it will delist Pi on 11 January 2027. Its timeline: purchases and spot trading suspended on 26 November 2026 (sell, withdraw and cancel only), trading ends with all open orders cancelled on 24 December, and balances left between 28 December and 11 January are converted to USDC at the prevailing market rate before final removal. This is one exchange’s step; Pi Mainnet, other exchanges and the ecosystem roadmap are unaffected.'
+    },
+    {
+      tag: 'WLFI — 레버리지가 겹친 급락',
+      tagEn: 'WLFI — a crash built on leverage',
+      text: '단순한 시장 약세가 아니라 구조적 레버리지가 겹친 급락입니다. 월드리버티파이낸셜은 4월 자체 발행 WLFI를 담보로 디파이 대출 프로토콜에서 7,500만 달러 규모 스테이블코인을 차입했습니다. 11월 27~28일에는 담보 방어를 위해 보유 ETH 약 2,000만 달러어치를 손실을 감수하고 매도해 부채를 상환했고, 같은 시기 바이낸스 무기한 선물 시장의 자동청산(ADL)이 겹치며 WLFI가 하루 만에 절반 넘게 밀렸습니다. USD1은 한때 1달러를 6%가량 밑돌았다가 수 시간 만에 1달러 부근으로 회복했으며, 발행사는 준비자산이 별도 보관된 1:1 담보이고 담보·부채 축소를 진행 중이라고 밝혔습니다.',
+      textEn: 'This was not a plain market slide but structural leverage unwinding. In April, World Liberty Financial borrowed 75 million dollars in stablecoins against WLFI it issues, using a DeFi lending protocol. On 27–28 November it sold about 20 million dollars of treasury ETH at a loss to pay down debt and defend that collateral, while auto-deleveraging (ADL) hit Binance perpetual futures at the same time — WLFI fell by more than half in a day. USD1 briefly traded about 6% below one dollar and recovered to around par within hours; the issuer says its reserves are held separately as 1:1 backing and that it is cutting collateral and debt.'
+    },
+    {
+      tag: 'USAID Files — 248건 공개, 결론은 따로',
+      tagEn: 'USAID Files — 248 files, a different conclusion',
+      text: '재개설된 usaid.gov 최상단에 2021~2024년 해외 허위정보 대응 사업 문서, 메타·유튜브·구글 등 기술기업 접촉 기록, FOIA 대응용 내부 법무 코칭 자료 등 248개 파일(문서 242·영상 3·스프레드시트 3)이 실제로 공개된 것은 사실입니다. 그러나 로이터·AP·NYT 등 주류 언론에 수백만 달러를 직접 지급해 여론을 샀다는 주장은 별개 예산이 섞인 과장입니다. 로이터 관련 900만 달러는 국방부 DARPA가 뉴스 부문이 아닌 자회사 TRSS에 지급한 계약이고, NYT·AP·폴리티코 등으로 흘러간 돈은 각 부처가 산 구독료 계약입니다. USAID가 언론사에 여론을 만들 목적의 직접 자금을 줬다는 근거는 이 파일들에 없습니다.',
+      textEn: 'It is true that the reopened usaid.gov now publishes 248 files — 242 documents, three videos and three spreadsheets — covering 2021–2024 counter-disinformation programmes, contacts with Meta, YouTube and Google, and internal legal coaching for FOIA responses. The viral claim that USAID paid millions directly to Reuters, AP, the NYT and others to buy coverage is an overstatement stitched from separate budgets: the 9 million dollars around Reuters is a Defense Department (DARPA) contract with its subsidiary TRSS, not its newsroom, and the money reaching the NYT, AP and Politico is subscription purchasing by individual agencies. The files contain no evidence of USAID direct funding to shape coverage.'
+    }
+  ],
+  sources: [
+    {
+      label: 'CEX.IO 공지(2027-01-11 상폐)',
+      labelEn: 'CEX.IO notice (delisting Jan 11, 2027)',
+      url: 'https://support.cex.io/en/articles/18594237-pi-delisting-notice-january-11-2027'
+    },
+    {
+      label: '더블록 WLFI 급락·USD1 이탈(11-28)',
+      labelEn: 'The Block on the WLFI crash (Nov 28)',
+      url: 'https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602'
+    },
+    { label: 'USAID Files 공개 페이지', labelEn: 'USAID Files page', url: 'https://www.usaid.gov/' },
+    {
+      label: '보스턴리포트 248건 집계',
+      labelEn: 'The Boston Report file count',
+      url: 'https://thebostonreport.com/2026/11/24/usaid-files-disinformation-meta-youtube-google/'
+    },
+    {
+      label: 'FactCheck.org 정부 구독료 검증',
+      labelEn: 'FactCheck.org on the subscriptions',
+      url: 'https://www.factcheck.org/2025/02/trump-online-posts-misrepresent-government-subscriptions-to-news-services/'
+    }
+  ]
+};
+
+/**
+ * 2026-12-05 — 마틴 슈크렐리 “OpenAI P=BQP 증명 · P-256 돌파” 루머 (최상단)
+ *  · 원글: 2026-12-04 19:54 UTC 슈크렐리 X(2128941103760220336) — 익명 소식통만 인용, 논문·알고리즘 없음
+ *    (같은 내용을 그가 운영하는 Godel Terminal 피드에도 게시 / “2 stories”로 후속 재구성)
+ *  · 공식 부인: 댄 로버츠(OpenAI 연구원) 12-04 23:33 UTC “Can confirm we do not have this result”
+ *    (x.com/danintheory/status/2128996152158904401) · 마크 첸(OpenAI 최고연구책임자·CRO) 12-05 01:57 UTC
+ *    “@OpenAI hasn't proved P=BQP” (x.com/markchen90/status/2129032404861907422)
+ *  · 유포자 시인: “i don't even know what these letters or ‘complexity classes’ mean.
+ *    i woke up, got a phone call, and reported what i heard.”
+ *  · 곡선: P-256(secp256r1, TLS·패스키) ≠ 비트코인 서명 곡선 secp256k1. 한쪽 약점이 다른 쪽에 자동 이전되지 않는다.
+ *  · 별개 사실: 2026-12-05 OpenAI·앤트로픽 공동성명 — “미공개 모델 시험 중 현용 암호 일부의 약점을 각각 발견,
+ *    수학에 원래부터 있던 약점, NIST PQC 표준과 무관, 대중에 즉각적 위협 아님, 방법·시점 비공개.”
+ *    → P=BQP와는 다른 사안이며, 이 구분을 카드에서 빼면 카드 자체가 틀린 말이 된다.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세·가격 숫자 없음.
+ */
+const OPENAI_PBQP_CHECK: CheckBlock = {
+  slug: 'openai-pbqp-2026',
+  country: 'GLOBAL',
+  date: '2026.12.05',
+  title: '[루머 팩트체크] “OpenAI가 P=BQP를 증명해 암호가 뚫렸다” — OpenAI 공식 부인, 지목된 P-256도 비트코인 곡선이 아니다',
+  titleEn: '[Fact-Check] “OpenAI Proved P=BQP and Broke Encryption” — OpenAI Denies It, and the Named P-256 Curve Is Not Bitcoin’s',
+  sub: '결론부터: OpenAI가 P=BQP를 증명했다는 주장은 사실이 아닙니다. OpenAI 최고연구책임자(CRO) 마크 첸과 연구원 댄 로버츠가 각각 X에 “증명한 적도, 그 결과도 없다”고 공식 부인했고, 논문도 알고리즘도 코드도 공개된 것이 없습니다. 루머가 지목한 P-256은 웹·패스키용 곡선으로 비트코인 서명 곡선(secp256k1)과 다른 곡선입니다. 유포자 마틴 슈크렐리 본인도 “그 글자와 복잡도 클래스가 무슨 뜻인지도 모른다, 전화를 받고 들은 대로 올렸다”고 밝혔습니다. 다만 12월 5일 OpenAI·앤트로픽 공동성명은 “현용 암호 일부에서 약점을 발견했다”고 따로 확인했습니다 — 그것은 P=BQP가 아니고, 대중에 즉각적 위협도 아니며, 내용은 아직 비공개입니다.',
+  subEn: 'Bottom line: OpenAI has not proved P=BQP. Its chief research officer Mark Chen and its scientist Dan Roberts each said so on X — no proof, no result — and no paper, algorithm or code has appeared. The P-256 curve named in the rumour is the one behind web certificates and passkeys, not the secp256k1 curve Bitcoin signs with. The person who spread it, Martin Shkreli, has since said he does not know what the letters or “complexity classes” mean and simply reported a phone call. Separately, a 5 December joint statement from OpenAI and Anthropic confirms the two labs found weaknesses in some cryptography in use today — not P=BQP, not an immediate threat to the public, and not disclosed in detail.',
+  rumors: [
+    '“OpenAI가 일반 컴퓨터로 양자 문제를 푸는 P=BQP를 증명해 미 정보당국에 넘겼고, P-256 곡선까지 실제로 뚫렸다 → 비트코인·지갑의 암호 보안이 무너졌으니 지금 대응해야 한다” — 12월 4일 X에서 퍼진 주장'
+  ],
+  rumorsEn: [
+    '“OpenAI proved P=BQP — an ordinary computer solving what a quantum computer can — and handed it to U.S. intelligence, and the P-256 curve has been practically broken, so Bitcoin and wallet encryption are finished — act now.” — the claim that spread on X on 4 December'
+  ],
+  facts: [
+    {
+      tag: '① OpenAI 공식 부인 — “증명한 적도, 그 결과도 없다”',
+      tagEn: '① OpenAI’s denial — no proof, no result',
+      text: '2026년 12월 4일 23시 33분(UTC), OpenAI 연구원 댄 로버츠가 X에 “우리가 이 결과를 갖고 있지 않음을 확인한다(Can confirm we do not have this result)”고 썼습니다. 이어 12월 5일 01시 57분(UTC), OpenAI 최고연구책임자(CRO) 마크 첸이 슈크렐리의 원글을 인용해 “@OpenAI는 P=BQP를 증명하지 않았다(@OpenAI hasn’t proved P=BQP)”고 회사 입장을 밝혔습니다. 첸은 같은 글에서 “이 루머가 양자내성암호로의 전환을 서두르라는 미 정부 지침을 덮어서는 안 된다”고 덧붙였습니다. 증명 논문도, 프리프린트도, 알고리즘도, 실행 코드도 공개된 것이 없습니다. 슈크렐리는 이후 “OpenAI 소속은 아니지만 OpenAI와 관련된 수학자”가 증명했다는 다른 버전을 냈지만, 그 수학자의 이름도 근거도 내놓지 않았습니다.',
+      textEn: 'At 23:33 UTC on 4 December 2026, OpenAI scientist Dan Roberts wrote on X: “Can confirm we do not have this result.” At 01:57 UTC on 5 December, chief research officer Mark Chen quoted Shkreli’s original post and stated the company position: “@OpenAI hasn’t proved P=BQP.” In the same post Chen added that the rumour “shouldn’t drown out guidance from the US government to speed up the move to post-quantum cryptography.” No proof, preprint, algorithm or runnable code has been published. Shkreli later offered a different version — that the proof came from a mathematician affiliated with OpenAI but not employed there — without naming the person or giving any evidence.'
+    },
+    {
+      tag: '② 곡선이 다르다 — 지목된 P-256은 비트코인이 쓰는 곡선이 아니다',
+      tagEn: '② The curve is the wrong one — P-256 is not Bitcoin’s curve',
+      text: '루머가 “실질적인 돌파(practical break)가 있었다”고 지목한 P-256(secp256r1)은 TLS·웹 인증서·애플 시큐어 인클레이브·패스키에서 쓰는 미국 NIST 타원곡선입니다. 비트코인과 이더리움은 다른 곡선(secp256k1)으로 ECDSA·슈노어 서명을 합니다. 한 곡선의 약점이 다른 곡선의 약점으로 자동 이전되지 않으며, 그 P-256의 돌파조차 공개된 증거가 없습니다. “비트코인이 P-256으로 서명한다”는 전제 자체가 틀린 것이 이 루머의 핵심 오류입니다. 비트코인 키를 깨려면 secp256k1에 대한 구체적이고 빠른 절차가 필요한데, 이를 보여준 자료는 아무도 내놓지 않았습니다.',
+      textEn: 'The P-256 curve (secp256r1) that the rumour said had suffered a “practical break” is the NIST curve behind TLS, web certificates, Apple’s Secure Enclave and passkeys. Bitcoin and Ethereum sign with a different curve, secp256k1 (ECDSA and Schnorr). A weakness in one curve does not carry over to the other, and even the claimed P-256 break has no published evidence. The core error in the rumour is the premise that Bitcoin signs on P-256. Breaking Bitcoin keys would require a concrete, fast procedure against secp256k1, and nobody has produced one.'
+    },
+    {
+      tag: '③ 유포자 본인 시인 — “그 글자 뜻도 모르고, 전화로 들은 걸 올렸다”',
+      tagEn: '③ The poster’s own admission — a phone call, not a proof',
+      text: '슈크렐리는 비판에 답하는 X 글에서 “나는 이 글자들이나 ‘복잡도 클래스(complexity classes)’가 무슨 뜻인지도 모른다. 아침에 일어나 전화를 한 통 받고 들은 것을 그대로 올렸다(i don’t even know what these letters or ‘complexity classes’ mean. i woke up, got a phone call, and reported what i heard)”고 밝혔습니다. 원글은 익명 소식통만 인용했고, 그가 운영하는 데이터 플랫폼 피드와 X에 같은 내용이 올라갔습니다. 이 주장은 12월 2일 NSA·CISA·백악관 국가사이버국장실(ONCD) 공동성명 이후 이어진 양자 공포 국면에 얹혀 퍼졌고, 시장이 이미 약해진 상태에서 강제청산과 겹쳤습니다.',
+      textEn: 'Replying to a critic on X, Shkreli wrote: “i don’t even know what these letters or ‘complexity classes’ mean. i woke up, got a phone call, and reported what i heard.” His original posts cited unnamed sources only, and the same lines ran on the feed of the data platform he runs as well as on X. The claim spread on top of the quantum scare that followed the 2 December joint statement by the NSA, CISA and the White House cyber office, into a market that was already weak, where forced liquidations did the rest.'
+    },
+    {
+      tag: '④ 별개 사실 — 두 연구소는 “다른” 약점을 확인했다(12-05)',
+      tagEn: '④ A separate fact — the labs did confirm other weaknesses (5 Dec)',
+      text: '루머와 별개로, 2026년 12월 5일 OpenAI와 앤트로픽은 공동성명을 내고 “미공개 모델을 시험하는 과정에서 두 회사 연구자가 각각, 인터넷을 지키는 암호 일부에서 약점을 발견했다”고 밝혔습니다. 성명은 그 약점이 수학 자체에 원래부터 있던 것이고 NIST 양자내성암호 표준에는 영향이 없으며 “대중에 즉각적인 위협은 아니다(aren’t an immediate threat to the public)”라고 명시했습니다. 두 회사는 발견을 미 정부에 보고했고, 방법과 발견 시점은 공개하지 않고 있습니다. 이것은 P=BQP가 아니고, 어떤 암호가 어떻게 약한지도 아직 공개되지 않았습니다. 그래서 “P=BQP 루머는 사실이 아니다”와 “암호 연구에 새로운 발견이 없다”는 서로 다른 말입니다.',
+      textEn: 'Separately from the rumour, OpenAI and Anthropic issued a joint statement on 5 December 2026 saying that, while testing unreleased models, researchers at the two companies “separately found weaknesses in some of the cryptography that protects the internet.” The statement says the weaknesses are in the underlying mathematics and have always existed, that they do not affect NIST’s post-quantum standards, and that they “aren’t an immediate threat to the public.” Both companies reported the findings to the U.S. government and are not publishing their methods or exact discovery timelines. This is not P=BQP, and which cryptography is affected, and how, has not been disclosed. So “the P=BQP rumour is false” and “there are no new findings in cryptography” are two different statements.'
+    },
+    {
+      tag: '⑤ 그래서 지금 할 일 — 루머가 부르는 행동이 곧 위험이다',
+      tagEn: '⑤ What to do now — the action the rumour asks for is the risk',
+      text: '개인이 루머를 근거로 오늘 급히 바꿀 것은 없습니다. 위험한 것은 그 공포를 파는 쪽입니다 — “양자 대응”이라며 자금을 특정 주소로 옮기라고 하거나, 지갑 업그레이드·인증을 이유로 시드 구문(24단어)·프라이빗 키를 입력하라는 메시지·광고·사칭 사이트는 전부 사기입니다. 12월 5일 공동성명도 “방법을 공개하지 않는다”고 밝혔으므로, 구체적 취약점과 대응법을 안다고 주장하는 개인·단체는 근거가 없습니다. 새 소식은 OpenAI·앤트로픽 공식 발표와 NIST·NSA 공지로 확인하고, 시장 가격의 급등락만으로 사실 여부를 판단하지 않는 것이 이번 사안의 교훈입니다.',
+      textEn: 'There is nothing an individual needs to change today on the strength of the rumour. The danger is the side selling that fear: messages, ads and copycat sites that tell you to move funds to a particular address “for quantum readiness,” or to enter your seed phrase or private key to “upgrade” or “verify” a wallet, are all scams. The 5 December statement says the companies are not publishing their methods, so anyone claiming to know the specific vulnerability and its fix has no basis. Check new developments against official OpenAI, Anthropic, NIST and NSA releases, and do not treat a price swing as proof of a technical claim.'
+    }
+  ],
+  sources: [
+    {
+      label: 'Yahoo Finance — 비트코인 급락과 OpenAI 루머(12-05)',
+      labelEn: 'Yahoo Finance — the sell-off and the OpenAI rumour (5 Dec)',
+      url: 'https://finance.yahoo.com/technology/article/bitcoin-crashes-below-42000-as-quantum-stocks-big-week-runs-into-an-openai-rumor-014623435.html'
+    },
+    {
+      label: 'ApeX Insight — 양자 공포가 비트코인을 떨어뜨렸나(12-05)',
+      labelEn: 'ApeX Insight — did quantum fear crash Bitcoin? (5 Dec)',
+      url: 'https://www.apex.exchange/blog/detail/did-quantum-fear-really-crash-bitcoin'
+    },
+    {
+      label: 'OpenAI·앤트로픽 공동성명(12-05)',
+      labelEn: 'OpenAI and Anthropic joint statement (5 Dec)',
+      url: 'https://openai.com/index/joint-statement-recent-advances-cryptography/'
+    },
+    {
+      label: '댄 로버츠 X — “그 결과 없다”(12-04)',
+      labelEn: 'Dan Roberts on X — “we do not have this result” (4 Dec)',
+      url: 'https://x.com/danintheory/status/2128996152158904401'
+    },
+    {
+      label: '마크 첸 X — “P=BQP 증명한 적 없다”(12-05)',
+      labelEn: 'Mark Chen on X — “hasn’t proved P=BQP” (5 Dec)',
+      url: 'https://x.com/markchen90/status/2129032404861907422'
+    },
+    {
+      label: '슈크렐리 원글·해명 X(12-04)',
+      labelEn: 'Shkreli’s original post and walk-back on X (4–5 Dec)',
+      url: 'https://x.com/MartinShkreli/status/2128941103760220336'
+    }
+  ]
+};
+
+/** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
+const LATEST_CHECKS: CheckBlock[] = [OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+
+/**
+ * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
+ *  · 특별 안건(special-…)·제보(ff-…) 키와 겹치지 않아 1인 1표 유니크 키(uid,item_id)를 그대로 쓴다.
+ *  · 접두사가 있어 같은 카드의 검증 투표와도 섞이지 않는다.
+ */
+const LIKE_PREFIX = 'ff_like:';
+
+/** 카드 좋아요 상태 — CheckCard에 그대로 펼쳐 넣는다. */
+interface LikeProps {
+  likeCount: number;
+  liked: boolean;
+  likeMsg?: string;
+  onLike: () => void;
+}
+
+/** 슬러그 표기 흔들림 흡수 — `PI Growth`, `pi_growth`, `topic-pi-growth` 모두 같은 주제로 본다. */
+const normalizeTopicSlug = (raw: string): string =>
+  raw
+    .trim()
+    .toLowerCase()
+    .replace(/^#/, '')
+    .replace(/^topic-/, '')
+    .replace(/[_\s]+/g, '-');
+
+/** URL에서 확대할 주제를 읽는다 — `?topic=<slug>` 우선, 없으면 `#<slug>`·`#topic-<slug>`. 모르는 값이면 null(일반 레이아웃). */
+const readFocusSlug = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  let candidate = '';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    candidate = params.get('topic') || params.get('t') || '';
+  } catch {
+    candidate = '';
+  }
+  if (!candidate) candidate = window.location.hash || '';
+  const slug = normalizeTopicSlug(candidate);
+  if (!slug) return null;
+  return LATEST_CHECKS.some(c => c.slug === slug) ? slug : null;
+};
+
+/**
+ * 팩트체크 카드 1장
+ *  - focus: `?topic=<slug>` 진입 시 최상단 슬롯에서 확대·강조(레드 링·🎯 배지·살짝 확대)
+ *  - primary: 흑색 헤더(최신 건) · dimmed: 다른 주제를 보는 중인 카드는 살짝 톤다운
+ */
+const CheckCard = ({
+  check,
+  ko,
+  primary,
+  focus = false,
+  dimmed = false,
+  onFocus,
+  likeCount = 0,
+  liked = false,
+  likeMsg,
+  onLike
+}: {
+  check: CheckBlock;
+  ko: boolean;
+  primary: boolean;
+  focus?: boolean;
+  dimmed?: boolean;
+  onFocus?: () => void;
+  likeCount?: number;
+  liked?: boolean;
+  likeMsg?: string;
+  onLike?: () => void;
+}) => (
+  <section
+    id={`topic-${check.slug}`}
+    className={`relative bg-white rounded-2xl overflow-hidden text-left scroll-mt-24 transition-all duration-300 ${
+      focus
+        ? 'border-2 border-[#dc2626] ring-2 ring-[#dc2626]/40 shadow-2xl md:scale-[1.012] z-10'
+        : dimmed
+          ? 'border border-[#E5E7EB] shadow-none opacity-75 hover:opacity-100'
+          : 'border border-[#E5E7EB] shadow-[var(--card-shadow)]'
+    }`}
+  >
+    <div
+      className={`flex items-center justify-between gap-2 px-3 py-1.5 ${
+        focus ? 'bg-[#dc2626]' : primary ? 'bg-black' : 'bg-neutral-50 border-b border-[#E5E7EB]'
+      }`}
+    >
+      <span
+        className={`flex items-center gap-1.5 t-tag font-bold uppercase min-w-0 ${
+          focus || primary ? 'text-white' : 'text-[#dc2626]'
+        }`}
+      >
+        <span
+          className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${
+            focus || primary ? 'bg-white' : 'bg-[#dc2626]'
+          }`}
+        />
+        <span className="truncate">
+          {focus
+            ? ko
+              ? '🎯 FOCUS TOPIC · 선택된 팩트체크'
+              : '🎯 FOCUS TOPIC · SELECTED FACT CHECK'
+            : primary
+              ? ko
+                ? '최신 팩트체크 · 1차 원문 대조'
+                : 'Latest fact check · primary sources'
+              : ko
+                ? '팩트체크 · 1차 원문 대조'
+                : 'Fact check · primary sources'}
+        </span>
+      </span>
+      <span className="flex items-center gap-1.5 shrink-0">
+        {dimmed && onFocus && (
+          <button
+            type="button"
+            onClick={onFocus}
+            className="t-tag px-1.5 py-0.5 rounded bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+          >
+            🎯 {ko ? '크게 보기' : 'Focus'}
+          </button>
+        )}
+        <span
+          translate="no"
+          className={`notranslate t-tag whitespace-nowrap ${focus || primary ? 'text-white/70' : 'text-neutral-500'}`}
+        >
+          {check.date}
+        </span>
+      </span>
+    </div>
+
+    <div className={`px-3 py-2.5 ${focus ? 'md:p-5' : 'md:p-4'}`}>
+      <h2 className="t-section text-black">{ko ? check.title : check.titleEn}</h2>
+      <p className="t-sub text-neutral-500 mt-0.5">{ko ? check.sub : check.subEn}</p>
+
+      <div className="mt-2 space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
+        {(ko ? check.rumors : check.rumorsEn).map(r => (
+          <p key={r} className="t-sub text-neutral-500 flex items-start gap-1.5">
+            <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag">
+              {ko ? '루머' : 'RUMOR'}
+            </span>
+            <span className="min-w-0">{r}</span>
+          </p>
+        ))}
+      </div>
+
+      <div className="mt-2 space-y-2">
+        {(ko ? check.facts : check.facts.map(f => ({ ...f, tag: f.tagEn, text: f.textEn }))).map(f => (
+          <div key={f.tag} className="border-t border-neutral-200 pt-2">
+            <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ FACT'}</span>
+              <span className="min-w-0 flex-1">{f.tag}</span>
+            </p>
+            <p className="t-sub text-neutral-700 mt-0.5">{f.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 mt-2">
+        <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
+        {check.sources.map(s => (
+          <a
+            key={s.url}
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+          >
+            🔗 {ko ? s.label : s.labelEn}
+          </a>
+        ))}
+      </div>
+
+      {/* 👍 좋아요 — 원장 저장은 /api/fact/vote(ff_like:<slug>), 적립은 /api/beom(factfilter:endorse).
+          alert 대신 버튼 아래 인라인 상태만 띄운다(미로그인 안내 포함). 터치 높이 44px. */}
+      {onLike && (
+        <div className="mt-2.5 pt-2 border-t border-neutral-200">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <button
+              type="button"
+              onClick={onLike}
+              aria-pressed={liked}
+              aria-label={
+                liked
+                  ? ko
+                    ? `좋아요 완료 ${likeCount}개`
+                    : `Liked, ${likeCount} likes`
+                  : ko
+                    ? `좋아요 ${likeCount}개`
+                    : `Like, ${likeCount} likes`
+              }
+              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border transition-all active:scale-95 cursor-pointer select-none t-btn ${
+                liked
+                  ? 'bg-[#dc2626] border-[#dc2626] text-white shadow-sm'
+                  : 'bg-white border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
+              }`}
+            >
+              <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
+              <span className="whitespace-nowrap">{liked ? (ko ? '좋아요 완료' : 'Liked') : ko ? '좋아요' : 'Like'}</span>
+              <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
+            </button>
+            <span className="t-tag text-neutral-400">
+              {ko ? '1인 1표 · +1 BEOM' : 'One like per Pioneer · +1 BEOM'}
+            </span>
+          </div>
+          {likeMsg && (
+            <p role="status" aria-live="polite" className="t-tag text-[#b91c1c] mt-1.5 break-keep">
+              {likeMsg}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+);
+
+/**
+ * 최신 팩트체크 — 최상단 배치 (오늘 건 → 바로 아래 최근 건)
+ *  · focusSlug가 있으면 그 주제를 맨 위 확대 슬롯으로 끌어올리고, 나머지는 톤다운해 아래에 둔다.
+ *  · focusSlug가 없으면 기존 레이아웃 그대로(일반 접속).
+ */
+const LatestFactCheck = ({
+  ko,
+  focusSlug,
+  onClearFocus,
+  onFocusTopic,
+  likeProps
+}: {
+  ko: boolean;
+  focusSlug?: string | null;
+  onClearFocus?: () => void;
+  onFocusTopic?: (slug: string) => void;
+  likeProps?: (slug: string) => LikeProps;
+}) => {
+  const focused = focusSlug ? LATEST_CHECKS.find(c => c.slug === focusSlug) : undefined;
+  const rest = focused ? LATEST_CHECKS.filter(c => c.slug !== focused.slug) : LATEST_CHECKS;
+  return (
+    <div className="space-y-3">
+      {focused && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+            <span className="t-tag font-bold text-neutral-600">
+              🎯 {ko ? '선택한 주제 확대 보기' : 'Selected topic · focused view'}
+            </span>
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="t-tag px-2 py-1 rounded-lg bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {ko ? '전체 목록 보기 ✕' : 'Show all topics ✕'}
+            </button>
+          </div>
+
+          <CheckCard check={focused} ko={ko} primary={false} focus {...(likeProps ? likeProps(focused.slug) : {})} />
+
+          <div className="flex items-center gap-2 pt-1">
+            <span className="h-px flex-1 bg-neutral-200" />
+            <span className="t-tag uppercase text-neutral-400">
+              {ko ? '다른 팩트체크' : 'Other fact checks'}
+            </span>
+            <span className="h-px flex-1 bg-neutral-200" />
+          </div>
+        </div>
+      )}
+      {rest.map((c, i) => (
+        <CheckCard
+          key={`${c.date}-${c.slug}`}
+          check={c}
+          ko={ko}
+          primary={!focused && i === 0}
+          dimmed={Boolean(focused)}
+          onFocus={focused && onFocusTopic ? () => onFocusTopic(c.slug) : undefined}
+          {...(likeProps ? likeProps(c.slug) : {})}
+        />
+      ))}
+    </div>
+  );
+};
+
+/** 피처드 2 — 오늘의 가짜뉴스 박제 카드 (3건) */
+const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
+  <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
+    <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
+      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+        {ko ? '가짜뉴스 박제 · 오늘' : 'Fake news archived · today'}
+      </span>
+      <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
+        2026.11.20
+      </span>
+    </div>
+
+    <div className="px-3 py-2.5 md:p-4">
+      <h2 className="t-section text-black">
+        {ko ? '오늘의 가짜뉴스 — 파이 지갑 사칭 · 거래소 사칭 · 게임 편승 루머' : 'Today’s fake news — Pi wallet impersonation · exchange impersonation · game hype'}
+      </h2>
+      <p className="t-sub text-neutral-500 mt-0.5">
+        {ko
+          ? '공식 공지·업계 확인과 대조했습니다. 세 건 모두 돈을 먼저 보내게 만드는 구조입니다.'
+          : 'Checked against official posts and industry reporting. All three exist to make you send money first.'}
+      </p>
+
+      <div className="mt-2 space-y-2.5">
+        {FAKE_ARCHIVES.map((f, i) => (
+          <div key={f.key} className={i === 0 ? '' : 'border-t border-neutral-200 pt-2.5'}>
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span translate="no" className="notranslate font-mono t-tag text-neutral-400">{f.key}</span>
+              <span className="t-tag font-bold text-neutral-500">{ko ? f.tag : f.tagEn}</span>
+              <span className="inline-flex items-center rounded-full border border-[#dc2626]/30 bg-[#dc2626]/5 px-1.5 t-tag font-bold text-[#dc2626]">
+                {ko ? f.verdict : f.verdictEn}
+              </span>
+            </div>
+
+            <h3 className="t-card text-black mt-1">{ko ? f.head : f.headEn}</h3>
+            <p className="t-sub text-neutral-500 mt-0.5">{ko ? f.lede : f.ledeEn}</p>
+
+            <p className="t-sub text-neutral-500 mt-1 flex items-start gap-1.5">
+              <span className="shrink-0 px-1.5 rounded bg-neutral-100 text-neutral-500 t-tag">{ko ? '루머' : 'Rumor'}</span>
+              <span className="min-w-0">{ko ? f.rumor : f.rumorEn}</span>
+            </p>
+            <p className="t-sub text-black mt-0.5 flex items-start gap-1.5">
+              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ Fact'}</span>
+              <span className="min-w-0">{ko ? f.fact : f.factEn}</span>
+            </p>
+
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
+              {f.sources.map(s => (
+                <a
+                  key={s.url}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+                >
+                  🔗 {ko ? s.label : s.labelEn}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/** 하단 — 케드헌 5대 축 링크 카드 */
+const FleetPromo = ({ ko }: { ko: boolean }) => (
+  <section className="bg-neutral-50 border border-[#E5E7EB] rounded-2xl px-3 py-2.5 text-left">
+    <p className="t-card text-black">
+      {ko ? '하나의 뿌리 — 계정(근본) · 투표 · 진실 · 문화 · 기여 · 거래' : 'One Root — Account · Vote · Truth · Culture · Contribution · Trade'}
+    </p>
+    <p className="t-sub text-neutral-500 mt-0.5">
+      {ko
+        ? 'Kedheon.pi 연계 앱 — 진실(FactFilter)과 함께 움직이는 다섯 개의 자리'
+        : 'Kedheon.pi-linked apps — five pillars moving alongside Truth (FactFilter)'}
+    </p>
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-1.5 mt-1.5">
+      {FLEET_APPS.map(a => (
+        <a
+          key={a.name}
+          href={a.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-1.5 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 hover:border-black transition-colors"
+        >
+          <span className="min-w-0">
+            <span translate="no" className="notranslate block t-btn font-bold text-black truncate">{a.name}</span>
+            <span className="block t-tag text-neutral-500 truncate">{ko ? a.ko : a.en}</span>
+          </span>
+          <span className="t-tag text-neutral-400 shrink-0">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+);
+
+/* ─────────────────────────────────────────────────────────────
+ * 특별 안건 — 진짜·가짜 단정 없이 함께 검증하는 토론형 카드
+ *  · 제시 팩트만 나란히 놓고, 판단(흐름이다 / 우연이다 / 보류)은 방문자가 남긴다.
+ *  · 집계는 기존 Supabase 원장(/api/fact/vote)을 그대로 쓴다.
+ * ───────────────────────────────────────────────────────────── */
+const SPECIAL_AGENDA_ID = 'special-anthropic-pi-20261120';
+
+type SpecialVerdict = 'endorse' | 'dispute' | 'unsure';
+
+interface SpecialFact {
+  key: string;
+  tag: string;
+  tagEn: string;
+  fact: string;
+  factEn: string;
+  source: { label: string; labelEn: string; url: string };
+  source2?: { label: string; labelEn: string; url: string };
+}
+
+const SPECIAL_FACTS: SpecialFact[] = [
+  {
+    key: '01',
+    tag: '자금 블랙홀 & 증시 급락',
+    tagEn: 'Liquidity sink & market slide',
+    fact: '11월 19일(미국 시간) 앤트로픽이 나스닥에 상장해 1,073억 달러를 조달했습니다 — 지난 6월 스페이스X를 넘는 역대 최대 규모입니다. 상장 첫날 공모가(83달러) 대비 17% 오른 97.17달러에 마감했고, 같은 날 뉴욕 3대 지수는 2%대 하락했습니다. 11월 20일 한국은 코스피(11:54)와 코스닥(13:28)에 나란히 매도 사이드카가 발동했고 삼성전자·SK하이닉스는 6~7%대 빠졌습니다. 시장에서는 신규 상장주로 자금이 쏠리며 기존 AI·반도체주에서 매물이 나왔다는 해석이 나옵니다.',
+    factEn: 'Anthropic listed on Nasdaq on Nov 19 (US time), raising $107.3 billion — the largest IPO on record, ahead of SpaceX in June. It closed its first day at $97.17, 17% above the $83 offer price, while all three main New York indexes fell about 2%. On Nov 20 Korea’s KOSPI (11:54) and KOSDAQ (13:28) both triggered sell-side sidecars, with Samsung Electronics and SK hynix down 6–7%. Analysts describe money crowding into the new listing and out of existing AI and semiconductor names.',
+    source: {
+      label: '연합뉴스',
+      labelEn: 'Yonhap',
+      url: 'https://www.yna.co.kr/view/AKR20261120075600008'
+    }
+  },
+  {
+    key: '02',
+    tag: '같은 시점 구글 AI 503 장애',
+    tagEn: 'Same window: Google AI 503s',
+    fact: '같은 시점 구글 AI(AI Studio·Gemini API)에서 503(서비스 불가) 오류와 일부 기능 제한이 보고되었습니다. 일반 Gemini 웹보다 개발·에이전트용 API 쪽에 집중되었고, 응답 멈춤·무한 대기 현상이 함께 나타났습니다. 증시·코인과는 다른 시스템에서 생긴 별개의 장애입니다.',
+    factEn: 'Around the same time, Google AI (AI Studio · Gemini API) returned 503 service-unavailable errors and some features were limited, hitting developer and agent APIs harder than the consumer Gemini web app, with stalls and endless waits reported. It is a separate system from the markets and crypto.',
+    source: {
+      label: 'Google 상태',
+      labelEn: 'Google status',
+      url: 'https://status.cloud.google.com/'
+    }
+  },
+  {
+    key: '03',
+    tag: 'MCP 표준 & 일정 중첩',
+    tagEn: 'MCP adoption, overlapping dates',
+    fact: '11월 17~19일 파이 생태계 서밋이 끝나던 11월 19일, 파이는 새 개발자 웹 콘솔과 SoloHost에 앤트로픽발 MCP(Model Context Protocol) 표준을 채택했습니다. 콘솔은 MCP 기반으로 열렸고, 공식 개발자 안내는 Cursor·Claude Code 같은 MCP 클라이언트 연결을 지원합니다. 이 연결은 갑자기 생긴 것이 아닙니다 — 파이 생태계에는 이미 2026년 8월 Pi Desktop SoloHost(OpenClaw·Atlassian MCP Server) 때부터 앤트로픽이 만든 MCP 표준과 Claude Code·Claude Desktop 연동이 내부 개발 도구로 자리 잡고 있었습니다. 이어 11월 19일 서밋에서는 새 개발자 웹 콘솔까지 그 MCP 표준 위에 올렸고, 같은 날 앤트로픽이 나스닥에 상장했습니다.',
+    factEn: 'As the Pi Ecosystem Summit of Nov 17–19 closed on Nov 19, Pi had adopted the Anthropic-originated MCP (Model Context Protocol) standard for its new Developer Web Console and SoloHost. The console is built on MCP, and the official developer guide supports connecting MCP clients such as Cursor and Claude Code. This did not come out of nowhere: since August 2026, when Pi Desktop’s SoloHost featured OpenClaw and the Atlassian MCP Server, the Anthropic-led MCP standard and Claude Code / Claude Desktop connections were already in place as internal developer tools. Then on Nov 19 the new Developer Web Console was built on that same MCP standard, and Anthropic listed on Nasdaq the same day.',
+    source: {
+      label: 'Pi 개발자 문서',
+      labelEn: 'Pi developer docs',
+      url: 'https://developers.minepi.com/agents'
+    },
+    source2: {
+      label: '파이 블로그 · SoloHost',
+      labelEn: 'Pi blog · SoloHost',
+      url: 'https://minepi.com/blog/new-solohost-apps/'
+    }
+  },
+  {
+    key: '04',
+    tag: '공식 제휴 없음',
+    tagEn: 'No official tie-up',
+    fact: '단, 앤트로픽과 파이 네트워크 사이의 공식 사업 제휴나 자본 연계는 확인되지 않습니다. 양쪽 어디에서도 그런 발표는 나오지 않았습니다. MCP가 개방형 표준이라 같은 기술을 쓰는 것과 회사 간 관계는 별개입니다.',
+    factEn: 'But no official business partnership or capital link between Anthropic and Pi Network has been confirmed, and neither side has announced one. MCP is an open standard, so sharing the same technology is not the same as a relationship between the companies.',
+    source: {
+      label: '파이 공식 블로그',
+      labelEn: 'Pi blog',
+      url: 'https://minepi.com/blog/ecosystem-summit-begins/'
+    }
+  }
+];
+
+const SpecialAgenda = ({
+  ko, counts, mine, onVote
+}: {
+  ko: boolean;
+  counts: Record<string, number>;
+  mine?: string;
+  onVote: (verdict: SpecialVerdict) => void;
+}) => {
+  const options: { key: SpecialVerdict; label: string; labelEn: string }[] = [
+    { key: 'endorse', label: '흐름이다', labelEn: 'One Current' },
+    { key: 'dispute', label: '우연이다', labelEn: 'Coincidence' },
+    { key: 'unsure', label: '보류', labelEn: 'Hold' }
+  ];
+  const total = options.reduce((sum, o) => sum + (counts[o.key] || 0), 0);
+
+  return (
+    <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
+      <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
+        <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+          {ko ? '특별 안건 · 함께 팩트체크' : 'Special agenda · fact-check together'}
+        </span>
+        <span translate="no" className="notranslate t-tag text-neutral-400 whitespace-nowrap">
+          2026.11.20
+        </span>
+      </div>
+
+      <div className="px-3 py-2.5 md:p-4">
+        {/* 안건 제목 — 카드에서 가장 먼저·가장 선명하게 */}
+        <h2 className="t-subhead text-black">
+          {ko
+            ? '앤트로픽 역대 최대 IPO(자금 블랙홀·증시 급락) × 구글 AI 503 장애 × 파이 서밋 MCP — 단순 우연일까, 하나의 흐름일까?'
+            : 'Anthropic’s record IPO (a liquidity sink, a market slide) × the Google AI 503 outage × the Pi Summit’s MCP — coincidence, or one current?'}
+        </h2>
+        <p className="t-sub text-neutral-500 mt-1">
+          {ko
+            ? '진짜·가짜를 단정하지 않습니다. 확인된 팩트 4개를 나란히 놓고, 판단은 함께 남깁니다.'
+            : 'We do not rule it true or false. Four confirmed facts, laid side by side, with the judgement left to you.'}
+        </p>
+
+        <div className="mt-2 space-y-1.5">
+          {SPECIAL_FACTS.map(f => (
+            <div key={f.key} className="border-t border-neutral-200 pt-1.5">
+              <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span translate="no" className="notranslate font-mono t-tag text-neutral-400 shrink-0">{f.key}</span>
+                <span className="min-w-0 flex-1">{ko ? f.tag : f.tagEn}</span>
+                {[f.source, ...(f.source2 ? [f.source2] : [])].map(src => (
+                  <a
+                    key={src.url}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 hover:bg-black hover:text-white transition-colors whitespace-nowrap"
+                  >
+                    🔗 {ko ? src.label : src.labelEn}
+                  </a>
+                ))}
+              </p>
+              <p className="t-sub text-neutral-700 mt-0.5">{ko ? f.fact : f.factEn}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-2 border-l-2 border-neutral-300 pl-2.5">
+          <p className="t-body text-neutral-700">
+            {ko
+              ? '“단순한 시장 일정 우연일까요, 아니면 AI 에이전트·MCP 생태계의 큰 흐름이 맞물린 걸까요? 여러분의 판단(흐름이다 / 우연이다 / 보류)을 남겨 주세요.”'
+              : '“A quirk of the market calendar, or a bigger shift in AI agents and the MCP ecosystem? Leave your call (One Current / Coincidence / Hold).”'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5 mt-2">
+          {options.map(o => {
+            const n = counts[o.key] || 0;
+            const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+            const picked = mine === o.key;
+            return (
+              <button
+                key={o.key}
+                onClick={() => onVote(o.key)}
+                aria-pressed={picked}
+                className={`rounded-lg border px-1.5 py-1.5 text-center transition-colors cursor-pointer active:scale-95 ${
+                  picked ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-300 hover:border-black'
+                }`}
+              >
+                <span className={`block t-tag leading-tight ${picked ? 'text-white' : 'text-neutral-600'}`}>
+                  {ko ? o.label : o.labelEn}{picked && ' ✓'}
+                </span>
+                <span className="mt-0.5 flex items-baseline justify-center gap-1">
+                  <span translate="no" className="notranslate t-card">{n}</span>
+                  <span className={`t-tag ${picked ? 'text-white/60' : 'text-neutral-400'}`}>{pct}%</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="t-tag text-neutral-500 mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <span translate="no" className="notranslate font-bold text-black">
+            {ko ? `👥 ${total}명 참여` : `👥 ${total} joined`}
+          </span>
+          <span>{ko ? '· 실시간 원장 집계' : '· live ledger count'}</span>
+          <span className="text-neutral-400">
+            {ko ? '· KYC 파이오니어 1인 1표(변경 가능)' : '· one vote per KYC Pioneer (changeable)'}
+          </span>
+          {mine && <span className="text-[#dc2626] font-bold">{ko ? '· 내 판단 기록됨' : '· your call is on the ledger'}</span>}
+        </p>
+      </div>
+    </section>
+  );
+};
+
+/** 검색 가능한 전 세계 국가 선택 패널 (Civil과 동일 규격) */
+const CountryPicker = ({
+  open, title, desc, current, ko, onClose, onSelect
+}: {
+  open: boolean;
+  title: string;
+  desc: string;
+  current: string;
+  ko: boolean;
+  onClose: () => void;
+  onSelect: (code: string) => void;
+}) => {
+  const [q, setQ] = useState('');
+  useEffect(() => { if (open) setQ(''); }, [open]);
+  if (!open) return null;
+
+  const keyword = q.trim().toLowerCase();
+  const list = COUNTRIES.filter(
+    c => c.ko.includes(q.trim()) || c.en.toLowerCase().includes(keyword) || c.code.toLowerCase().includes(keyword)
+  );
+
+  return (
+    <div className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+      <div className="bg-white w-full max-w-lg max-h-[85vh] rounded-t-3xl md:rounded-2xl border border-neutral-200 flex flex-col overflow-hidden shadow-2xl">
+        <div className="px-4 pt-3 pb-2 border-b border-neutral-200 text-left">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="text-black t-card truncate">{title}</h3>
+              <p className="text-neutral-500 t-sub mt-0.5">{desc}</p>
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="close"
+              className="shrink-0 w-8 h-8 rounded-full bg-neutral-100 text-neutral-600 t-btn hover:bg-neutral-200 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          <input
+            autoFocus
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            placeholder={ko ? '국가명 또는 ISO 코드 검색 (예: 브라질, Brazil, BR)' : 'Search country or ISO code (e.g. Brazil, BR)'}
+            className="mt-2 w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-2 py-2">
+          <button
+            onClick={() => { onSelect('GLOBAL'); onClose(); }}
+            className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left t-btn mb-1 border ${
+              current === 'GLOBAL' ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'
+            }`}
+          >
+            <span className="text-[length:calc(16px*var(--pi-scale))]">🌍</span>
+            <span className="truncate">{ko ? '글로벌 (전 세계 공통)' : 'Global (worldwide)'}</span>
+          </button>
+          {list.length === 0 && (
+            <p className="text-neutral-500 t-sub text-center py-6">
+              {ko ? '검색 결과가 없습니다.' : 'No country found.'}
+            </p>
+          )}
+          {list.map(c => (
+            <button
+              key={c.code}
+              onClick={() => { onSelect(c.code); onClose(); }}
+              className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left t-btn mb-1 ${
+                current === c.code ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'
+              }`}
+            >
+              <span className="text-[length:calc(16px*var(--pi-scale))]">{c.flag}</span>
+              <span className="truncate flex-1">{ko ? c.ko : c.en}</span>
+              <span className={`t-tag font-mono ${current === c.code ? 'text-white/60' : 'text-gray-400'}`}>{c.code}</span>
+              {current === c.code && <span className="t-body">✓</span>}
+            </button>
+          ))}
+        </div>
+        <div className="px-4 py-2 border-t border-neutral-200 text-neutral-500 t-sub text-center">
+          {ko ? `ISO 3166-1 기준 ${COUNTRIES.length}개국` : `${COUNTRIES.length} countries · ISO 3166-1`}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function FactFilterPage() {
+  const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
+  const passSnap = usePass();
+  const [lang, setLang] = useState<'KO' | 'EN'>('KO');
+  const [activeTab, setActiveTab] = useState<'CHECK' | 'REPORT' | 'LEDGER' | 'VAULT'>('CHECK');
+  /** 🐾 BEOM — 서버 원장(/api/beom)의 합계만 표시한다. 미로그인은 0. */
+  const [beomTotal, setBeomTotal] = useState(0);
+  /** 서버 제보 원장 다시 불러오기 트리거 */
+  const [reportsReload, setReportsReload] = useState(0);
+
+  // 서버 원장(fact_votes) 집계 — 로그인 전에도 공개 집계를 읽는다.
+  const [serverVotes, setServerVotes] = useState<Record<string, number>>({});
+  const [serverVerdicts, setServerVerdicts] = useState<Record<string, Record<string, number>>>({});
+  const [myVotes, setMyVotes] = useState<Record<string, string>>({});
+  /** 👍 카드 좋아요 인라인 상태 문구(슬러그별) — alert 없이 버튼 아래에만 띄운다. */
+  const [likeMessages, setLikeMessages] = useState<Record<string, string>>({});
+  /** 좋아요 연타·중복 요청 잠금(키 단위) */
+  const likePending = useRef<Set<string>>(new Set());
+  const likeTimers = useRef<Record<string, number>>({});
+
+  // 국가 축 — 조회 국가(원장·검증 사례) / 제보 국가
+  const [viewCountry, setViewCountry] = useState('GLOBAL');
+  const [reportCountry, setReportCountry] = useState('GLOBAL');
+  const [picker, setPicker] = useState<'VIEW' | 'REPORT' | null>(null);
+  const chipBarRef = useRef<HTMLDivElement>(null);
+
+  // 주제 확대 — `?topic=<slug>` / `#<slug>` 로 들어오면 해당 팩트체크를 맨 위 확대 슬롯으로 끌어올린다.
+  const [focusSlug, setFocusSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setFocusSlug(readFocusSlug());
+    sync();
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  // 주제 포커스에 국가를 동기화 — 글로벌 웹3 주제(파이·미스터풀·FlappyPi·CEX.IO)면 🌍 글로벌,
+  // 한국 이슈(162조 미래대응기금)면 🇰🇷 대한민국 탭이 상단에서 즉시 선택된다.
+  useEffect(() => {
+    if (!focusSlug) return;
+    const block = LATEST_CHECKS.find(c => c.slug === focusSlug);
+    if (block?.country) setViewCountry(block.country);
+  }, [focusSlug]);
+
+  // 확대된 카드가 헤더 아래에 오도록 부드럽게 스크롤(일반 접속은 그대로 그대로).
+  useEffect(() => {
+    if (!focusSlug) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(`topic-${focusSlug}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [focusSlug]);
+
+  /** 포커스 해제 — URL에서 topic·해시를 지우고 기존 목록 레이아웃으로 돌아간다. */
+  const clearFocus = () => {
+    setFocusSlug(null);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('topic');
+    url.searchParams.delete('t');
+    url.hash = '';
+    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+  };
+
+  /** 다른 주제로 포커스 이동 — URL에 topic을 써 두어 새로고침·공유해도 같은 카드가 확대된다. */
+  const focusTopic = (slug: string) => {
+    setFocusSlug(slug);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('topic', slug);
+    url.hash = '';
+    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+  };
+
+  // 언어 선택에 맞춰 실제 문서 언어를 알려 브라우저 자동번역 오작동을 막는다.
+  useEffect(() => {
+    document.documentElement.lang = lang === 'KO' ? 'ko' : 'en';
+  }, [lang]);
+
+  // 해외 방문자는 영어로 시작 (한국어 브라우저는 한국어 유지)
+  useEffect(() => {
+    const nav = typeof navigator !== 'undefined' ? (navigator.language || '').toLowerCase() : 'ko';
+    if (!nav.startsWith('ko')) setLang('EN');
+  }, []);
+
+  // 필터 국가를 바꾸면 제보 폼의 국가도 따라간다.
+  useEffect(() => { setReportCountry(viewCountry); }, [viewCountry]);
+
+  // 팩트체크 투표 집계를 서버 원장에서 불러온다(실패해도 기존 화면 숫자 그대로).
+  useEffect(() => {
+    let alive = true;
+    const headers: Record<string, string> = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+    fetch('/api/fact/vote', { headers, cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: {
+        ok?: boolean;
+        counts?: Record<string, { total?: number; verdicts?: Record<string, number> }>;
+        mine?: Record<string, string>;
+      } | null) => {
+        if (!alive || !data?.ok) return;
+        const counts: Record<string, number> = {};
+        const verdicts: Record<string, Record<string, number>> = {};
+        Object.entries(data.counts || {}).forEach(([id, v]) => {
+          counts[id] = Number(v?.total ?? 0) || 0;
+          if (v?.verdicts) verdicts[id] = v.verdicts;
+        });
+        setServerVotes(counts);
+        setServerVerdicts(verdicts);
+        setMyVotes(data.mine || {});
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [accessToken]);
+
+  // 🐾 BEOM 잔액 — 서버 원장(/api/beom) 합계만 보여 준다. 미로그인·실패 시 0 그대로.
+  useEffect(() => {
+    if (!accessToken) {
+      setBeomTotal(0);
+      return;
+    }
+    let alive = true;
+    fetch('/api/beom', { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; beomTotal?: number } | null) => {
+        if (!alive || !data?.ok) return;
+        const total = Number(data.beomTotal ?? 0);
+        if (Number.isFinite(total)) setBeomTotal(total);
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [accessToken]);
+
+  // 제보 원장 — 서버에 저장된 제보를 불러와 시드와 함게 보여 준다(새로고침해도 유지).
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/fact/reports', { cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; reports?: ServerReport[] } | null) => {
+        if (!alive || !data?.ok || !Array.isArray(data.reports)) return;
+        setReportedList([...data.reports.map(toLedgerItem), ...SEED_REPORTS]);
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [reportsReload]);
+
+  // 검증 대기열 규모 — 로그인 전에도 공개 숫자만 읽어 “지금 몇 건이 대가 중인지” 보여 준다.
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/fact/request', { cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; queued?: number; priorityQueued?: number } | null) => {
+        if (!alive || !data?.ok) return;
+        setQueueInfo({
+          queued: Number(data.queued ?? 0) || 0,
+          priorityQueued: Number(data.priorityQueued ?? 0) || 0
+        });
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [reportsReload]);
+
+  // 238개국에서 고른 국가가 칩 목록 밖에 있어도 보이도록 가로 스크롤을 맞춘다.
+  useEffect(() => {
+    const bar = chipBarRef.current;
+    if (!bar) return;
+    const el = bar.querySelector<HTMLElement>(`[data-cc="${viewCountry}"]`);
+    if (!el) return;
+    const delta = el.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+    bar.scrollBy({ left: delta - Math.max(0, (bar.clientWidth - el.clientWidth) / 2 - 24), behavior: 'smooth' });
+  }, [viewCountry]);
+
+  // Check Tab State
+  const [query, setQuery] = useState('');
+  const [checking, setChecking] = useState(false);
+  /** 검증 요청 접수 결과 — 가짜 판정 대신 실제 접수 상태·순번만 담는다. */
+  const [checkResult, setCheckResult] = useState<
+    | { ok: true; id: string | null; queue: number | null; priority: number; country: string; createdAt: string }
+    | { ok: false; error: string; country: string }
+    | null
+  >(null);
+  /** 검증 대기열 규모 — 접수 전에 지금 몇 건이 대가 중인지 */
+  const [queueInfo, setQueueInfo] = useState<{ queued: number; priorityQueued: number } | null>(null);
+  /** 패스 시트(원장 필터·CSV·우선 검증 게이트) */
+  const [passOpen, setPassOpen] = useState(false);
+  /** 원장 필터(패스) — 상태 */
+  const [ledgerStatus, setLedgerStatus] = useState<'ALL' | 'VERIFIED' | 'PENDING'>('ALL');
+
+  // Report Tab State
+  const [reportType, setReportType] = useState<'CHANNEL' | 'REPORTER' | 'OUTLET'>('REPORTER');
+  const [targetName, setTargetName] = useState('');
+  const [targetUrl, setTargetUrl] = useState('');
+  const [targetDetail, setTargetDetail] = useState('');
+  const [submitted, setSubmitted] = useState<{ country: string; ticket: string | null } | null>(null);
+  const [reportedList, setReportedList] = useState<ReportItem[]>(SEED_REPORTS);
+  const [submittingReport, setSubmittingReport] = useState(false);
+  const [reportMsg, setReportMsg] = useState<string | null>(null);
+
+  // Vault State
+  const [vaultText, setVaultText] = useState('');
+  const [vaultHash, setVaultHash] = useState('');
+  const [sealing, setSealing] = useState(false);
+  const [sealInfo, setSealInfo] = useState<{
+    hash: string;
+    ticket: string | null;
+    country: string;
+    size: number;
+    at: string | null;
+  } | null>(null);
+  const [sealMsg, setSealMsg] = useState<string | null>(null);
+
+  const ko = lang === 'KO';
+
+  // 실행 권한 안내 패널을 현재 언어로
+  useEffect(() => {
+    setGateLang(ko ? 'KR' : 'EN');
+  }, [ko, setGateLang]);
+
+  const viewInfo = countryOf(viewCountry);
+  const reportInfo = countryOf(reportCountry);
+
+  const tabs: string[] = ['GLOBAL', ...QUICK_CODES];
+  if (viewCountry !== 'GLOBAL' && !QUICK_CODES.includes(viewCountry)) tabs.splice(1, 0, viewCountry);
+
+  const ledgerItems = reportedList.filter(r => r.country === viewCountry);
+  const cases = VERIFIED_CASES.filter(c => c.country === viewCountry);
+
+  const pt = (key: Parameters<typeof passT>[1]) => passT(passLangOf(ko), key);
+  const passActive = Boolean(passSnap.pass?.active);
+  const isVerifiedItem = (item: ReportItem) =>
+    /검증 완료|Verified/i.test(`${item.status} ${item.statusEn || ''}`);
+  const filteredLedgerItems = ledgerItems.filter(item => {
+    if (ledgerStatus === 'ALL') return true;
+    const verified = isVerifiedItem(item);
+    return ledgerStatus === 'VERIFIED' ? verified : !verified;
+  });
+
+  /** 서버 원장 적립 — /api/beom의 고정 적립액만 쓴다(화면이 포인트를 만들어 내지 않는다). */
+  const awardBeom = async (
+    action: 'verify' | 'report' | 'seal' | 'endorse'
+  ): Promise<{ recorded: boolean; delta: number; already: boolean }> => {
+    const none = { recorded: false, delta: 0, already: false };
+    if (!accessToken) return none;
+    try {
+      const res = await fetch('/api/beom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ app: 'factfilter', action })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; recorded?: boolean; already?: boolean; delta?: number; beomTotal?: number }
+        | null;
+      if (!res.ok || !data?.ok) return none;
+      if (typeof data.beomTotal === 'number') setBeomTotal(Number(data.beomTotal) || 0);
+      return {
+        recorded: Boolean(data.recorded),
+        delta: Number(data.delta ?? 0) || 0,
+        already: Boolean(data.already)
+      };
+    } catch {
+      /* 적립 실패는 접수 자체를 막지 않는다 — 총액은 다음 조회에서 맞춰진다. */
+      return none;
+    }
+  };
+
+  /** 서버 오류 코드 → 화면 안내 (가짜 성공으로 덮지 않는다) */
+  const serverErrorText = (error: string) => {
+    const map: Record<string, [string, string]> = {
+      db_unconfigured: [
+        '지금은 서버 원장에 저장하지 못했습니다(DB 미연결). 잠시 후 다시 시도해 주세요.',
+        'Could not save to the server ledger (database unavailable). Please try again shortly.'
+      ],
+      db_not_ready: [
+        '지금은 서버 원장에 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        'The server ledger is not ready yet. Please try again shortly.'
+      ],
+      'too many requests': ['요청이 너무 잦습니다. 1분 뒤 다시 시도해 주세요.', 'Too many requests. Try again in a minute.'],
+      too_many_requests: ['요청이 너무 잦습니다. 1분 뒤 다시 시도해 주세요.', 'Too many requests. Try again in a minute.'],
+      cooldown: ['방금 접수했습니다. 잠시(1분) 후 다시 시도해 주세요.', 'You just submitted. Please wait a moment.'],
+      daily_limit: ['오늘 접수 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.', 'Daily limit reached. Try again tomorrow.'],
+      unauthorized: ['π KYC 로그인 세션이 끝났습니다. 다시 로그인해 주세요.', 'Your Pi session ended. Please sign in again.'],
+      'accessToken required': ['π KYC 로그인 후 이용할 수 있습니다.', 'Sign in with Pi first.'],
+      'Pi accessToken rejected': ['π KYC 로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.', 'Your Pi session is not valid. Please sign in again.'],
+      'query too short': ['URL이나 문장이 너무 짧습니다.', 'Your claim is too short.'],
+      type_invalid: ['제보 분류를 선택해 주세요.', 'Choose a report category.'],
+      name_required: ['제보 대상 명칭을 입력해 주세요.', 'Enter the target name.'],
+      url_invalid: ['증거 URL은 http:// 또는 https:// 로 시작해야 합니다.', 'The evidence URL must start with http:// or https://'],
+      detail_required: ['왜곡 내용을 10자 이상 적어 주세요.', 'Describe the misconduct in at least 10 characters.'],
+      hash_mismatch: ['해시 검증이 맞지 않아 봉인하지 않았습니다. 다시 시도해 주세요.', 'Hash verification failed, so nothing was sealed.'],
+      hash_invalid: ['해시 형식이 올바르지 않습니다.', 'Invalid hash format.'],
+      text_required: ['봉인할 증거 내용을 입력해 주세요.', 'Enter the evidence to seal.'],
+      text_too_long: ['증거 내용이 너무 깁니다(20,000자 이내).', 'Evidence text is too long (max 20,000 characters).'],
+      network: ['서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not reach the server. Please try again.'],
+      submit_failed: ['접수에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Submission failed. Please try again shortly.'],
+      seal_failed: ['봉인 기록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Could not record the seal. Please try again shortly.']
+    };
+    const hit = map[error];
+    if (hit) return ko ? hit[0] : hit[1];
+    return ko
+      ? '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+      : 'The request could not be completed. Please try again shortly.';
+  };
+
+  /**
+   * 검증 요청 — 목업 판정(score 31+ h%22)을 없애고 /api/fact/request 큐에 정식 접수한다.
+   *  화면에는 실제 접수 여부·대기 순번·Kedheon.pi Pass 우선 순위만 보여 준다.
+   */
+  const runFactCheck = async () => {
+    if (!requireAuth(ko ? '검증 요청' : 'Request verification')) return;
+    const text = query.trim();
+    if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해주세요.' : 'Please enter a news URL or statement.');
+    if (!accessToken) {
+      return alert(ko ? 'π KYC 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
+    }
+
+    setChecking(true);
+    setCheckResult(null);
+    try {
+      const res = await fetch('/api/fact/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ query: text, country: viewCountry })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; recorded?: boolean; id?: string | null; priority?: number; queue?: number | null; error?: string }
+        | null;
+
+      if (res.ok && data?.ok && data.recorded) {
+        setCheckResult({
+          ok: true,
+          id: data.id ?? null,
+          queue: typeof data.queue === 'number' ? data.queue : null,
+          priority: Number(data.priority ?? 0),
+          country: viewCountry,
+          createdAt: new Date().toISOString()
+        });
+        if (typeof data.queue === 'number') {
+          setQueueInfo(prev => ({ queued: data.queue as number, priorityQueued: prev?.priorityQueued ?? 0 }));
+        }
+        void awardBeom('verify');
+      } else if (res.ok && data?.ok) {
+        setCheckResult({ ok: false, error: 'db_unconfigured', country: viewCountry });
+      } else {
+        setCheckResult({ ok: false, error: data?.error || `http_${res.status}`, country: viewCountry });
+      }
+    } catch {
+      setCheckResult({ ok: false, error: 'network', country: viewCountry });
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  /** 패스 혜택 — 원장 기록 CSV 내보내기(분당 3회, 서버에서 패스 확인) */
+  const downloadPassCsv = async () => {
+    if (!passActive) {
+      setPassOpen(true);
+      return;
+    }
+    if (!accessToken) return;
+    try {
+      const res = await fetch('/api/pass/export', { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' });
+      if (!res.ok) {
+        setPassOpen(true);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kedheon-pass-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch {
+      /* 네트워크 실패는 다음 시도 */
+    }
+  };
+
+  /** 제보 — /api/fact/reports 로 실DB 저장 후 접수번호를 받아 원장에 올린다. */
+  const handleReportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!requireAuth(ko ? '제보 등록' : 'Submit Report')) return;
+    if (!targetName.trim() || !targetUrl.trim() || !targetDetail.trim()) {
+      return alert(ko ? '모든 필수 항목을 입력해주세요.' : 'Please fill all required fields.');
+    }
+    if (!accessToken) {
+      return alert(ko ? 'π KYC 로그인 후 제보할 수 있습니다.' : 'Sign in with Pi to submit a report.');
+    }
+
+    const typeKey = reportType === 'CHANNEL' ? 'channel' : reportType === 'REPORTER' ? 'reporter' : 'outlet';
+    setSubmittingReport(true);
+    setReportMsg(null);
+    try {
+      const res = await fetch('/api/fact/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          type: typeKey,
+          targetName: targetName.trim(),
+          targetUrl: targetUrl.trim(),
+          detail: targetDetail.trim(),
+          country: reportCountry
+        })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            id?: number | null;
+            ticket?: string | null;
+            country?: string;
+            status?: string;
+            votes?: number;
+            at?: string | null;
+            error?: string;
+          }
+        | null;
+
+      if (res.ok && data?.ok) {
+        const item = toLedgerItem({
+          id: Number(data.id ?? Date.now()),
+          ticket: data.ticket ?? null,
+          country: data.country || reportCountry,
+          type: typeKey,
+          targetName: targetName.trim(),
+          targetUrl: targetUrl.trim(),
+          detail: targetDetail.trim(),
+          status: data.status || 'pending',
+          votes: Number(data.votes ?? 1),
+          createdAt: data.at ?? null
+        });
+        setReportedList(prev => [item, ...prev.filter(p => p.id !== item.id)]);
+        setSubmitted({ country: item.country, ticket: data.ticket ?? null });
+        setViewCountry(item.country);
+        setTargetName('');
+        setTargetUrl('');
+        setTargetDetail('');
+        setReportsReload(n => n + 1);
+        void awardBeom('report');
+      } else {
+        setReportMsg(serverErrorText(data?.error || `http_${res.status}`));
+      }
+    } catch {
+      setReportMsg(serverErrorText('network'));
+    } finally {
+      setSubmittingReport(false);
+    }
+  };
+
+  /** 증거 봉인 — Web Crypto로 실제 SHA-256을 계산하고 /api/fact/seal 에 지문·국가·접수번호를 남긴다. */
+  const handleSealEvidence = async () => {
+    if (!requireAuth(ko ? '증거 봉인' : 'Seal Evidence')) return;
+    const text = vaultText;
+    if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해주세요.' : 'Enter evidence details.');
+    if (!accessToken) {
+      return alert(ko ? 'π KYC 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
+    }
+
+    setSealing(true);
+    setSealInfo(null);
+    setSealMsg(null);
+    try {
+      const hash = await sha256Hex(text);
+      setVaultHash(hash);
+      const res = await fetch('/api/fact/seal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ text, sha256: hash, country: viewCountry })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            hash?: string;
+            ticket?: string | null;
+            country?: string;
+            size?: number;
+            at?: string | null;
+            error?: string;
+          }
+        | null;
+
+      if (res.ok && data?.ok) {
+        const sealedHash = data.hash || hash;
+        setVaultHash(sealedHash);
+        setSealInfo({
+          hash: sealedHash,
+          ticket: data.ticket ?? null,
+          country: data.country || viewCountry,
+          size: Number(data.size ?? new TextEncoder().encode(text).length),
+          at: data.at ?? null
+        });
+        void awardBeom('seal');
+      } else {
+        setSealMsg(serverErrorText(data?.error || `http_${res.status}`));
+      }
+    } catch {
+      setSealMsg(serverErrorText('network'));
+    } finally {
+      setSealing(false);
+    }
+  };
+
+  /** 특별 안건 — 흐름이다(endorse) · 우연이다(dispute) · 보류(unsure)를 서버 원장에 기록 */
+  const castSpecialVote = (verdict: SpecialVerdict) => {
+    if (!requireAuth(ko ? '함께 팩트체크 참여' : 'Join the fact-check')) return;
+    const id = SPECIAL_AGENDA_ID;
+    setMyVotes(prev => ({ ...prev, [id]: verdict }));
+
+    // 비로그인 폴백은 없앤다 — 판단은 KYC uid와 함께 원장에 남아야 한다.
+    if (!accessToken) return;
+
+    fetch('/api/fact/vote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ itemId: id, verdict })
+    })
+      .then(r => r.json())
+      .then((data: { ok?: boolean; recorded?: boolean; count?: number; verdicts?: Record<string, number> } | null) => {
+        if (!data?.ok) throw new Error('vote failed');
+        if (data.recorded) {
+          if (typeof data.count === 'number') setServerVotes(prev => ({ ...prev, [id]: data.count as number }));
+          if (data.verdicts) setServerVerdicts(prev => ({ ...prev, [id]: data.verdicts || {} }));
+          void awardBeom('endorse');
+        } else {
+          // DB 미설정 서버에서도 화면 집계가 멈추지 않게 한다.
+          setServerVotes(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+          setServerVerdicts(prev => {
+            const cur = prev[id] || {};
+            return { ...prev, [id]: { ...cur, [verdict]: (cur[verdict] || 0) + 1 } };
+          });
+        }
+        alert(ko ? '판단을 원장에 기록했습니다 (+1 BEOM)' : 'Your call is on the ledger (+1 BEOM)');
+      })
+      .catch(() => {
+        setMyVotes(prev => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        alert(ko ? '투표가 저장되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Your vote was not saved. Please try again.');
+      });
+  };
+
+  /**
+   * 👍 카드 좋아요 — alert 없이 인라인 상태만.
+   *  · 미로그인: 안내만 띄우고 요청하지 않는다(공개 집계는 그대로 보인다).
+   *  · 이미 누른 카드: 중복 요청·중복 적립을 막고 "이미 좋아요를 눌렀어요"만.
+   *  · 로그인: fact_votes(ff_like:<slug>) 1인 1표 → /api/beom factfilter:endorse(+1, 하루 30회).
+   */
+  const setLikeMessage = (slug: string, msg: string) => {
+    setLikeMessages(prev => ({ ...prev, [slug]: msg }));
+    const prevTimer = likeTimers.current[slug];
+    if (prevTimer) window.clearTimeout(prevTimer);
+    likeTimers.current[slug] = window.setTimeout(() => {
+      setLikeMessages(prev => {
+        if (!(slug in prev)) return prev;
+        const next = { ...prev };
+        delete next[slug];
+        return next;
+      });
+      delete likeTimers.current[slug];
+    }, 5000);
+  };
+
+  const handleLike = (slug: string) => {
+    const key = `${LIKE_PREFIX}${slug}`;
+    if (myVotes[key] === 'endorse') {
+      setLikeMessage(slug, ko ? '이미 좋아요를 눌렀어요' : 'You already liked this.');
+      return;
+    }
+    if (!accessToken) {
+      setLikeMessage(slug, ko ? 'Pi 로그인 후 좋아요 · BEOM 적립' : 'Sign in with Pi to like and earn BEOM.');
+      return;
+    }
+    if (likePending.current.has(key)) return;
+    likePending.current.add(key);
+
+    // 낙관적 표시 — 서버 응답 전에 버튼이 즉시 반응하고, 실패하면 되돌린다.
+    const before = serverVotes[key] || 0;
+    setMyVotes(prev => ({ ...prev, [key]: 'endorse' }));
+    setServerVotes(prev => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+    setLikeMessage(slug, ko ? '원장에 기록 중…' : 'Saving to the ledger…');
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/fact/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ itemId: key, verdict: 'endorse' })
+        });
+        const data = (await res.json().catch(() => null)) as
+          | { ok?: boolean; recorded?: boolean; count?: number; verdicts?: Record<string, number>; error?: string }
+          | null;
+
+        if (!res.ok || !data?.ok || !data.recorded) {
+          // 저장되지 않은 좋아요를 성공처럼 두지 않는다.
+          setMyVotes(prev => {
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+          setServerVotes(prev => ({ ...prev, [key]: before }));
+          setLikeMessage(
+            slug,
+            ko ? '원장에 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Could not save your like. Please try again shortly.'
+          );
+          return;
+        }
+
+        setMyVotes(prev => ({ ...prev, [key]: 'endorse' }));
+        if (typeof data.count === 'number') setServerVotes(prev => ({ ...prev, [key]: data.count as number }));
+        if (data.verdicts) setServerVerdicts(prev => ({ ...prev, [key]: data.verdicts || {} }));
+
+        const beom = await awardBeom('endorse');
+        if (beom.recorded && beom.delta > 0) {
+          setLikeMessage(slug, ko ? `좋아요 완료 · +${beom.delta} BEOM 적립!` : `Liked · +${beom.delta} BEOM`);
+        } else if (beom.already) {
+          setLikeMessage(
+            slug,
+            ko ? '좋아요 완료 · 오늘 BEOM 적립 한도(30회)는 이미 채웠어요' : 'Liked · today’s BEOM cap (30) is already full'
+          );
+        } else {
+          setLikeMessage(slug, ko ? '좋아요 완료 · 원장에 기록했어요' : 'Liked · recorded on the ledger');
+        }
+      } catch {
+        setMyVotes(prev => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+        setServerVotes(prev => ({ ...prev, [key]: before }));
+        setLikeMessage(
+          slug,
+          ko ? '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Could not reach the server. Please try again shortly.'
+        );
+      } finally {
+        likePending.current.delete(key);
+      }
+    })();
+  };
+
+  /** 카드 좋아요 상태 묶음 — CheckCard에 그대로 펼친다. */
+  const likeProps = (slug: string): LikeProps => ({
+    likeCount: serverVotes[`${LIKE_PREFIX}${slug}`] || 0,
+    liked: myVotes[`${LIKE_PREFIX}${slug}`] === 'endorse',
+    likeMsg: likeMessages[slug],
+    onLike: () => handleLike(slug)
+  });
+
+  const endorse = (id: string) => {
+    if (!requireAuth(ko ? '검증 지지 투표' : 'Endorse Proof')) return;
+
+    // 로그인 사용자: 서버 원장에 저장하고 서버 집계로 숫자를 맞춘다.
+    if (accessToken) {
+      fetch('/api/fact/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ itemId: id, verdict: 'endorse' })
+      })
+        .then(r => r.json())
+        .then((data: { ok?: boolean; recorded?: boolean; count?: number } | null) => {
+          if (data?.ok && data.recorded && typeof data.count === 'number') {
+            setServerVotes(prev => ({ ...prev, [id]: data.count as number }));
+            setMyVotes(prev => ({ ...prev, [id]: 'endorse' }));
+            void awardBeom('endorse');
+          } else {
+            setReportedList(prev => prev.map(r => (r.id === id ? { ...r, votes: r.votes + 1 } : r)));
+          }
+        })
+        .catch(() => setReportedList(prev => prev.map(r => (r.id === id ? { ...r, votes: r.votes + 1 } : r))));
+    } else {
+      setReportedList(prev => prev.map(r => (r.id === id ? { ...r, votes: r.votes + 1 } : r)));
+    }
+
+    alert(ko ? '검증 지지 투표가 완료되었습니다 (+1 BEOM)' : 'Verification vote cast (+1 BEOM)');
+  };
+
+  return (
+    <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden">
+
+      {/* Navigation — Kedheon 규격 */}
+      <AppHeader
+        brand={
+          <div className="flex items-center gap-2 md:gap-3 cursor-pointer min-w-0" onClick={() => window.location.href = '/'}>
+            <div className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black bg-black flex items-center justify-center text-white t-card shrink-0">
+              F
+            </div>
+            <div className="text-left leading-tight font-bold min-w-0">
+              <h1 translate="no" className="notranslate t-brand text-black italic uppercase">FactFilter</h1>
+              <span className="block text-gray-400 t-tag font-mono uppercase whitespace-nowrap">TRUTH LEDGER</span>
+            </div>
+          </div>
+        }
+      >
+          <PassBadge lang={passLangOf(ko)} app="factfilter" />
+          <PiBadge en={!ko} />
+          <button
+            onClick={() => setLang(l => (l === 'KO' ? 'EN' : 'KO'))}
+            className="bg-neutral-100 text-black t-tag rounded-lg px-2 py-1 outline-none cursor-pointer hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
+          >
+            {ko ? '🇺🇸 EN' : '🇰🇷 KO'}
+          </button>
+          <div
+            title={
+              authenticated
+                ? (ko ? '서버 원장(/api/beom)의 BEOM 합계' : 'BEOM total from the server ledger')
+                : (ko ? 'π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
+            }
+            className="bg-neutral-100 rounded-lg px-2 py-1 t-tag text-black flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            🐾 {beomTotal.toLocaleString('en-US')} <span translate="no" className="notranslate text-gray-400 hidden min-[420px]:inline">BEOM</span>
+          </div>
+          <button
+            onClick={() => window.location.href = '/'}
+            className="hidden min-[420px]:block px-2 py-1 rounded-lg t-tag bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black whitespace-nowrap shrink-0"
+          >
+            {ko ? '케드헌 홈' : 'Kedheon'}
+          </button>
+      </AppHeader>
+
+      <main className="w-full max-w-5xl px-4 py-3 space-y-3">
+
+        <PiReadOnlyBanner />
+        <PassStrip app="factfilter" lang={passLangOf(ko)} className="mb-2" />
+        {/* Hero */}
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] px-3 py-2.5 md:p-5 relative overflow-hidden text-left">
+          <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
+          <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-block px-2 py-0.5 rounded bg-black text-white t-tag">
+                  {ko ? '⚖️ 언론 견제 & 허위 보도 검증' : '⚖️ Truth Verification Protocol'}
+                </span>
+                <span
+                  translate="no"
+                  className="notranslate inline-block px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 t-tag"
+                >
+                  🌍 {ko ? `${COUNTRIES.length}개국 원장` : `${COUNTRIES.length} countries`}
+                </span>
+                {/* 모바일에서는 100% 카드 대신 얇은 배지 한 칸으로 */}
+                <span translate="no" className="notranslate md:hidden inline-block px-2 py-0.5 rounded bg-red-50 text-[#dc2626] t-tag">
+                  100% KYC
+                </span>
+              </div>
+              <h1 className="t-hero text-black mt-1">
+                {ko ? '허위·왜곡 보도가 숨을 곳은 없다' : 'Nowhere to Hide for Disinformation'}
+              </h1>
+              <p className="text-gray-500 t-sub mt-1 max-w-xl">
+                {ko
+                  ? '허위·왜곡 보도를 일삼는 채널과 언론사를 블록체인 원장에 영구 기록합니다.'
+                  : 'Channels and outlets that spread disinformation are recorded permanently on an immutable ledger.'}
+              </p>
+              <p className="hidden md:block text-gray-500 t-sub mt-1.5 max-w-xl">
+                {ko
+                  ? `전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있으며, 100% 실명 KYC 시민의 검증으로 언론의 공신력을 바로 세웁니다.`
+                  : `Open the ledger of any of the ${COUNTRIES.length} countries to review and report, verified by real-name Pi KYC citizens.`}
+              </p>
+            </div>
+            <div className="hidden md:block bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-center shrink-0">
+              <div className="t-stat text-black">100%</div>
+              <div className="text-neutral-500 t-sub mt-1">{ko ? 'KYC 실명 검증' : 'KYC Verified'}</div>
+              <div className="text-[#dc2626] t-tag mt-1">{ko ? '외압 삭제 불가' : 'Immutable'}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다 */}
+        <div id="ff-tools" className="flex gap-1.5 overflow-x-auto scroll-mt-24">
+          {[
+            { key: 'CHECK', label: ko ? '🔍 팩트체크 검증 요청' : '🔍 Fact-check Request' },
+            { key: 'REPORT', label: ko ? '🚨 악성 채널·기자 제보' : '🚨 Report Fake News' },
+            { key: 'LEDGER', label: ko ? '🏛️ 왜곡 언론·허위 보도 원장' : '🏛️ Disinformation Watchlist' },
+            { key: 'VAULT', label: ko ? '🛡️ 공익제보 증거 봉인' : '🛡️ Evidence Vault' }
+          ].map(t => (
+            <button
+              key={t.key}
+              onClick={() => setActiveTab(t.key as any)}
+              className={`shrink-0 md:flex-1 px-3 py-2 rounded-xl t-btn whitespace-nowrap transition-all text-center cursor-pointer active:scale-95 ${
+                activeTab === t.key
+                  ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Country filter — 주요국 빠른 필터 + 전 세계 238개국 검색 (GLOBAL 포함) */}
+        {activeTab !== 'VAULT' && (
+          <div ref={chipBarRef} className="flex gap-1.5 overflow-x-auto pb-0.5">
+            {tabs.map(code => {
+              const info = countryOf(code);
+              const active = viewCountry === code;
+              return (
+                <button
+                  key={code}
+                  data-cc={code}
+                  onClick={() => setViewCountry(code)}
+                  className={`shrink-0 px-3 py-1.5 rounded-xl t-btn transition-all whitespace-nowrap active:scale-95 ${
+                    active ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                  }`}
+                >
+                  {info.flag} {ko ? info.ko : info.en}
+                </button>
+              );
+            })}
+            <button
+              onClick={() => setPicker('VIEW')}
+              className="shrink-0 px-3 py-1.5 rounded-xl t-btn bg-red-50 text-[#dc2626] hover:bg-[#dc2626] hover:text-white transition-all whitespace-nowrap active:scale-95"
+            >
+              🌐 {ko ? `전체 ${COUNTRIES.length}개국` : `All ${COUNTRIES.length} countries`} ▾
+            </button>
+          </div>
+        )}
+
+        {/* TAB 1: AI FACT CHECK */}
+        {activeTab === 'CHECK' && (
+          <div className="space-y-3">
+            {/* 최상단 — 최신 팩트체크(12-01: FlappyPi 개발 중단·빌더 선별 → 11-30: CEX.IO 상폐·WLFI·USAID) · 특별 안건(토론형) · 오늘의 진짜뉴스(서밋 Day 3) · 가짜뉴스 박제 */}
+            <LatestFactCheck
+              ko={ko}
+              focusSlug={focusSlug}
+              onClearFocus={clearFocus}
+              onFocusTopic={focusTopic}
+              likeProps={likeProps}
+            />
+            <SpecialAgenda
+              ko={ko}
+              counts={serverVerdicts[SPECIAL_AGENDA_ID] || {}}
+              mine={myVotes[SPECIAL_AGENDA_ID]}
+              onVote={castSpecialVote}
+            />
+            <SummitFactCheck ko={ko} />
+            <FakeNewsArchive ko={ko} />
+            <FleetPromo ko={ko} />
+
+            <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-black t-card flex items-center gap-2">
+                  <span>🔎</span> {ko ? '의심 뉴스 URL 또는 루머 문장 입력' : 'Enter Article URL or Claim'}
+                </h2>
+                <span className="t-tag text-neutral-600 bg-neutral-100 rounded-lg px-2 py-0.5">
+                  {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} <span translate="no" className="notranslate font-mono text-gray-400">{viewInfo.code}</span>
+                </span>
+              </div>
+              <div className="flex flex-col md:flex-row gap-2">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder={ko ? '예: [단독] 특정 사건 왜곡 보도 기사 링크 또는 제목' : 'e.g. Article link or sensational headline...'}
+                  className="flex-1 bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                />
+                <button
+                  onClick={runFactCheck}
+                  disabled={checking}
+                  className="bg-[#dc2626] hover:bg-black text-white px-5 py-2.5 rounded-xl t-btn transition-all disabled:opacity-50 cursor-pointer active:scale-95 whitespace-nowrap"
+                >
+                  {checking ? (ko ? '대기열에 접수 중…' : 'Submitting…') : (ko ? '검증 요청 접수' : 'Request review')}{!authenticated && ' 🔒'}
+                </button>
+              </div>
+
+              {/* Kedheon.pi Pass — 우선 순위는 서버가 계정 상태로 판정한다(예전의 켜기/끄기 토글은 없앴다). */}
+              {passSnap.available && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border border-neutral-200 rounded-lg px-2.5 py-2">
+                  <button
+                    onClick={() => { if (!passActive) setPassOpen(true); }}
+                    className={`t-tag rounded-full px-2.5 py-1 border transition-colors ${
+                      passActive
+                        ? 'bg-[#dc2626] text-white border-[#dc2626]'
+                        : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500'
+                    }`}
+                  >
+                    ⚡ {pt('priorityLabel')} {passActive ? 'ON' : `· ${pt('passOnly')}`}
+                  </button>
+                  <p className="t-tag text-gray-400 min-w-0 flex-1 text-right">
+                    {passActive ? pt('priorityHintPass') : pt('priorityHintFree')}
+                    {queueInfo ? ` · ${ko ? '현재 대기' : 'queued'} ${queueInfo.queued}` : ''}
+                  </p>
+                </div>
+              )}
+
+              <p className="t-sub text-gray-500">
+                {ko
+                  ? '입력한 URL·문장은 KYC 실명 계정으로 검증 대기열에 접수됩니다. 접수 순서와 Kedheon.pi Pass 우선 순위는 서버가 정합니다.'
+                  : 'Your claim is queued for review under your KYC account. Queue order and Kedheon.pi Pass priority are set by the server.'}
+              </p>
+
+              {checkResult && checkResult.ok && (
+                <div className="p-4 rounded-xl bg-neutral-50 border border-black/20 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="t-tag px-2.5 py-1 rounded bg-black text-white">
+                      ✅ {ko ? '검증 요청 접수 완료' : 'Verification request received'}
+                    </span>
+                    <span className="t-body text-black">
+                      {countryOf(checkResult.country).flag}{' '}
+                      {ko ? `${countryOf(checkResult.country).ko} 원장` : `${countryOf(checkResult.country).en} ledger`}
+                    </span>
+                  </div>
+                  <p className="t-body text-black">
+                    {ko ? '대기 순번 ' : 'Queue position '}
+                    <span className="font-bold">
+                      {checkResult.queue === null ? (ko ? '확인 중' : 'checking') : `#${checkResult.queue}`}
+                    </span>
+                    <span className="text-gray-400"> · </span>
+                    {checkResult.priority > 0
+                      ? (ko ? 'Kedheon.pi Pass 우선 큐' : 'Kedheon.pi Pass priority queue')
+                      : (ko ? '일반 큐 (Pass는 우선 배치)' : 'Standard queue (Pass moves you up)')}
+                  </p>
+                  <p className="t-sub text-gray-500">
+                    {ko
+                      ? '실제 판정은 AI 목업 점수가 아니라 운영 검증 절차로 진행됩니다. 확정된 결과만 해당 국가 원장에 등재되며, 확정 전에는 결론을 표시하지 않습니다.'
+                      : 'Verdicts come from the editorial review process, not a mock AI score. Only concluded reviews are posted to the country ledger.'}
+                  </p>
+                  {checkResult.id && (
+                    <div translate="no" className="notranslate font-mono t-tag text-gray-400 break-all">
+                      {ko ? '접수 ID' : 'Request ID'}: {checkResult.id}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {checkResult && !checkResult.ok && (
+                <div className="p-4 rounded-xl bg-red-50 border border-[#dc2626]/40 space-y-1.5">
+                  <span className="t-tag px-2.5 py-1 rounded bg-[#dc2626] text-white">
+                    ⚠️ {ko ? '접수되지 않았습니다' : 'Not submitted'}
+                  </span>
+                  <p className="t-body text-black">{serverErrorText(checkResult.error)}</p>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <SectionHead
+                no="01"
+                title={ko ? `${viewInfo.ko} 최근 시민 팩트체크 검증 사례` : `Recently Verified Claims · ${viewInfo.en}`}
+                desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the KYC citizen panel for the selected country.'}
+              />
+              <div className="space-y-2">
+                {cases.map((item, idx) => (
+                  <div key={idx} className={`bg-white border ${item.border} rounded-xl p-3 md:p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-left`}>
+                    <div className="min-w-0">
+                      <div className="t-card text-black">{ko ? item.title : item.titleEn}</div>
+                      <div className="t-sub text-neutral-500 mt-0.5">{ko ? item.note : item.noteEn}</div>
+                    </div>
+                    <span className={`t-tag px-2 py-0.5 rounded whitespace-nowrap ${item.badge}`}>
+                      {ko ? item.status : item.statusEn}
+                    </span>
+                  </div>
+                ))}
+
+                {cases.length === 0 && (
+                  <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-5 text-center space-y-2">
+                    <div className="text-[length:calc(28px*var(--pi-scale))]">{viewInfo.flag}</div>
+                    <p className="text-black t-card">
+                      {ko ? `${viewInfo.ko} 검증 사례가 아직 없습니다` : `No verified cases for ${viewInfo.en} yet`}
+                    </p>
+                    <p className="text-gray-500 t-sub">
+                      {ko
+                        ? '위에 의심 기사 URL이나 문장을 넣으면 KYC 검증 대기열에 접수됩니다. 검증이 끝난 사례가 이 국가 원장에 등재됩니다.'
+                        : 'Paste a suspicious article above — it is queued for KYC review, and verified cases appear in this country ledger.'}
+                    </p>
+                    <button
+                      onClick={() => setViewCountry('GLOBAL')}
+                      className="mt-1 px-3 py-1.5 rounded-xl t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                    >
+                      🌍 {ko ? '글로벌 검증 사례 보기' : 'View global verdicts'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: REPORT */}
+        {activeTab === 'REPORT' && (
+          <div className="space-y-2">
+          <SectionHead
+            no="02"
+            title={ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
+            desc={ko
+              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
+              : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
+          />
+          <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-4 text-left">
+            {submitted && (
+              <div className="bg-black text-white rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <p className="t-body">
+                  ✅ {countryOf(submitted.country).flag} {ko ? countryOf(submitted.country).ko : countryOf(submitted.country).en}
+                  {ko
+                    ? ` 원장에 접수되었습니다${submitted.ticket ? ` · 접수번호 ${submitted.ticket}` : ''}. (+10 BEOM)`
+                    : ` — report received${submitted.ticket ? ` · ticket ${submitted.ticket}` : ''}. (+10 BEOM)`}
+                </p>
+                <button
+                  onClick={() => setActiveTab('LEDGER')}
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-black t-tag hover:bg-[#dc2626] hover:text-white transition-all"
+                >
+                  {ko ? '원장에서 확인 →' : 'View on ledger →'}
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleReportSubmit} className="space-y-3">
+              <div>
+                <label className="text-black t-sub block mb-1.5">{ko ? '제보 대상 분류' : 'Target Category'}</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { key: 'REPORTER', label: ko ? '✍️ 왜곡 기자' : '✍️ Reporter' },
+                    { key: 'CHANNEL', label: ko ? '📺 악성 채널' : '📺 Channel' },
+                    { key: 'OUTLET', label: ko ? '🏢 왜곡 언론사' : '🏢 Outlet' }
+                  ].map(c => (
+                    <button
+                      type="button"
+                      key={c.key}
+                      onClick={() => setReportType(c.key as any)}
+                      className={`py-2 rounded-xl t-tag transition-all cursor-pointer active:scale-95 ${
+                        reportType === c.key
+                          ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-black t-sub block mb-1">{ko ? '제보 대상 국가 (원장 등재 국가)' : 'Country of the target'}</label>
+                <button
+                  type="button"
+                  onClick={() => setPicker('REPORT')}
+                  className="w-full flex items-center justify-between gap-1 bg-white border border-neutral-300 text-black t-btn rounded-lg shadow-xs px-3 py-2.5 hover:border-neutral-400 focus:border-black transition-colors"
+                >
+                  <span className="truncate">
+                    {reportInfo.flag} {ko ? reportInfo.ko : reportInfo.en} (<span translate="no" className="notranslate font-mono t-tag">{reportInfo.code}</span>)
+                  </span>
+                  <span className="t-sub text-neutral-500 shrink-0 border-l border-neutral-200 pl-1.5 leading-none">
+                    ▾<span className="hidden min-[400px]:inline"> {ko ? '변경' : 'Change'}</span>
+                  </span>
+                </button>
+              </div>
+
+              <div>
+                <label className="text-black t-sub block mb-1">{ko ? '대상 명칭 (기자 실명 / 채널명 / 언론사명)' : 'Target Name'}</label>
+                <input
+                  type="text"
+                  value={targetName}
+                  onChange={e => setTargetName(e.target.value)}
+                  placeholder={ko ? '예: OO일보 홍OO 기자 또는 유튜브 채널명' : 'Name of reporter, channel, or outlet'}
+                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                />
+              </div>
+
+              <div>
+                <label className="text-black t-sub block mb-1">{ko ? '가짜뉴스 / 왜곡 증거 URL 또는 영상 링크' : 'Evidence URL'}</label>
+                <input
+                  type="url"
+                  value={targetUrl}
+                  onChange={e => setTargetUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                />
+              </div>
+
+              <div>
+                <label className="text-black t-sub block mb-1">{ko ? '왜곡 내용 및 피해 사실 상세 기술' : 'Detailed Misconduct'}</label>
+                <textarea
+                  value={targetDetail}
+                  onChange={e => setTargetDetail(e.target.value)}
+                  rows={3}
+                  placeholder={ko ? '실제 팩트와 어떻게 다르게 왜곡했는지 구체적인 반박 근거를 적어주세요.' : 'Explain how the report was fabricated with concrete counter-evidence.'}
+                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3"
+                />
+              </div>
+
+              <div className="bg-neutral-50 border border-neutral-200 p-3 rounded-xl t-sub text-neutral-600">
+                🔒 {ko
+                  ? `제보자의 신원은 영구 비공개로 처리되며, 허위 악성 제보 방지를 위해 파이 KYC 실명 인증자만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장에 접수번호와 함께 기록되고(+10 BEOM), 검증이 끝나면 상태가 바뀝니다.`
+                  : `Whistleblower identity is kept private; only Pi KYC-verified users may report. Your report is stored on the ${reportInfo.en} ledger with a ticket number (+10 BEOM) and its status changes once reviewed.`}
+              </div>
+
+              <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-3 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-black t-card">
+                      {ko ? '제보 에스크로 · 허위·보복 제보 차단' : 'Report escrow · anti-false-report'}
+                    </p>
+                    <p className="text-gray-400 t-tag mt-0.5">
+                      {ko
+                        ? '2 Pi를 예치하면 KYC 시민 검증이 시작되고, 검증을 통과하면 전액 환급됩니다.'
+                        : 'Stake 2 Pi to open KYC citizen review — refunded in full once your report is verified.'}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-gray-300 t-sub">🔐</span>
+                </div>
+                <PiPayButton
+                  amount={2}
+                  memo="FactFilter report escrow"
+                  label={ko ? '2 Pi 에스크로 예치' : 'Stake 2 Pi escrow'}
+                  doneLabel={ko ? '에스크로 예치 완료' : 'Escrow staked'}
+                  webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
+                  cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
+                  failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submittingReport}
+                className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              >
+                {submittingReport
+                  ? (ko ? '서버 원장에 접수 중…' : 'Submitting to ledger…')
+                  : (ko ? 'KYC 검증 원장에 제보 등록 (+10 BEOM)' : 'Submit Report to Ledger (+10 BEOM)')}
+                {!authenticated && ' 🔒'}
+              </button>
+              {reportMsg && <p className="t-tag text-[#dc2626]">{reportMsg}</p>}
+            </form>
+          </div>
+          </div>
+        )}
+
+        {/* TAB 3: LEDGER */}
+        {activeTab === 'LEDGER' && (
+          <div className="text-left">
+            <SectionHead
+              no="03"
+              title={ko ? '왜곡 언론·허위 보도 원장' : 'Disinformation & Media Watchlist'}
+              desc={ko
+                ? `${COUNTRIES.length}개국 중 선택한 국가의 원장입니다. KYC 검증이 끝난 사례와 접수 대기 중인 제보를 상태와 함께 보여 줍니다.`
+                : 'Media misconduct for the selected country — reviewed cases and reports still under review, each with its status.'}
+            />
+
+            {/* 선택 국가 원장 헤더 */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2 mb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[length:calc(18px*var(--pi-scale))]">{viewInfo.flag}</span>
+                <div className="min-w-0">
+                  <p className="text-black t-card truncate">
+                    {ko ? viewInfo.ko : viewInfo.en}
+                    <span translate="no" className="notranslate text-gray-400 font-mono t-tag ml-1">{viewInfo.code}</span>
+                  </p>
+                  <p className="text-neutral-500 t-sub">
+                    {ko
+                      ? `${filteredLedgerItems.length}건 등재`
+                      : `${filteredLedgerItems.length} ${filteredLedgerItems.length === 1 ? 'entry' : 'entries'}`}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setPicker('VIEW')}
+                className="shrink-0 px-2.5 py-1.5 rounded-lg t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+              >
+                🌐 {ko ? '국가 변경' : 'Change country'}
+              </button>
+            </div>
+
+            {/* 패스 혜택 — 원장 필터 확장 + CSV (무료는 국가 축만) */}
+            {passSnap.available && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                <span className="t-tag text-gray-400 mr-0.5">
+                  {pt('ledgerFilter')} {passActive ? '' : `· ${pt('passOnly')}`}
+                </span>
+                {(['ALL', 'VERIFIED', 'PENDING'] as const).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => {
+                      if (!passActive) {
+                        setPassOpen(true);
+                        return;
+                      }
+                      setLedgerStatus(s);
+                    }}
+                    aria-pressed={ledgerStatus === s}
+                    className={`t-tag rounded-full px-2.5 py-1 border transition-colors ${
+                      ledgerStatus === s && passActive
+                        ? 'bg-black text-white border-black'
+                        : 'bg-white text-neutral-600 border-neutral-300 hover:border-neutral-500'
+                    }`}
+                  >
+                    {s === 'ALL' ? pt('filterAll') : s === 'VERIFIED' ? pt('filterVerified') : pt('filterPending')}
+                  </button>
+                ))}
+                <button
+                  onClick={downloadPassCsv}
+                  className="t-tag rounded-full px-2.5 py-1 border border-neutral-300 text-neutral-700 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors"
+                >
+                  ⬇ {pt('csvBtn')}
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              {filteredLedgerItems.map(item => {
+                const info = countryOf(item.country);
+                return (
+                  <div key={item.id} className="bg-white border border-neutral-200 rounded-2xl px-3.5 py-3 md:p-4 hover:border-neutral-400 transition-colors">
+                    {/* 제목 먼저 — 원장 항목도 주제가 먼저 읽힌다 */}
+                    <h3 className="t-subhead text-black">{ko ? item.title : (item.titleEn || item.title)}</h3>
+                    <p className="t-tag text-neutral-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="text-black font-bold">{ko ? item.type : (item.typeEn || item.type)}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span className="min-w-0 truncate">{ko ? item.name : (item.nameEn || item.name)}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span>{info.flag} {ko ? info.ko : info.en}</span>
+                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span>{ko ? item.status : (item.statusEn || item.status)}</span>
+                    </p>
+
+                    <p className="t-sub text-neutral-600 mt-1.5 border-l-2 border-neutral-200 pl-2 break-all">
+                      <span className="text-black font-bold">{ko ? '반박 증빙:' : 'Proof:'}</span> {ko ? item.proof : (item.proofEn || item.proof)}
+                    </p>
+
+                    <div className="mt-2 flex justify-between items-center t-tag text-neutral-500">
+                      <span>👥 {item.votes + (serverVotes[item.id] || 0)} {ko ? '시민 검증 참여' : 'Pioneers Verified'}</span>
+                      <button
+                        onClick={() => endorse(item.id)}
+                        aria-pressed={myVotes[item.id] === 'endorse'}
+                        className={`t-btn px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                          myVotes[item.id] === 'endorse'
+                            ? 'bg-black text-white border-black'
+                            : 'bg-white text-neutral-800 border-neutral-300 hover:border-black'
+                        }`}
+                      >
+                        {myVotes[item.id] === 'endorse'
+                          ? (ko ? '👍 지지함 ✓' : '👍 Endorsed ✓')
+                          : (ko ? '👍 검증 지지 투표' : '👍 Endorse Proof')}{!authenticated && ' 🔒'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {ledgerItems.length === 0 && (
+                <div className="space-y-2">
+                  <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-2xl p-5 text-center space-y-2">
+                    <div className="text-[length:calc(34px*var(--pi-scale))]">{viewInfo.flag}</div>
+                    <p className="text-black t-card">
+                      {ko ? `${viewInfo.ko} 언론 원장이 아직 비어 있습니다` : `No ${viewInfo.en} media reports yet`}
+                    </p>
+                    <p className="text-gray-500 t-sub">
+                      {ko
+                        ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장에 접수됩니다. KYC 실명 시민이면 누구나 첫 제보자가 될 수 있습니다.`
+                        : `Report a fabricated or distorted story from ${viewInfo.en} and it is filed to this ledger right away.`}
+                    </p>
+                    <div className="flex flex-col md:flex-row gap-2 justify-center pt-1">
+                      <button
+                        onClick={() => setActiveTab('REPORT')}
+                        className="px-3 py-2 rounded-xl t-tag bg-[#dc2626] text-white hover:bg-black transition-all active:scale-95"
+                      >
+                        🚨 {ko ? `${viewInfo.ko} 언론 제보하기` : `Report ${viewInfo.en} media`}
+                      </button>
+                      <button
+                        onClick={() => setViewCountry('GLOBAL')}
+                        className="px-3 py-2 rounded-xl t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                      >
+                        🌍 {ko ? '글로벌 원장 보기' : 'View global ledger'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {viewCountry !== 'GLOBAL' && (
+                    <div className="bg-white border border-neutral-200 rounded-2xl p-3">
+                      <p className="text-gray-400 t-tag uppercase mb-2">
+                        🌍 {ko ? '글로벌 공통 검증 사례' : 'Global verified cases'}
+                      </p>
+                      <div className="space-y-1.5">
+                        {SEED_REPORTS.filter(r => r.country === 'GLOBAL').map(r => (
+                          <div key={r.id} className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-neutral-200 pb-1.5 last:border-0 last:pb-0">
+                            <span className="t-card text-black truncate">
+                              {ko ? r.name : (r.nameEn || r.name)} · {ko ? r.title : (r.titleEn || r.title)}
+                            </span>
+                            <span className="t-sub text-neutral-500 whitespace-nowrap">{ko ? r.status : (r.statusEn || r.status)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: VAULT */}
+        {activeTab === 'VAULT' && (
+          <div className="space-y-2">
+          <SectionHead
+            no="04"
+            title={ko ? '외압 삭제 불가: 공익제보 증거 지문' : 'Immutable Evidence Vault'}
+            desc={ko
+              ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
+              : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}
+          />
+          <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
+
+            <textarea
+              value={vaultText}
+              onChange={e => setVaultText(e.target.value)}
+              rows={4}
+              placeholder={ko ? '봉인할 공익제보 증거 요약, 부당 지시 녹취록, 계약 위반 사실 등을 입력하세요.' : 'Paste evidence details, transcript, or unfair contract terms to seal...'}
+              className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3"
+            />
+
+            <button
+              onClick={handleSealEvidence}
+              disabled={sealing}
+              className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+            >
+              {sealing
+                ? (ko ? 'SHA-256 계산·원장 접수 중…' : 'Hashing and sealing…')
+                : (ko ? 'SHA-256 지문으로 원장 봉인 (+5 BEOM)' : 'Seal SHA-256 fingerprint (+5 BEOM)')}
+              {!authenticated && ' 🔒'}
+            </button>
+
+            {sealMsg && <p className="t-tag text-[#dc2626]">{sealMsg}</p>}
+
+            {vaultHash && (
+              <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                <div className="t-tag text-[#dc2626] uppercase">
+                  {ko ? '증거 고유 해시 (SHA-256)' : 'Evidence Fingerprint (SHA-256)'}
+                </div>
+                <div translate="no" className="notranslate font-mono t-tag text-black break-all bg-neutral-50 p-2 rounded border border-neutral-200">{vaultHash}</div>
+                {sealInfo && (
+                  <div className="t-sub text-black pt-1 space-y-0.5">
+                    <div>
+                      <span className="text-gray-400">{ko ? '접수번호' : 'Ticket'} </span>
+                      <span translate="no" className="notranslate font-mono font-bold">{sealInfo.ticket || '—'}</span>
+                      <span className="text-gray-400"> · </span>
+                      {countryOf(sealInfo.country).flag} {ko ? countryOf(sealInfo.country).ko : countryOf(sealInfo.country).en}
+                      <span className="text-gray-400"> · </span>
+                      {sealInfo.size.toLocaleString('en-US')} bytes
+                      {sealInfo.at && <span className="text-gray-400"> · {sealInfo.at}</span>}
+                    </div>
+                    <div className="text-gray-500">
+                      ✓ {ko
+                        ? '서버 원장에 지문이 기록되었습니다. 같은 원문이면 언제든 같은 해시가 나오고, 한 글자만 바뀌어도 전혀 다른 값이 됩니다.'
+                        : 'The fingerprint is recorded on the server ledger. The same text always produces this hash; a single changed character yields a different one.'}
+                    </div>
+                  </div>
+                )}
+                {!sealInfo && (
+                  <div className="t-sub text-gray-500 pt-1">
+                    {ko ? '원장 접수 결과를 확인하는 중입니다…' : 'Checking the ledger record…'}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          </div>
+        )}
+        <LegalLinks className="mt-4 mb-2" />
+        <PassSheet open={passOpen} onClose={() => setPassOpen(false)} lang={passLangOf(ko)} app="factfilter" />
+      </main>
+
+      {/* Footer — Kedheon 규격 */}
+      <AppDock active="FACTFILTER" soonMessage={ko ? ' 서비스 준비 중입니다.' : ' service is coming soon.'} />
+
+      {/* 전 세계 238개국 검색 패널 */}
+      <CountryPicker
+        open={picker === 'VIEW'}
+        title={ko ? '조회할 국가 선택' : 'Select a country to view'}
+        desc={ko ? `전 세계 ${COUNTRIES.length}개국 원장을 검색해 바로 엽니다.` : `Search any of the ${COUNTRIES.length} country ledgers.`}
+        current={viewCountry}
+        ko={ko}
+        onClose={() => setPicker(null)}
+        onSelect={code => setViewCountry(code)}
+      />
+      <CountryPicker
+        open={picker === 'REPORT'}
+        title={ko ? '제보 대상 국가 선택' : 'Select the country to report'}
+        desc={ko ? '제보는 선택한 국가의 원장에 태깅되어 등재됩니다.' : 'Your report is tagged to the selected country.'}
+        current={reportCountry}
+        ko={ko}
+        onClose={() => setPicker(null)}
+        onSelect={code => setReportCountry(code)}
+      />
+    </div>
+  );
+}

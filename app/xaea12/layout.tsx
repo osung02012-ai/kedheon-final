@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "케데헌(Kedheon)의 XAEA12 — BNPi 집·한강 여행·생태계 주문이 N Pi 모자랄 때 파이오니어가 1 Pi씩 채우거나 한 번에 마무리합니다. Test-Pi 리허설 → 메인넷 2단계, 10개 언어, 유명인·개인정보·추첨 없는 3대 안전장치.",
   metadataBase: new URL("https://xaea12.kedheon.com"),
+  alternates: { canonical: "https://xaea12.kedheon.com" },
   openGraph: {
     title: "XAEA12 · 케데헌 N Pi 모자람 채우기",
     description:

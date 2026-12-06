@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "케데헌(Kedheon)의 한강(Hangang) — 서울 콘서트, 용인 민속촌, 부산·경주·제주·전주·강릉·DMZ까지 국내 7개 지역의 숙소·문화·맛집·교통을 Pi 하나로. 10개 언어 안내, Pi KYC 인증, 직거래 수수료 0%.",
   metadataBase: new URL("https://hangang.kedheon.com"),
+  alternates: { canonical: "https://hangang.kedheon.com" },
   openGraph: {
     title: "한강(Hangang) · 케데헌 K-컬처 여행 패스",
     description:
