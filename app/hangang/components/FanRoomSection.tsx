@@ -491,33 +491,29 @@ export default function FanRoomSection({
               {T('posts')} {current?.posts ?? posts.length} · ♥ {current?.likes ?? 0} · {T('inflow')} {current?.inflow ?? 0}
             </p>
 
-            {/* 부스트 — 방장만. 실제 Pi 결제(0.5 Pi · 24시간) */}
-            {current?.hostMine ? (
-              <div className="mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5">
-                <p className="t-tag text-neutral-600">🔥 {T('boost')} · {T('boostPrice')}</p>
-                <p className="t-tag text-gray-400 mt-0.5">{T('boostRule')}</p>
-                <div className="mt-1.5">
-                  <PiPayButton
-                    amount={BOOST_PI}
-                    memo={`Hangang fan room boost · ${active.key}`}
-                    metadata={{ product: 'hangang_boost', room: active.key }}
-                    label={`🔥 ${T('boost')} · ${T('boostPrice')}`}
-                    doneLabel={T('boostActive')}
-                    webHint={lang === 'KR' ? 'Pi 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
-                    cancelHint={lang === 'KR' ? '결제를 취소했습니다.' : 'Payment cancelled.'}
-                    failHint={lang === 'KR' ? '결제가 완료되지 않았습니다.' : 'Payment did not complete.'}
-                    onPaid={pid => void boostPaid(pid)}
-                  />
-                </div>
-                {boostMsg && (
-                  <p aria-live="polite" className="t-tag text-[#dc2626] mt-1">
-                    {boostMsg}
-                  </p>
-                )}
+            {/* 부스트 — 누구나 방을 밀어 줄 수 있다(0.5 Pi · 24시간). 방장은 그만큼 유입을 받는다. */}
+            <div className="mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5">
+              <p className="t-tag text-neutral-600">🔥 {T('boost')} · {T('boostPrice')}</p>
+              <p className="t-tag text-gray-400 mt-0.5">{T('boostRule')}</p>
+              <div className="mt-1.5">
+                <PiPayButton
+                  amount={BOOST_PI}
+                  memo={`Hangang fan room boost · ${active.key}`}
+                  metadata={{ product: 'hangang_boost', room: active.key }}
+                  label={`🔥 ${T('boost')} · ${T('boostPrice')}`}
+                  doneLabel={T('boostActive')}
+                  webHint={lang === 'KR' ? 'Pi 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
+                  cancelHint={lang === 'KR' ? '결제를 취소했습니다.' : 'Payment cancelled.'}
+                  failHint={lang === 'KR' ? '결제가 완료되지 않았습니다.' : 'Payment did not complete.'}
+                  onPaid={pid => void boostPaid(pid)}
+                />
               </div>
-            ) : (
-              <p className="t-tag text-gray-400 mt-2">🔥 {T('boostRule')}</p>
-            )}
+              {boostMsg && (
+                <p aria-live="polite" className="t-tag text-[#dc2626] mt-1">
+                  {boostMsg}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* 글쓰기 */}
