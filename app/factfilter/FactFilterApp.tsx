@@ -836,7 +836,7 @@ interface CheckSource {
 
 /** 하루치 팩트체크 블록 — 날짜·제목·루머·팩트·출처를 한 덩어리로 묶는다 */
 interface CheckBlock {
-  /** 공유·확대용 주제 키 — `?topic=<slug>` / `#<slug>` 로 들어오면 이 카드가 확대된다. */
+  /** 공유용 주제 키 — `?topic=<slug>` / `#<slug>` 로 들어오면 이 카드의 전문이 펼쳐진다. */
   slug: string;
   /** 이 주제의 국가 — 포커스되면 상단 국가 탭도 이 값으로 맞춘다(글로벌 웹3 주제 = 'GLOBAL'). */
   country?: string;
@@ -1218,7 +1218,8 @@ const normalizeTopicSlug = (raw: string): string =>
     .replace(/^topic-/, '')
     .replace(/[_\s]+/g, '-');
 
-/** URL에서 확대할 주제를 읽는다 — `?topic=<slug>` 우선, 없으면 `#<slug>`·`#topic-<slug>`. 모르는 값이면 null(일반 레이아웃). */
+/** URL에서 펼칠 주제를 읽는다 — `?topic=<slug>` 우선, 없으면 `#<slug>`·`#topic-<slug>`. 모르는 값이면 null(전부 접힌 목록).
+ *  · 외부 공유(X·네이버)로 들어온 딥링크만 카드 1건을 자동으로 펼친다. */
 const readFocusSlug = (): string | null => {
   if (typeof window === 'undefined') return null;
   let candidate = '';
