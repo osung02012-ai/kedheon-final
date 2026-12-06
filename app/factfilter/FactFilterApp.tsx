@@ -558,6 +558,8 @@ const BOPI_COIXA_CHECK: CheckBlock = {
   titleEn: '[Fact-Check] BNPi’s $BOPI, Coixa and Pi DEX — a Plan Waiting on the Core Team, Not a Confirmed Listing',
   sub: '결론부터: BNPi(BoPi World)는 첫 달 15,000명 이상의 플레이어를 모았고, 어드벤트 캘린더 NFT 1,000개를 완판했고, BoPi Avenue를 연 다음 날 앱 5곳이 진열됐습니다. 개발자(@SK_devStudios)는 앱 안에서만 쓰이던 포인트(BOPIES)를 정식 토큰($BOPI)으로 바꿔 자산 거래에 쓰고, 그 토큰을 Pi DEX와 파이·스텔라 겸용 비수탁 서비스 Coixa(@CoixaFi)로 연결하겠다는 계획을 공식 X로 밝혔습니다. 다만 방향이 공식이라는 것과 상장이 확정됐다는 것은 다릅니다 — 날짜도, 코어팀 승인도 아직 없고, 지금 $BOPI를 사고팔 수 있는 거래소는 확인되지 않습니다. 이 카드는 시세가 아니라 원문과 구조를 다룹니다.',
   subEn: 'Bottom line: BNPi (BoPi World) drew more than 15,000 players in its first month, sold out all 1,000 Advent Calendar NFTs, and had five apps listed on BoPi Avenue the day after it opened. Its developer (@SK_devStudios) has publicly stated on X that the in-app point (BOPIES) is to become a real token, $BOPI, used for asset trading inside the world, and that the token is to connect to Pi DEX and to Coixa (@CoixaFi), a self-custody service covering both Pi and Stellar. But a public direction is not a confirmed listing — no date and no Core Team approval exist yet, and no exchange where $BOPI can currently be bought or sold has been identified. This card covers the source posts and the structure, not any price.',
+  lead: 'Pi DEX·Coixa 연결은 개발자가 밝힌 공식 방향이지만 상장 확정은 아닙니다. 날짜도 코어팀 승인도 없고, 지금 $BOPI를 사고팔 수 있는 거래소는 확인되지 않습니다.',
+  leadEn: 'Connecting $BOPI to Pi DEX and Coixa is the developer’s stated direction, not a confirmed listing: no date, no Core Team approval, no exchange trading $BOPI today.',
   rumors: [
     '“$BOPI가 XX 거래소와 Pi DEX에 상장 확정됐다 — 지금 사두면 나중에 파이로 바꿀 수 있다”',
     '“솔라나 $BOPIS를 사면 앱 안 $BOPI와 같은 토큰이라 함께 상장된다”'
@@ -675,6 +677,8 @@ const QUANTUM_CHECK: CheckBlock = {
   titleEn: '[Fact-Check] “AI and Quantum Have Broken Today’s Encryption” — What the U.S. Government and Big Tech Actually Said Was “Migrate Now”',
   sub: '결론부터: 이번 공동성명은 “양자내성암호(PQC)로 빨리 갈아타라”는 전환 촉구이지, “지금 암호가 뚫렸다”는 경고가 아닙니다. 12월 2일 미국 국가사이버국장실(ONCD)·NSA·CISA 공동성명은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다”고 원문에 명시했고, 실제로 해독된 암호나 침해된 지갑 사례는 어디에도 없습니다. 다만 이번 주 시장은 이례적으로 급한 어조와 레버리지 강제청산이 겹쳐 크게 흔들렸고, 그 혼란을 노린 ‘양자보안 지갑 업그레이드’ 사칭이 실제로 돌고 있습니다.',
   subEn: 'Bottom line: this joint statement urges organizations to migrate to post-quantum cryptography — it does not say today’s encryption has been broken. The 2 December statement from the White House Office of the National Cyber Director (ONCD), the NSA and CISA states in its own text that “recent SI advances do not present an immediate and widespread threat to that cryptography,” and no decrypted cipher or compromised wallet appears in it. The market did fall hard this week, but on the unusually urgent tone plus forced deleveraging — and the “upgrade your wallet to quantum-safe” impersonation riding that fear is real.',
+  lead: '미 정부·빅테크가 말한 것은 “양자내성암호로 전환하라”는 일정이지 “지금 암호가 뚫렸다”는 경고가 아닙니다. 해독된 암호나 침해된 지갑 사례는 확인되지 않았습니다.',
+  leadEn: 'Washington and Big Tech called for a migration to post-quantum cryptography — not a warning that today’s encryption is broken. No cracked cipher or drained wallet is on record.',
   rumors: [
     '“미 NSA와 빅테크가 AI·양자컴퓨터로 비트코인·지갑 암호가 이미 뚫렸다고 경고했다 → 지금 가진 코인을 ‘양자 안전’ 지갑이나 주소로 옮겨야 한다”'
   ],
@@ -763,6 +767,8 @@ const MRPOOL_CHECK: CheckBlock = {
   titleEn: '[Fact-Check] Claims of Dec 7 Fed/IRS Shutdown & Dec 3 EBS Blackout Are False',
   sub: '“12월 7일 회계연도 종료 → 연준·국세청 폐쇄, 12월 3일 EBS 긴급방송 → QFS·134개국 1:1 금본위제 전환”이라는 글이 X에서 3만 회 넘게 조회됐습니다. 결론부터: 날짜가 틀렸습니다. 미국 연방 회계연도는 9월 30일에 끝나고, EBS 방송이나 연준·국세청 폐쇄를 예고한 공식 발표는 어디에도 없습니다. 실재하는 용어(바젤 III·ILA·블랙록)를 NESARA/GESARA 서사에 끼워 넣은 전형적인 날짜 바꿔치기입니다.',
   subEn: 'A post claiming that “the fiscal year ends on 7 December, so the Fed and IRS shut down, a 3 December EBS broadcast starts QFS, and 134 countries move to a 1:1 gold standard” has passed 30,000 views on X. The date is simply wrong: the U.S. federal fiscal year ends on 30 September, and no official body has announced an EBS broadcast or a Fed/IRS shutdown. It is the familiar NESARA/GESARA narrative with real terms — Basel III, the ILA, BlackRock — bolted on.',
+  lead: '미국 연방 회계연도는 9월 30일 종료입니다. 12월 7일 연준·국세청 폐쇄, 12월 3일 EBS 긴급방송, 134개국 1:1 금본위제 전환을 예고한 공식 발표는 없습니다.',
+  leadEn: 'The U.S. federal fiscal year ends on 30 September. No official body announced a 7 December Fed/IRS shutdown, a 3 December EBS broadcast or a 134-country gold reset.',
   rumors: [
     '“12월 7일 월요일, 미국 회계연도가 끝나며 연준(Fed)·국세청(IRS)이 폐쇄된다. 12월 3일 EBS 긴급방송이 시작되고, QFS 가동과 134개국 1:1 금본위제 전환이 이어진다” — X @MrPool_QQ(12-02)'
   ],
@@ -839,6 +845,9 @@ interface CheckBlock {
   titleEn: string;
   sub: string;
   subEn: string;
+  /** 목록 카드에 보이는 결론 1~2줄 — 본문(sub)은 눌러서 펼쳤을 때만 보여 준다. */
+  lead: string;
+  leadEn: string;
   rumors: string[];
   rumorsEn: string[];
   facts: LatestFact[];
@@ -864,6 +873,8 @@ const PI_GROWTH_CHECK: CheckBlock = {
   titleEn: '[Official] Pi Foundation Allocates Up to 20M Pi for App Growth Initiative',
   sub: '파이 재단이 생태계 앱 활성화를 위해 최대 2,000만 Pi 규모의 마케팅 예산을 걸었습니다. KYC 인증 파이오니어가 적격 앱을 쓰고 친구를 초대하면 재단 예산에서 직접 Pi 보상을 받는 구조이고, 개발사는 그 보상 재원을 자체 부담하지 않습니다. 다만 세부 자격 요건과 보상 단가는 아직 공지 전입니다 — “전원 지급”도 “청구 링크”도 아닙니다.',
   subEn: 'The Pi Foundation has put up a marketing budget of up to 20 million Pi to grow ecosystem apps. KYC-verified Pioneers can receive Pi directly from the Foundation-sponsored budget for using eligible apps and inviting others, and developers do not have to fund those rewards themselves. Exact eligibility rules and reward amounts are not announced yet — this is neither a payout to everyone nor a “claim” link.',
+  lead: '파이 재단이 최대 2,000만 Pi 규모의 마케팅 예산을 공식 발표했습니다. 전원 지급 에어드랍도 청구(claim) 링크도 아니고, 자격 요건·보상 단가는 아직 미정입니다.',
+  leadEn: 'The Pi Foundation announced a marketing budget of up to 20 million Pi. It is not an airdrop to everyone and not a claim link; eligibility and reward amounts are still unannounced.',
   rumors: [
     '“파이 재단이 2,000만 Pi를 파이오니어 전원에게 에어드랍한다 / 청구 링크로 받을 수 있다”',
     '“앱 보상금은 결국 개발사가 자기 Pi를 털어서 대주는 것”'
@@ -933,6 +944,8 @@ const BUDGET_CHECK: CheckBlock = {
   titleEn: 'FACT CHECK: The 162 Trillion Won Future Response Fund — Both Sides vs. the Numbers',
   sub: '162조3,000억의 구성을 숫자로 맞춰 봤습니다. “전액 백지 예산”이라는 지적도 “과거에도 하던 관행”이라는 반박도 각각 근거가 있고, 근거가 닿지 않는 범위도 분명합니다. 예산안은 12월 1일 본회의에 자동 부의됐고, 12월 2일 오전 여야가 극적 합의했습니다 — 정부안 대비 4조1,000억 원 순증(6조2,000억 원 감액·10조3,000억 원 증액)이고, 증액분은 추가 국채 발행 없이 미래대응기금 재원으로 충당하며, 같은 날 오후 6시 본회의에서 처리할 예정이었습니다. (미래대응기금 자체변경한도는 30%→20%로 축소·여유자금 국채 상환 근거 신설에 합의했고, 사업별 세부 조정 내역은 본회의 상정안 공개 후 확정됩니다.)',
   subEn: 'We put the make-up of the 162.3 trillion won fund against the numbers. The “blank-check budget” charge and the “we have always done this” reply each rest on evidence — and each stops short of where its side says it reaches. The bill was automatically tabled at the 1 December plenary; on the morning of 2 December the ruling and opposition parties reached a bipartisan deal — a net increase of 4.1 trillion won over the government draft (6.2 trillion cut, 10.3 trillion added), covered by Future Response Fund resources with no additional bond issuance — set for a 6 PM plenary vote today. (The fund’s self-adjustment limit is cut from 30% to 20% and a legal basis for using surplus funds to repay debt is created; line-item details will be fixed when the bill text is tabled at the plenary.)',
+  lead: '정부안 162조3,000억은 사업비 45조3,625억 + 국채 발행 축소 12조5,000억 + 적립 104조4,000억입니다. 12월 2일 여야 합의로 4조1,000억 순증, 자체변경한도는 30%→20%로 줄었습니다.',
+  leadEn: 'The 162.3tn won draft splits into 45.36tn of projects, 12.5tn of cut bond issuance and 104.4tn of reserves. The 2 December deal adds 4.1tn net and cuts the self-adjustment limit from 30% to 20%.',
   rumors: ['“162조 미래대응기금, 전액 백지 깜깜이 예산 vs 과거에도 다 하던 관행?”'],
   rumorsEn: ['“The 162 trillion won Future Response Fund: a blank-check budget from top to bottom — or just the usual practice?”'],
   facts: [
@@ -975,6 +988,8 @@ const FLAPPYPI_CHECK: CheckBlock = {
   titleEn: 'FACT CHECK: FlappyPi Stops Building — and Who Keeps Building on Pi',
   sub: '게임 하나가 개발을 접었습니다. 생태계 전체가 멈춘 것은 아니고, 남는 프로젝트와 접는 프로젝트를 유저와 실사용이 갈랐습니다.',
   subEn: 'One game team walked away. The ecosystem did not stop — real users and real use decided which projects stay.',
+  lead: 'FlappyPi 한 팀의 개발 중단을 “Pi 생태계 전체 붕괴”로 읽는 것은 과장입니다. 유저와 실사용이 붙은 프로젝트는 같은 시기에도 계속 돌아갑니다.',
+  leadEn: 'Reading one team’s shutdown as “the whole Pi ecosystem collapsing” is an overstatement — projects with real users kept running at the same time.',
   rumors: ['“FlappyPi 개발 중단 = Pi 생태계 전체 붕괴 및 빌더 이탈?”'],
   rumorsEn: ['“FlappyPi shutting down means the whole Pi ecosystem is collapsing and builders are leaving.”'],
   facts: [
@@ -1022,6 +1037,8 @@ const CEXIO_CHECK: CheckBlock = {
   titleEn: 'FACT CHECK: CEX.IO Pi Delisting · WLFI Crash · USAID Files',
   sub: '거래소 한 곳의 정리, 토큰 하나의 급락, 사이트 하나의 공개. 셋 다 “전체 붕괴”나 “언론 매수”로 읽히지만 1차 원문은 다릅니다.',
   subEn: 'One exchange winding down, one token crashing, one site publishing its files. Each reads as a total collapse or a bought press — the primary documents say otherwise.',
+  lead: '거래소 한 곳의 자체 심사 상폐, 레버리지가 겹친 급락, 248건 문서 공개 — 셋 다 “전체 붕괴”·“언론 매수”로 읽히지만 1차 원문은 다릅니다.',
+  leadEn: 'One exchange’s own review, a crash built on leverage, 248 files published — none of them the “total collapse” or “bought press” the posts describe.',
   rumors: [
     '“CEX.IO 상장폐지 공지로 파이 네트워크 전체가 중단되고 전 거래소에서 퇴출된다”',
     '“WLFI 급락은 단순한 시장 약세일 뿐이고, USD1은 영구히 붕괴했다”',
@@ -1100,6 +1117,8 @@ const OPENAI_PBQP_CHECK: CheckBlock = {
   titleEn: '[Fact-Check] “OpenAI Proved P=BQP and Broke Encryption” — OpenAI Denies It, and the Named P-256 Curve Is Not Bitcoin’s',
   sub: '결론부터: OpenAI가 P=BQP를 증명했다는 주장은 사실이 아닙니다. OpenAI 최고연구책임자(CRO) 마크 첸과 연구원 댄 로버츠가 각각 X에 “증명한 적도, 그 결과도 없다”고 공식 부인했고, 논문도 알고리즘도 코드도 공개된 것이 없습니다. 루머가 지목한 P-256은 웹·패스키용 곡선으로 비트코인 서명 곡선(secp256k1)과 다른 곡선입니다. 유포자 마틴 슈크렐리 본인도 “그 글자와 복잡도 클래스가 무슨 뜻인지도 모른다, 전화를 받고 들은 대로 올렸다”고 밝혔습니다. 다만 12월 5일 OpenAI·앤트로픽 공동성명은 “현용 암호 일부에서 약점을 발견했다”고 따로 확인했습니다 — 그것은 P=BQP가 아니고, 대중에 즉각적 위협도 아니며, 내용은 아직 비공개입니다.',
   subEn: 'Bottom line: OpenAI has not proved P=BQP. Its chief research officer Mark Chen and its scientist Dan Roberts each said so on X — no proof, no result — and no paper, algorithm or code has appeared. The P-256 curve named in the rumour is the one behind web certificates and passkeys, not the secp256k1 curve Bitcoin signs with. The person who spread it, Martin Shkreli, has since said he does not know what the letters or “complexity classes” mean and simply reported a phone call. Separately, a 5 December joint statement from OpenAI and Anthropic confirms the two labs found weaknesses in some cryptography in use today — not P=BQP, not an immediate threat to the public, and not disclosed in detail.',
+  lead: 'OpenAI가 P=BQP를 증명했다는 주장은 사실이 아닙니다 — 회사가 공식 부인했고 논문·알고리즘·코드가 없으며, 지목된 P-256도 비트코인 곡선(secp256k1)이 아닙니다. 다만 12월 5일 OpenAI·앤트로픽의 “현용 암호 약점 발견” 공동성명은 P=BQP와 다른 사안입니다.',
+  leadEn: 'OpenAI has not proved P=BQP — the company denies it, no paper or code exists, and the P-256 curve named is not Bitcoin’s secp256k1. A separate 5 December lab statement does confirm other weaknesses.',
   rumors: [
     '“OpenAI가 일반 컴퓨터로 양자 문제를 푸는 P=BQP를 증명해 미 정보당국에 넘겼고, P-256 곡선까지 실제로 뚫렸다 → 비트코인·지갑의 암호 보안이 무너졌으니 지금 대응해야 한다” — 12월 4일 X에서 퍼진 주장'
   ],
@@ -1216,238 +1235,352 @@ const readFocusSlug = (): string | null => {
 };
 
 /**
- * 팩트체크 카드 1장
- *  - focus: `?topic=<slug>` 진입 시 최상단 슬롯에서 확대·강조(레드 링·🎯 배지·살짝 확대)
- *  - primary: 흑색 헤더(최신 건) · dimmed: 다른 주제를 보는 중인 카드는 살짝 톤다운
+ * 목록 배지 메타 — 카테고리·판정. 키는 CheckBlock.slug (topics.ts 의 공유 슬러그와 같은 값).
+ *  · 이중부정 금지: 루머는 '루머', 사실은 '✅ 팩트'로만 쓴다('❌ 루머' 같은 표기는 쓰지 않는다).
+ *  · tone 'red' = 사실 아님·거짓 / 'black' = 공식 발표·원문 대조.
+ */
+interface CheckBadgeMeta {
+  category: { ko: string; en: string };
+  verdict: { ko: string; en: string };
+  tone: 'red' | 'black';
+}
+
+const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'openai-pbqp-2026': {
+    category: { ko: '암호화폐 · 보안', en: 'Crypto · Security' },
+    verdict: { ko: '사실 아님', en: 'Not true' },
+    tone: 'red'
+  },
+  'bnp-bopi-coixa-2026': {
+    category: { ko: '파이 · 토큰', en: 'Pi · Token' },
+    verdict: { ko: '확정 아님', en: 'Not confirmed' },
+    tone: 'red'
+  },
+  'quantum-pqc-2026': {
+    category: { ko: '보안 · 정책', en: 'Security · Policy' },
+    verdict: { ko: '과장', en: 'Overstated' },
+    tone: 'red'
+  },
+  mrpool: {
+    category: { ko: '허위정보', en: 'Disinformation' },
+    verdict: { ko: '사실 아님', en: 'Not true' },
+    tone: 'red'
+  },
+  'pi-growth': {
+    category: { ko: '파이 · 공식', en: 'Pi · Official' },
+    verdict: { ko: '공식 발표', en: 'Official' },
+    tone: 'black'
+  },
+  budget: {
+    category: { ko: '정치 · 재정', en: 'Politics · Budget' },
+    verdict: { ko: '원문 대조', en: 'Source-checked' },
+    tone: 'black'
+  },
+  flappypi: {
+    category: { ko: '파이 · 생태계', en: 'Pi · Ecosystem' },
+    verdict: { ko: '원문 대조', en: 'Source-checked' },
+    tone: 'black'
+  },
+  cexio: {
+    category: { ko: '파이 · 거래소', en: 'Pi · Exchange' },
+    verdict: { ko: '원문 대조', en: 'Source-checked' },
+    tone: 'black'
+  }
+};
+
+const badgeOf = (slug: string): CheckBadgeMeta =>
+  CHECK_BADGES[slug] || {
+    category: { ko: '팩트체크', en: 'Fact check' },
+    verdict: { ko: '원문 대조', en: 'Source-checked' },
+    tone: 'black'
+  };
+
+/** 공유 링크 복사 상태 — CheckCard 에 그대로 펼쳐 넣는다. */
+interface ShareProps {
+  shareMsg?: string;
+  onShare: () => void;
+}
+
+/** 공유 주소 — `?topic=<slug>` 딥링크. 기존 X·네이버에 퍼진 공유 링크와 같은 형식이다. */
+const shareUrlOf = (slug: string): string => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://factfilter.kedheon.com';
+  return `${origin}/?topic=${slug}`;
+};
+
+/** 클립보드 복사 — 보안 컨텍스트가 아니면 textarea 폴백. 성공 여부를 그대로 돌려준다(가짜 성공 없음). */
+const copyTextToClipboard = async (text: string): Promise<boolean> => {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* 폴백으로 넘어간다 */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * 팩트체크 카드 1장 — 목록/상세 2단 구조.
+ *  · 접힌 상태(목록): 배지(날짜·카테고리·판정) + 제목 + 결론 1~2줄 + 좋아요 수·열기 안내만.
+ *    기사 전문은 첫 화면에 펼치지 않는다 — 한 화면에 여러 건이 한눈에 보여야 한다.
+ *  · 펼친 상태(상세): 결론 → 루머 원문 → ①②③④ 팩트 근거 → 출처 링크 → 동의 투표 → 공유 링크 복사.
+ *  · latest: 목록 맨 위(가장 최근) 카드에만 '최신' 배지를 붙인다.
  */
 const CheckCard = ({
   check,
   ko,
-  primary,
-  focus = false,
-  dimmed = false,
-  onFocus,
+  latest = false,
+  expanded = false,
+  onToggle,
   likeCount = 0,
   liked = false,
   likeMsg,
-  onLike
+  onLike,
+  shareMsg,
+  onShare
 }: {
   check: CheckBlock;
   ko: boolean;
-  primary: boolean;
-  focus?: boolean;
-  dimmed?: boolean;
-  onFocus?: () => void;
+  latest?: boolean;
+  expanded?: boolean;
+  onToggle: () => void;
   likeCount?: number;
   liked?: boolean;
   likeMsg?: string;
   onLike?: () => void;
-}) => (
-  <section
-    id={`topic-${check.slug}`}
-    className={`relative bg-white rounded-2xl overflow-hidden text-left scroll-mt-24 transition-all duration-300 ${
-      focus
-        ? 'border-2 border-[#dc2626] ring-2 ring-[#dc2626]/40 shadow-2xl md:scale-[1.012] z-10'
-        : dimmed
-          ? 'border border-[#E5E7EB] shadow-none opacity-75 hover:opacity-100'
-          : 'border border-[#E5E7EB] shadow-[var(--card-shadow)]'
-    }`}
-  >
-    <div
-      className={`flex items-center justify-between gap-2 px-3 py-1.5 ${
-        focus ? 'bg-[#dc2626]' : primary ? 'bg-white border-b-2 border-neutral-900' : 'bg-neutral-50 border-b border-[#E5E7EB]'
+  shareMsg?: string;
+  onShare?: () => void;
+}) => {
+  const meta = badgeOf(check.slug);
+  return (
+    <article
+      id={`topic-${check.slug}`}
+      className={`bg-white rounded-2xl overflow-hidden text-left scroll-mt-24 border-2 border-neutral-900 transition-colors ${
+        expanded ? 'shadow-[var(--card-shadow)]' : ''
       }`}
     >
-      <span
-        className={`flex items-center gap-1.5 t-tag font-bold uppercase min-w-0 ${
-          focus ? 'text-white' : primary ? 'text-black' : 'text-[#dc2626]'
-        }`}
+      {/* ── 목록 행: 이 줄 전체가 '전문 보기' 버튼이다 ── */}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={`topic-body-${check.slug}`}
+        className="block w-full text-left px-3 py-2.5 md:px-4 md:py-3 cursor-pointer hover:bg-neutral-50 transition-colors"
       >
-        <span
-          className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${
-            focus ? 'bg-white' : 'bg-[#dc2626]'
-          }`}
-        />
-        <span className="truncate">
-          {focus
-            ? ko
-              ? '🎯 FOCUS TOPIC · 선택된 팩트체크'
-              : '🎯 FOCUS TOPIC · SELECTED FACT CHECK'
-            : primary
-              ? ko
-                ? '최신 팩트체크 · 1차 원문 대조'
-                : 'Latest fact check · primary sources'
-              : ko
-                ? '팩트체크 · 1차 원문 대조'
-                : 'Fact check · primary sources'}
-        </span>
-      </span>
-      <span className="flex items-center gap-1.5 shrink-0">
-        {dimmed && onFocus && (
-          <button
-            type="button"
-            onClick={onFocus}
-            className="t-tag px-1.5 py-0.5 rounded bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-          >
-            🎯 {ko ? '크게 보기' : 'Focus'}
-          </button>
-        )}
-        <span
-          translate="no"
-          className={`notranslate t-tag whitespace-nowrap ${focus ? 'text-white/70' : 'text-neutral-500'}`}
-        >
-          {check.date}
-        </span>
-      </span>
-    </div>
-
-    <div className={`px-3 py-2.5 ${focus ? 'md:p-5' : 'md:p-4'}`}>
-      <h2 className="t-section text-black">{ko ? check.title : check.titleEn}</h2>
-      <p className="t-sub text-neutral-500 mt-0.5">{ko ? check.sub : check.subEn}</p>
-
-      <div className="mt-2 space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
-        {(ko ? check.rumors : check.rumorsEn).map(r => (
-          <p key={r} className="t-sub text-neutral-500 flex items-start gap-1.5">
-            <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag">
-              {ko ? '루머' : 'RUMOR'}
+        <span className="flex flex-wrap items-center gap-1">
+          {latest && (
+            <span className="t-tag px-1.5 py-0.5 rounded bg-[#dc2626] text-white font-bold whitespace-nowrap">
+              {ko ? '최신' : 'LATEST'}
             </span>
-            <span className="min-w-0">{r}</span>
-          </p>
-        ))}
-      </div>
-
-      <div className="mt-2 space-y-2">
-        {(ko ? check.facts : check.facts.map(f => ({ ...f, tag: f.tagEn, text: f.textEn }))).map(f => (
-          <div key={f.tag} className="border-t border-neutral-200 pt-2">
-            <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ FACT'}</span>
-              <span className="min-w-0 flex-1">{f.tag}</span>
-            </p>
-            <p className="t-sub text-neutral-700 mt-0.5">{f.text}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 mt-2">
-        <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
-        {check.sources.map(s => (
-          <a
-            key={s.url}
-            href={s.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+          )}
+          <span translate="no" className="notranslate t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 tabular-nums whitespace-nowrap">
+            {check.date}
+          </span>
+          <span className="t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 whitespace-nowrap">
+            {meta.category[ko ? 'ko' : 'en']}
+          </span>
+          <span
+            className={`t-tag px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${
+              meta.tone === 'red' ? 'bg-[#dc2626] text-white' : 'bg-neutral-900 text-white'
+            }`}
           >
-            🔗 {ko ? s.label : s.labelEn}
-          </a>
-        ))}
-      </div>
+            {meta.verdict[ko ? 'ko' : 'en']}
+          </span>
+        </span>
 
-      {/* 👍 좋아요 — 원장 저장은 /api/fact/vote(ff_like:<slug>), 적립은 /api/beom(factfilter:endorse).
-          alert 대신 버튼 아래 인라인 상태만 띄운다(미로그인 안내 포함). 터치 높이 44px. */}
-      {onLike && (
-        <div className="mt-2.5 pt-2 border-t border-neutral-200">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        {/* 제목 — 목록에서는 2줄, 펼치면 전문 제목 그대로 */}
+        <span className={`t-card font-bold text-black mt-1.5 leading-snug ${expanded ? '' : 'line-clamp-2'}`}>
+          {ko ? check.title : check.titleEn}
+        </span>
+
+        {/* 결론 1~2줄 — 목록에서만. 펼치면 아래 본문 '결론'과 겹치므로 숨긴다. */}
+        {!expanded && (
+          <span className="mt-1 flex items-start gap-1.5">
+            <span className="shrink-0 t-tag px-1.5 py-0.5 mt-px rounded bg-white border border-neutral-300 text-neutral-500 whitespace-nowrap">
+              {ko ? '결론' : 'VERDICT'}
+            </span>
+            <span className="t-sub text-neutral-700 line-clamp-2">{ko ? check.lead : check.leadEn}</span>
+          </span>
+        )}
+
+        <span className="mt-1.5 flex items-center justify-between gap-2">
+          <span className="t-tag text-neutral-500 flex items-center gap-1.5 min-w-0">
+            <span aria-hidden="true">👍</span>
+            <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
+            <span className="text-neutral-300">·</span>
+            <span className="truncate">{ko ? '1인 1표' : 'one vote per Pioneer'}</span>
+          </span>
+          <span className="t-tag font-bold text-[#dc2626] whitespace-nowrap">
+            {expanded ? (ko ? '접기 ▴' : 'Close ▴') : (ko ? '전문 보기 ▾' : 'Read full ▾')}
+          </span>
+        </span>
+      </button>
+
+      {/* ── 상세: 눌렀을 때만 열린다 ── */}
+      {expanded && (
+        <div id={`topic-body-${check.slug}`} className="border-t-2 border-neutral-900 px-3 py-3 md:px-4 md:py-4 space-y-2.5 bg-white">
+          {/* 결론 — 펼친 본문 맨 위 */}
+          <div className="rounded-xl border border-neutral-900 px-2.5 py-2 space-y-1">
+            <p className="t-tag font-bold text-black">{ko ? '결론' : 'Verdict'}</p>
+            <p className="t-body text-black">{ko ? check.sub : check.subEn}</p>
+          </div>
+
+          {/* 루머 박스 — '루머' 하나로만 표기(이중부정 없음) */}
+          <div className="space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
+            {(ko ? check.rumors : check.rumorsEn).map(r => (
+              <p key={r} className="t-sub text-neutral-500 flex items-start gap-1.5">
+                <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag whitespace-nowrap">
+                  {ko ? '루머' : 'RUMOR'}
+                </span>
+                <span className="min-w-0">{r}</span>
+              </p>
+            ))}
+          </div>
+
+          {/* ①②③④ 팩트 근거 */}
+          <div className="space-y-2">
+            {(ko ? check.facts : check.facts.map(f => ({ tag: f.tagEn, text: f.textEn }))).map(f => (
+              <div key={f.tag} className="border-t border-neutral-200 pt-2 first:border-t-0 first:pt-0">
+                <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag whitespace-nowrap">
+                    {ko ? '✅ 팩트' : '✅ FACT'}
+                  </span>
+                  <span className="min-w-0 flex-1">{f.tag}</span>
+                </p>
+                <p className="t-sub text-neutral-700 mt-0.5">{f.text}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 출처 — 1차 원문 링크 */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
+            {check.sources.map(s => (
+              <a
+                key={s.url}
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+              >
+                🔗 {ko ? s.label : s.labelEn}
+              </a>
+            ))}
+          </div>
+
+          {/* 동의 투표 · 공유 링크 복사 · 접기 (터치 높이 44px) */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-200">
+            {onLike && (
+              <button
+                type="button"
+                onClick={onLike}
+                aria-pressed={liked}
+                aria-label={
+                  liked ? (ko ? `동의 완료 ${likeCount}개` : `Agreed, ${likeCount}`) : ko ? `동의 ${likeCount}개` : `Agree, ${likeCount}`
+                }
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border transition-all active:scale-95 cursor-pointer select-none t-btn ${
+                  liked
+                    ? 'bg-[#dc2626] border-[#dc2626] text-white shadow-sm'
+                    : 'bg-white border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
+                }`}
+              >
+                <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
+                <span className="whitespace-nowrap">{liked ? (ko ? '동의 완료' : 'Agreed') : ko ? '동의' : 'Agree'}</span>
+                <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
+              </button>
+            )}
+            {onShare && (
+              <button
+                type="button"
+                onClick={onShare}
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border border-neutral-900 bg-white text-black hover:bg-black hover:text-white transition-all active:scale-95 cursor-pointer t-btn"
+              >
+                🔗 {ko ? '공유 링크 복사' : 'Copy link'}
+              </button>
+            )}
             <button
               type="button"
-              onClick={onLike}
-              aria-pressed={liked}
-              aria-label={
-                liked
-                  ? ko
-                    ? `좋아요 완료 ${likeCount}개`
-                    : `Liked, ${likeCount} likes`
-                  : ko
-                    ? `좋아요 ${likeCount}개`
-                    : `Like, ${likeCount} likes`
-              }
-              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border transition-all active:scale-95 cursor-pointer select-none t-btn ${
-                liked
-                  ? 'bg-[#dc2626] border-[#dc2626] text-white shadow-sm'
-                  : 'bg-white border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
-              }`}
+              onClick={onToggle}
+              className="min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 t-btn bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-all active:scale-95 cursor-pointer ml-auto"
             >
-              <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
-              <span className="whitespace-nowrap">{liked ? (ko ? '좋아요 완료' : 'Liked') : ko ? '좋아요' : 'Like'}</span>
-              <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
+              {ko ? '목록으로 ✕' : 'Back to list ✕'}
             </button>
-            <span className="t-tag text-neutral-400">
-              {ko ? '1인 1표 · +1 BEOM' : 'One like per Pioneer · +1 BEOM'}
-            </span>
           </div>
           {likeMsg && (
-            <p role="status" aria-live="polite" className="t-tag text-[#b91c1c] mt-1.5 break-keep">
+            <p role="status" aria-live="polite" className="t-tag text-[#b91c1c] break-keep">
               {likeMsg}
+            </p>
+          )}
+          {shareMsg && (
+            <p role="status" aria-live="polite" className="t-tag text-neutral-600 break-keep">
+              {shareMsg}
             </p>
           )}
         </div>
       )}
-    </div>
-  </section>
-);
+    </article>
+  );
+};
 
 /**
- * 최신 팩트체크 — 최상단 배치 (가장 최근 건 → 바로 아래 이전 건)
- *  · focusSlug가 있으면 그 주제를 맨 위 확대 슬롯으로 끌어올리고, 나머지는 톤다운해 아래에 둔다.
- *  · focusSlug가 없으면 기존 레이아웃 그대로(일반 접속).
+ * 최신 팩트체크 목록 — 최근 건부터 차례로.
+ *  · 기본 화면은 전부 접힌 요약 카드 — 여러 이슈가 첫 화면에 한눈에 보인다.
+ *  · 고른 1건만 본문이 펼쳐지고(openSlug), `?topic=<slug>` 딥링크로 들어오면 그 카드가 자동으로 펼쳐진다.
  */
 const LatestFactCheck = ({
   ko,
-  focusSlug,
-  onClearFocus,
-  onFocusTopic,
-  likeProps
+  openSlug,
+  onToggle,
+  likeProps,
+  shareProps
 }: {
   ko: boolean;
-  focusSlug?: string | null;
-  onClearFocus?: () => void;
-  onFocusTopic?: (slug: string) => void;
+  openSlug?: string | null;
+  onToggle: (slug: string) => void;
   likeProps?: (slug: string) => LikeProps;
-}) => {
-  const focused = focusSlug ? LATEST_CHECKS.find(c => c.slug === focusSlug) : undefined;
-  const rest = focused ? LATEST_CHECKS.filter(c => c.slug !== focused.slug) : LATEST_CHECKS;
-  return (
-    <div className="space-y-3">
-      {focused && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
-            <span className="t-tag font-bold text-neutral-600">
-              🎯 {ko ? '선택한 주제 확대 보기' : 'Selected topic · focused view'}
-            </span>
-            <button
-              type="button"
-              onClick={onClearFocus}
-              className="t-tag px-2 py-1 rounded-lg bg-white border border-neutral-300 text-neutral-600 hover:bg-black hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {ko ? '전체 목록 보기 ✕' : 'Show all topics ✕'}
-            </button>
-          </div>
-
-          <CheckCard check={focused} ko={ko} primary={false} focus {...(likeProps ? likeProps(focused.slug) : {})} />
-
-          <div className="flex items-center gap-2 pt-1">
-            <span className="h-px flex-1 bg-neutral-200" />
-            <span className="t-tag uppercase text-neutral-400">
-              {ko ? '다른 팩트체크' : 'Other fact checks'}
-            </span>
-            <span className="h-px flex-1 bg-neutral-200" />
-          </div>
-        </div>
-      )}
-      {rest.map((c, i) => (
-        <CheckCard
-          key={`${c.date}-${c.slug}`}
-          check={c}
-          ko={ko}
-          primary={!focused && i === 0}
-          dimmed={Boolean(focused)}
-          onFocus={focused && onFocusTopic ? () => onFocusTopic(c.slug) : undefined}
-          {...(likeProps ? likeProps(c.slug) : {})}
-        />
-      ))}
+  shareProps?: (slug: string) => ShareProps;
+}) => (
+  <div className="space-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
+      <h2 className="t-card font-bold text-black flex items-center gap-1.5">
+        <span className="w-2 h-2 rounded-full bg-[#dc2626] inline-block shrink-0" aria-hidden="true" />
+        {ko ? '최신 팩트체크' : 'Latest fact checks'}
+        <span translate="no" className="notranslate t-tag text-neutral-400">{LATEST_CHECKS.length}</span>
+      </h2>
+      <span className="t-tag text-neutral-400">
+        {ko ? '제목을 누르면 전문이 열립니다' : 'Tap a headline to open the full check'}
+      </span>
     </div>
-  );
-};
+    {LATEST_CHECKS.map((c, i) => (
+      <CheckCard
+        key={c.slug}
+        check={c}
+        ko={ko}
+        latest={i === 0}
+        expanded={openSlug === c.slug}
+        onToggle={() => onToggle(c.slug)}
+        {...(likeProps ? likeProps(c.slug) : {})}
+        {...(shareProps ? shareProps(c.slug) : {})}
+      />
+    ))}
+  </div>
+);
 
 /** 피처드 2 — 가짜뉴스 박제 아카이브 카드 (3건) */
 const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
@@ -1845,11 +1978,15 @@ export default function FactFilterPage() {
   const [picker, setPicker] = useState<'VIEW' | 'REPORT' | null>(null);
   const chipBarRef = useRef<HTMLDivElement>(null);
 
-  // 주제 확대 — `?topic=<slug>` / `#<slug>` 로 들어오면 해당 팩트체크를 맨 위 확대 슬롯으로 끌어올린다.
-  const [focusSlug, setFocusSlug] = useState<string | null>(null);
+  // 상세 열림 — 목록은 요약 카드만 보여 주고, 고른 1건만 본문을 펼친다.
+  //  · 외부에서 `?topic=<slug>`(또는 #slug)로 들어오면 그 카드만 자동으로 펼쳐 기존 X·네이버 공유 링크를 그대로 받는다.
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  /** 공유 링크 복사 안내 문구(슬러그별) — alert 없이 카드 안에만 띄운다. */
+  const [shareMessages, setShareMessages] = useState<Record<string, string>>({});
+  const shareTimers = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    const sync = () => setFocusSlug(readFocusSlug());
+    const sync = () => setOpenSlug(readFocusSlug());
     sync();
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
@@ -1859,43 +1996,47 @@ export default function FactFilterPage() {
     };
   }, []);
 
-  // 주제 포커스에 국가를 동기화 — 글로벌 웹3 주제(파이·미스터풀·FlappyPi·CEX.IO)면 🌍 글로벌,
+  // 열린 주제에 국가를 동기화 — 글로벌 웹3 주제(파이·미스터풀·FlappyPi·CEX.IO)면 🌍 글로벌,
   // 한국 이슈(162조 미래대응기금)면 🇰🇷 대한민국 탭이 상단에서 즉시 선택된다.
   useEffect(() => {
-    if (!focusSlug) return;
-    const block = LATEST_CHECKS.find(c => c.slug === focusSlug);
+    if (!openSlug) return;
+    const block = LATEST_CHECKS.find(c => c.slug === openSlug);
     if (block?.country) setViewCountry(block.country);
-  }, [focusSlug]);
+  }, [openSlug]);
 
-  // 확대된 카드가 헤더 아래에 오도록 부드럽게 스크롤(일반 접속은 그대로 그대로).
+  // 펼친 카드가 헤더 아래에서 시작하도록 부드럽게 스크롤(클릭·딥링크 모두 같은 동작).
   useEffect(() => {
-    if (!focusSlug) return;
+    if (!openSlug) return;
     const timer = window.setTimeout(() => {
-      const el = document.getElementById(`topic-${focusSlug}`);
+      const el = document.getElementById(`topic-${openSlug}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 150);
+    }, 120);
     return () => window.clearTimeout(timer);
-  }, [focusSlug]);
+  }, [openSlug]);
 
-  /** 포커스 해제 — URL에서 topic·해시를 지우고 기존 목록 레이아웃으로 돌아간다. */
-  const clearFocus = () => {
-    setFocusSlug(null);
+  /** 주소창에 열린 주제를 남긴다 — 새로고침·주소 복사가 같은 카드를 연다. 방문 기록은 쌓지 않는다. */
+  const writeTopicToUrl = (slug: string | null) => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    url.searchParams.delete('topic');
-    url.searchParams.delete('t');
+    if (slug) {
+      url.searchParams.set('topic', slug);
+    } else {
+      url.searchParams.delete('topic');
+      url.searchParams.delete('t');
+    }
     url.hash = '';
     window.history.replaceState(null, '', `${url.pathname}${url.search}`);
   };
 
-  /** 다른 주제로 포커스 이동 — URL에 topic을 써 두어 새로고침·공유해도 같은 카드가 확대된다. */
-  const focusTopic = (slug: string) => {
-    setFocusSlug(slug);
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('topic', slug);
-    url.hash = '';
-    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+  /** 카드 클릭 — 같은 카드면 접고, 다른 카드면 그것만 펼친다(한 번에 1건). */
+  const toggleTopic = (slug: string) => {
+    if (openSlug === slug) {
+      setOpenSlug(null);
+      writeTopicToUrl(null);
+      return;
+    }
+    setOpenSlug(slug);
+    writeTopicToUrl(slug);
   };
 
   // 언어 선택에 맞춰 실제 문서 언어를 알려 브라우저 자동번역 오작동을 막는다.
@@ -2472,6 +2613,44 @@ export default function FactFilterPage() {
     onLike: () => handleLike(slug)
   });
 
+  const setShareMessage = (slug: string, msg: string) => {
+    setShareMessages(prev => ({ ...prev, [slug]: msg }));
+    const prevTimer = shareTimers.current[slug];
+    if (prevTimer) window.clearTimeout(prevTimer);
+    shareTimers.current[slug] = window.setTimeout(() => {
+      setShareMessages(prev => {
+        if (!(slug in prev)) return prev;
+        const next = { ...prev };
+        delete next[slug];
+        return next;
+      });
+      delete shareTimers.current[slug];
+    }, 6000);
+  };
+
+  /** 공유 링크 복사 — `?topic=<slug>` 딥링크(기존 공유 링크와 같은 형식). 실패하면 주소를 직접 보여 준다. */
+  const handleShare = async (slug: string) => {
+    const url = shareUrlOf(slug);
+    const copied = await copyTextToClipboard(url);
+    setShareMessage(
+      slug,
+      copied
+        ? ko
+          ? '공유 링크를 복사했습니다 — 붙여넣으면 이 카드가 펼쳐진 채로 열립니다'
+          : 'Share link copied — it opens with this check expanded'
+        : ko
+          ? `복사 권한이 없습니다. 주소창에서 직접 복사해 주세요: ${url}`
+          : `Copy is blocked. Copy it from the address bar: ${url}`
+    );
+  };
+
+  const shareProps = (slug: string): ShareProps => ({
+    shareMsg: shareMessages[slug],
+    onShare: () => {
+      void handleShare(slug);
+    }
+  });
+
   const endorse = (id: string) => {
     if (!requireAuth(ko ? '검증 지지 투표' : 'Endorse Proof')) return;
 
@@ -2624,10 +2803,10 @@ export default function FactFilterPage() {
             {/* 최상단 — 최신 팩트체크(12-05 … 11-30) · 특별 안건(토론형) · 진짜뉴스 원문 대조(서밋 Day 3) · 가짜뉴스 박제 아카이브 */}
             <LatestFactCheck
               ko={ko}
-              focusSlug={focusSlug}
-              onClearFocus={clearFocus}
-              onFocusTopic={focusTopic}
+              openSlug={openSlug}
+              onToggle={toggleTopic}
               likeProps={likeProps}
+              shareProps={shareProps}
             />
             <SpecialAgenda
               ko={ko}
