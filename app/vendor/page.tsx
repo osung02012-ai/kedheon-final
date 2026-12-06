@@ -469,11 +469,6 @@ export default function VendorPage() {
               className="w-full h-full object-cover"
             />
           }
-          right={
-            <span translate="no" className="notranslate bg-black text-white rounded px-1.5 py-0.5 t-tag font-mono leading-none">
-              pivendor.pi
-            </span>
-          }
         />
 
         <PiReadOnlyBanner className="mt-2" />

@@ -77,7 +77,7 @@ export default function AppIdentity({
                 </span>
               )}
             </div>
-            <h1 className="mt-1 text-[length:calc(15px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
+            <h1 className="mt-1 text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
               {identity}
             </h1>
           </div>

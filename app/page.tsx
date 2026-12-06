@@ -1205,7 +1205,7 @@ export default function KedheonDesignSystemFinal() {
             {/* ── 1단 · 앱 정체성 (6대 앱 공통 규격) ─────────────── */}
             <AppIdentity
               name="Kedheon"
-              kicker="KEDHEON.PI PORTAL"
+              kicker="6 APPS · π PORTAL"
               identity={<SafeText text={H.identity} />}
               summary={<SafeText text={H.summary} />}
               detail={<SafeText text={`${H.title[0]} ${H.title[1]} — ${H.sub}`} />}
