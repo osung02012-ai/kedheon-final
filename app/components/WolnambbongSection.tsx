@@ -433,7 +433,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         aria-controls={`wnb-panel-${id}`}
         id={`wnb-tab-${id}`}
         onClick={() => setTab(id)}
-        className={`min-h-[56px] px-1 py-2 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+        className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 py-2 rounded-xl border-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
           on ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
         }`}
       >
@@ -481,11 +481,11 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       <div className="border-t-2 border-neutral-900" aria-hidden="true" />
 
       {/* 3단 · 클릭형 탭 3개 — 고른 하나만 아래에 그린다 */}
-      <div role="tablist" aria-label={L.tabAria} className="grid grid-cols-3 gap-1.5 px-4 md:px-5 pt-3">
+      <div role="tablist" aria-label={L.tabAria} className="grid grid-cols-3 gap-1.5 px-4 md:px-5 pt-3 md:flex md:justify-start md:gap-2">
         {(['play', 'chips', 'invite'] as TabId[]).map(tabBtn)}
       </div>
 
-      <div className="px-4 pb-4 md:px-5 md:pb-5 pt-3">
+      <div className="px-4 pb-4 md:px-5 md:pb-5 pt-3 md:max-w-3xl">
         {/* ── 지금 플레이 ─────────────────────────────────────────── */}
         {tab === 'play' && (
           <div role="tabpanel" id="wnb-panel-play" aria-labelledby="wnb-tab-play" className="space-y-2.5">
