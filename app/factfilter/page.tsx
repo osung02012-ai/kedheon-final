@@ -1076,8 +1076,103 @@ const CEXIO_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-05 — 마틴 슈크렐리 “OpenAI P=BQP 증명 · P-256 돌파” 루머 (최상단)
+ *  · 원글: 2026-12-04 19:54 UTC 슈크렐리 X(2128941103760220336) — 익명 소식통만 인용, 논문·알고리즘 없음
+ *    (같은 내용을 그가 운영하는 Godel Terminal 피드에도 게시 / “2 stories”로 후속 재구성)
+ *  · 공식 부인: 댄 로버츠(OpenAI 연구원) 12-04 23:33 UTC “Can confirm we do not have this result”
+ *    (x.com/danintheory/status/2128996152158904401) · 마크 첸(OpenAI 최고연구책임자·CRO) 12-05 01:57 UTC
+ *    “@OpenAI hasn't proved P=BQP” (x.com/markchen90/status/2129032404861907422)
+ *  · 유포자 시인: “i don't even know what these letters or ‘complexity classes’ mean.
+ *    i woke up, got a phone call, and reported what i heard.”
+ *  · 곡선: P-256(secp256r1, TLS·패스키) ≠ 비트코인 서명 곡선 secp256k1. 한쪽 약점이 다른 쪽에 자동 이전되지 않는다.
+ *  · 별개 사실: 2026-12-05 OpenAI·앤트로픽 공동성명 — “미공개 모델 시험 중 현용 암호 일부의 약점을 각각 발견,
+ *    수학에 원래부터 있던 약점, NIST PQC 표준과 무관, 대중에 즉각적 위협 아님, 방법·시점 비공개.”
+ *    → P=BQP와는 다른 사안이며, 이 구분을 카드에서 빼면 카드 자체가 틀린 말이 된다.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선, 거래소 시세·가격 숫자 없음.
+ */
+const OPENAI_PBQP_CHECK: CheckBlock = {
+  slug: 'openai-pbqp-2026',
+  country: 'GLOBAL',
+  date: '2026.12.05',
+  title: '[루머 팩트체크] “OpenAI가 P=BQP를 증명해 암호가 뚫렸다” — OpenAI 공식 부인, 지목된 P-256도 비트코인 곡선이 아니다',
+  titleEn: '[Fact-Check] “OpenAI Proved P=BQP and Broke Encryption” — OpenAI Denies It, and the Named P-256 Curve Is Not Bitcoin’s',
+  sub: '결론부터: OpenAI가 P=BQP를 증명했다는 주장은 사실이 아닙니다. OpenAI 최고연구책임자(CRO) 마크 첸과 연구원 댄 로버츠가 각각 X에 “증명한 적도, 그 결과도 없다”고 공식 부인했고, 논문도 알고리즘도 코드도 공개된 것이 없습니다. 루머가 지목한 P-256은 웹·패스키용 곡선으로 비트코인 서명 곡선(secp256k1)과 다른 곡선입니다. 유포자 마틴 슈크렐리 본인도 “그 글자와 복잡도 클래스가 무슨 뜻인지도 모른다, 전화를 받고 들은 대로 올렸다”고 밝혔습니다. 다만 12월 5일 OpenAI·앤트로픽 공동성명은 “현용 암호 일부에서 약점을 발견했다”고 따로 확인했습니다 — 그것은 P=BQP가 아니고, 대중에 즉각적 위협도 아니며, 내용은 아직 비공개입니다.',
+  subEn: 'Bottom line: OpenAI has not proved P=BQP. Its chief research officer Mark Chen and its scientist Dan Roberts each said so on X — no proof, no result — and no paper, algorithm or code has appeared. The P-256 curve named in the rumour is the one behind web certificates and passkeys, not the secp256k1 curve Bitcoin signs with. The person who spread it, Martin Shkreli, has since said he does not know what the letters or “complexity classes” mean and simply reported a phone call. Separately, a 5 December joint statement from OpenAI and Anthropic confirms the two labs found weaknesses in some cryptography in use today — not P=BQP, not an immediate threat to the public, and not disclosed in detail.',
+  rumors: [
+    '“OpenAI가 일반 컴퓨터로 양자 문제를 푸는 P=BQP를 증명해 미 정보당국에 넘겼고, P-256 곡선까지 실제로 뚫렸다 → 비트코인·지갑의 암호 보안이 무너졌으니 지금 대응해야 한다” — 12월 4일 X에서 퍼진 주장'
+  ],
+  rumorsEn: [
+    '“OpenAI proved P=BQP — an ordinary computer solving what a quantum computer can — and handed it to U.S. intelligence, and the P-256 curve has been practically broken, so Bitcoin and wallet encryption are finished — act now.” — the claim that spread on X on 4 December'
+  ],
+  facts: [
+    {
+      tag: '① OpenAI 공식 부인 — “증명한 적도, 그 결과도 없다”',
+      tagEn: '① OpenAI’s denial — no proof, no result',
+      text: '2026년 12월 4일 23시 33분(UTC), OpenAI 연구원 댄 로버츠가 X에 “우리가 이 결과를 갖고 있지 않음을 확인한다(Can confirm we do not have this result)”고 썼습니다. 이어 12월 5일 01시 57분(UTC), OpenAI 최고연구책임자(CRO) 마크 첸이 슈크렐리의 원글을 인용해 “@OpenAI는 P=BQP를 증명하지 않았다(@OpenAI hasn’t proved P=BQP)”고 회사 입장을 밝혔습니다. 첸은 같은 글에서 “이 루머가 양자내성암호로의 전환을 서두르라는 미 정부 지침을 덮어서는 안 된다”고 덧붙였습니다. 증명 논문도, 프리프린트도, 알고리즘도, 실행 코드도 공개된 것이 없습니다. 슈크렐리는 이후 “OpenAI 소속은 아니지만 OpenAI와 관련된 수학자”가 증명했다는 다른 버전을 냈지만, 그 수학자의 이름도 근거도 내놓지 않았습니다.',
+      textEn: 'At 23:33 UTC on 4 December 2026, OpenAI scientist Dan Roberts wrote on X: “Can confirm we do not have this result.” At 01:57 UTC on 5 December, chief research officer Mark Chen quoted Shkreli’s original post and stated the company position: “@OpenAI hasn’t proved P=BQP.” In the same post Chen added that the rumour “shouldn’t drown out guidance from the US government to speed up the move to post-quantum cryptography.” No proof, preprint, algorithm or runnable code has been published. Shkreli later offered a different version — that the proof came from a mathematician affiliated with OpenAI but not employed there — without naming the person or giving any evidence.'
+    },
+    {
+      tag: '② 곡선이 다르다 — 지목된 P-256은 비트코인이 쓰는 곡선이 아니다',
+      tagEn: '② The curve is the wrong one — P-256 is not Bitcoin’s curve',
+      text: '루머가 “실질적인 돌파(practical break)가 있었다”고 지목한 P-256(secp256r1)은 TLS·웹 인증서·애플 시큐어 인클레이브·패스키에서 쓰는 미국 NIST 타원곡선입니다. 비트코인과 이더리움은 다른 곡선(secp256k1)으로 ECDSA·슈노어 서명을 합니다. 한 곡선의 약점이 다른 곡선의 약점으로 자동 이전되지 않으며, 그 P-256의 돌파조차 공개된 증거가 없습니다. “비트코인이 P-256으로 서명한다”는 전제 자체가 틀린 것이 이 루머의 핵심 오류입니다. 비트코인 키를 깨려면 secp256k1에 대한 구체적이고 빠른 절차가 필요한데, 이를 보여준 자료는 아무도 내놓지 않았습니다.',
+      textEn: 'The P-256 curve (secp256r1) that the rumour said had suffered a “practical break” is the NIST curve behind TLS, web certificates, Apple’s Secure Enclave and passkeys. Bitcoin and Ethereum sign with a different curve, secp256k1 (ECDSA and Schnorr). A weakness in one curve does not carry over to the other, and even the claimed P-256 break has no published evidence. The core error in the rumour is the premise that Bitcoin signs on P-256. Breaking Bitcoin keys would require a concrete, fast procedure against secp256k1, and nobody has produced one.'
+    },
+    {
+      tag: '③ 유포자 본인 시인 — “그 글자 뜻도 모르고, 전화로 들은 걸 올렸다”',
+      tagEn: '③ The poster’s own admission — a phone call, not a proof',
+      text: '슈크렐리는 비판에 답하는 X 글에서 “나는 이 글자들이나 ‘복잡도 클래스(complexity classes)’가 무슨 뜻인지도 모른다. 아침에 일어나 전화를 한 통 받고 들은 것을 그대로 올렸다(i don’t even know what these letters or ‘complexity classes’ mean. i woke up, got a phone call, and reported what i heard)”고 밝혔습니다. 원글은 익명 소식통만 인용했고, 그가 운영하는 데이터 플랫폼 피드와 X에 같은 내용이 올라갔습니다. 이 주장은 12월 2일 NSA·CISA·백악관 국가사이버국장실(ONCD) 공동성명 이후 이어진 양자 공포 국면에 얹혀 퍼졌고, 시장이 이미 약해진 상태에서 강제청산과 겹쳤습니다.',
+      textEn: 'Replying to a critic on X, Shkreli wrote: “i don’t even know what these letters or ‘complexity classes’ mean. i woke up, got a phone call, and reported what i heard.” His original posts cited unnamed sources only, and the same lines ran on the feed of the data platform he runs as well as on X. The claim spread on top of the quantum scare that followed the 2 December joint statement by the NSA, CISA and the White House cyber office, into a market that was already weak, where forced liquidations did the rest.'
+    },
+    {
+      tag: '④ 별개 사실 — 두 연구소는 “다른” 약점을 확인했다(12-05)',
+      tagEn: '④ A separate fact — the labs did confirm other weaknesses (5 Dec)',
+      text: '루머와 별개로, 2026년 12월 5일 OpenAI와 앤트로픽은 공동성명을 내고 “미공개 모델을 시험하는 과정에서 두 회사 연구자가 각각, 인터넷을 지키는 암호 일부에서 약점을 발견했다”고 밝혔습니다. 성명은 그 약점이 수학 자체에 원래부터 있던 것이고 NIST 양자내성암호 표준에는 영향이 없으며 “대중에 즉각적인 위협은 아니다(aren’t an immediate threat to the public)”라고 명시했습니다. 두 회사는 발견을 미 정부에 보고했고, 방법과 발견 시점은 공개하지 않고 있습니다. 이것은 P=BQP가 아니고, 어떤 암호가 어떻게 약한지도 아직 공개되지 않았습니다. 그래서 “P=BQP 루머는 사실이 아니다”와 “암호 연구에 새로운 발견이 없다”는 서로 다른 말입니다.',
+      textEn: 'Separately from the rumour, OpenAI and Anthropic issued a joint statement on 5 December 2026 saying that, while testing unreleased models, researchers at the two companies “separately found weaknesses in some of the cryptography that protects the internet.” The statement says the weaknesses are in the underlying mathematics and have always existed, that they do not affect NIST’s post-quantum standards, and that they “aren’t an immediate threat to the public.” Both companies reported the findings to the U.S. government and are not publishing their methods or exact discovery timelines. This is not P=BQP, and which cryptography is affected, and how, has not been disclosed. So “the P=BQP rumour is false” and “there are no new findings in cryptography” are two different statements.'
+    },
+    {
+      tag: '⑤ 그래서 지금 할 일 — 루머가 부르는 행동이 곧 위험이다',
+      tagEn: '⑤ What to do now — the action the rumour asks for is the risk',
+      text: '개인이 루머를 근거로 오늘 급히 바꿀 것은 없습니다. 위험한 것은 그 공포를 파는 쪽입니다 — “양자 대응”이라며 자금을 특정 주소로 옮기라고 하거나, 지갑 업그레이드·인증을 이유로 시드 구문(24단어)·프라이빗 키를 입력하라는 메시지·광고·사칭 사이트는 전부 사기입니다. 12월 5일 공동성명도 “방법을 공개하지 않는다”고 밝혔으므로, 구체적 취약점과 대응법을 안다고 주장하는 개인·단체는 근거가 없습니다. 새 소식은 OpenAI·앤트로픽 공식 발표와 NIST·NSA 공지로 확인하고, 시장 가격의 급등락만으로 사실 여부를 판단하지 않는 것이 이번 사안의 교훈입니다.',
+      textEn: 'There is nothing an individual needs to change today on the strength of the rumour. The danger is the side selling that fear: messages, ads and copycat sites that tell you to move funds to a particular address “for quantum readiness,” or to enter your seed phrase or private key to “upgrade” or “verify” a wallet, are all scams. The 5 December statement says the companies are not publishing their methods, so anyone claiming to know the specific vulnerability and its fix has no basis. Check new developments against official OpenAI, Anthropic, NIST and NSA releases, and do not treat a price swing as proof of a technical claim.'
+    }
+  ],
+  sources: [
+    {
+      label: 'Yahoo Finance — 비트코인 급락과 OpenAI 루머(12-05)',
+      labelEn: 'Yahoo Finance — the sell-off and the OpenAI rumour (5 Dec)',
+      url: 'https://finance.yahoo.com/technology/article/bitcoin-crashes-below-42000-as-quantum-stocks-big-week-runs-into-an-openai-rumor-014623435.html'
+    },
+    {
+      label: 'ApeX Insight — 양자 공포가 비트코인을 떨어뜨렸나(12-05)',
+      labelEn: 'ApeX Insight — did quantum fear crash Bitcoin? (5 Dec)',
+      url: 'https://www.apex.exchange/blog/detail/did-quantum-fear-really-crash-bitcoin'
+    },
+    {
+      label: 'OpenAI·앤트로픽 공동성명(12-05)',
+      labelEn: 'OpenAI and Anthropic joint statement (5 Dec)',
+      url: 'https://openai.com/index/joint-statement-recent-advances-cryptography/'
+    },
+    {
+      label: '댄 로버츠 X — “그 결과 없다”(12-04)',
+      labelEn: 'Dan Roberts on X — “we do not have this result” (4 Dec)',
+      url: 'https://x.com/danintheory/status/2128996152158904401'
+    },
+    {
+      label: '마크 첸 X — “P=BQP 증명한 적 없다”(12-05)',
+      labelEn: 'Mark Chen on X — “hasn’t proved P=BQP” (5 Dec)',
+      url: 'https://x.com/markchen90/status/2129032404861907422'
+    },
+    {
+      label: '슈크렐리 원글·해명 X(12-04)',
+      labelEn: 'Shkreli’s original post and walk-back on X (4–5 Dec)',
+      url: 'https://x.com/MartinShkreli/status/2128941103760220336'
+    }
+  ]
+};
+
 /** 최상단이 오늘 건, 그 아래로 최근 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
