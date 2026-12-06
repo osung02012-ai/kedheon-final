@@ -48,7 +48,7 @@ export default function AppIdentity({
 }) {
   return (
     <section
-      aria-label={`${name} — ${typeof identity === 'string' ? identity : ''}`}
+      aria-labelledby="app-identity"
       className="w-full bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden text-left"
     >
       <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]" aria-hidden="true" />
@@ -77,7 +77,7 @@ export default function AppIdentity({
                 </span>
               )}
             </div>
-            <h1 className="mt-1 text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
+            <h1 id="app-identity" className="mt-1 text-[length:calc(14px*var(--pi-scale))] font-bold leading-snug tracking-[-0.01em] text-black">
               {identity}
             </h1>
           </div>
