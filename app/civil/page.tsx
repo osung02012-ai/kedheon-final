@@ -389,20 +389,20 @@ export default function CivilPage() {
     more: ko ? '자세히' : 'More',
     heroTitle: ko ? '1인 1표 직접민주주의' : 'One Person, One Vote',
     heroDesc: ko
-      ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 안건을 올릴 수 있습니다 — 봇·알바가 판치는 Web2 투표의 한계를 블록체인 원장으로 넘어섭니다.`
+      ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 안건을 올릴 수 있습니다 — 봇·알바가 판치는 Web2 투표의 한계를 블록체인 원장으로 뛰어넘습니다.`
       : `Only Pi KYC-verified humans cast a vote. Citizens of all ${COUNTRIES.length} countries can open their own national room and raise agendas — an immutable ledger replaces the bot-ridden ballots of Web2.`,
     heroLead: ko
       ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다.`
       : `Only Pi KYC-verified humans cast a vote.`,
     heroMore: ko
-      ? `전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 안건을 올릴 수 있습니다 — 봇·알바가 판치는 Web2 투표의 한계를 블록체인 원장으로 넘어섭니다.`
+      ? `전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 안건을 올릴 수 있습니다 — 봇·알바가 판치는 Web2 투표의 한계를 블록체인 원장으로 뛰어넘습니다.`
       : `Citizens of all ${COUNTRIES.length} countries can open their own national room and raise agendas — an immutable ledger replaces the bot-ridden ballots of Web2.`,
     myCountry: ko ? '내 KYC 인증 국가' : 'My KYC Country',
     change: ko ? '변경' : 'Change',
     verified: ko ? 'KYC 인증 확인' : 'KYC Verified',
     globalCoverage: ko ? `${COUNTRIES.length}개국 지원` : `${COUNTRIES.length} countries`,
-    pointLabel: ko ? '보유 BEOM 포인트' : 'BEOM Points',
-    checkin: ko ? '⚡ 출석체크 (+5 BEOM)' : '⚡ Daily Check-in (+5 BEOM)',
+    pointLabel: ko ? '보유 포인트' : 'BEOM Points',
+    checkin: ko ? '⚡ 출석 체크 (+5 BEOM)' : '⚡ Daily Check-in (+5 BEOM)',
     checkedIn: ko ? '출석 완료' : 'Checked in',
     agenda: ko ? '국가별 주권 투표 안건' : 'Sovereign Agendas by Country',
     agendaDesc: ko
@@ -425,14 +425,14 @@ export default function CivilPage() {
     noVotesYet: ko ? '아직 투표가 없습니다 — 첫 1표를 남겨 주세요.' : 'No votes yet — cast the first vote.',
     voteYes: ko ? '👍 찬성 투표' : '👍 Vote YES',
     voteNo: ko ? '👎 반대 투표' : '👎 Vote NO',
-    locked: ko ? '🔒 해당 국가 KYC 시민만 투표 가능 (참관 모드)' : '🔒 Only that country’s KYC citizens can vote (view only)',
-    voters: ko ? '명 참여' : 'voters',
+    locked: ko ? '해당 국가 KYC 시민만 투표 가능 (참관 모드)' : 'Only that country’s KYC citizens can vote (view only)',
+    voters: ko ? '명 참여' : ' voters',
     ends: ko ? '마감' : 'Ends',
     onchain: ko ? '위변조 불가 온체인 각인' : 'Immutable on-chain record',
     malls: ko ? '글로벌 쇼핑몰 파이 결제 도입 청원' : 'Demand Pi Payment at Global Malls',
     mallsDesc: ko ? '10대 글로벌 쇼핑몰에 파이 결제 도입을 요구하는 시민 서명입니다.' : 'Citizen petition asking the top 10 global malls to accept Pi.',
     signers: ko ? '서명 참여' : 'Signatures',
-    demand: '+1 Demand Pi',
+    demand: ko ? '+1 서명' : '+1 Demand Pi',
     demanded: ko ? '서명완료 ✓' : 'Signed ✓',
     linkTitle: ko ? '공인 투표 링크 생성기' : 'Official Ballot Link Generator',
     linkDesc: ko
@@ -449,10 +449,10 @@ export default function CivilPage() {
 
   const handleCheckin = () => {
     if (!requireAuth(T.checkin)) return;
-    if (checkedIn) return alert(ko ? '오늘은 이미 출석체크를 완료했습니다.' : 'You already checked in today.');
+    if (checkedIn) return alert(ko ? '오늘은 이미 출석 체크를 완료했습니다.' : 'You already checked in today.');
     setCheckedIn(true);
     setPoints(p => p + 5);
-    alert(ko ? '출석체크 완료! +5 BEOM가 적립되었습니다.' : 'Checked in! +5 BEOM added.');
+    alert(ko ? '출석 체크 완료! +5 BEOM가 적립되었습니다.' : 'Checked in! +5 BEOM added.');
   };
 
   const canVote = (a: Agenda) => a.country === 'GLOBAL' || a.country === myCountry;
@@ -674,7 +674,7 @@ export default function CivilPage() {
                   {ko ? viewInfo.ko : viewInfo.en}
                   <span className="text-gray-400 font-mono t-tag ml-1">{viewInfo.code}</span>
                 </p>
-                <p className="text-neutral-500 t-sub">{roomAgendas.length}{T.roomCount}</p>
+                <p className="text-neutral-500 t-sub">{roomAgendas.length} {T.roomCount}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
@@ -703,12 +703,14 @@ export default function CivilPage() {
               <input
                 value={propKo}
                 onChange={e => setPropKo(e.target.value)}
-                placeholder={ko ? '예: 지방선거 개표 결과 온체인 검증 의무화' : 'e.g. 온체인 개표 검증'}
+                aria-label={ko ? '안건 제목 (한국어)' : 'Agenda title (Korean, optional)'}
+                placeholder={ko ? '예: 지방선거 개표 결과 온체인 검증 의무화' : 'e.g. Mandatory on-chain verification of vote counts'}
                 className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
               />
               <input
                 value={propEn}
                 onChange={e => setPropEn(e.target.value)}
+                aria-label={ko ? '안건 제목 (영문)' : 'Agenda title (English)'}
                 placeholder="e.g. Mandatory on-chain verification of vote counts"
                 className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
               />
@@ -756,7 +758,7 @@ export default function CivilPage() {
                     <span aria-hidden className="text-neutral-300">·</span>
                     <span>{ko ? a.tag : a.tagEn}</span>
                     <span aria-hidden className="text-neutral-300">·</span>
-                    <span>{(total + (a.baseVoters ?? 0)).toLocaleString()} {T.voters}</span>
+                    <span>{(total + (a.baseVoters ?? 0)).toLocaleString()}{T.voters}</span>
                   </p>
 
                   {/* ③ 찬반 요약 — 얇은 바 한 줄 */}
@@ -820,7 +822,7 @@ export default function CivilPage() {
               </h2>
               <p className="text-neutral-500 t-sub mt-0.5">
                 {ko
-                  ? '후원한 파이는 238개국 안건의 KYC 검증·감사 비용으로만 쓰이고, 지출 내역은 온체인에 공개됩니다.'
+                  ? '후원한 파이는 238개국 안건을 위한 KYC 검증·감사에만 쓰이고, 지출 내역은 온체인에 공개됩니다.'
                   : 'Support funds KYC verification and audits across 238 countries — every spend is published on-chain.'}
               </p>
             </div>

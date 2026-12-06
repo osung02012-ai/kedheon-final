@@ -247,7 +247,7 @@ export const UI = {
     '7 regiones', '7 vùng', '7 régions', '7 regiões', '7 регионов', '7 wilayah'
   ],
   statHotline: [
-    '관광 통역 07–24', 'hotline 07–24', '旅游翻译 07–24', '観光通訳 07–24',
+    '관광 통역 07:00~24:00', 'hotline 07–24', '旅游翻译 07–24', '観光通訳 07–24',
     'turismo 07–24', 'du lịch 07–24', 'tourisme 07–24', 'turismo 07–24', 'туризм 07–24', 'wisata 07–24'
   ],
   statBeom: [
@@ -264,7 +264,7 @@ export const UI = {
     'regiones', 'vùng', 'régions', 'regiões', 'регионы', 'wilayah'
   ],
   statHotlineS: [
-    '07–24', '07–24', '07–24', '07–24',
+    '07~24시', '07–24', '07–24', '07–24',
     '07–24', '07–24', '07–24', '07–24', '07–24', '07–24'
   ],
   statBeomS: [
@@ -272,7 +272,7 @@ export const UI = {
     'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM'
   ],
   sec1Title: [
-    '전국 7대 권역 올인원 빌더', '7-region all-in-one builder', '全国 7 大圈一站式行程', '全国7エリア オールインワン',
+    '전국 7대 권역 패키지 만들기', '7-region all-in-one builder', '全国 7 大圈一站式行程', '全国7エリア オールインワン',
     'Constructor todo en uno · 7 regiones', 'Combo trọn gói 7 vùng', 'Forfait tout-en-un · 7 régions',
     'Combo completo · 7 regiões', 'Конструктор «всё включено» · 7 регионов', 'Paket lengkap 7 wilayah'
   ],
@@ -356,7 +356,7 @@ export const UI = {
     'reserva recibida', 'đã nhận đặt chỗ', 'réservation reçue', 'reserva recebida', 'заявка принята', 'pesanan diterima'
   ],
   sec2Title: [
-    'K-굿즈 · 한복 · 짐보관 대행 보드', 'K-goods · hanbok · luggage board', 'K-周边 · 韩服 · 寄存代办', 'Kグッズ・韓服・手荷物預かり',
+    'K-굿즈 · 한복 · 짐보관 대행', 'K-goods · hanbok · luggage board', 'K-周边 · 韩服 · 寄存代办', 'Kグッズ・韓服・手荷物預かり',
     'Souvenirs, hanbok y consigna', 'Quà K, hanbok, giữ hành lý', 'Souvenirs, hanbok, consigne',
     'Souvenirs, hanbok, bagagem', 'Сувениры, ханбок, камера хранения', 'Suvenir, hanbok, penitipan'
   ],
@@ -373,7 +373,7 @@ export const UI = {
     'Suvenir museum, khas Gyeongju–Busan–Jeju, sewa hanbok, dan penitipan barang diurus host KYC. +2 BEOM per permintaan.'
   ],
   sec3Title: [
-    '한국 여행 실속 팩', 'Korea travel utility pack', '韩国旅行实用包', '韓国旅行 実用パック',
+    '한국 여행 실속 정보', 'Korea travel utility pack', '韩国旅行实用包', '韓国旅行 実用パック',
     'Pack práctico de viaje', 'Bộ tiện ích du lịch', 'Pack pratique de voyage', 'Kit prático de viagem',
     'Практичный набор туриста', 'Paket praktis wisata'
   ],
@@ -442,7 +442,7 @@ export const UI = {
     'Gyeongbokgung dan Jongmyo tutup Selasa; Changdeokgung, Deoksugung, Changgyeonggung tutup Senin. Museum Nasional hanya tutup 1 Januari, Seollal, dan Chuseok (Rabu/Sabtu sampai 21.00).'
   ],
   sec4Title: [
-    '전국 세이프티 실드', 'Nationwide safety shield', '全国安全盾', '全国セーフティシールド',
+    '전국 안전 안내', 'Nationwide safety shield', '全国安全盾', '全国セーフティシールド',
     'Escudo de seguridad nacional', 'Khiên an toàn toàn quốc', 'Bouclier sécurité national',
     'Escudo de segurança nacional', 'Щит безопасности по всей стране', 'Perisai keselamatan nasional'
   ],

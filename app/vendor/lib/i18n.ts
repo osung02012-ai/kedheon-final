@@ -72,8 +72,8 @@ export function detectLang(): Lang {
  * ------------------------------------------------------------------ */
 export const UI = {
   appIdentity: [
-    'Pi 결제로 상점을 체험하는 커머스 허브',
-    'A commerce hub where you try real stores with Pi',
+    'Pi로 사고파는 실물거래 커머스 허브',
+    'A real-economy commerce hub where Pi buys real things',
     '用 Pi 支付体验真实商铺的电商中心',
     'Pi 決済でお店を体験するコマースハブ',
     'Un centro comercial para probar tiendas reales con Pi',
@@ -84,7 +84,7 @@ export const UI = {
     'Hub dagang — coba toko nyata dengan Pi'
   ],
   appSummary: [
-    '인력·동네 장터·B2B 실물거래 · 238개국',
+    '인력·당근·B2B 실물거래 · 238개국',
     'Labor, neighbourhood market and B2B goods · 238 countries',
     '人力·邻里集市·B2B 实物交易 · 238 国',
     '人力・ご近所市・B2B 実物取引・238か国',
@@ -233,7 +233,7 @@ export const UI = {
     'Перевод, данные, ремонт, разработка — 0,5–50 Pi',
     'Terjemahan, data, servis, dev — 0,5–50 Pi'
   ],
-  rail2: ['동네 당근·바터', 'Neighbourhood & barter', '邻里好物·置换', 'ご近所・物々交換', 'Barrio y trueque', 'Đồ xóm & trao đổi', 'Quartier et troc', 'Bairro e troca', 'Соседское и обмен', 'Tetangga & barter'],
+  rail2: ['동네 당근·물물교환', 'Neighbourhood & barter', '邻里好物·置换', 'ご近所・物々交換', 'Barrio y trueque', 'Đồ xóm & trao đổi', 'Quartier et troc', 'Bairro e troca', 'Соседское и обмен', 'Tetangga & barter'],
   rail2S: ['당근', 'Local', '邻里', 'ご近所', 'Barrio', 'Xóm', 'Quartier', 'Bairro', 'Соседи', 'Lokal'],
   rail2D: [
     '생필품·중고폰·생활용품 물물교환·Pi 직거래',

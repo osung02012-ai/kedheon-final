@@ -97,7 +97,7 @@ const HERO: Record<'KR' | 'EN', {
     guide: '초보자 8단계 가이드',
     core: '핵심',
     rewardsTitle: '유저 보상 & 범 마패 3종',
-    rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 — 그리고 활동을 증명하는 마패 3종(선착순 3,141명).',
+    rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 담았습니다. 활동을 증명하는 마패 3종(선착순 3,141명)도 함께.',
     partnerToggle: 'B2B 제안서 작성 · 접수번호 발급',
     partnerHint: '눌러서 펼치기',
     skip: '본문으로 바로 건너뛰기'
@@ -156,7 +156,7 @@ const DICT: Record<Lang, Dictionary> = {
       "4. Kedheon.pi 연계 앱 — 하나의 π 계정으로 6대 앱을 이어서 사용"
     ],
     convertTitle: "생태계 기여 보너스 적립",
-    convertBtn: "출석 & 기여 리워드 받기 (+50 BEOM)",
+    convertBtn: "출석·기여 리워드 받기 (+50 BEOM)",
     convDoneAlert: "출석 및 생태계 기여 리워드 +50 BEOM 적립 완료!",
     convAlreadyAlert: "오늘 출석·기여 리워드는 이미 적립되었습니다. 내일 다시 오세요!",
     convFailAlert: "지금은 적립하지 못했습니다. 잠시 후 다시 시도해 주세요.",
@@ -177,16 +177,16 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "금액은 0.01 ~ 10000 π 사이로 입력해 주세요.", bizError: "사업자명을 2자 이상 입력해 주세요.",
     issueFail: "QR을 발급하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     partnership: "글로벌 파트너십",
-    partnershipDesc: "글로벌 파트너십을 위한 비즈니스 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
+    partnershipDesc: "해외 사업·제휴 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
     partnerLead: "제안은 서버에 접수되며, 접수번호로 진행 상황을 확인할 수 있습니다.",
     corpName: "기업/단체명", manager: "담당자명", email: "메일 주소", contact: "연락처",
     vision: "제안 내용 (상세)", submit: "제안 제출하기",
     ticketLabel: "접수번호", propRequired: "기업/단체명 · 담당자명 · 이메일 또는 연락처 · 제안 내용(10자 이상)을 입력해 주세요.",
     propDoneAlert: "제안이 접수되었습니다. 접수번호로 진행 상황을 확인할 수 있습니다.",
     propFailAlert: "접수하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    procedure: "파이네트워크 시작하기", piJoinDesc: "인류 최대의 네트워크 생태계에 합류하십시오.",
+    procedure: "파이네트워크 시작하기", piJoinDesc: "인류 최대의 네트워크 생태계에 합류하세요.",
     steps: [
-      { t: "공식 앱 설치", d: "스마트폰 기기에 맞는 앱을 설치하십시오.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
+      { t: "공식 앱 설치", d: "스마트폰 기기에 맞는 앱을 설치하세요.", links: { AOS: "https://minepi.com/#download", iOS: "https://minepi.com/#download" } },
       { t: "가입 방식 선택", d: "Phone number(핸드폰) 가입을 권장합니다." },
       { t: "국가 설정", d: "South Korea(+82)를 선택하고 번호를 입력하세요." },
       { t: "비밀번호 설정", d: "영문 대/소문자와 숫자를 조합하세요." },
@@ -1249,17 +1249,8 @@ export default function KedheonDesignSystemFinal() {
 
             <PiReadOnlyBanner />
 
-            {/* ── 2단 · 01 스마트 보안 QR (핵심 · 접지 않음) ───────── */}
-            <SectionHeader
-              no="01"
-              title={
-                <span className="inline-flex items-center gap-2">
-                  <SafeText text={L.auth} />
-                  <span className="t-tag bg-[#dc2626] text-white rounded px-1.5 py-0.5 leading-none normal-case font-bold">{H.core}</span>
-                </span>
-              }
-              desc={L.authDesc}
-            />
+            {/* ── 2단 · 01 스마트 보안 QR (접지 않음) ──────────────── */}
+            <SectionHeader no="01" title={L.auth} desc={L.authDesc} />
                         <div
               className={`bg-neutral-50 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] text-left flex flex-col md:flex-row items-start ${
                 qrIssue && !qrExpired ? 'p-4 md:p-6 gap-4 md:gap-5' : 'p-3.5 md:p-5'

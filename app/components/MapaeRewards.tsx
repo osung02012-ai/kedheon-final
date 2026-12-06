@@ -39,7 +39,7 @@ const T = {
     beomUseTitle: 'BEOM 사용처',
     beomUse: [
       '출석·기여 적립 — 하루 1회 +50, Pass 사용자는 ×1.5',
-      'XAEA12 응원 15 BEOM · 연계 앱 활동(피드·팬룸·마켓 목록)',
+      'XAEA12 응원 15 BEOM · 연계 앱 활동(피드·팬룸·마켓 등록)',
       '적립 내역은 서버 원장에만 기록 — 화면은 합계를 표시'
     ],
     beomFootnote: 'BEOM은 앱 안 활동을 나타내는 지표입니다. 현금·환전 불가, 재산적 가치 없음.',
@@ -48,7 +48,7 @@ const T = {
     mapae: [
       { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', cond: '내 앱(ROOKIE) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
       { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', cond: '일반 파이 유저 + Pi KYC 로그인 + 연계 앱 활동 1회', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
-      { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '그림자·광채', cond: '기본 활동 + 월남뽕 의자(게임 참여) + 추가 생태계 기여 완수', alt: '그림자와 광채가 번지는 금빛 범 마패 — HONOR 최고의 영예' }
+      { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '그림자·광채', cond: '기본 활동 + 월남뽕 게임 참여 + 추가 생태계 기여 완수', alt: '그림자와 광채가 번지는 금빛 범 마패 — HONOR 최고의 영예' }
     ],
     zoomHint: '눌러서 확대',
     zoomEyebrow: 'BUM MAPAE · 확대 보기',

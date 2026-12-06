@@ -284,8 +284,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     country: 'KR',
     title: '공장 지붕 태양광 설치 시 건물 소유권 침해 루머',
     titleEn: 'Rumor that rooftop solar voids building ownership',
-    status: '❌ FALSE (허위)',
-    statusEn: '❌ FALSE',
+    status: '허위',
+    statusEn: 'FALSE',
     note: '한전 PPA 임대차 계약 구조상 건물 소유권 보장 법적 확인',
     noteEn: 'Ownership is preserved under the PPA lease structure',
     badge: 'bg-[#dc2626] text-white',
@@ -295,8 +295,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     country: 'GLOBAL',
     title: '글로벌 주요 거래소 파이 코인 기습 상장 루머',
     titleEn: 'Rumor of a surprise Pi listing on a major exchange',
-    status: '❌ FAKE (가짜뉴스)',
-    statusEn: '❌ FAKE',
+    status: '가짜뉴스',
+    statusEn: 'FAKE',
     note: '공식 코어팀 발표 부재 및 피싱 유도 악성 링크 판명',
     noteEn: 'No core team announcement; a phishing link',
     badge: 'bg-[#dc2626] text-white',
@@ -306,8 +306,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     country: 'GLOBAL',
     title: '주요국 중앙은행 디지털화폐(CBDC) 전면 시행 확정 루머',
     titleEn: 'Rumor that major central banks have fully launched CBDCs',
-    status: '❌ FALSE (허위)',
-    statusEn: '❌ FALSE',
+    status: '허위',
+    statusEn: 'FALSE',
     note: '각국 중앙은행 공식 발표 부재 — 파일럿 단계와 혼동 유도',
     noteEn: 'No central bank has announced a full launch; pilot stages conflated',
     badge: 'bg-[#dc2626] text-white',
@@ -317,8 +317,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     country: 'US',
     title: '대형 유통사 대규모 리콜 은폐 루머',
     titleEn: 'Rumor that a major retailer concealed a mass product recall',
-    status: '❌ FALSE (허위)',
-    statusEn: '❌ FALSE',
+    status: '허위',
+    statusEn: 'FALSE',
     note: '규제기관 리콜 공시 원문 대조 — 은폐 정황 없음',
     noteEn: 'Checked against the regulator recall notices; no concealment found',
     badge: 'bg-[#dc2626] text-white',
@@ -388,11 +388,11 @@ const SUMMIT_SOURCES = [
 
 /** 케드헌 5대 축 — 계정(근본) · 투표 · 진실 · 문화 · 기여 중 진실(FactFilter)을 뺀 4개 자리 */
 const FLEET_APPS = [
-  { name: 'Kedheon', url: 'https://kedheon.com', ko: '계정 (근본)', en: 'Account (Root)' },
+  { name: 'Kedheon', url: 'https://kedheon.com', ko: '계정(근본)', en: 'Account (Root)' },
   { name: 'Civil', url: 'https://civil.kedheon.com', ko: '투표', en: 'Vote' },
   { name: 'Hangang', url: 'https://hangang.kedheon.com', ko: '문화', en: 'Culture' },
   { name: 'XAEA12', url: 'https://xaea12.kedheon.com', ko: '기여', en: 'Contribution' },
-  { name: 'Vendor', url: 'https://vendor.kedheon.com', ko: '거래 · 238개국 실물거래', en: 'Trade · 238 countries' }
+  { name: 'Vendor', url: 'https://vendor.kedheon.com', ko: '거래 · 238개국', en: 'Trade · 238 countries' }
 ];
 
 /** 상단 피처드 — 오늘의 진짜뉴스(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
@@ -480,8 +480,8 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
     key: '01',
     tag: '지갑·KYC 사칭',
     tagEn: 'Wallet · KYC impersonation',
-    verdict: '❌ 거짓 — 공식 서비스 아님',
-    verdictEn: '❌ FALSE — not an official service',
+    verdict: '거짓 — 공식 서비스 아님',
+    verdictEn: 'FALSE — not an official service',
     head: '“Fast-Track 지갑 49.7만 개, 돈 내면 대신 열어준다” — 코어팀은 그런 서비스를 운영하지 않습니다',
     headEn: '“497,000 Fast-Track wallets — pay us and we open them for you” — the Core Team runs no such service',
     lede: '가스비가 없어 마이그레이션 잔액을 못 찾는 Fast-Track 지갑 약 49만 7천 개를 미끼로, “대신 클레임해 준다·유료로 KYC를 앞당겨 준다”는 사칭이 돌고 있습니다.',
@@ -499,8 +499,8 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
     key: '02',
     tag: '거래소 사칭',
     tagEn: 'Exchange impersonation',
-    verdict: '❌ 사칭 광고 — 공식 앱 아님',
-    verdictEn: '❌ FAKE AD — not an official app',
+    verdict: '사칭 광고 — 공식 앱 아님',
+    verdictEn: 'FAKE AD — not an official app',
     head: '“코인원 PC앱 깔면 50만 원” CoOne 사칭 — 국내 거래소는 PC 설치형 앱을 배포하지 않습니다',
     headEn: '“Install the Coinone PC app, get 500,000 won” — the CoOne impostor; Korean exchanges ship no desktop installer',
     lede: '코인원 로고와 색을 도용하고 계정명을 CoOne으로 만든 페이스북 광고가 PC 설치 파일을 유도했습니다. 바로 그 주에 코인원 상담 외주업체 해킹으로 상담 정보가 유출돼 2차 피싱 위험이 커진 상태였습니다.',
@@ -519,8 +519,8 @@ const FAKE_ARCHIVES: ArchivedFake[] = [
     key: '03',
     tag: '게임 편승 루머',
     tagEn: 'Game hype rumor',
-    verdict: '❌ 거짓 — 게임 머니는 출금 불가',
-    verdictEn: '❌ FALSE — in-game money cannot be withdrawn',
+    verdict: '거짓 — 게임 머니는 출금 불가',
+    verdictEn: 'FALSE — in-game money cannot be withdrawn',
     head: '“GTA 6 하면 비트코인 준다” — 게임 속 돈은 밖으로 나오지 않습니다',
     headEn: '“GTA 6 pays you in Bitcoin” — in-game money never leaves the game',
     lede: '11월 19일 출시와 함께 DCTY(DacityCoin) 같은 이름의 토큰이 쏟아졌습니다. 게임 속 코인은 가상의 소품이고, 실제 코인과는 아무 관계가 없습니다.',
@@ -2133,7 +2133,7 @@ export default function FactFilterPage() {
   const runFactCheck = async () => {
     if (!requireAuth(ko ? '검증 요청' : 'Request verification')) return;
     const text = query.trim();
-    if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해주세요.' : 'Please enter a news URL or statement.');
+    if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해 주세요.' : 'Please enter a news URL or statement.');
     if (!accessToken) {
       return alert(ko ? 'π KYC 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
     }
@@ -2207,7 +2207,7 @@ export default function FactFilterPage() {
     e.preventDefault();
     if (!requireAuth(ko ? '제보 등록' : 'Submit Report')) return;
     if (!targetName.trim() || !targetUrl.trim() || !targetDetail.trim()) {
-      return alert(ko ? '모든 필수 항목을 입력해주세요.' : 'Please fill all required fields.');
+      return alert(ko ? '모든 필수 항목을 입력해 주세요.' : 'Please fill all required fields.');
     }
     if (!accessToken) {
       return alert(ko ? 'π KYC 로그인 후 제보할 수 있습니다.' : 'Sign in with Pi to submit a report.');
@@ -2276,7 +2276,7 @@ export default function FactFilterPage() {
   const handleSealEvidence = async () => {
     if (!requireAuth(ko ? '증거 봉인' : 'Seal Evidence')) return;
     const text = vaultText;
-    if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해주세요.' : 'Enter evidence details.');
+    if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해 주세요.' : 'Enter evidence details.');
     if (!accessToken) {
       return alert(ko ? 'π KYC 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
     }
@@ -2539,7 +2539,7 @@ export default function FactFilterPage() {
             onClick={() => window.location.href = '/'}
             className="hidden min-[420px]:block px-2 py-1 rounded-lg t-tag bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black whitespace-nowrap shrink-0"
           >
-            {ko ? '케드헌 홈' : 'Kedheon'}
+            {ko ? '케데헌 홈' : 'Kedheon'}
           </button>
       </AppHeader>
 
@@ -2574,10 +2574,10 @@ export default function FactFilterPage() {
         {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다 */}
         <div id="ff-tools" className="flex gap-1.5 overflow-x-auto scroll-mt-24">
           {[
-            { key: 'CHECK', label: ko ? '🔍 팩트체크 검증 요청' : '🔍 Fact-check Request' },
-            { key: 'REPORT', label: ko ? '🚨 악성 채널·기자 제보' : '🚨 Report Fake News' },
-            { key: 'LEDGER', label: ko ? '🏛️ 왜곡 언론·허위 보도 원장' : '🏛️ Disinformation Watchlist' },
-            { key: 'VAULT', label: ko ? '🛡️ 공익제보 증거 봉인' : '🛡️ Evidence Vault' }
+            { key: 'CHECK', label: ko ? '🔍 팩트체크 요청' : '🔍 Fact-check Request' },
+            { key: 'REPORT', label: ko ? '🚨 채널·기자 제보' : '🚨 Report Fake News' },
+            { key: 'LEDGER', label: ko ? '🏛️ 왜곡 보도 원장' : '🏛️ Disinformation Watchlist' },
+            { key: 'VAULT', label: ko ? '🛡️ 증거 봉인' : '🛡️ Evidence Vault' }
           ].map(t => (
             <button
               key={t.key}
@@ -2644,7 +2644,7 @@ export default function FactFilterPage() {
             <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-black t-card flex items-center gap-2">
-                  <span>🔎</span> {ko ? '의심 뉴스 URL 또는 루머 문장 입력' : 'Enter Article URL or Claim'}
+                  <span>🔎</span> {ko ? '의심 뉴스 URL 또는 문장 입력' : 'Enter Article URL or Claim'}
                 </h2>
                 <span className="t-tag text-neutral-600 bg-neutral-100 rounded-lg px-2 py-0.5">
                   {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} <span translate="no" className="notranslate font-mono text-gray-400">{viewInfo.code}</span>
@@ -2740,7 +2740,7 @@ export default function FactFilterPage() {
             <div>
               <SectionHead
                 no="01"
-                title={ko ? `${viewInfo.ko} 최근 시민 팩트체크 검증 사례` : `Recently Verified Claims · ${viewInfo.en}`}
+                title={ko ? `${viewInfo.ko} 최근 시민 팩트체크` : `Recently Verified Claims · ${viewInfo.en}`}
                 desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the KYC citizen panel for the selected country.'}
               />
               <div className="space-y-2">
@@ -2787,7 +2787,7 @@ export default function FactFilterPage() {
             no="02"
             title={ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
             desc={ko
-              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 고발해 주십시오. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
+              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 제보해 주세요. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
               : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
           />
           <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-4 text-left">
@@ -2871,7 +2871,7 @@ export default function FactFilterPage() {
               </div>
 
               <div>
-                <label className="text-black t-sub block mb-1">{ko ? '왜곡 내용 및 피해 사실 상세 기술' : 'Detailed Misconduct'}</label>
+                <label className="text-black t-sub block mb-1">{ko ? '왜곡 내용과 피해 사실' : 'Detailed Misconduct'}</label>
                 <textarea
                   value={targetDetail}
                   onChange={e => setTargetDetail(e.target.value)}
@@ -3031,8 +3031,8 @@ export default function FactFilterPage() {
                         }`}
                       >
                         {myVotes[item.id] === 'endorse'
-                          ? (ko ? '👍 지지함 ✓' : '👍 Endorsed ✓')
-                          : (ko ? '👍 검증 지지 투표' : '👍 Endorse Proof')}{!authenticated && ' 🔒'}
+                          ? (ko ? '👍 동의함 ✓' : '👍 Endorsed ✓')
+                          : (ko ? '👍 검증에 동의' : '👍 Endorse Proof')}{!authenticated && ' 🔒'}
                       </button>
                     </div>
                   </div>
@@ -3095,7 +3095,7 @@ export default function FactFilterPage() {
           <div className="space-y-2">
           <SectionHead
             no="04"
-            title={ko ? '외압 삭제 불가: 공익제보 증거 지문' : 'Immutable Evidence Vault'}
+            title={ko ? '외압으로도 지울 수 없는 증거 지문' : 'Immutable Evidence Vault'}
             desc={ko
               ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
               : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}

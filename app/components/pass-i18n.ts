@@ -145,7 +145,7 @@ export const PASS_TEXT = {
     'Hangang — simpan tanpa batas · kursus 3 hari'
   ],
   counter: [
-    '창립 자리 {r} / {l}',
+    '창립 멤버 자리 {r} / {l}',
     'Founding seats left {r} / {l}',
     '创始席位 {r} / {l}',
     '創設枠 {r} / {l}',

@@ -85,7 +85,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
     setCopied(ok ? key : '');
     setMsg(ok
       ? pick({ ko: `복사됨: ${text}`, en: `Copied: ${text}` }, lang)
-      : pick({ ko: '복사가 막혔어요. 글자를 길게 눌러 직접 복사해 주세요.', en: 'Copy was blocked — long-press the text to copy it.' }, lang));
+      : pick({ ko: '복사가 막혔습니다. 글자를 길게 눌러 직접 복사해 주세요.', en: 'Copy was blocked — long-press the text to copy it.' }, lang));
     if (ok) window.setTimeout(() => setCopied(p => (p === key ? '' : p)), 1800);
   };
 
@@ -95,7 +95,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
     try {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         setMsg(pick({
-          ko: '이 브라우저에는 음성 듣기가 없어요. 자판 앱의 듣기 기능을 써 보세요.',
+          ko: '이 브라우저에는 음성 듣기 기능이 없습니다. 자판 앱의 듣기 기능을 써 보세요.',
           en: 'This browser has no voice playback — try your keyboard app’s listen feature.'
         }, lang));
         return;
@@ -109,7 +109,7 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
       synth.cancel();
       synth.speak(u);
     } catch {
-      setMsg(pick({ ko: '음성을 재생하지 못했어요.', en: 'Could not play the voice.' }, lang));
+      setMsg(pick({ ko: '음성을 재생하지 못했습니다.', en: 'Could not play the voice.' }, lang));
     }
   };
 

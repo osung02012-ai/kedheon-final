@@ -30,6 +30,18 @@ export default function PremiumCourseSection({
   const course = useMemo(() => premiumCourseOf(zoneKey), [zoneKey]);
   if (!course) return null;
 
+  /** 일수 표기 — 한국어·중국어·일본어는 '일/天/日間', 나머지는 'days'. */
+  const daysText =
+    lang === 'KR' ? `${course.days.length}일`
+      : lang === 'CN' ? `${course.days.length}天`
+        : lang === 'JP' ? `${course.days.length}日間`
+          : `${course.days.length} days`;
+  const rangeText =
+    lang === 'KR' ? `1–${course.days.length}일차`
+      : lang === 'CN' ? `第 1–${course.days.length} 天`
+        : lang === 'JP' ? `1〜${course.days.length}日目`
+          : `Day 1–${course.days.length}`;
+
   const saveIcs = () => {
     try {
       const ics = buildIcs(course, LANG_INDEX[lang]);
@@ -56,10 +68,10 @@ export default function PremiumCourseSection({
         <div className="mt-2 border border-dashed border-neutral-300 rounded-2xl bg-neutral-50 p-4 text-center space-y-2">
           <p className="t-card text-black">
             <span translate="no" className="notranslate text-[#7d4698] mr-1">π</span>
-            {course.code} · {course.days.length} days
+            {course.code} · {daysText}
           </p>
           <p className="t-sub text-gray-500">
-            Day 1–{course.days.length} · {t('budget')}{' '}
+            {rangeText} · {t('budget')}{' '}
             <span translate="no" className="notranslate text-black font-black">{course.total} Pi</span>
           </p>
           <button

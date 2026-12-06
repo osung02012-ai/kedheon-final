@@ -52,7 +52,7 @@ export const STEP_RAIL: { id: string; no: string; icon: string; label: L10 }[] =
   },
   {
     id: 'journey-tips', no: '08', icon: '💳',
-    label: ['실속팩', 'Value packs', '实惠包', 'お得パック', 'Packs', 'Gói tiết kiệm', 'Packs malins', 'Pacotes', 'Наборы', 'Paket hemat']
+    label: ['실속 정보', 'Value packs', '实惠包', 'お得パック', 'Packs', 'Gói tiết kiệm', 'Packs malins', 'Pacotes', 'Наборы', 'Paket hemat']
   },
   {
     id: 'journey-fanroom', no: '💜', icon: '💜',

@@ -92,7 +92,7 @@ export const UI = {
     'BOPIES di BoPi World, Sigil dan Gems di Pi ELF, 🐾 BEOM di Hangang dan Kedheon — unggah kekurangan tepat sebelum membeli rumah atau item, lalu pioneer yang punya sisa mengirimnya lewat fitur Hadiah aplikasi itu. XAEA12 adalah hub yang mencatat setiap hadiah dengan tepat.',
   ],
   appIdentity: [
-    '미니게임으로 BEOM 보상을 모으는 Pi 게임 허브',
+    '미니게임으로 BEOM을 모으는 게임 허브',
     'A Pi game hub where mini-games earn BEOM rewards',
     '用迷你游戏攒 BEOM 奖励的 Pi 游戏中心',
     'ミニゲームで BEOM 報酬を貯める Pi ゲームハブ',
@@ -179,7 +179,7 @@ export const UI = {
     'poin BEOM saya',
   ],
   statAuto: [
-    '100% 매칭 마감',
+    '100% 매칭 완료',
     'closes at 100 %',
     '达 100% 自动关闭',
     '100% で締切',
@@ -216,7 +216,7 @@ export const UI = {
   ],
   statBeomS: ['BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM'],
   statAutoS: [
-    '매칭마감',
+    '매칭완료',
     '100%',
     '自动关闭',
     '締切',
@@ -299,7 +299,7 @@ export const UI = {
     'Hadiahkan di app itu lalu catat di sini (+10 🐾)',
   ],
   stage1b3: [
-    'Pi 알림 센터 선점 (Mainnet 전환 시 이어짐)',
+    'Pi 알림 신청 (Mainnet 전환 시 이어짐)',
     'Pi notification-centre slot reserved for Mainnet',
     '先行占位 Pi 通知中心（主网上线延续）',
     'Pi 通知センターの席を確保（メインネットに継承）',
@@ -478,12 +478,12 @@ export const UI = {
     'Cerita hanya menampilkan @username, aplikasi, dan satuan poin. Nama asli, rekening, kontak, atau alamat wallet tidak diambil.',
   ],
   notifyBtn: [
-    'Pi 알림 센터 선점 (+1 🐾)', 'Reserve my Pi notification slot (+1 🐾)', '先行占位 Pi 通知中心 (+1 🐾)', 'Pi 通知センターの席を確保 (+1 🐾)',
+    'Pi 알림 신청 (+1 🐾)', 'Reserve my Pi notification slot (+1 🐾)', '先行占位 Pi 通知中心 (+1 🐾)', 'Pi 通知センターの席を確保 (+1 🐾)',
     'Reservar mi lugar en Pi (+1 🐾)', 'Giữ chỗ trung tâm Pi (+1 🐾)', 'Réserver ma place Pi (+1 🐾)',
     'Reservar minha vaga Pi (+1 🐾)', 'Занять место в центре Pi (+1 🐾)', 'Pesan slot pusat Pi (+1 🐾)'
   ],
   notifyDone: [
-    '선점 완료 · Mainnet에서 알려 드립니다', 'Slot reserved — we will ping you on Mainnet', '已占位 · 主网上线时通知您', '確保済み · メインネットでお知らせします',
+    '신청 완료 · Mainnet에서 알려 드립니다', 'Slot reserved — we will ping you on Mainnet', '已占位 · 主网上线时通知您', '確保済み · メインネットでお知らせします',
     'Lugar reservado: te avisamos en Mainnet', 'Đã giữ chỗ — sẽ báo khi lên Mainnet', 'Place réservée — nous vous préviendrons sur Mainnet',
     'Vaga reservada — avisamos na Mainnet', 'Место занято — сообщим на Mainnet', 'Slot dipesan — kami kabari di Mainnet'
   ],
@@ -762,7 +762,7 @@ export const UI = {
   ],
 
   statMatch: [
-    '100% 매칭 마감',
+    '100% 매칭 완료',
     'closes at 100 %',
     '达 100% 自动关闭',
     '100% で締切',
@@ -774,7 +774,7 @@ export const UI = {
     'tutup di 100%',
   ],
   statMatchS: [
-    '매칭마감',
+    '매칭완료',
     'closes',
     '自动关闭',
     '締切',
@@ -810,7 +810,7 @@ export const UI = {
     'Poin game dalam aplikasi (BOPIES, Elf Gems, BEOM, dll.) untuk aktivitas dan hadiah di dalam aplikasi; tidak ditukar langsung ke Pi atau mata uang fiat. XAEA12 hanya mencatat hadiah — tidak menerbitkan, menukar, atau menyimpan poin.',
   ],
   checkinSecTitle: [
-    '매일 출석 · 7일 스트릭',
+    '매일 출석 · 7일 연속',
     'Daily check-in · 7-day streak',
     '每日签到 · 7 天连击',
     '毎日出席・7日ストリーク',
@@ -1207,7 +1207,7 @@ export const UI = {
     'Game K-Hwatu',
   ],
   gameSecDesc: [
-    '숫자 화투 48장으로 30초 만에 끝나는 K-심리 카드 게임. 앱 설치 없이 바로 플레이합니다.',
+    '숫자 화투 48장으로 30초 만에 끝나는 심리전 카드 게임. 앱 설치 없이 바로 플레이합니다.',
     'A 30-second Korean traditional card game with 48 numbered hwatu cards. No install — play right away.',
     '用 48 张数字花牌、30 秒一局的韩国传统卡牌游戏，无需安装即可开玩。',
     '数字花札48枚で30秒で終わる韓国の伝統カードゲーム。インストール不要ですぐ遊べます。',
@@ -1231,7 +1231,7 @@ export const UI = {
     'K-Hwatu Between (Wolnambbong)',
   ],
   gameLine: [
-    '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 K-심리 카드 게임 (두 패 사이를 쪼아 맞히는 룰)',
+    '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)',
     'A 30-second Korean traditional card game — peel the 3rd card and guess if it lands in between!',
     '用 1~12 号金箔数字花牌，30 秒一局的 K-心理卡牌游戏 — 翻开第三张牌，猜它是否落在两牌之间！',
     '金箔の数字(1〜12)花札で30秒で遊ぶK-心理カードゲーム — 3枚目をめくって2枚の間に入るか当てるルール！',

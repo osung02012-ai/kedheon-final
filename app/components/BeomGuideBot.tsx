@@ -74,7 +74,7 @@ const FAQS: Faq[] = [
   {
     id: 'k-pass',
     app: 'kedheon',
-    q: { ko: 'Kedheon.pi Pass(구독)가 뭔가요?', en: 'What is the Kedheon.pi Pass?' },
+    q: { ko: 'Kedheon.pi Pass(구독)는 무엇인가요?', en: 'What is the Kedheon.pi Pass?' },
     a: {
       ko: '30일 통합 이용권으로 Kedheon·FactFilter·Hangang 3개 앱에 함께 적용됩니다. 회원번호에 따라 갱신가가 0.5 / 0.7 / 1 Pi이고, Genesis(1~3,141번)는 첫 30일이 무료입니다. Hangang 저장은 패스 사용자에게 무제한입니다.',
       en: 'A 30-day pass that covers three apps at once: Kedheon, FactFilter and Hangang. Renewal is 0.5 / 0.7 / 1 Pi by member number, Genesis (No. 1–3,141) gets the first 30 days free, and Hangang saves are unlimited with the pass.'
@@ -85,7 +85,7 @@ const FAQS: Faq[] = [
   {
     id: 'k-beom',
     app: 'kedheon',
-    q: { ko: '🐾 BEOM(발자국)이 뭔가요?', en: 'What is 🐾 BEOM?' },
+    q: { ko: '🐾 BEOM(발자국)은 무엇인가요?', en: 'What is 🐾 BEOM?' },
     a: {
       ko: 'BEOM(발자국)은 서버 원장에만 쌓이는 활동 리워드입니다. 출석·기여로 적립되고(출석은 하루 1회 +50), Pass 사용자는 ×1.5가 적용됩니다. 화면은 원장 합계만 보여 주며 브라우저에서 임의로 늘릴 수 없습니다.',
       en: 'BEOM is an activity reward recorded only in the server ledger. Attendance and contributions earn it (attendance once a day, +50), and Pass holders get ×1.5. The screen shows the ledger total only — it cannot be edited in the browser.'
@@ -168,7 +168,7 @@ const FAQS: Faq[] = [
     app: 'factfilter',
     q: { ko: '팩트체크는 어떻게 요청하나요?', en: 'How do I request a fact-check?' },
     a: {
-      ko: '검증할 기사 URL이나 의심 문장을 🔍 팩트체크 검증 요청에 넣으면 검증 큐에 접수되고 대기 순번이 나옵니다. Kedheon.pi Pass 사용자는 우선 큐로 배치됩니다. 판정은 루머/팩트로 원장에 남습니다.',
+      ko: '검증할 기사 URL이나 의심 문장을 🔍 팩트체크 요청에 넣으면 검증 큐에 접수되고 대기 순번이 나옵니다. Kedheon.pi Pass 사용자는 우선 큐로 배치됩니다. 판정은 루머/팩트로 원장에 남습니다.',
       en: 'Paste an article URL or a suspicious claim into 🔍 Fact-check Request and it enters the review queue with a position number. Kedheon.pi Pass holders go to the priority queue. Verdicts stay on the ledger as Rumour or Fact.'
     },
     kw: ['팩트체크', '검증', '요청', '큐', 'factcheck', 'verify', 'queue', 'url', '판정'],
@@ -248,10 +248,10 @@ const FAQS: Faq[] = [
     app: 'hangang',
     q: { ko: '택스리펀(환급)은 어디서 보나요?', en: 'Where do I find tax refund info?' },
     a: {
-      ko: '택스리펀은 영수증 1건 15,000원 이상·여권 필수이고, 즉시환급은 1회 100만원 미만·총 500만원 이하입니다(실환급 5~8%). 전압·교통카드·휴관일까지 \'08 실속팩\'에 모았습니다.',
+      ko: '택스리펀은 영수증 1건 15,000원 이상·여권 필수이고, 즉시환급은 1회 100만원 미만·총 500만원 이하입니다(실환급 5~8%). 전압·교통카드·휴관일까지 \'08 실속 정보\'에 모았습니다.',
       en: 'Tax refund needs a receipt of ₩15,000 or more plus your passport; instant refund is under ₩1M per time and ₩5M in total (5–8% back). Voltage, transit cards and closing days are in "08 Value packs".'
     },
-    kw: ['택스리펀', '환급', '면세', 'tax refund', 'refund', 'taxfree', '실속팩', '공항'],
+    kw: ['택스리펀', '환급', '면세', 'tax refund', 'refund', 'taxfree', '실속 정보', '공항'],
     anchor: 'journey-tips'
   },
   {
@@ -305,7 +305,7 @@ const FAQS: Faq[] = [
   {
     id: 'x-ado',
     app: 'xaea12',
-    q: { ko: '아도·쇼당이 뭔가요?', en: 'What are ado and shodang?' },
+    q: { ko: '아도·쇼당은 무엇인가요?', en: 'What are ado and shodang?' },
     a: {
       ko: '아도는 판에 쌓인 머니 전액을 걸고, 이기면 팟을 통째로 쓸어가는 최대 베팅입니다(영문판 MAX). 고스톱에서 말하는 쇼당(판돈 걸기)은 이 게임에서 \'판돈 올리기\'(2,000~50,000원 단계)와 아도로 표현됩니다.',
       en: 'Ado stakes the entire pot and sweeps it all on a win — the maximum bet (MAX in English). What go-stop players call shodang (betting into the pot) appears here as "raise the pot" (2,000–50,000 steps) and ado.'
