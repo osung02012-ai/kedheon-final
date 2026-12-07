@@ -16,9 +16,14 @@ import React from 'react';
  *
  *  ▸ variant='editorial' — 2026-12-08 케데헌 기준 1호(무박스 편집 레이아웃)
  *    - 굵은 2px 빨간 선 대신 **1px 옅은 회색 가로 구분선**만 긋고, 위 여백을 넉넉히(py) 둔다.
- *    - 번호(`01`)는 **작고 연한 쿨그레이(#8b95a1)**로 눌러 제목이 주인공이 되게 한다(🖤 모노크롬).
- *    - 제목은 20px(모바일)·22px(데스크톱) font-bold #191f28, 설명은 14px #4e5968 leading-[1.65].
+ *    - 번호(`01`)는 제목과 **같은 체급(18px/20px)의 굵은 먹색**으로 세우고, `|` 세로 구분선과
+ *      묶어 `01 | 월남뽕 · K-HWATU BETWEEN`처럼 순번이 한눈에 읽히게 한다.
+ *      (주군 지적: "01번 뭔데? 1번 다음에 2번, 3번, 4번일 거잖아. 근데 왜 이렇게 작아?")
+ *      이전 12px 연한 회색은 순번이 배경으로 사라졌다.
+ *    - 제목은 18px(모바일)·20px(데스크톱) font-bold #191f28 — 대문 제목(21/23px)보다 한 체급 작게.
+ *      설명은 14px #4e5968 leading-[1.65].
  *    - 박스는 없음. 위계는 글 크기·굵기·색으로만 만든다.
+ *    - `aside` — 대주제 제목 오른쪽에 놓는 작은 그림(예: 04 보상의 귀여운 범 캐릭터).
  */
 export default function SectionHead({
   no,
@@ -27,6 +32,7 @@ export default function SectionHead({
   id,
   className = '',
   variant = 'card',
+  aside,
 }: {
   no: string;
   title: React.ReactNode;
@@ -36,6 +42,8 @@ export default function SectionHead({
   className?: string;
   /** 'card' = 기존(기본) · 'editorial' = 무박스 편집 레이아웃(케데헌 1호) */
   variant?: 'card' | 'editorial';
+  /** 제목 오른쪽에 나란히 놓는 그림(없으면 자리도 차지하지 않는다) */
+  aside?: React.ReactNode;
 }) {
   const numeric = /^\d+$/.test(no.trim());
 
@@ -45,18 +53,24 @@ export default function SectionHead({
         id={id}
         className={`mt-9 md:mt-11 mb-4 md:mb-5 text-left border-t border-[#e5e8eb] pt-5 md:pt-6 scroll-mt-24 ${className}`}
       >
-        <div className="flex items-baseline gap-2.5">
-          <span
-            translate="no"
-            className="notranslate shrink-0 font-mono font-semibold leading-none text-[#8b95a1] text-[length:calc(12px*var(--pi-scale))]"
-          >
-            {no}
-          </span>
-          <h2 className="min-w-0 text-[length:calc(20px*var(--pi-scale))] md:text-[length:calc(22px*var(--pi-scale))] font-bold leading-[1.25] tracking-[-0.025em] text-[#191f28] break-keep">
-            {title}
-          </h2>
+        <div className="flex items-center justify-between gap-3 md:gap-5">
+          <div className="min-w-0 flex-1">
+            {/* 번호와 제목을 같은 체급으로 — `01 | 제목`이 한 줄에서 순서대로 읽힌다 */}
+            <div className="flex items-baseline gap-0">
+              <span
+                translate="no"
+                className="notranslate shrink-0 font-mono font-bold leading-none text-[#191f28] text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] tracking-[-0.01em]"
+              >
+                {no}
+              </span>
+              <h2 className="min-w-0 ml-2.5 pl-2.5 border-l-2 border-[#d1d6db] text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] font-bold leading-[1.25] tracking-[-0.025em] text-[#191f28] break-keep">
+                {title}
+              </h2>
+            </div>
+            <p className="mt-2 max-w-[52ch] text-[length:calc(14px*var(--pi-scale))] leading-[1.65] text-[#4e5968] break-keep">{desc}</p>
+          </div>
+          {aside && <div className="shrink-0 self-center">{aside}</div>}
         </div>
-        <p className="mt-2 max-w-[52ch] text-[length:calc(14px*var(--pi-scale))] leading-[1.65] text-[#4e5968] break-keep">{desc}</p>
       </div>
     );
   }
@@ -82,6 +96,7 @@ export default function SectionHead({
         </h2>
       </div>
       <p className="t-sub text-neutral-500 mt-1">{desc}</p>
+      {aside && <div className="mt-2">{aside}</div>}
     </div>
   );
 }

@@ -813,11 +813,12 @@ const SafeText = ({ text }: { text: string }) => (
   </>
 );
 
-const SectionHeader = ({ no, title, desc, id, variant }: { no: string; title: React.ReactNode; desc: React.ReactNode; id?: string; variant?: 'card' | 'editorial' }) => (
+const SectionHeader = ({ no, title, desc, id, variant, aside }: { no: string; title: React.ReactNode; desc: React.ReactNode; id?: string; variant?: 'card' | 'editorial'; aside?: React.ReactNode }) => (
   <SectionHead
     id={id}
     no={no}
     variant={variant}
+    aside={aside}
     title={typeof title === 'string' ? <SafeText text={title} /> : title}
     desc={typeof desc === 'string' ? <SafeText text={desc} /> : desc}
   />
@@ -1176,7 +1177,9 @@ export default function KedheonDesignSystemFinal() {
       <AppHeader
         brand={
           <>
-            <img src="/kedheon-icon.png" className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black shrink-0 object-cover" alt="K" />
+            {/* 상단 헤더 로고 — 원래의 귀여운 범 캐릭터 그대로(2026-12-08 복원).
+                대문 표지(AppIdentity symbol)만 한지 K이고, 안쪽·헤더는 이 아이가 지킨다. */}
+            <img src="/kedheon-character.webp" className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black shrink-0" alt="K" />
             <div className="text-left leading-tight font-bold min-w-0">
               <h1 className="notranslate t-brand text-[#191f28] italic uppercase" translate="no">Kedheon</h1>
               <span className="notranslate block text-[#8b95a1] t-tag font-mono uppercase whitespace-nowrap" translate="no">KEDHEON.PI PORTAL</span>
@@ -1194,7 +1197,7 @@ export default function KedheonDesignSystemFinal() {
             {/* 대표 — 겉박스 없이 열린 지면 위에 전신 캐릭터 + 제목 1줄 */}
             <div className="flex items-center gap-4 py-5 md:py-7">
               <img
-                src="/kedheon-character.png"
+                src="/kedheon-character.webp"
                 className="w-[80px] h-[80px] md:w-36 md:h-36 object-contain shrink-0"
                 alt="K"
               />
@@ -1277,6 +1280,16 @@ export default function KedheonDesignSystemFinal() {
               /* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  {/* 내 BEOM 상태 줄 앞의 범 메달 — 표지에서 한지 K로 바꾸며 사라졌던
+                      아기 흑표범 메달(beom-token)을 안쪽에 그대로 복원했다. */}
+                  <img
+                    src="/beom-token-512.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={32}
+                    height={32}
+                    className="w-8 h-8 rounded-full border border-[#e5e8eb] object-cover shrink-0"
+                  />
                   {authenticated ? (
                     <>
                       <span className="t-tag uppercase text-[#8b95a1]">{H.beom}</span>
@@ -1508,7 +1521,23 @@ export default function KedheonDesignSystemFinal() {
             </ul>
 
             {/* ── 3단 · 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
-            <SectionHeader variant="editorial" no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            <SectionHeader
+              variant="editorial"
+              no="04"
+              title={H.rewardsTitle}
+              desc={H.rewardsDesc}
+              /* 보상 섹션 옆의 귀여운 범 — 앱 안에서 캐릭터가 온전히 보이도록 */
+              aside={
+                <img
+                  src="/kedheon-character.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={128}
+                  height={128}
+                  className="w-14 h-14 md:w-16 md:h-16 rounded-xl border border-[#e5e8eb] object-cover"
+                />
+              }
+            />
             <MapaeRewards
               lang={lang}
               beomTotal={beomToken}
