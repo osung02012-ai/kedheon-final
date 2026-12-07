@@ -436,7 +436,7 @@ const UI = {
     fbSending: '보내는 중…',
     fbAs: (u: string) => `π @${u} 이름으로 함께 보냅니다.`,
     fbAnon: '로그인하지 않아도 보낼 수 있습니다.',
-    fbPrivacy: '보낸 내용은 서비스 개선에만 쓰입니다. 이름·전화번호는 받지 않습니다.',
+    fbPrivacy: '서비스 개선에만 씁니다. 이름·전화번호는 받지 않습니다.',
     fbThanks: (ref: string) => `잘 받았습니다. 접수번호 ${ref}`,
     fbErrShort: '5자 이상 적어 주세요.',
     fbErrLong: '500자까지 보낼 수 있습니다.',
@@ -482,7 +482,7 @@ const UI = {
     fbSending: 'Sending…',
     fbAs: (u: string) => `Sent with your π @${u}.`,
     fbAnon: 'You can send this without signing in.',
-    fbPrivacy: 'Your note is used only to improve the service. We do not collect your name or phone number.',
+    fbPrivacy: 'Used only to improve the service. No name or phone number is collected.',
     fbThanks: (ref: string) => `Received. Reference ${ref}`,
     fbErrShort: 'Please write at least 5 characters.',
     fbErrLong: 'Up to 500 characters.',
@@ -561,6 +561,38 @@ function feedbackSession(): string {
   }
 }
 
+/** 결과 문구는 코드로 보관하고 그릴 때 현재 언어로 만든다 — 보낸 뒤 언어를 바꿔도 문구가 따라온다. */
+type NoticeCode = 'thanks' | 'short' | 'long' | 'cooldown' | 'wait' | 'limit' | 'db' | 'net';
+interface Notice {
+  tone: 'ok' | 'err';
+  code: NoticeCode;
+  retry?: number;
+  ref?: string;
+}
+
+type UiStrings = (typeof UI)['KR'] | (typeof UI)['EN'];
+
+function noticeText(n: Notice, t: UiStrings): string {
+  switch (n.code) {
+    case 'thanks':
+      return t.fbThanks(n.ref || '');
+    case 'short':
+      return t.fbErrShort;
+    case 'long':
+      return t.fbErrLong;
+    case 'cooldown':
+      return t.fbErrCooldown(Math.max(1, n.retry || 30));
+    case 'wait':
+      return t.fbErrWait(Math.max(1, n.retry || 60));
+    case 'limit':
+      return t.fbErrLimit;
+    case 'db':
+      return t.fbErrDb;
+    default:
+      return t.fbErrNet;
+  }
+}
+
 /** 범 도우미 안의 「의견·건의」 폼 — 비로그인도 보낼 수 있다. 결과는 alert 없이 화면 안 문장으로. */
 function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
   const t = UI[lang];
@@ -568,18 +600,18 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
   const [category, setCategory] = useState<FeedbackCategory>('idea');
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   const trimmed = text.trim();
 
   const send = useCallback(async () => {
     if (sending) return;
     if (trimmed.length < 5) {
-      setNotice({ tone: 'err', text: t.fbErrShort });
+      setNotice({ tone: 'err', code: 'short' });
       return;
     }
     if (trimmed.length > 500) {
-      setNotice({ tone: 'err', text: t.fbErrLong });
+      setNotice({ tone: 'err', code: 'long' });
       return;
     }
 
@@ -604,28 +636,28 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
 
       if (res.ok && data?.ok) {
         setText('');
-        setNotice({ tone: 'ok', text: t.fbThanks(data.ref || (data.id ? `#${data.id}` : '')) });
+        setNotice({ tone: 'ok', code: 'thanks', ref: data.ref || (data.id ? `#${data.id}` : '') });
       } else if (data?.error === 'cooldown') {
-        setNotice({ tone: 'err', text: t.fbErrCooldown(Math.max(1, Number(data.retry) || 30)) });
+        setNotice({ tone: 'err', code: 'cooldown', retry: Number(data.retry) || 30 });
       } else if (data?.error === 'too_many_requests') {
-        setNotice({ tone: 'err', text: t.fbErrWait(Math.max(1, Number(data.retry) || 60)) });
+        setNotice({ tone: 'err', code: 'wait', retry: Number(data.retry) || 60 });
       } else if (data?.error === 'daily_limit') {
-        setNotice({ tone: 'err', text: t.fbErrLimit });
+        setNotice({ tone: 'err', code: 'limit' });
       } else if (data?.error === 'message_too_short') {
-        setNotice({ tone: 'err', text: t.fbErrShort });
+        setNotice({ tone: 'err', code: 'short' });
       } else if (data?.error === 'message_too_long') {
-        setNotice({ tone: 'err', text: t.fbErrLong });
+        setNotice({ tone: 'err', code: 'long' });
       } else if (data?.error === 'db_unconfigured' || data?.error === 'db_error') {
-        setNotice({ tone: 'err', text: t.fbErrDb });
+        setNotice({ tone: 'err', code: 'db' });
       } else {
-        setNotice({ tone: 'err', text: t.fbErrNet });
+        setNotice({ tone: 'err', code: 'net' });
       }
     } catch {
-      setNotice({ tone: 'err', text: t.fbErrNet });
+      setNotice({ tone: 'err', code: 'net' });
     } finally {
       setSending(false);
     }
-  }, [app, category, lang, sending, t, trimmed, username]);
+  }, [app, category, lang, sending, trimmed, username]);
 
   return (
     <form
@@ -636,11 +668,11 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
       }}
     >
       <h3 className="t-card text-black leading-snug">{t.fbTitle}</h3>
-      <p className="t-sub text-neutral-500 mt-0.5 mb-2">{t.fbIntro}</p>
+      <p className="t-sub text-neutral-500 mt-0.5 mb-1.5">{t.fbIntro}</p>
 
       {/* 분류 — 44px 칩 3개 */}
-      <div role="radiogroup" aria-label={t.fbCategory} className="mb-2">
-        <p className="t-tag uppercase text-neutral-400 mb-1" aria-hidden>
+      <div role="radiogroup" aria-label={t.fbCategory} className="mb-1.5">
+        <p className="t-tag uppercase text-neutral-400 mb-0.5" aria-hidden>
           {t.fbCategory}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -682,11 +714,11 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
         }}
         placeholder={t.fbPlaceholder}
         maxLength={500}
-        rows={4}
+        rows={3}
         aria-describedby="beom-feedback-count"
-        className="w-full min-h-[96px] resize-y rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+        className="w-full min-h-[84px] resize-y rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
       />
-      <div className="flex items-center justify-between gap-2 mt-0.5 mb-2">
+      <div className="flex items-center justify-between gap-2 mt-0.5 mb-1.5">
         <span className="t-tag text-neutral-400">{username ? t.fbAs(username) : t.fbAnon}</span>
         <span
           id="beom-feedback-count"
@@ -714,12 +746,12 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
                 : 'border-[#dc2626] bg-[#fef2f2] text-[#991b1b]'
             }`}
           >
-            {notice.text}
+            {noticeText(notice, t)}
           </p>
         )}
       </div>
 
-      <p className="t-tag text-neutral-400 mt-2 leading-relaxed">{t.fbPrivacy}</p>
+      <p className="t-tag text-neutral-400 mt-1.5 leading-relaxed">{t.fbPrivacy}</p>
     </form>
   );
 }
