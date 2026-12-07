@@ -23,7 +23,6 @@ import React from 'react';
  *    - 제목은 18px(모바일)·20px(데스크톱) font-bold #191f28 — 대문 제목(21/23px)보다 한 체급 작게.
  *      설명은 14px #4e5968 leading-[1.65].
  *    - 박스는 없음. 위계는 글 크기·굵기·색으로만 만든다.
- *    - `aside` — 대주제 제목 오른쪽에 놓는 작은 그림(예: 04 보상의 귀여운 범 캐릭터).
  */
 export default function SectionHead({
   no,
@@ -32,7 +31,6 @@ export default function SectionHead({
   id,
   className = '',
   variant = 'card',
-  aside,
 }: {
   no: string;
   title: React.ReactNode;
@@ -42,8 +40,6 @@ export default function SectionHead({
   className?: string;
   /** 'card' = 기존(기본) · 'editorial' = 무박스 편집 레이아웃(케데헌 1호) */
   variant?: 'card' | 'editorial';
-  /** 제목 오른쪽에 나란히 놓는 그림(없으면 자리도 차지하지 않는다) */
-  aside?: React.ReactNode;
 }) {
   const numeric = /^\d+$/.test(no.trim());
 
@@ -53,8 +49,7 @@ export default function SectionHead({
         id={id}
         className={`mt-9 md:mt-11 mb-4 md:mb-5 text-left border-t border-[#e5e8eb] pt-5 md:pt-6 scroll-mt-24 ${className}`}
       >
-        {/* 넓은 화면에서도 그림이 오른쪽 여백에 떠 보이지 않도록, 머리글 폭을 본문 읽기 폭에 맞춘다 */}
-        <div className={`flex items-center justify-between gap-3 md:gap-5 ${aside ? 'md:max-w-[600px]' : ''}`}>
+        <div className="flex items-center justify-between gap-3 md:gap-5">
           <div className="min-w-0 flex-1">
             {/* 번호와 제목을 같은 체급으로 — `01 | 제목`이 한 줄에서 순서대로 읽힌다 */}
             <div className="flex items-baseline gap-0">
@@ -70,7 +65,6 @@ export default function SectionHead({
             </div>
             <p className="mt-2 max-w-[52ch] text-[length:calc(14px*var(--pi-scale))] leading-[1.65] text-[#4e5968] break-keep">{desc}</p>
           </div>
-          {aside && <div className="shrink-0 self-center">{aside}</div>}
         </div>
       </div>
     );
@@ -97,7 +91,6 @@ export default function SectionHead({
         </h2>
       </div>
       <p className="t-sub text-neutral-500 mt-1">{desc}</p>
-      {aside && <div className="mt-2">{aside}</div>}
     </div>
   );
 }
