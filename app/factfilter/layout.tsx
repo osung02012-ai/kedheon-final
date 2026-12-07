@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: SITE_URL },
+  // 탭·홈화면 아이콘은 FactFilter 흑표범 얼굴 + 먹물 'F' (앱 안 OG·대표 이미지는 그대로)
+  icons: {
+    icon: [{ url: '/factfilter-icon.png', sizes: '256x256', type: 'image/png' }],
+    apple: [{ url: '/apple-icon-factfilter.png', sizes: '180x180', type: 'image/png' }]
+  },
   openGraph: {
     title: OG_TITLE,
     description: OG_DESCRIPTION,

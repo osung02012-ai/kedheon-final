@@ -1148,7 +1148,7 @@ export default function KedheonDesignSystemFinal() {
   );
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-red-50 overflow-x-hidden">
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -1161,7 +1161,7 @@ export default function KedheonDesignSystemFinal() {
       <AppHeader
         brand={
           <>
-            <img src="/kedheon-character.png" className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black shrink-0" alt="K" />
+            <img src="/kedheon-icon.png" className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black shrink-0 object-cover" alt="K" />
             <div className="text-left leading-tight font-bold min-w-0">
               <h1 className="notranslate t-brand text-black italic uppercase" translate="no">Kedheon</h1>
               <span className="notranslate block text-gray-400 t-tag font-mono uppercase whitespace-nowrap" translate="no">KEDHEON.PI PORTAL</span>

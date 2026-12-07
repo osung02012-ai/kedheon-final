@@ -123,7 +123,7 @@ export default function AppDock({
                 type="button"
                 translate="no"
                 data-active={isActive ? 'true' : undefined}
-                style={{ fontSize: 'calc(clamp(10px, 2.6vw, 11.5px) * var(--pi-scale))' }}
+                style={{ fontSize: 'calc(clamp(9.5px, 2.5vw, 11px) * var(--pi-scale))' }}
                 onClick={() => {
                   if (app.path === '#') {
                     setNotice(app.name + soonMessage);
@@ -131,7 +131,7 @@ export default function AppDock({
                     window.location.href = appHref(app.path);
                   }
                 }}
-                className={`notranslate shrink-0 whitespace-nowrap leading-none px-1 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
+                className={`notranslate shrink-0 whitespace-nowrap leading-none px-0.5 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
                   isActive ? 'bg-black text-white shadow-sm' : 'text-neutral-500 hover:text-black'
                 }`}
               >

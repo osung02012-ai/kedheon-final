@@ -25,6 +25,15 @@ export const metadata: Metadata = {
     "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), XAEA12, 월남뽕과 Pi 결제·보안 QR·BEOM 리워드까지.",
   metadataBase: new URL("https://kedheon.com"),
   alternates: { canonical: "https://kedheon.com/" },
+  // 브라우저 탭·홈화면 아이콘 — 2026-12-07 확정한 얼굴 확대 + 먹물 'K' 아이콘
+  //  (앱 안의 대표 전신 이미지(AppIdentity)는 그대로 두고, 작은 아이콘 자리에만 쓴다.)
+  icons: {
+    icon: [
+      { url: "/kedheon-icon.png", sizes: "256x256", type: "image/png" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+    ],
+    apple: [{ url: "/apple-icon-kedheon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
     description:

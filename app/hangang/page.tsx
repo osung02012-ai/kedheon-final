@@ -325,8 +325,10 @@ export default function HangangPage() {
     return <CourseSection lang={lang} nested />;
   };
 
+  /* 하단 여백 — 고정 독(약 61px)과 우하단 범 도우미(96~144px)를 모두 넘겨 마지막 푸터·법적 링크가
+     독이나 도우미 박스에 걸치지 않게 한다. 아이폰 홈 인디케이터 영역(safe-area)도 더한다. */
   return (
-    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-32 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -340,8 +342,14 @@ export default function HangangPage() {
       <AppHeader
         brand={
           <div className="flex items-center gap-2 md:gap-3 min-w-0">
-            <div className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black bg-black flex items-center justify-center shrink-0">
-              <span className="text-white t-card" translate="no">H</span>
+            <div className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black bg-black flex items-center justify-center shrink-0 overflow-hidden">
+              <img
+                src="/hangang-icon.png"
+                alt="Hangang"
+                width={44}
+                height={44}
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="text-left leading-tight font-bold min-w-0">
               <h1 className="notranslate t-brand text-black italic uppercase truncate" translate="no">Hangang</h1>

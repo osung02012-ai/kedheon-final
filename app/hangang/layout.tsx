@@ -7,6 +7,11 @@ export const metadata: Metadata = {
     "케데헌(Kedheon)의 한강(Hangang) — 서울 콘서트, 용인 민속촌, 부산·경주·제주·전주·강릉·DMZ까지 국내 7개 지역의 숙소·문화·맛집·교통 안내를 10개 언어로 무료로. 도착·공연 예매·궁궐·안전망·한글 도우미까지 한곳에.",
   metadataBase: new URL("https://hangang.kedheon.com"),
   alternates: { canonical: "https://hangang.kedheon.com" },
+  // 탭·홈화면 아이콘은 한강 호랑이 얼굴 + 먹물 'H' (앱 안 대표 이미지는 layout/page가 따로 쓴다)
+  icons: {
+    icon: [{ url: "/hangang-icon.png", sizes: "256x256", type: "image/png" }],
+    apple: [{ url: "/apple-icon-hangang.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: "한강(Hangang) · 케데헌 K-컬처 여행 가이드",
     description:
