@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
+import { usePi } from './PiProvider';
 
 /* ------------------------------------------------------------------
  * 🐆 범 도우미 — 6대 앱 공통 스마트 가이드 봇 (API 비용 0원)
@@ -19,6 +20,7 @@ import { usePathname } from 'next/navigation';
 
 type Lang = 'KR' | 'EN';
 type AppKey = 'kedheon' | 'civil' | 'factfilter' | 'hangang' | 'xaea12' | 'vendor';
+type FeedbackCategory = 'idea' | 'bug' | 'other';
 type Bi = { ko: string; en: string };
 
 interface Faq {
@@ -418,7 +420,31 @@ const UI = {
     footer: 'API 비용 0원 · 6대 앱 공통',
     langLabel: '언어 선택',
     langKr: '한국어',
-    langEn: 'English'
+    langEn: 'English',
+    /* ── 의견·건의 ── */
+    tabGuide: '안내',
+    tabFeedback: '💬 의견·건의',
+    fbTabLabel: '범 도우미 보기 선택',
+    fbTitle: '의견·건의 보내기',
+    fbIntro: '불편한 점이나 아이디어를 남겨 주세요. 운영자가 직접 읽습니다.',
+    fbCategory: '분류',
+    fbCats: { idea: '기능 제안', bug: '불편·오류', other: '기타' } as Record<FeedbackCategory, string>,
+    fbMessage: '내용',
+    fbPlaceholder: '5~500자로 적어 주세요. 예: 한글 자판 안내에 베트남어가 있으면 좋겠어요.',
+    fbCount: (n: number) => `${n}/500`,
+    fbSend: '보내기',
+    fbSending: '보내는 중…',
+    fbAs: (u: string) => `π @${u} 이름으로 함께 보냅니다.`,
+    fbAnon: '로그인하지 않아도 보낼 수 있습니다.',
+    fbPrivacy: '보낸 내용은 서비스 개선에만 쓰입니다. 이름·전화번호는 받지 않습니다.',
+    fbThanks: (ref: string) => `잘 받았습니다. 접수번호 ${ref}`,
+    fbErrShort: '5자 이상 적어 주세요.',
+    fbErrLong: '500자까지 보낼 수 있습니다.',
+    fbErrCooldown: (s: number) => `방금 보내셨습니다. ${s}초 뒤에 다시 보낼 수 있습니다.`,
+    fbErrWait: (s: number) => `잠시 뒤 다시 보내 주세요. (${s}초) 네트워크에 요청이 몰렸습니다.`,
+    fbErrLimit: '오늘 보낼 수 있는 건수를 넘었습니다. 내일 다시 보내 주세요.',
+    fbErrDb: '지금은 접수 저장소에 연결하지 못했습니다. 잠시 뒤 다시 보내 주세요.',
+    fbErrNet: '연결이 잠시 끊겼습니다. 잠시 뒤 다시 보내 주세요.'
   },
   EN: {
     open: 'Open Beom Guide',
@@ -440,7 +466,31 @@ const UI = {
     footer: 'Zero API cost · shared by all six apps',
     langLabel: 'Language',
     langKr: '한국어',
-    langEn: 'English'
+    langEn: 'English',
+    /* ── feedback ── */
+    tabGuide: 'Guide',
+    tabFeedback: '💬 Feedback',
+    fbTabLabel: 'Beom Guide view',
+    fbTitle: 'Send feedback',
+    fbIntro: 'Leave a problem or an idea — the operator reads every note.',
+    fbCategory: 'Category',
+    fbCats: { idea: 'Feature idea', bug: 'Problem or bug', other: 'Other' } as Record<FeedbackCategory, string>,
+    fbMessage: 'Message',
+    fbPlaceholder: 'Write 5–500 characters. e.g. Please add Vietnamese to the Korean keyboard guide.',
+    fbCount: (n: number) => `${n}/500`,
+    fbSend: 'Send',
+    fbSending: 'Sending…',
+    fbAs: (u: string) => `Sent with your π @${u}.`,
+    fbAnon: 'You can send this without signing in.',
+    fbPrivacy: 'Your note is used only to improve the service. We do not collect your name or phone number.',
+    fbThanks: (ref: string) => `Received. Reference ${ref}`,
+    fbErrShort: 'Please write at least 5 characters.',
+    fbErrLong: 'Up to 500 characters.',
+    fbErrCooldown: (s: number) => `You just sent one. Try again in ${s}s.`,
+    fbErrWait: (s: number) => `Please try again shortly (${s}s). The network is busy.`,
+    fbErrLimit: 'You reached today’s limit. Please try again tomorrow.',
+    fbErrDb: 'The feedback store is not reachable right now. Please try again shortly.',
+    fbErrNet: 'The connection dropped. Please try again shortly.'
   }
 } as const;
 
@@ -494,6 +544,186 @@ const getFalse = () => false;
 const getHost = () => window.location.hostname;
 const getEmpty = () => '';
 
+/** 브라우저가 만든 무작위 세션 값 — 같은 사람의 연속 제출을 30초 막는 데만 쓴다(개인정보 아님). */
+function feedbackSession(): string {
+  const KEY = 'beom-feedback-session';
+  try {
+    const saved = window.localStorage.getItem(KEY);
+    if (saved && /^[a-z0-9-]{8,64}$/.test(saved)) return saved;
+    const bytes = new Uint8Array(12);
+    if (typeof window.crypto?.getRandomValues === 'function') window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    const id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    window.localStorage.setItem(KEY, id);
+    return id;
+  } catch {
+    return '';
+  }
+}
+
+/** 범 도우미 안의 「의견·건의」 폼 — 비로그인도 보낼 수 있다. 결과는 alert 없이 화면 안 문장으로. */
+function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
+  const t = UI[lang];
+  const { username } = usePi();
+  const [category, setCategory] = useState<FeedbackCategory>('idea');
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+
+  const trimmed = text.trim();
+
+  const send = useCallback(async () => {
+    if (sending) return;
+    if (trimmed.length < 5) {
+      setNotice({ tone: 'err', text: t.fbErrShort });
+      return;
+    }
+    if (trimmed.length > 500) {
+      setNotice({ tone: 'err', text: t.fbErrLong });
+      return;
+    }
+
+    setSending(true);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          app,
+          lang,
+          category,
+          message: trimmed,
+          piUsername: username,
+          session: feedbackSession()
+        })
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; ref?: string; id?: number; error?: string; retry?: number }
+        | null;
+
+      if (res.ok && data?.ok) {
+        setText('');
+        setNotice({ tone: 'ok', text: t.fbThanks(data.ref || (data.id ? `#${data.id}` : '')) });
+      } else if (data?.error === 'cooldown') {
+        setNotice({ tone: 'err', text: t.fbErrCooldown(Math.max(1, Number(data.retry) || 30)) });
+      } else if (data?.error === 'too_many_requests') {
+        setNotice({ tone: 'err', text: t.fbErrWait(Math.max(1, Number(data.retry) || 60)) });
+      } else if (data?.error === 'daily_limit') {
+        setNotice({ tone: 'err', text: t.fbErrLimit });
+      } else if (data?.error === 'message_too_short') {
+        setNotice({ tone: 'err', text: t.fbErrShort });
+      } else if (data?.error === 'message_too_long') {
+        setNotice({ tone: 'err', text: t.fbErrLong });
+      } else if (data?.error === 'db_unconfigured' || data?.error === 'db_error') {
+        setNotice({ tone: 'err', text: t.fbErrDb });
+      } else {
+        setNotice({ tone: 'err', text: t.fbErrNet });
+      }
+    } catch {
+      setNotice({ tone: 'err', text: t.fbErrNet });
+    } finally {
+      setSending(false);
+    }
+  }, [app, category, lang, sending, t, trimmed, username]);
+
+  return (
+    <form
+      data-beom-guide="feedback-form"
+      onSubmit={e => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <h3 className="t-card text-black leading-snug">{t.fbTitle}</h3>
+      <p className="t-sub text-neutral-500 mt-0.5 mb-2">{t.fbIntro}</p>
+
+      {/* 분류 — 44px 칩 3개 */}
+      <div role="radiogroup" aria-label={t.fbCategory} className="mb-2">
+        <p className="t-tag uppercase text-neutral-400 mb-1" aria-hidden>
+          {t.fbCategory}
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {(Object.keys(t.fbCats) as FeedbackCategory[]).map(key => {
+            const on = category === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => {
+                  setCategory(key);
+                  setNotice(null);
+                }}
+                className={`min-h-[44px] rounded-full border px-3 t-body transition-colors ${
+                  on
+                    ? 'border-[#dc2626] bg-[#dc2626] text-white'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black'
+                }`}
+              >
+                {t.fbCats[key]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 내용 */}
+      <label htmlFor="beom-feedback-message" className="sr-only">
+        {t.fbMessage}
+      </label>
+      <textarea
+        id="beom-feedback-message"
+        value={text}
+        onChange={e => {
+          setText(e.target.value);
+          setNotice(null);
+        }}
+        placeholder={t.fbPlaceholder}
+        maxLength={500}
+        rows={4}
+        aria-describedby="beom-feedback-count"
+        className="w-full min-h-[96px] resize-y rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+      />
+      <div className="flex items-center justify-between gap-2 mt-0.5 mb-2">
+        <span className="t-tag text-neutral-400">{username ? t.fbAs(username) : t.fbAnon}</span>
+        <span
+          id="beom-feedback-count"
+          className={`t-tag shrink-0 tabular-nums ${trimmed.length > 0 && trimmed.length < 5 ? 'text-[#dc2626]' : 'text-neutral-400'}`}
+        >
+          {t.fbCount(text.length)}
+        </span>
+      </div>
+
+      <button
+        type="submit"
+        disabled={sending}
+        className="w-full min-h-[44px] rounded-xl bg-[#dc2626] text-white t-btn hover:bg-black transition-colors active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {sending ? t.fbSending : t.fbSend}
+      </button>
+
+      {/* 결과 — alert 대신 화면 안 문장(스크린리더에도 안내) */}
+      <div role="status" aria-live="polite" className="min-h-[1px]">
+        {notice && (
+          <p
+            className={`mt-2 rounded-xl border px-3 py-2 t-sub leading-relaxed ${
+              notice.tone === 'ok'
+                ? 'border-[#dc2626]/25 bg-[#fef2f2] text-black'
+                : 'border-[#dc2626] bg-[#fef2f2] text-[#991b1b]'
+            }`}
+          >
+            {notice.text}
+          </p>
+        )}
+      </div>
+
+      <p className="t-tag text-neutral-400 mt-2 leading-relaxed">{t.fbPrivacy}</p>
+    </form>
+  );
+}
+
 export default function BeomGuideBot() {
   const pathname = usePathname() || '/';
   // 서버 렌더와 어긋나지 않도록 마운트 뒤에만 그린다(호스트는 브라우저에만 있다).
@@ -508,6 +738,7 @@ export default function BeomGuideBot() {
 
 function BotPanel({ app }: { app: AppKey }) {
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<'guide' | 'feedback'>('guide');
   const [lang, setLang] = useState<Lang>('KR');
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState<Faq | null>(null);
@@ -681,7 +912,37 @@ function BotPanel({ app }: { app: AppKey }) {
             </div>
           </div>
 
-          {/* 검색 */}
+          {/* 보기 전환 — 안내 / 의견·건의 (44px 터치 영역) */}
+          <div className="shrink-0 border-b border-[#E5E7EB] px-3 pt-2 pb-2">
+            <div role="tablist" aria-label={t.fbTabLabel} className="flex gap-1 rounded-lg bg-neutral-100 p-0.5">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'guide'}
+                onClick={() => { setView('guide'); setStatus(''); }}
+                className={`flex-1 min-h-[44px] rounded-md t-btn transition-colors ${
+                  view === 'guide' ? 'bg-white text-black shadow-sm' : 'text-neutral-500 hover:text-black'
+                }`}
+              >
+                {t.tabGuide}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'feedback'}
+                aria-controls="beom-feedback-panel"
+                onClick={() => { setView('feedback'); setStatus(''); }}
+                className={`flex-1 min-h-[44px] rounded-md t-btn transition-colors ${
+                  view === 'feedback' ? 'bg-white text-[#dc2626] shadow-sm' : 'text-neutral-500 hover:text-black'
+                }`}
+              >
+                {t.tabFeedback}
+              </button>
+            </div>
+          </div>
+
+          {/* 검색 — 안내 보기에서만 */}
+          {view === 'guide' && (
           <div className="shrink-0 px-3 pt-2 pb-2 border-b border-neutral-100">
             <label htmlFor="beom-guide-search" className="sr-only">{t.searchLabel}</label>
             <input
@@ -695,10 +956,17 @@ function BotPanel({ app }: { app: AppKey }) {
               className="w-full min-h-[44px] rounded-xl border border-neutral-300 bg-neutral-50 px-3 t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
             />
           </div>
+          )}
 
           {/* 본문 */}
-          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
-            {answer ? (
+          <div
+            id={view === 'feedback' ? 'beom-feedback-panel' : undefined}
+            role={view === 'feedback' ? 'tabpanel' : undefined}
+            className="flex-1 overflow-y-auto overscroll-contain px-3 py-2"
+          >
+            {view === 'feedback' ? (
+              <FeedbackForm app={app} lang={lang} />
+            ) : answer ? (
               <div>
                 <button
                   type="button"
