@@ -783,7 +783,7 @@ body{
 .barkbox{position:absolute;left:50%;top:2px;z-index:7;transform:translateX(-50%);
   display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;
   background:linear-gradient(100deg,#fff3d6,#e8c877);color:#2a1b06;
-  font-size:12.5px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
+  font-size:13px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
   box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,248,222,.5) inset;
   opacity:0;pointer-events:none;transform-origin:50% 100%;
   transition:opacity .14s ease}
@@ -4019,7 +4019,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        · 말한 사람(내 차례면 나, 결과면 깐 사람) 아바타 + 한 마디.
        · 소리(🔊/🔇)와 별개로 항상 뜬다 — 무음으로도 판이 심심하지 않게.
      ------------------------------------------------------------ */
-  var barkAt = -1, barkTimer = 0, BARK_MS = 8000;
+  var barkAt = -1, barkTimer = 0, BARK_MS = 1600;
   /* 베팅 한 마디 — 칩을 전부 거는 '진짜 올인'만 '올인!'로 부른다(판돈 한도에 닿은 것과 구분) */
   function barkKind(amount, seat) {
     try {
