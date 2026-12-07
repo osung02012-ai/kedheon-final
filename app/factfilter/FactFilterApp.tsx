@@ -1192,7 +1192,143 @@ const OPENAI_PBQP_CHECK: CheckBlock = {
 };
 
 /**
- * 2026-12-07 — “사토시 지갑 이동” 루머 · 아캄(Arkham) 라벨 해명 (최상단)
+ * 2026-12-07 — “2027년 1월 1일 중국 디지털 위안 전면 강제·현금 폐지” 루머 (최상단)
+ *  · 1차 원문: 인민은행(PBOC) 《디지털 위안화 관리·서비스 체계 및 관련 금융 인프라 건설을 강화하기 위한 행동방안》
+ *    — 2025-12-29 루레이 부행장 기고로 발표, **2026-01-01 시행**(2027-01-01 아님).
+ *    내용 = 디지털 현금 1.0(무이자·중앙은행 부채) → 디지털 예금 화폐 2.0(상업은행 부채·이자·예금보험·지준 대상).
+ *  · 현금: 인민은행·국가발개위·금융감독총국 공고〔2025〕제29호 《인민폐 현금 수취 및 서비스 규정》
+ *    2025-11-27 발표 → **2026-02-01 시행**. 제3조 현금 거부 금지, 제15조 신고, 제16조 처벌 공시.
+ *  · 자동 전환: 비은행 결제기관(위챗·알리페이)이 다루는 e-CNY는 고객이 자기 은행예금으로 직접 교환한 것만 해당,
+ *    결제기관 부채로 100% 중앙은행 예치. 일괄 자동 전환 공고 없음.
+ *  · 규모: 2025-11말 누적 34.8억 건·16.7조 위안, 개인지갑 2.3억·법인 1,884만.
+ *    비은행 네트워크 결제 2025 3분기 한 분기 85.28조 위안(6년 누적의 5배 이상).
+ *  · 2027년에 시행되는 중국 규정은 ‘블록체인 기반 디지털 신원’ 규정(2027-03-01) — 통화와 별개.
+ *  · UI 규칙: 이중부정 금지(‘❌ 루머’ ✗ → ‘루머’), ‘✅ 팩트’ 유지, 결론 우선. 시세·가격 없음.
+ */
+const ECNY_2027_CHECK: CheckBlock = {
+  slug: 'ecny-2027-rumor-2026',
+  country: 'GLOBAL',
+  date: '2026.12.07',
+  title: '[루머 팩트체크] “2027년 1월 1일 중국 디지털 위안 전면 강제·현금 폐지” — 날짜도 내용도 반대다',
+  titleEn: '[Fact-Check] “China Forces the Digital Yuan on Everyone and Bans Cash on 1 January 2027” — Wrong Date, Opposite Policy',
+  sub: '결론부터: ① 중국의 디지털 위안 개편은 2027년 1월 1일이 아니라 이미 2026년 1월 1일 시행됐습니다. ② 그 개편은 전 국민 강제 전환이 아니라, 무이자 디지털 현금(1.0)을 이자와 예금자보호가 붙는 상업은행 예금 화폐(2.0)로 바꾼 제도 변경입니다. ③ 같은 시기 중국은 현금을 없앤 것이 아니라 정반대로 갔습니다 — 2026년 2월 1일부터 상점·기관의 현금 결제 거부를 금지하고 처벌·공개하는 《인민폐 현금 수취 및 서비스 규정》이 시행 중입니다. ④ 위챗페이·알리페이 잔액이나 은행 예금을 디지털 위안으로 일괄 자동 전환하는 규정은 어디에도 없습니다. 비은행 결제기관이 다루는 디지털 위안은 고객이 자기 은행 예금으로 직접 교환한 것만 해당하고, 그 금액은 100% 중앙은행에 예치됩니다. ⑤ 실제 보급 수준도 ‘전면 시행’과 거리가 멉니다 — 디지털 위안 누적 거래는 6년여간 16조 7천억 위안인데, 위챗·알리페이가 처리하는 비은행 네트워크 결제는 한 분기에 85조 위안을 넘습니다.',
+  subEn: 'Bottom line: (1) China’s digital yuan overhaul did not start on 1 January 2027 — it took effect on 1 January 2026. (2) It was not a mandatory nationwide conversion but a change of the currency’s legal character, turning a non-interest-bearing “digital cash” (1.0) into commercial-bank deposit money that pays interest and carries deposit insurance (2.0). (3) In the same period China moved the opposite way on cash: since 1 February 2026 a binding regulation has banned shops and institutions from refusing cash, with penalties and public naming. (4) No rule converts WeChat Pay, Alipay balances or bank deposits into digital yuan automatically — digital yuan handled by non-bank payment institutions is only what customers have exchanged from their own bank deposits, and those funds are held 100% as reserves at the central bank. (5) Adoption itself is nowhere near “everyone switches”: cumulative digital yuan transactions over six years total 16.7 trillion yuan, while non-bank network payments through WeChat and Alipay exceeded 85 trillion yuan in a single quarter.',
+  lead: '“2027년 1월 1일 전면 강제·현금 폐지”는 날짜도 내용도 틀렸습니다. 개편은 2026년 1월 1일 이미 시행된 예금 화폐 전환이고, 중국은 같은 기간 현금 거부를 금지하는 규정을 새로 시행했습니다. 위챗·알리페이·은행 예금을 일괄 자동 전환하는 규정은 없습니다.',
+  leadEn: 'The “1 January 2027 mandatory rollout and cash ban” claim is wrong on both counts. The reform already took effect on 1 January 2026 and turned the e-CNY into deposit money, and China began enforcing a rule that forbids refusing cash. No rule converts WeChat, Alipay or bank deposits automatically.',
+  rumors: [
+    '“2027년 1월 1일부터 중국에서는 디지털 위안만 쓸 수 있다 — 현금과 은행카드는 폐지된다”',
+    '“위챗페이·알리페이 잔액과 은행 예금이 그날 디지털 위안 지갑으로 자동 전환된다”',
+    '“중국은 이미 현금을 없앴고, 남은 것은 국가가 통제하는 디지털 위안뿐이다”'
+  ],
+  rumorsEn: [
+    '“From 1 January 2027 only the digital yuan will be usable in China — cash and bank cards are abolished.”',
+    '“On that day, WeChat Pay and Alipay balances and bank deposits will be converted automatically into digital yuan wallets.”',
+    '“China has already abolished cash; only a state-controlled digital yuan is left.”'
+  ],
+  facts: [
+    {
+      tag: '① 원문 — 시행일은 2026년 1월 1일이다',
+      tagEn: '① The primary record — the effective date is 1 January 2026',
+      text: '2025년 12월 29일, 중국인민은행은 루레이 부행장의 기고를 통해 《디지털 위안화 관리·서비스 체계 및 관련 금융 인프라 건설을 강화하기 위한 행동방안》을 발표했습니다. 시행일은 2026년 1월 1일입니다. 신화통신 영문판(중국 정부 포털)은 “2026년 1월 1일 발효되는 새 체계”라고 적었고, 인민일보는 1월 1일 “차세대 디지털 위안 측정 체계·관리 체계·운영 메커니즘·생태계가 이날 정식 시행됐다”고 보도했습니다. 한국 KIEP 중국전문가포럼, 홍콩 로펌 JSM의 분석, 영국 이스트아시아포럼도 모두 2026년 1월 1일을 시행일로 적습니다. 인민은행과 국무원의 어느 공고에도 2027년 1월 1일 시행이라는 날짜는 없습니다. 2027년에 시행되는 중국 규정이 하나 있긴 하지만, 11개 부처가 2026년 11월 27일 발표한 블록체인 기반 디지털 신원 규정(2027년 3월 1일 시행)으로, 통화와는 별개 제도입니다. “2027년 1월 1일 디지털 위안”은 시행일과 다른 규정의 연도를 잘못 붙인 것입니다.',
+      textEn: 'On 29 December 2025 the People’s Bank of China set out its Action Plan for Further Strengthening the Management and Service System and Related Financial Infrastructure Construction of the e-CNY, in an article by Deputy Governor Lu Lei. It took effect on 1 January 2026. Xinhua’s English edition on the Chinese government portal described “an upgraded framework … that will take effect on Jan. 1, 2026”; People’s Daily reported on 1 January that “the new-generation measurement framework, management system, operating mechanism and ecosystem formally began operating that day.” Korea’s KIEP China Expert Forum, the Hong Kong firm JSM, and East Asia Forum all give the same date. No PBOC or State Council notice carries a 1 January 2027 date. One Chinese rule does take effect in 2027 — a blockchain-based digital identity regulation issued by 11 ministries on 27 November 2026, effective 1 March 2027 — and it has nothing to do with the currency. “Digital yuan on 1 January 2027” grafts a wrong date and another regulation’s year onto the story.'
+    },
+    {
+      tag: '② 내용 — 강제 전환이 아니라 ‘디지털 현금 → 예금 화폐’ 개편',
+      tagEn: '② The content — not forced conversion but “digital cash to deposit money”',
+      text: '바뀐 것은 디지털 위안의 법적 성격입니다. 1.0 단계에서 디지털 위안은 중앙은행 부채인 무이자 디지털 현금(M0)이었습니다. 2.0에서는 상업은행 지갑에 있는 실명 잔액이 상업은행 부채, 곧 요구불예금과 같은 성격을 갖습니다. 은행은 공시 요구불예금 금리(중국 국유은행 기준 연 0.05% 수준)로 이자를 지급하고, 잔액은 1인 50만 위안 한도의 예금자보험 적용을 받으며, 지급준비금 산정 기준에 들어가고 은행 대차대조표에 계상됩니다. 1.0에서는 디지털 위안을 보유해도 이자가 없어 시간가치가 줄었고, 은행에도 수익이 없어 보급할 유인이 없었습니다. 이번 개편은 그 두 유인을 붙인 것입니다. 국민에게 “언제까지 지갑을 바꾸라”고 요구하는 조항도, 기한을 넘기면 예금을 몰수한다는 조항도 원문에 없습니다.',
+      textEn: 'What changed is the legal character of the currency. Under 1.0, e-CNY was non-interest-bearing digital cash (M0) and a direct central bank liability. Under 2.0, real-name balances held in commercial bank wallets are commercial bank liabilities — the same character as demand deposits. Banks pay interest at the published demand deposit rate (about 0.05% a year at China’s state-owned banks), the balances are covered by deposit insurance up to 500,000 yuan per depositor, they count toward the reserve requirement base, and they sit on banks’ balance sheets. In 1.0, holding e-CNY earned nothing, so its value eroded over time, and banks earned nothing on it, so they had little reason to promote it. The reform attaches both incentives. The text contains no clause telling the public to convert wallets by a deadline, and none confiscating deposits after one.'
+    },
+    {
+      tag: '③ 현금 — 중국은 반대 방향으로 갔다',
+      tagEn: '③ Cash — China went the opposite way',
+      text: '“현금 폐지”는 사실과 정반대입니다. 인민은행·국가발개위·금융감독총국은 2025년 11월 27일 《인민폐 현금 수취 및 서비스 규정》(공고〔2025〕제29호)을 발표했고, 이 규정은 2026년 2월 1일부터 시행 중입니다. 제3조는 “법률·법규·규칙상 의무나 법정 직무 때문에 비현금 결제를 써야 하는 경우를 빼고는 현금 수취를 거부할 수 없고, 다른 사람에게 거부를 요구하거나 유도할 수 없으며, 현금 결제에 차별적 조치를 해서는 안 된다”고 정합니다. 제4조는 인력 수취·대면 서비스·온라인 예약 후 대면 인도 같은 방식에서는 현금 결제를 지원해야 한다고 하고, 제5조는 무인 매장·자판기·교통카드로 관리되는 시설에도 결제 수단과 현금 전환 방법을 눈에 띄게 표시하도록 했습니다. 제12조는 은행 지점의 현금 입출금·창구 서비스와 ATM 설치 의무를 지우고, 제15조는 현금을 거부당한 사람이 증거를 갖고 인민은행 지점에 신고할 수 있게 했으며, 제16조는 처벌받은 업체를 공개하도록 했습니다. 일본·대만 매체들도 “캐시리스 대국 중국이 ‘현금 거절 금지’로 돌아섰다”고 전했습니다. 인민은행은 2021년 백서에서도 실물 위안과 디지털 위안의 장기 병존을 원칙으로 적었습니다.',
+      textEn: 'The “cash abolished” claim is the reverse of the record. The PBOC, the National Development and Reform Commission and the financial regulator issued the Provisions on Cash Receipt, Payment and Services (Announcement No. 29 of 2025) on 27 November 2025, and it has been in force since 1 February 2026. Article 3 says that, except where laws or official duties require a non-cash instrument, a fee-charging unit or business may not refuse cash, may not ask or induce others to refuse it, and may not apply discriminatory measures to cash payments. Article 4 requires them to support cash where payment is taken by staff, a service is provided face to face, or goods are handed over in person after an online booking; Article 5 requires unattended outlets, vending machines and card-managed sites to post their payment methods and how to pay or convert cash. Article 12 obliges bank branches to keep cash deposits, withdrawals and counter service and to maintain ATMs; Article 15 lets anyone refused cash keep evidence and complain to a local PBOC branch; Article 16 requires punished businesses to be named publicly. Japanese and Taiwanese outlets reported it as “the cashless giant turning back to protect cash,” and the PBOC’s 2021 white paper already set long-term coexistence of physical and digital renminbi as the principle.'
+    },
+    {
+      tag: '④ 자동 전환 — 그런 규정이 없다',
+      tagEn: '④ Automatic conversion — no such rule exists',
+      text: '위챗페이·알리페이 잔액이나 은행 예금을 특정일에 디지털 위안으로 일괄 자동 전환한다는 규정은 어느 원문에도 없습니다. 구조는 오히려 반대입니다. 인민은행 부행장 출신 관타오의 분석과 KIEP 정리에 따르면, 비은행 결제기관(위챗·알리페이)이 고객에게 제공하는 디지털 위안은 고객이 자기 은행 예금으로 직접 교환한 것만 해당하고, 그 금액은 결제기관의 부채로 100% 중앙은행에 예치됩니다. 은행 지갑도 고객이 예금을 디지털 위안으로 바꿔 충전할 때만 잔액이 생깁니다. 즉 ‘자동 전환’이 아니라 ‘본인이 원할 때 교환’입니다. 알리페이·위챗페이 안에서 디지털 위안을 쓰려면 사용자가 직접 지갑을 열어 충전해야 하고, 두 앱의 기존 잔액이 디지털 위안으로 바뀌는 것이 아닙니다. 중국 매체들도 “정확한 전면 시행 시점을 적은 시간표는 모두 자체 추정이며, 인민은행은 전국 일괄 보급 마감일을 공표한 적이 없다”고 짚습니다.',
+      textEn: 'No text requires WeChat Pay or Alipay balances, or bank deposits, to be converted into digital yuan on any date. The structure runs the other way. As Guan Tao, a former PBOC official, and KIEP set out, digital yuan that non-bank payment institutions such as WeChat and Alipay provide to customers is only what those customers have exchanged from their own bank deposits, and the funds are held 100% as central bank reserves against the institution’s liability. Bank wallets likewise show a balance only when the customer exchanges deposits for digital yuan. It is “exchange when you choose,” not automatic conversion: using e-CNY inside Alipay or WeChat requires opening a wallet and topping it up, and the apps’ existing balances do not become digital yuan. Chinese outlets make the same point — every “precise national rollout timetable” in circulation is someone’s own estimate, and the PBOC has never published a nationwide completion date.'
+    },
+    {
+      tag: '⑤ 규모 — ‘전면 시행’의 전제가 아직 없다',
+      tagEn: '⑤ Scale — the premise for a nationwide switch does not exist',
+      text: '숫자도 ‘전면 시행’과 맞지 않습니다. 2025년 11월 말 기준 디지털 위안 누적 거래는 34억 8천만 건·16조 7천억 위안이고, 개인 지갑 2억 3천만 개·법인 지갑 1,884만 개가 열렸습니다. 반면 위챗·알리페이가 처리하는 비은행 네트워크 결제는 2025년 3분기 한 분기에만 85조 2,800억 위안으로, 디지털 위안 6년 누적 거래액의 5배가 넘습니다. 시범 지역은 17개 성·자치구·직할시의 26개 지역이고, 운영기관은 2025년 말 10개 은행에서 2026년 4월 22개, 8월 30개로 늘었습니다. 확대 방식은 ‘전면 시행일’이 아니라 은행 라이선스를 하나씩 추가하는 것입니다. 15차 5개년 계획도 “디지털 위안을 안정적으로 발전시킨다”는 표현을 씁니다. 디지털 위안의 법정화폐 지위와 강제 통용 근거를 명확히 하는 인민은행법 개정은 아직 국회 격인 전국인민대표대회에서 논의 단계입니다.',
+      textEn: 'The numbers do not support “everyone switches” either. As of the end of November 2025, cumulative e-CNY transactions stood at 3.48 billion and 16.7 trillion yuan, with 230 million personal wallets and 19.08 million corporate wallets opened. Non-bank network payments through WeChat and Alipay, by contrast, came to 85.28 trillion yuan in the third quarter of 2025 alone — more than five times the six-year cumulative e-CNY total. The pilot covers 26 localities across 17 provinces, and the number of authorised operating institutions rose from 10 banks at the end of 2025 to 22 in April 2026 and 30 in August 2026. Expansion happens by adding bank licences, not by a national switchover date. The 15th Five-Year Plan speaks of “steadily developing the digital renminbi,” and an amendment to the PBOC Law that would clarify the e-CNY’s legal-tender status and grounds for mandatory acceptance is still under discussion at the National People’s Congress.'
+    },
+    {
+      tag: '⑥ 확인하는 법 — 무엇이 나와야 사실인가',
+      tagEn: '⑥ How to check — what would have to appear for this to be true',
+      text: '“중국이 디지털 위안을 전면 강제한다”가 사실이 되려면 세 가지가 나와야 합니다. ① 인민은행 또는 국무원의 공고 원문에 시행일이 적혀 있을 것, ② 상점의 현금 수취를 의무에서 빼거나 금지하는 법규가 새로 나올 것 — 지금은 반대로 현금 거부를 처벌하는 규정이 시행 중입니다, ③ 위챗·알리페이·은행이 고객 동의 없이 잔액을 전환한다는 규정이나 공지가 있을 것. 셋 다 없습니다. 반대로 유명해진 “현금 동결·알몰수” 영상들은 대부분 출처가 확인되지 않거나, 실제로는 이상거래 탐지로 은행이 지갑 서비스를 정지한 사례입니다. 이런 혼란에 얹어 “디지털 위안 지갑을 만들어야 한다”며 앱 설치·송금·시드 구문을 요구하는 메시지는 사기입니다. 확인은 인민은행(pbc.gov.cn)과 중국 정부 포털(gov.cn)의 공고 원문으로 하십시오.',
+      textEn: 'Three things would have to appear before “China is forcing the digital yuan on everyone” is true: (1) a PBOC or State Council notice stating an effective date; (2) a rule that removes the obligation to accept cash or bans it — today the rule in force penalises refusing cash; and (3) a rule or notice under which WeChat, Alipay or banks convert balances without the customer’s consent. None exists. The viral “wallet frozen, cash seized” videos, by contrast, are mostly of unknown origin, and the genuine cases are banks suspending wallet service after flagging suspicious transactions. Messages that ride this confusion to demand an app install, a transfer or a seed phrase so you can “set up a digital yuan wallet” are scams. Check the notices themselves at the PBOC (pbc.gov.cn) and the government portal (gov.cn).'
+    }
+  ],
+  sources: [
+    {
+      label: '중국 정부 포털(신화통신) — 2026년 1월 1일 발효·예금 성격(2025-12-29)',
+      labelEn: 'Chinese government portal (Xinhua) — effective 1 Jan 2026, deposit basis (29 Dec 2025)',
+      url: 'https://english.www.gov.cn/news/202512/29/content_WS69526d4ec6d00ca5f9a08511.html'
+    },
+    {
+      label: '인민은행 등 공고〔2025〕제29호 — 《인민폐 현금 수취 및 서비스 규정》 전문',
+      labelEn: 'PBOC Announcement No. 29 of 2025 — full text of the cash receipt and services provisions',
+      url: 'https://www.gov.cn/zhengce/zhengceku/202512/content_7055739.htm'
+    },
+    {
+      label: '중국정부망 — 현금 거부 금지 신규정 2월 시행(2026-01-22)',
+      labelEn: 'Gov.cn — the new rule against refusing cash takes effect in February (22 Jan 2026)',
+      url: 'https://www.gov.cn/lianbo/202601/content_7055737.htm'
+    },
+    {
+      label: '인민일보 — 1월 1일부터 지갑 잔액 이자 지급(2026-01-01)',
+      labelEn: 'People’s Daily — wallet balances begin earning interest on 1 January (1 Jan 2026)',
+      url: 'http://finance.people.com.cn/n1/2026/0101/c1004-40637250.html'
+    },
+    {
+      label: '차이나데일리 — 루레이 “디지털 현금에서 디지털 예금 화폐로”(2026-09-15)',
+      labelEn: 'China Daily — Lu Lei, “from digital cash to digital deposit money” (15 Sep 2026)',
+      url: 'https://www.chinadaily.com.cn/a/202609/15/WS6aa911a8e4b06d4aa055e2ca.html'
+    },
+    {
+      label: '제1재경 — 관타오 “2.0의 변과 불변” · 비은행 100% 예치(2026-01-04)',
+      labelEn: 'Yicai — Guan Tao on e-CNY 2.0; 100% reserves for non-bank institutions (4 Jan 2026)',
+      url: 'https://www.yicai.com/news/102986353.html'
+    },
+    {
+      label: 'KIEP 중국전문가포럼 — 2.0 개편 4대 특징·예금보험 50만 위안(2026-01-08)',
+      labelEn: 'KIEP China Expert Forum — the four features of 2.0 and the 500,000 yuan deposit insurance cap (8 Jan 2026)',
+      url: 'https://csf.kiep.go.kr/issueInfoView.es?article_id=58753&board_id=18&currentPage=1&mid=a20200000000&pageCnt=10'
+    },
+    {
+      label: '신화망 한국어 — 예금 화폐 격상·이자 지급(2025-12-31)',
+      labelEn: 'Xinhua Korean — upgrade to deposit money and interest payments (31 Dec 2025)',
+      url: 'https://kr.news.cn/20251231/e6f36c2ac933408292063a4b621d87d0/c.html'
+    },
+    {
+      label: '머니투데이 — ‘알리페이 역설’ · 분기 비은행 결제 85.28조 위안(2026-01-25)',
+      labelEn: 'Money Today — the “Alipay paradox”; 85.28tn yuan of non-bank payments in one quarter (25 Jan 2026)',
+      url: 'https://www.mt.co.kr/world/2026/01/25/2026012312415352771'
+    },
+    {
+      label: '이스트아시아포럼 — 세계 첫 이자 지급 CBDC·운영기관 30개(2026-10-31)',
+      labelEn: 'East Asia Forum — the world’s first interest-bearing CBDC and 30 operating institutions (31 Oct 2026)',
+      url: 'https://eastasiaforum.org/2026/10/31/the-political-economy-of-chinas-e-cny-reform/'
+    },
+    {
+      label: 'VoxCheck — “디지털 위안만 쓸 수 있다” 허위 판정(2026-01-27)',
+      labelEn: 'VoxCheck — “only digital yuan is accepted in China” rated false (27 Jan 2026)',
+      url: 'https://voxukraine.org/ru/fejk-v-kytae-teper-mozhno-rasplachyvatsya-tolko-tsyfrovymy-yuanyamy'
+    },
+    {
+      label: '코인텔레그래프 한국어 — 2027년 3월 시행 ‘블록체인 디지털 신원’ 규정(2026-11-27)',
+      labelEn: 'Cointelegraph Korea — the blockchain digital identity rule effective March 2027 (27 Nov 2026)',
+      url: 'https://cointelegraph-kr.com/news/china-march-2027-rollout-blockchain-identity-regulations'
+    }
+  ]
+};
+
+/**
+ * 2026-12-07 — “사토시 지갑 이동” 루머 · 아캄(Arkham) 라벨 해명
  *  · 실제 이체: 2026-12-05 10:26 UTC 전파 → 10:53 UTC 블록 978,871 확정.
  *    블록 30,178(2009-12-18 12:56 UTC 채굴) 보상 50 BTC · 주소 16pLdM4yWFkW4XSGJv5RT9HzL7J8bUapjM
  *    → P2PK에서 새 P2WSH 주소로 50.00000969 BTC, 수수료 1,219 sat, 6,175일 만의 첫 이동.
@@ -1338,7 +1474,7 @@ const SATOSHI_LABEL_CHECK: CheckBlock = {
 };
 
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1393,6 +1529,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'ecny-2027-rumor-2026': {
+    category: { ko: '경제 · 통화', en: 'Economy · Currency' },
+    verdict: { ko: '사실 아님', en: 'Not true' },
+    tone: 'red'
+  },
   'satoshi-50btc-2026': {
     category: { ko: '암호화폐 · 온체인', en: 'Crypto · On-chain' },
     verdict: { ko: '사실 아님', en: 'Not true' },

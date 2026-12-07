@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'ecny-2027-rumor-2026',
+    date: '2026.12.07',
+    titleKo: '중국 디지털 위안 2027년 1월 1일 전면 강제·현금 폐지 루머 팩트체크 — 날짜도 내용도 반대다',
+    titleEn: 'Fact-Check: “China Forces the Digital Yuan and Bans Cash on 1 January 2027” — Wrong Date, Opposite Policy',
+    descKo:
+      '2027년 1월 1일 중국이 디지털 위안만 쓰게 하고 현금을 폐지한다는 주장은 사실이 아닙니다. 개편은 2026년 1월 1일 이미 시행된 예금 화폐 전환이고, 중국은 2026년 2월부터 현금 거절을 금지·처벌합니다. 위챗·알리페이·은행 예금의 자동 전환 규정도 없습니다.',
+    descEn:
+      'China did not force everyone onto the digital yuan or ban cash on 1 January 2027. The reform took effect on 1 January 2026 and turned the e-CNY into deposit money, and since February 2026 China has penalised shops that refuse cash. No rule converts WeChat, Alipay or bank deposits automatically.',
+  },
+  {
     slug: 'satoshi-50btc-2026',
     date: '2026.12.07',
     titleKo: '사토시 지갑 이동 루머 팩트체크 — 50 BTC는 움직였지만 사토시는 아니었다',

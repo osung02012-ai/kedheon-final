@@ -21,12 +21,12 @@ const OG_IMAGE_EN = '/factfilter-og-en.png';
 /** 토픽 파라미터가 없을 때(=앱 기본 화면)의 제목·설명. layout.tsx 와 같은 톤을 유지한다. */
 const BASE_TITLE = 'FactFilter · 케데헌 AI 팩트체크 원장';
 const BASE_DESCRIPTION =
-  '케데헌(Kedheon)의 팩트체크 앱 FactFilter — 사토시 지갑 이동 루머 · OpenAI P=BQP · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
+  '케데헌(Kedheon)의 팩트체크 앱 FactFilter — 사토시 지갑 이동 루머 · 중국 디지털 위안 2027년 전면 강제 · OpenAI P=BQP · BNPi $BOPI · 162조 미래대응기금까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
 
 /** 같은 기본 화면의 영문 메타(`?lang=en`). */
 const BASE_TITLE_EN = 'FactFilter · Kedheon AI Fact-Check Ledger';
 const BASE_DESCRIPTION_EN =
-  'FactFilter by Kedheon checks viral claims against primary sources — the Satoshi wallet rumour, OpenAI P=BQP, BNPi $BOPI, Korea’s 162 trillion won fund and CEX.IO’s Pi delisting — with a 238-country accountability ledger and SHA-256 sealed evidence.';
+  'FactFilter by Kedheon checks viral claims against primary sources — the Satoshi wallet rumour, China’s “digital yuan everywhere in 2027” story, OpenAI P=BQP, BNPi $BOPI and Korea’s 162 trillion won fund — with a 238-country accountability ledger and SHA-256 sealed evidence.';
 
 type FactFilterPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
