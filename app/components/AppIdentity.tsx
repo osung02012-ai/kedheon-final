@@ -23,7 +23,7 @@ import React from 'react';
  *    - 'card' (기본값) : 흰 카드 + 2px 대표 얼굴 프레임 + 붉은 상단 1.5px + 옅은 그림자.
  *      Civil · FactFilter · Hangang · XAEA12 · Vendor 가 지금 쓰는 모습 그대로다.
  *    - 'editorial'    : 2026-12-08 케데헌 기준 1호 — **겉박스 없음**. 열린 흰 지면 위에
- *      96px 대표 얼굴 + 1줄 정체성 + 요약만 놓고, footer 는 얇은 1px 구분선으로만 나눈다.
+ *      112px(데스크톱 128px) 대표 얼굴 + 1줄 정체성 + 요약만 놓고, footer 는 얇은 1px 구분선으로만 나눈다.
  *      (주군 지시: "박스는 가장 유치한 디자인이야. 박스 없이 정리가 안되?")
  */
 export default function AppIdentity({
@@ -87,8 +87,10 @@ export default function AppIdentity({
       <section aria-labelledby="app-identity" className="w-full bg-white text-left">
         <div className="pt-2 pb-4 md:pt-3 md:pb-5">
           <div className="flex items-start gap-4 md:gap-5">
-            {/* 대표 얼굴 96px / 데스크톱 112px — 프레임은 남기는 최소 예외 */}
-            <div className="shrink-0 w-24 h-24 md:w-28 md:h-28 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] overflow-hidden flex items-center justify-center">
+            {/* 대표 얼굴 112px / 데스크톱 128px — 프레임은 남기는 최소 예외.
+                2026-12-08 주군 지시: "닷파이 보이지도 않잖아, 지우고 차라리 키워. 이미지를."
+                → 그림 안의 KEDHEON.PI 띠를 잘라낸 새 크롭(512²)에 맞춰 한 체급 더 키웠다. */}
+            <div className="shrink-0 w-28 h-28 md:w-32 md:h-32 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] overflow-hidden flex items-center justify-center">
               {symbol}
             </div>
 
