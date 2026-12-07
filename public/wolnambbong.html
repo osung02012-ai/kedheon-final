@@ -779,6 +779,20 @@ body{
   .voxbadge.on{animation:none;box-shadow:0 0 0 1px rgba(255,224,150,.5)}
   .voxpop.cd .vbar i{animation:none}
 }
+/* ---------- 🗯️ 액션 멘트 말풍선 — 콜·패스·다이·올인·승리 ---------- */
+.barkbox{position:absolute;left:50%;top:2px;z-index:7;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;
+  background:linear-gradient(100deg,#fff3d6,#e8c877);color:#2a1b06;
+  font-size:12.5px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
+  box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,248,222,.5) inset;
+  opacity:0;pointer-events:none;transform-origin:50% 100%;
+  transition:opacity .14s ease}
+.barkbox.on{opacity:1;animation:barkPop .22s cubic-bezier(.2,.9,.3,1.6) both}
+.barkbox .bav{font-size:13px;line-height:1}
+.barkbox:after{content:'';position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
+  border:5px solid transparent;border-bottom-color:#fff3d6}
+@keyframes barkPop{from{transform:translate(-50%,-5px) scale(.72)}to{transform:translate(-50%,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.barkbox.on{animation:none}}
 </style>
 </head>
 <body>
@@ -916,6 +930,7 @@ body{
         </div>
         <div class="peekhint" id="peekHint" style="display:none"><span class="ar">&#8593;</span><span data-i18n="peekShort">밀어서 쪼기</span></div>
       </div>
+      <div class="barkbox" id="barkBox" role="status" aria-live="polite" aria-hidden="true"></div>
       <div class="voxpop" id="voxPop" role="status" aria-live="polite" aria-hidden="true">
         <span class="vic" id="voxIco" aria-hidden="true">🎙️</span>
         <span class="vtxt" id="voxTxt"></span>
@@ -3829,13 +3844,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       } catch (e) { syn = null; }
       return syn;
     }
+    /* 🗯️ 말풍선 훅 — 소리를 꺼도 멘트는 화면에 뜬다(무음 플레이 지원) */
+    var hook = null;
+    function sayTextOf(kind) {
+      var en = ui.lang === 'en';
+      return kind === 'pass' ? (en ? 'Pass!' : (Math.random() < 0.3 ? '다이!' : '패스!'))
+        : kind === 'allin' ? (en ? 'All in!' : '올인!')
+          : kind === 'ado' ? (en ? 'Push!' : '아도!')
+            : kind === 'win' ? (en ? 'Win!' : '승리!')
+              : kind === 'ppong' ? (en ? 'Ppong!' : '뽕!')
+                : kind === 'lose' ? (en ? 'Oops…' : '아이고…')
+                  : (en ? 'Call!' : '콜!');
+    }
     function say(kind) {
+      var text = sayTextOf(kind);
+      try { if (hook) hook(kind, text); } catch (e0) {}
       var s = api();
       if (!s || !on) return;
       var en = ui.lang === 'en';
-      var text = kind === 'pass' ? (en ? 'Pass!' : '패스!')
-        : kind === 'allin' ? (en ? 'All in!' : '올인!')
-          : (en ? 'Call!' : '콜!');
       try {
         echoMute(2200);                     /* 발화 중 + 끝난 직후까지 에코 구간 */
         s.cancel();
@@ -3864,6 +3890,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       call: function () { say('call'); },
       allin: function () { say('allin'); },
       action: function (k) { say(k); },
+      win: function () { say('win'); },
+      lose: function () { say('lose'); },
+      ppong: function () { say('ppong'); },
+      setHook: function (fn) { hook = fn; },
       setOn: function (v) { on = !!v; if (!on) { speaking = false; try { api(); if (syn) syn.cancel(); } catch (e) {} } },
       isOn: function () { return on; },
       /* 마이크 에코 판정용 — 말하는 중인가(4초 안전창 안에서만 true) */
@@ -3983,6 +4013,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     toastTimer = setTimeout(function () { el.classList.remove('on'); }, ms || 3400);
   }
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ------------------------------------------------------------
+     🗯️ 액션 멘트 말풍선 — 콜! · 패스! · 다이! · 올인! · 승리!
+       · 말한 사람(내 차례면 나, 결과면 깐 사람) 아바타 + 한 마디.
+       · 소리(🔊/🔇)와 별개로 항상 뜬다 — 무음으로도 판이 심심하지 않게.
+     ------------------------------------------------------------ */
+  var barkAt = -1, barkTimer = 0;
+  function showBark(kind, text) {
+    try {
+      var el = $('#barkBox');
+      if (!el || typeof S === 'undefined' || !S) return;
+      var seat = barkAt >= 0 ? barkAt : S.turn;
+      var p = S.players && S.players[seat];
+      var av = p ? (p.avatar || '🙋') : '🎴';
+      el.innerHTML = '<span class="bav" aria-hidden="true">' + av + '</span><span>' + hx(text || '') + '</span>';
+      el.classList.remove('on');
+      void el.offsetWidth;              /* 같은 프레임에서 다시 켜도 애니메이션이 다시 돈다 */
+      el.style.opacity = '1';
+      el.classList.add('on');
+      clearTimeout(barkTimer);
+      barkTimer = setTimeout(function () {
+        el.classList.remove('on');
+        el.style.opacity = '0';
+      }, 1150);
+    } catch (e) {}
+  }
+  VOICE.setHook(function (kind, text) { showBark(kind, text); });
 
   /* ------------------------------------------------------------
      🎟️ 충전 쿠폰 — 보유 수량 표시 · 사용
@@ -6583,6 +6640,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     setTimeout(function () {
       if (win) SFX.win(); else SFX.lose();
+      barkAt = res.turn;
+      if (win) VOICE.win();
+      else if (res.type === 'ppong' || res.type === 'ppongLose') VOICE.ppong();
+      else VOICE.lose();
+      barkAt = -1;
       var p = S.players[res.turn];
       var nm = (p.avatar || '') + ' ' + pName(p);
       var react = '';
@@ -7909,7 +7971,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     };
     /* 모바일 브라우저 AudioContext 잠금 해제 — 첫 터치에서 1회 */
     if (typeof document !== 'undefined' && document && document.addEventListener) {
-      document.addEventListener('pointerdown', function () { SFX.unlock(); }, { once: true, passive: true });
+      document.addEventListener('pointerdown', function () {
+        SFX.unlock();
+        /* 모바일·Pi Browser: 첫 터치에서 TTS 엔진을 깨워 둔다(이후 멘트가 바로 난다) */
+        try { if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (e) {}
+      }, { once: true, passive: true });
     }
 
     var w = $('#thirdWrap');
