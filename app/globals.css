@@ -231,6 +231,97 @@ body {
   height: 0;
 }
 
+/* ── 케데헌 기준 1호 · 무(無)박스 편집 레이아웃 (2026-12-08) ─────────────────
+ *
+ * 주군 지시: "박스는 가장 유치한 디자인이야. 박스 없이 정리가 안되?"
+ *  → 겉상자·그림자·작은 배지를 걷어내고 **여백 + 1px 머리카락 선 + 글의 위계**만 남긴다.
+ *
+ * 참고 감각(직접 390px 화면을 열어 확인):
+ *  · toss.im    — 제목 행간 1.3·자간 -0.03em, 본문 행간 1.6~1.7, 회색은 세 단계만
+ *  · linear.app — #ebebee 수준의 아주 옅은 머리카락 선, 큰 위 여백, 소제목 바로 아래 한 줄 설명
+ *
+ * `.kd-ed` 스코프 안에서만 적용한다 — Civil·FactFilter·Hangang·XAEA12·Vendor 화면은
+ * 이 클래스를 쓰지 않으므로 한 픽셀도 달라지지 않는다. 크기는 모두 --pi-scale 호환.
+ * 색은 요소가 지정한 text-* 를 그대로 살리고, **선과 여백만** 손댄다.
+ */
+.kd-ed {
+  --kd-ink: #111214;
+  --kd-body: #40444b;
+  --kd-mute: #8b9097;
+  --kd-line: #ebebee;
+}
+
+/* 글 위계 — 기존 t-* 체계를 한 단계씩 키우고 행간을 틔운다 */
+.kd-ed .t-hero {
+  font-size: calc(21px * var(--pi-scale));
+  line-height: 1.26;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.kd-ed .t-card {
+  font-size: calc(15px * var(--pi-scale));
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+.kd-ed .t-body {
+  font-size: calc(14px * var(--pi-scale));
+  line-height: 1.7;
+  letter-spacing: -0.005em;
+}
+
+.kd-ed .t-sub {
+  font-size: calc(13px * var(--pi-scale));
+  line-height: 1.62;
+}
+
+.kd-ed .t-sub-snug {
+  font-size: calc(13px * var(--pi-scale));
+  line-height: 1.6;
+}
+
+.kd-ed .t-tag {
+  font-size: calc(11.5px * var(--pi-scale));
+  letter-spacing: 0.01em;
+}
+
+@media (min-width: 640px) {
+  .kd-ed .t-hero {
+    font-size: calc(24px * var(--pi-scale));
+  }
+  .kd-ed .t-card {
+    font-size: calc(16px * var(--pi-scale));
+  }
+  .kd-ed .t-body {
+    font-size: calc(15px * var(--pi-scale));
+  }
+}
+
+/* 머리카락 선 — 1px도 무겁지 않게 아주 옅은 회색으로만.
+ * `.kd-rule`(세로/가로 어디든) · `.kd-rule-y`(divide-y 목록) 에 쓰고,
+ * 기존 neutral-100/200 테두리도 케데헌 지면 안에서는 같은 톤으로 낮춘다. */
+.kd-ed .kd-rule {
+  border-color: var(--kd-line);
+}
+
+.kd-ed .kd-rule-y > :not(:last-child) {
+  border-color: var(--kd-line);
+}
+
+.kd-ed .border-neutral-200,
+.kd-ed .border-neutral-100 {
+  border-color: var(--kd-line);
+}
+
+.kd-ed .divide-neutral-100 > :not(:last-child),
+.kd-ed .divide-neutral-200 > :not(:last-child) {
+  border-color: var(--kd-line);
+}
+
+/* 섹션 사이 호흡은 각 컴포넌트의 mt/py 로 이미 넉넉히 잡혀 있다(모바일 py-6~py-8).
+ * 여기서 강제로 더 주면 AppIdentity 의 footer 와 컨트롤 바 사이가 벌어지므로 두지 않는다. */
+
 /* ── Hangang #hangul · 자모가 한 글자로 합쳐지는 순간 ───────────────
  *  조각(자모)이 네모 안으로 모여 실제 글자가 될 때 한 번만 튄다.
  *  움직임을 줄이도록 설정한 기기에서는 애니메이션 없이 바로 보인다.

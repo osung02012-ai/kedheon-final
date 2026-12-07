@@ -484,8 +484,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         aria-controls={`wnb-panel-${id}`}
         id={`wnb-tab-${id}`}
         onClick={() => setTab(id)}
-        className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 py-2 rounded-xl border-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-          on ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+        className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 pb-1.5 pt-2 border-b-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+          on ? 'border-[#dc2626] text-[#dc2626]' : 'border-transparent text-neutral-400 hover:text-black'
         }`}
       >
         <span aria-hidden translate="no" className="notranslate leading-none text-[length:calc(16px*var(--pi-scale))]">
@@ -501,10 +501,10 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
     <section
       id="wolna"
       aria-label={L.ariaName}
-      className="scroll-mt-24 bg-white rounded-2xl border-2 border-neutral-900 overflow-hidden text-left"
+      className="scroll-mt-24 text-left"
     >
-      {/* 1단 · 지갑 상태 (게임과 같은 지갑) + 한 줄 정체성 */}
-      <div className="px-4 pt-3 pb-2.5 md:px-5 md:pt-4">
+      {/* 1단 · 지갑 상태 (게임과 같은 지갑) + 한 줄 정체성 — 박스 없음 */}
+      <div className="pb-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="t-tag font-bold text-neutral-500">{L.chipLabel}</span>
           <strong translate="no" className="notranslate t-card font-mono leading-none text-black">
@@ -529,30 +529,31 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         <p className="t-tag text-neutral-500 mt-1.5">{L.identity}</p>
       </div>
 
-      <div className="border-t-2 border-neutral-900" aria-hidden="true" />
+      <div className="border-t border-neutral-200" aria-hidden="true" />
 
-      {/* 3단 · 클릭형 탭 3개 — 고른 하나만 아래에 그린다 */}
-      <div role="tablist" aria-label={L.tabAria} className="grid grid-cols-3 gap-1.5 px-4 md:px-5 pt-3 md:flex md:justify-start md:gap-2">
+      {/* 3단 · 밑줄 탭 3개 — 고른 하나만 아래에 그린다 */}
+      <div role="tablist" aria-label={L.tabAria} className="grid grid-cols-3 gap-2 md:flex md:justify-start md:gap-3">
         {(['play', 'chips', 'invite'] as TabId[]).map(tabBtn)}
       </div>
 
-      <div className="px-4 pb-4 md:px-5 md:pb-5 pt-3">
+      <div className="pt-4 pb-1">
         {/* ── 지금 플레이 ─────────────────────────────────────────── */}
         {tab === 'play' && (
           <div role="tabpanel" id="wnb-panel-play" aria-labelledby="wnb-tab-play" className="space-y-2.5">
             {refCode && (
-              <p className="t-sub text-neutral-700 bg-neutral-50 border-l-[3px] border-[#dc2626] px-2.5 py-1.5 rounded-r-lg">
+              <p className="t-sub text-neutral-700 border-l-2 border-[#dc2626] pl-2.5 py-0.5">
                 {L.invitedArrival}
               </p>
             )}
             <button
               type="button"
               onClick={openPlay}
-              className="w-full md:w-auto bg-[#dc2626] text-white t-btn font-bold px-4 md:px-6 py-3 rounded-xl hover:bg-black transition-all active:scale-[0.99]"
+              className="w-full md:w-auto bg-[#dc2626] text-white t-btn font-bold px-4 md:px-6 py-3 rounded-md hover:bg-black transition-colors active:scale-[0.99]"
             >
               {L.playStart} →
             </button>
-            <div className="bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden md:flex md:items-stretch">
+            {/* 도해는 사진 썸네일로 남기고, 겉상자는 없애 글과 나란히 놓는다 */}
+            <div className="md:flex md:items-start md:gap-4">
               <img
                 src="/wolnambbong-preview.webp"
                 alt={L.playImgAlt}
@@ -560,16 +561,16 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 height={336}
                 loading="lazy"
                 decoding="async"
-                className="block w-full h-auto bg-white md:w-[55%] md:shrink-0"
+                className="block w-full h-auto border border-neutral-200 md:w-[52%] md:shrink-0"
               />
-              <div className="border-t md:border-t-0 md:border-l border-neutral-200 px-3 py-2 md:px-4 flex flex-col justify-center">
+              <div className="pt-2.5 md:pt-0 md:flex-1 md:min-w-0">
                 <p className="t-tag font-bold text-neutral-500">{L.playTitle}</p>
-                <p className="t-card text-black leading-snug mt-0.5">{L.playRules}</p>
-                <p className="t-sub-snug text-neutral-500 leading-snug mt-0.5">{L.playModes}</p>
+                <p className="t-card text-black leading-snug mt-1">{L.playRules}</p>
+                <p className="t-sub-snug text-neutral-600 leading-[1.55] mt-1">{L.playModes}</p>
               </div>
             </div>
             {low && mounted && (
-              <div className="border-2 border-[#dc2626] rounded-xl px-3 py-2.5 flex items-start justify-between gap-2">
+              <div className="border-l-2 border-[#dc2626] pl-2.5 py-0.5 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="t-card text-black">{L.lowTitle}</p>
                   <p className="t-sub text-neutral-600 mt-0.5">{L.lowBody}</p>
@@ -577,9 +578,9 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 <button
                   type="button"
                   onClick={() => setTab('chips')}
-                  className="shrink-0 self-center t-tag font-bold border-2 border-neutral-900 rounded-lg px-2.5 py-1.5 hover:bg-neutral-900 hover:text-white transition-colors"
+                  className="shrink-0 self-center t-tag font-bold text-[#dc2626] hover:text-black transition-colors"
                 >
-                  {L.lowCta}
+                  {L.lowCta} →
                 </button>
               </div>
             )}
@@ -608,16 +609,14 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               <p className="t-sub text-neutral-500 mt-0.5">{L.missionDesc}</p>
             </div>
 
-            <ul className="space-y-1.5">
+            <ul className="divide-y divide-neutral-100 border-t border-neutral-200">
               {MISSION_ORDER.map(id => {
                 const done = Boolean(box.missions[id]);
                 const waiting = pendingId === id;
                 return (
                   <li
                     key={id}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
-                      done ? 'border-neutral-200 bg-neutral-50' : 'border-neutral-300 bg-white'
-                    }`}
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div className="min-w-0">
                       <p className={`t-card truncate ${done ? 'text-neutral-400' : 'text-black'}`}>{L.missions[id].name}</p>
@@ -633,10 +632,10 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => startMission(id)}
-                        className={`shrink-0 t-tag font-bold border-2 rounded-lg px-2.5 py-1.5 transition-colors ${
+                        className={`shrink-0 t-tag font-bold underline decoration-1 underline-offset-[3px] transition-colors ${
                           waiting
-                            ? 'border-[#dc2626] text-[#dc2626]'
-                            : 'border-neutral-900 text-black hover:bg-neutral-900 hover:text-white'
+                            ? 'text-[#dc2626] decoration-[#dc2626]'
+                            : 'text-black decoration-neutral-300 hover:text-[#dc2626] hover:decoration-[#dc2626]'
                         }`}
                       >
                         {L.missionGo} ↗
@@ -657,15 +656,15 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               <p className="t-card text-black">{L.inviteTitle}</p>
               <p className="t-sub text-neutral-600 mt-0.5">{L.inviteDesc}</p>
             </div>
-            <div className="border border-neutral-300 rounded-xl px-3 py-2">
-              <p translate="no" className="notranslate t-tag font-mono text-neutral-700 break-all">
+            <div className="border-y border-neutral-200 py-2">
+              <p translate="no" className="notranslate t-tag font-mono text-neutral-600 break-all">
                 {device ? inviteUrl(device) : '—'}
               </p>
             </div>
             <button
               type="button"
               onClick={() => void copyInvite()}
-              className="w-full md:w-auto md:min-w-[280px] border-2 border-neutral-900 text-black t-btn font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-900 hover:text-white transition-colors active:scale-[0.99]"
+              className="w-full md:w-auto md:min-w-[280px] bg-black text-white t-btn font-bold px-4 py-2.5 rounded-md hover:bg-[#dc2626] transition-colors active:scale-[0.99]"
             >
               {copied ? `✓ ${L.inviteCopy}` : L.inviteCopy}
             </button>
@@ -685,12 +684,12 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         <div aria-live="polite" role="status" className="min-h-[1px]">
           {notice && (
             <p
-              className={`t-sub mt-2 px-2.5 py-1.5 rounded-r-lg border-l-[3px] ${
+              className={`t-sub mt-2 border-l-2 pl-2.5 py-0.5 ${
                 notice.kind === 'error'
-                  ? 'text-[#dc2626] border-[#dc2626] bg-red-50/40'
+                  ? 'text-[#dc2626] border-[#dc2626]'
                   : notice.kind === 'ok'
-                    ? 'text-black border-neutral-900 bg-neutral-50'
-                    : 'text-neutral-600 border-neutral-300 bg-white'
+                    ? 'text-black border-black'
+                    : 'text-neutral-600 border-neutral-400'
               }`}
             >
               {noticeText(notice, L)}

@@ -184,42 +184,30 @@ export default function MapaeRewards({
     setZoom(i);
   }, []);
 
-  const noticeColor =
-    notice?.kind === 'ok'
-      ? 'text-[#0f766e] border-[#0f766e]/30 bg-[#0f766e]/5'
-      : notice?.kind === 'error'
-        ? 'text-[#b91c1c] border-[#b91c1c]/30 bg-[#b91c1c]/5'
-        : 'text-neutral-700 border-neutral-200 bg-neutral-50';
-
   const active = zoom === null ? null : t.mapae[zoom];
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* ── 내 보상 통합 카드 ─────────────────────────────── */}
-      <section
-        aria-labelledby="rewards-title"
-        className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] p-4 md:p-5 text-left"
-      >
-        <div className="flex items-start justify-between gap-2">
+    <div className="flex flex-col text-left">
+      {/* ── 내 보상 — 겉박스 없음(케데헌 기준 1호) ───────────────── */}
+      <section aria-labelledby="rewards-title">
+        <div className="flex items-baseline justify-between gap-3 border-b border-neutral-200 pb-2">
           <div className="min-w-0">
             <p className="t-tag uppercase text-[#dc2626] font-mono leading-none">{t.eyebrow}</p>
-            <h3 id="rewards-title" className="t-card text-black mt-1.5">
+            <h3 id="rewards-title" className="t-card text-black mt-1.5 tracking-tight">
               {t.title}
             </h3>
           </div>
-          <span className="shrink-0 t-tag border border-[#dc2626]/40 text-[#dc2626] rounded-full px-2 py-0.5">
-            {t.limit}
-          </span>
+          <span className="shrink-0 t-tag text-neutral-500 font-mono">{t.limit}</span>
         </div>
 
-        {/* 출석 +50 BEOM — 핵심 요약은 그대로 */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5">
+        {/* 출석 +50 BEOM — 핵심 수치와 주요 액션 버튼만 남긴다 */}
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="t-card text-black leading-snug">{t.attendance}</p>
-            <p className="t-sub text-neutral-500 mt-0.5">{t.attendanceNote}</p>
-            <p className="t-tag text-neutral-400 mt-1">
+            <p className="t-sub text-neutral-600 mt-1 leading-[1.55]">{t.attendanceNote}</p>
+            <p className="t-tag text-neutral-500 mt-1.5">
               {t.total}{' '}
-              <span translate="no" className="notranslate font-mono text-black">
+              <span translate="no" className="notranslate font-mono t-card text-black font-bold">
                 {Math.floor(beomTotal).toLocaleString()} BEOM
               </span>
             </p>
@@ -228,23 +216,33 @@ export default function MapaeRewards({
             type="button"
             onClick={onClaim}
             disabled={claiming}
-            className="shrink-0 bg-[#dc2626] text-white px-3.5 py-2 rounded-lg t-btn hover:bg-black transition-all active:scale-95 disabled:opacity-60"
+            className="shrink-0 bg-[#dc2626] text-white px-3.5 py-2 rounded-md t-btn hover:bg-black transition-colors active:scale-[0.99] disabled:opacity-60"
           >
             {claimLabel}
             {!authenticated && ' 🔒'}
           </button>
         </div>
 
-        {/* 실행 결과 안내 — alert() 대신 화면 안 문장 */}
-        <div aria-live="polite" role="status" className="min-h-[18px] mt-1.5">
+        {/* 실행 결과 안내 — alert() 대신 화면 안 문장(왼쪽 2px 선) */}
+        <div aria-live="polite" role="status" className="min-h-[18px] mt-2">
           {notice && (
-            <p className={`t-sub rounded-lg border px-2.5 py-1.5 ${noticeColor}`}>{notice.text}</p>
+            <p
+              className={`t-sub border-l-2 pl-2.5 py-0.5 ${
+                notice.kind === 'error'
+                  ? 'text-[#dc2626] border-[#dc2626]'
+                  : notice.kind === 'ok'
+                    ? 'text-black border-black'
+                    : 'text-neutral-700 border-neutral-400'
+              }`}
+            >
+              {notice.text}
+            </p>
           )}
         </div>
 
         {/* 패스 등급 · 혜택 · BEOM 사용처 — 기본 접힘(한 화면 유지) */}
-        <details className="group mt-1.5 rounded-xl border border-neutral-200 bg-neutral-50/60">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 t-sub text-neutral-700 hover:text-black [&::-webkit-details-marker]:hidden">
+        <details className="group mt-1 border-t border-neutral-100">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 py-2 t-sub text-neutral-600 hover:text-black [&::-webkit-details-marker]:hidden">
             <span className="min-w-0">{t.moreToggle}</span>
             <span
               aria-hidden="true"
@@ -254,19 +252,19 @@ export default function MapaeRewards({
             </span>
           </summary>
 
-          <div className="border-t border-neutral-200 px-3 pb-3 pt-2.5">
+          <div className="pb-1">
             {/* 패스 등급 · 혜택 */}
             <div>
               <p className="t-tag uppercase text-neutral-400">{t.passTitle}</p>
-              <p className="t-sub text-neutral-500 mt-0.5 mb-2">{t.passNote}</p>
-              <ul className="flex flex-col gap-1">
+              <p className="t-sub text-neutral-500 mt-1 mb-2 leading-[1.55]">{t.passNote}</p>
+              <ul className="flex flex-col divide-y divide-neutral-100 border-t border-neutral-100">
                 {t.tiers.map(row => (
-                  <li key={row} className="t-sub text-neutral-800 border-b border-neutral-100 pb-1 leading-snug">
+                  <li key={row} className="t-sub text-neutral-800 py-1.5 leading-snug">
                     <span translate="no" className="notranslate">{row}</span>
                   </li>
                 ))}
               </ul>
-              <p className="t-tag uppercase text-neutral-400 mt-2.5">{t.benefitTitle}</p>
+              <p className="t-tag uppercase text-neutral-400 mt-3">{t.benefitTitle}</p>
               <ul className="mt-1 flex flex-col gap-0.5">
                 {[tier('benefitKedheon'), tier('benefitFact'), tier('benefitHangang')].map(row => (
                   <li key={row} className="t-sub text-neutral-600 leading-snug">
@@ -277,26 +275,26 @@ export default function MapaeRewards({
             </div>
 
             {/* BEOM 사용처 */}
-            <div className="mt-3 rounded-xl border border-neutral-200 bg-white p-3">
+            <div className="mt-4 border-t border-neutral-100 pt-3">
               <p className="t-tag uppercase text-neutral-500">{t.beomUseTitle}</p>
-              <ul className="mt-1 flex flex-col gap-1">
+              <ul className="mt-1.5 flex flex-col gap-1">
                 {t.beomUse.map(row => (
-                  <li key={row} className="t-sub text-neutral-700 leading-snug flex gap-1.5">
+                  <li key={row} className="t-sub text-neutral-700 leading-[1.55] flex gap-1.5">
                     <span className="text-[#dc2626] shrink-0" aria-hidden="true">·</span>
                     <span><span translate="no" className="notranslate">{row}</span></span>
                   </li>
                 ))}
               </ul>
-              <p className="t-tag text-neutral-400 mt-2">{t.beomFootnote}</p>
+              <p className="t-tag text-neutral-400 mt-2 leading-[1.5]">{t.beomFootnote}</p>
             </div>
           </div>
         </details>
       </section>
 
-      {/* ── 범 마패 3종 — 모바일 포함 항상 3열 컴팩트 ───────────── */}
-      <div>
-        <p className="t-tag uppercase text-neutral-400 mb-2">{t.mapaeEyebrow}</p>
-        <div className="grid grid-cols-3 gap-2">
+      {/* ── 범 마패 3종 — 모바일 포함 항상 3열, 박스 없이 그림과 이름만 ───────────── */}
+      <div className="mt-7">
+        <p className="t-tag uppercase text-neutral-400 pb-2 border-b border-neutral-200">{t.mapaeEyebrow}</p>
+        <div className="grid grid-cols-3 gap-3 pt-3">
           {t.mapae.map((m, i) => (
             <button
               key={m.en}
@@ -304,7 +302,7 @@ export default function MapaeRewards({
               onClick={e => openZoom(i, e.currentTarget)}
               aria-label={`${m.en} ${m.short} — ${t.zoomHint}`}
               aria-haspopup="dialog"
-              className="group bg-white rounded-xl border border-[#E5E7EB] shadow-[var(--card-shadow)] overflow-hidden flex flex-col text-left cursor-pointer transition-all hover:border-[#dc2626]/50 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-1"
+              className="group flex flex-col text-left cursor-pointer transition-transform hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2"
             >
               <img
                 src={MAPAE_IMAGES[i]}
@@ -313,9 +311,9 @@ export default function MapaeRewards({
                 height={1049}
                 loading="lazy"
                 decoding="async"
-                className="w-full aspect-[720/1049] object-cover block"
+                className="w-full aspect-[720/1049] object-cover block border border-neutral-200"
               />
-              <div className="px-1.5 py-1.5 sm:px-2 sm:py-2 flex flex-col gap-0.5 min-w-0 w-full">
+              <div className="pt-1.5 flex flex-col gap-0.5 min-w-0 w-full">
                 <p translate="no" className="notranslate t-tag font-mono text-[#dc2626] leading-none truncate">
                   {m.en}
                 </p>
@@ -327,10 +325,10 @@ export default function MapaeRewards({
         </div>
       </div>
 
-      {/* ── 코어팀 규정 ─────────────────────────────────── */}
-      <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-3 text-left">
+      {/* ── 코어팀 규정 — 구분선 아래 본문만 ─────────────────── */}
+      <div className="mt-6 border-t border-neutral-200 pt-3 text-left">
         <p className="t-tag uppercase text-neutral-500">{t.ruleTitle}</p>
-        <p className="t-sub text-neutral-700 mt-1 leading-relaxed">{t.ruleBody}</p>
+        <p className="t-sub text-neutral-600 mt-1 leading-[1.65]">{t.ruleBody}</p>
       </div>
 
       {/* ── 마패 확대 모달(라이트박스) ─────────────────────────── */}

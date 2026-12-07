@@ -39,29 +39,27 @@ export default function PassCard({ lang }: { lang: PassLang }) {
 
   return (
     <>
-      <div className="w-full bg-white p-3.5 md:p-5 rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] text-left">
+      <div className="w-full border-t border-neutral-200 pt-3 text-left">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span translate="no" className="notranslate text-[#7d4698] t-card leading-none">π</span>
-            <span translate="no" className="notranslate t-card text-black truncate">Kedheon.pi Pass</span>
+            <span translate="no" className="notranslate t-card text-black truncate tracking-tight">Kedheon.pi Pass</span>
             <span
               translate="no"
-              className={`notranslate t-tag rounded px-1.5 py-0.5 font-mono whitespace-nowrap ${
-                active ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600'
-              }`}
+              className={`notranslate t-tag font-mono whitespace-nowrap ${active ? 'text-black' : 'text-neutral-400'}`}
             >
               {pass.badge || '—'}
             </span>
           </div>
           <button
             onClick={() => setOpen(true)}
-            className="shrink-0 t-tag bg-neutral-100 text-neutral-800 rounded-lg px-2 py-1 hover:bg-neutral-200 transition-colors"
+            className="shrink-0 t-tag font-bold text-[#dc2626] hover:text-black transition-colors"
           >
             {active ? t('ctaBuy', { p: price }) : t('badgeStart')} →
           </button>
         </div>
 
-        <p className="t-body text-black mt-1.5">
+        <p className="t-body text-black mt-1.5 leading-[1.55]">
           {active
             ? t('statusActive', { date: formatPassDate(pass.passExpiresAt), d: pass.daysLeft })
             : pass.passExpiresAt
@@ -69,22 +67,17 @@ export default function PassCard({ lang }: { lang: PassLang }) {
               : t('loginHint')}
         </p>
 
-        <div className="flex flex-wrap items-center gap-1 mt-2">
-          {APPS.map(a => (
-            <span
-              key={a.key}
-              translate="no"
-              className={`notranslate t-tag rounded-full px-2 py-0.5 border ${
-                active ? 'border-[#dc2626] text-[#dc2626]' : 'border-neutral-200 text-gray-400'
-              }`}
-            >
+        <p className="t-tag text-neutral-600 mt-1.5">
+          {APPS.map((a, i) => (
+            <span key={a.key} translate="no" className={`notranslate ${active ? 'text-black' : 'text-neutral-400'}`}>
+              {i > 0 && <span aria-hidden="true" className="text-neutral-300"> · </span>}
               {a.label} {active ? '✓' : '·'}
             </span>
           ))}
-          <span className="t-tag text-gray-400 ml-0.5">{t('humanVerified')}</span>
-        </div>
+          <span className="text-neutral-400"> · {t('humanVerified')}</span>
+        </p>
 
-        <p translate="no" className="notranslate t-tag text-gray-400 mt-2">×1.5 BEOM · KYC</p>
+        <p translate="no" className="notranslate t-tag text-neutral-400 mt-1">×1.5 BEOM · KYC</p>
       </div>
 
       <PassSheet open={open} onClose={() => setOpen(false)} lang={lang} app="kedheon" showExport />
