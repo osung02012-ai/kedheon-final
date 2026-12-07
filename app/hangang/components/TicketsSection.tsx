@@ -10,12 +10,12 @@ import { ACL } from '../lib/accordion';
 import { tr, type Lang } from '../lib/i18n';
 
 /** 04 콘서트·공연 예매 — 1줄 클릭형: 창구 5곳 · 10단계·규정 · 막히면 이렇게 */
-export default function TicketsSection({ lang }: { lang: Lang }) {
+export default function TicketsSection({ lang, nested }: { lang: Lang; nested?: boolean }) {
   const { open, toggle } = useAccordion();
 
   return (
     <section id="journey-tickets" className="scroll-mt-3">
-      <SectionHead no="04" title={tr(SEC.tickets.title, lang)} desc={tr(SEC.tickets.desc, lang)} />
+      {!nested && <SectionHead no="04" title={tr(SEC.tickets.title, lang)} desc={tr(SEC.tickets.desc, lang)} />}
 
       <div className="space-y-1">
         {CHANNELS.map(c => (

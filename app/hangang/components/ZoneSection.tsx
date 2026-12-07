@@ -36,7 +36,7 @@ const NOTE: L10 = [
   'Harga dan pemesanan diurus di loket resmi tiap tempat — aplikasi hanya memberi lokasi dan rute.'
 ];
 
-export default function ZoneSection({ lang }: { lang: Lang }) {
+export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boolean }) {
   const [zoneKey, setZoneKey] = useState('SEOUL');
   const { open, toggle } = useAccordion();
   const zone = ZONES.find(z => z.key === zoneKey) ?? ZONES[0];
@@ -44,7 +44,7 @@ export default function ZoneSection({ lang }: { lang: Lang }) {
 
   return (
     <section id="journey-zones" className="scroll-mt-3">
-      <SectionHead no="07" title={T('sec1Title')} desc={T('zoneOptionsDesc')} />
+      {!nested && <SectionHead no="07" title={T('sec1Title')} desc={T('zoneOptionsDesc')} />}
 
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         {ZONES.map(z => (

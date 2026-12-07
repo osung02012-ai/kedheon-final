@@ -52,7 +52,7 @@ const areaOf = (key: string) => FOOD_AREAS.find(a => a.key === key) ?? FOOD_AREA
 
 /** 05 순수 관광객 맛집 지도 — 1줄 행(가게명 · 지역 · ★) 클릭 시 메뉴·지도가 열린다.
  *  등록 목록은 이 브라우저가 아니라 `/api/hangang/foodmap`(실DB)에서 읽고 쓴다. */
-export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: L10[] }) {
+export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; bypass?: L10[]; nested?: boolean }) {
   const { accessToken, requireAuth } = usePi();
   const [area, setArea] = useState<string>('ALL');
   const [entries, setEntries] = useState<VisitorEntry[]>([]);
@@ -177,7 +177,7 @@ export default function FoodMapSection({ lang, bypass }: { lang: Lang; bypass?: 
 
   return (
     <section id="journey-eat" className="scroll-mt-3">
-      <SectionHead no="05" title={tr(SEC.food.title, lang)} desc={tr(SEC.food.desc, lang)} />
+      {!nested && <SectionHead no="05" title={tr(SEC.food.title, lang)} desc={tr(SEC.food.desc, lang)} />}
 
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
         <span translate="no" className="notranslate t-tag bg-black text-white rounded-md px-2 py-1">

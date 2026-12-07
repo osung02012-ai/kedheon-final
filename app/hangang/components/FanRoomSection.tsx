@@ -208,11 +208,13 @@ function YouTubeCard({ id, short, label }: { id: string; short?: boolean; label:
 export default function FanRoomSection({
   lang,
   onEarn,
-  initialRoom
+  initialRoom,
+  nested
 }: {
   lang: Lang;
   onEarn?: (action: 'fanpost') => void;
   initialRoom?: string | null;
+  nested?: boolean;
 }) {
   const { accessToken, requireAuth, authenticated } = usePi();
   const T = (key: keyof typeof FAN_LABEL) => tr(FAN_LABEL[key], lang);
@@ -634,7 +636,7 @@ export default function FanRoomSection({
 
   return (
     <section id="journey-fanroom" className="scroll-mt-3">
-      <SectionHead no="💬" title={T('title')} desc={T('desc')} />
+      {!nested && <SectionHead no="💬" title={T('title')} desc={T('desc')} />}
 
       {!openRoom && (
         <>

@@ -31,20 +31,25 @@ export default function JourneySection({
   cards,
   lang,
   bypass,
+  nested,
 }: {
   id: string;
-  no: string;
-  title: L10;
-  desc: L10;
+  no?: string;
+  title?: L10;
+  desc?: L10;
   cards: Card[];
   lang: Lang;
   bypass?: L10[];
+  /** 01~06 지도 카드 안에 들어갈 때 — 카드가 이미 제목·설명을 쓰므로 머리글을 생략한다. */
+  nested?: boolean;
 }) {
   const { open, toggle } = useAccordion();
 
   return (
     <section id={id} className="scroll-mt-3">
-      <SectionHead no={no} title={tr(title, lang)} desc={tr(desc, lang)} />
+      {!nested && no && title && desc && (
+        <SectionHead no={no} title={tr(title, lang)} desc={tr(desc, lang)} />
+      )}
 
       <div className="space-y-1">
         {cards.map(c => (

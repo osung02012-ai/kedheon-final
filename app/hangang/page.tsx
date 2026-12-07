@@ -8,9 +8,6 @@ import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import LangSelect from '../components/LangSelect';
-import SectionHead from './components/SectionHead';
-import QuickStart, { type GuideId } from './components/QuickStart';
-import JourneyRail from './components/JourneyRail';
 import JourneySection from './components/JourneySection';
 import TicketsSection from './components/TicketsSection';
 import FoodMapSection from './components/FoodMapSection';
@@ -30,26 +27,37 @@ import { SEC, ARRIVAL, TRANSIT, STAY, BYPASS } from './lib/journey';
  * Hangang — K-culture pass (Kedheon ecosystem)
  * 디자인 시스템: 케데헌과 동일 (White / Black / Red #DC2626)
  *
- *  2026-12-06 개편
- *   · 첫 화면은 **4탭 허브** — 고른 탭 하나의 내용만 그린다(여행 가이드 / 한글 도우미 / 팬심방 / 3일 코스).
- *   · 여행 가이드 안에서도 '지금 어디에 계신가요?' · '여정 순서대로' 중 하나를 골라
- *     **한 구간만** 연다 — 390px 첫 화면이 한눈에 들어오게.
- *   · 실제로 이행할 수 없는 오프라인 대리 주문·예약 대행(치맥 배달·짐보관·굿즈·한복·패스)의
- *     Pi 가격·결제 버튼은 전부 걷어냈다. Pi 결제는 앱 안에서 즉시 작동하는
- *     **팬심방 상단 부스트(0.5 Pi)** 하나만 남는다.
+ *  2026-12-07 개편 — '퍼즐 조각'에서 '완성된 지도'로
+ *   · 2026-12-06 의 4탭 허브는 고른 탭 하나만 그려서, 처음 들어온 사람에게는
+ *     "뭐 별거 없네"로 보였다(주군 지적). 탭을 걷어내고 **01~06 전체 기능**을
+ *     번호·제목·설명과 함께 첫 화면에 세로로 늘어놓는다.
+ *   · 01은 기본으로 펼쳐 두고, 02~06은 제목 + "무엇이고 어떻게 쓰는지" 1~2줄 설명 +
+ *     핵심 태그가 늘 보인다 → 6장이 한눈에 '지도'로 읽힌다.
+ *   · 번호를 누르면 그 자리에서 펼쳐지고, 펼친 내용은 예전 컴포넌트를 그대로 쓴다
+ *     (카드가 이미 제목·설명을 쓰므로 안쪽 대주제 머리글은 nested 로 숨긴다).
+ *   · 실제로 이행할 수 없는 오프라인 대리 주문·예약 대행의 Pi 가격·결제 버튼은 없다.
+ *     Pi 결제는 앱 안에서 즉시 작동하는 **팬심방 상단 부스트(0.5 Pi)** 하나뿐이다.
  * ------------------------------------------------------------------ */
 
-type HubTab = 'guide' | 'hangul' | 'fan' | 'course';
+type MapId = '01' | '02' | '03' | '04' | '05' | '06';
+type SeoulTab = 'tickets' | 'food' | 'safety' | 'zones' | 'tips';
 
-const HUB: { id: HubTab; icon: string; key: UIKey }[] = [
-  { id: 'guide', icon: '🗺️', key: 'hubGuide' },
-  { id: 'hangul', icon: '🔤', key: 'hubHangul' },
-  { id: 'fan', icon: '💬', key: 'hubFan' },
-  { id: 'course', icon: '✨', key: 'hubCourse' }
+const MAP: { id: MapId; icon: string; title: UIKey; desc: UIKey; tags: UIKey; short: UIKey }[] = [
+  { id: '01', icon: '✈️', title: 'mapTitle01', desc: 'mapDesc01', tags: 'mapTags01', short: 'mapShort01' },
+  { id: '02', icon: '🚇', title: 'mapTitle02', desc: 'mapDesc02', tags: 'mapTags02', short: 'mapShort02' },
+  { id: '03', icon: '🎟️', title: 'mapTitle03', desc: 'mapDesc03', tags: 'mapTags03', short: 'mapShort03' },
+  { id: '04', icon: '🔤', title: 'mapTitle04', desc: 'mapDesc04', tags: 'mapTags04', short: 'mapShort04' },
+  { id: '05', icon: '💬', title: 'mapTitle05', desc: 'mapDesc05', tags: 'mapTags05', short: 'mapShort05' },
+  { id: '06', icon: '✨', title: 'mapTitle06', desc: 'mapDesc06', tags: 'mapTags06', short: 'mapShort06' }
 ];
 
-const GUIDE_WHERE: GuideId[] = ['arrival', 'transit', 'tickets', 'safety'];
-const GUIDE_ORDER = ['journey-arrival', 'journey-transit', 'journey-stay', 'journey-tickets', 'journey-eat', 'journey-safety', 'journey-zones', 'journey-tips'];
+const SEOUL_TABS: { id: SeoulTab; key: UIKey }[] = [
+  { id: 'tickets', key: 'seoulTabTickets' },
+  { id: 'food', key: 'seoulTabFood' },
+  { id: 'safety', key: 'seoulTabSafety' },
+  { id: 'zones', key: 'seoulTabZones' },
+  { id: 'tips', key: 'seoulTabTips' }
+];
 
 const TIPS: { icon: string; title: UIKey; body: UIKey }[] = [
   { icon: '💳', title: 'util1Title', body: 'util1Body' },
@@ -58,36 +66,108 @@ const TIPS: { icon: string; title: UIKey; body: UIKey }[] = [
   { icon: '🚪', title: 'util4Title', body: 'util4Body' }
 ];
 
+/** `?lang=` 으로 들어오는 언어 코드 → 앱 언어 */
+const LANG_PARAM: Record<string, Lang> = {
+  ko: 'KR', kr: 'KR', en: 'EN', zh: 'CN', cn: 'CN', ja: 'JP', jp: 'JP',
+  es: 'ES', vi: 'VN', vn: 'VN', fr: 'FR', pt: 'PT', ru: 'RU', id: 'ID'
+};
+
+/** 카드 안쪽 소제목 — 대주제 머리글(번호+빨강 선)보다 한 단계 작게 */
+function SubHead({ title, desc, first }: { title?: string; desc?: string; first?: boolean }) {
+  return (
+    <div className={`${first ? 'mt-0.5' : 'mt-3'} mb-1.5 text-left border-l-[3px] border-[#dc2626] pl-2`}>
+      {title && <h3 className="t-subhead text-neutral-900">{title}</h3>}
+      {desc && <p className="t-sub text-neutral-500 mt-0.5 leading-snug">{desc}</p>}
+    </div>
+  );
+}
+
 export default function HangangPage() {
   const { accessToken, setGateLang } = usePi();
   const [lang, setLang] = useState<Lang>('KR');
   const [mounted, setMounted] = useState(false);
-  const [tab, setTab] = useState<HubTab>('guide');
-  const [mode, setMode] = useState<'where' | 'order'>('where');
-  const [section, setSection] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<MapId | null>('01');
+  const [seoulTab, setSeoulTab] = useState<SeoulTab>('tickets');
   const [roomLink, setRoomLink] = useState<string | null>(null);
   const [beom, setBeom] = useState(0);
 
   const T = (k: UIKey) => ui(k, lang);
   const L = (v: L10) => tr(v, lang);
 
+  const scrollToCard = useCallback((id: MapId) => {
+    window.setTimeout(() => {
+      document.getElementById(`map-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, []);
+
+  /* 번호 칩·카드 머리글 — 누르면 그 카드가 펼쳐지고 그 자리로 이동한다. */
+  const pickCard = useCallback(
+    (id: MapId) => {
+      setOpenId(prev => {
+        const next = prev === id ? null : id;
+        if (next) scrollToCard(id);
+        return next;
+      });
+    },
+    [scrollToCard]
+  );
+
+  const jumpTo = useCallback(
+    (id: MapId) => {
+      setOpenId(id);
+      scrollToCard(id);
+    },
+    [scrollToCard]
+  );
+
   useEffect(() => {
-    setLang(detectLang());
-    /* 공유 링크 `?tab=fan&room=KR-KPOP` 로 들어오면 그 방을 바로 연다. */
+    /* `?lang=en` 같은 공유 링크가 브라우저 언어보다 우선한다. */
+    let nextLang: Lang | null = null;
+    let target: MapId | null = null;
+    let targetSeoul: SeoulTab | null = null;
+    let room: string | null = null;
+
     try {
       const params = new URLSearchParams(window.location.search);
-      const t = params.get('tab');
-      if (t === 'fan' || t === 'hangul' || t === 'course' || t === 'guide') setTab(t);
-      const room = params.get('room');
-      if (room) {
-        setRoomLink(room.trim().toUpperCase());
-        setTab('fan');
+      const raw = (params.get('lang') || '').trim().toLowerCase();
+      if (raw) nextLang = LANG_PARAM[raw] ?? LANG_PARAM[raw.split('-')[0]] ?? null;
+
+      /* 예전 4탭 링크(`?tab=fan`, `?room=...`)도 그대로 살린다. */
+      const t = (params.get('tab') || '').trim().toLowerCase();
+      if (t === 'fan') target = '05';
+      else if (t === 'hangul') target = '04';
+      else if (t === 'course') target = '06';
+      else if (t === 'guide' || t === 'seoul') target = t === 'guide' ? '01' : '03';
+
+      const isRoom = (params.get('room') || '').trim();
+      if (isRoom) {
+        room = isRoom.toUpperCase();
+        target = '05';
+      }
+
+      const sec = (params.get('section') || params.get('s') || '').trim().toLowerCase();
+      if (sec) {
+        if (sec === 'arrival' || sec === 'journey-arrival') target = '01';
+        else if (sec === 'transit' || sec === 'journey-transit' || sec === 'stay' || sec === 'journey-stay') target = '02';
+        else if (sec === 'tickets' || sec === 'journey-tickets') { target = '03'; targetSeoul = 'tickets'; }
+        else if (sec === 'eat' || sec === 'food' || sec === 'journey-eat') { target = '03'; targetSeoul = 'food'; }
+        else if (sec === 'safety' || sec === 'journey-safety') { target = '03'; targetSeoul = 'safety'; }
+        else if (sec === 'zones' || sec === 'journey-zones') { target = '03'; targetSeoul = 'zones'; }
+        else if (sec === 'tips' || sec === 'journey-tips') { target = '03'; targetSeoul = 'tips'; }
       }
     } catch {
-      /* URL을 읽지 못하면 기본 탭 */
+      /* URL을 읽지 못하면 기본값 */
+    }
+
+    setLang(nextLang ?? detectLang());
+    if (room) setRoomLink(room);
+    if (targetSeoul) setSeoulTab(targetSeoul);
+    if (target) {
+      setOpenId(target);
+      scrollToCard(target);
     }
     setMounted(true);
-  }, []);
+  }, [scrollToCard]);
 
   useEffect(() => {
     document.documentElement.lang = LANG_TAG[lang] || 'en';
@@ -134,7 +214,116 @@ export default function HangangPage() {
 
   if (!mounted) return <div className="bg-white min-h-screen" />;
 
-  const pickSection = (id: string) => setSection(prev => (prev === id ? null : id));
+  /** 03 안에서 고른 소탭 하나만 그린다 */
+  const seoulBody = () => {
+    if (seoulTab === 'tickets') {
+      return (
+        <>
+          <SubHead first title={L(SEC.tickets.title)} desc={L(SEC.tickets.desc)} />
+          <TicketsSection lang={lang} nested />
+        </>
+      );
+    }
+    if (seoulTab === 'food') {
+      return (
+        <>
+          <SubHead first title={L(SEC.food.title)} desc={L(SEC.food.desc)} />
+          <FoodMapSection lang={lang} nested bypass={[BYPASS[3]]} />
+        </>
+      );
+    }
+    if (seoulTab === 'safety') {
+      return (
+        <>
+          <SubHead first title={T('sec4Title')} desc={T('sec4Desc')} />
+          <SafetySection lang={lang} nested />
+        </>
+      );
+    }
+    if (seoulTab === 'zones') {
+      return (
+        <>
+          <SubHead first title={T('sec1Title')} desc={T('zoneOptionsDesc')} />
+          <ZoneSection lang={lang} nested />
+        </>
+      );
+    }
+    return (
+      <>
+        <SubHead first title={T('sec3Title')} desc={T('sec3Desc')} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {TIPS.map(u => (
+            <div key={u.title} className="bg-white border border-neutral-200 rounded-xl p-3 text-left">
+              <p className="text-black t-card flex items-center gap-1.5">
+                <span aria-hidden className="text-[length:calc(16px*var(--pi-scale))] leading-none">{u.icon}</span>
+                {T(u.title)}
+              </p>
+              <p className="text-neutral-600 t-body mt-1.5">{T(u.body)}</p>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  };
+
+  const cardBody = (id: MapId) => {
+    if (id === '01') {
+      return <JourneySection id="journey-arrival" cards={ARRIVAL} lang={lang} bypass={[BYPASS[1]]} nested />;
+    }
+    if (id === '02') {
+      return (
+        <>
+          <SubHead first title={L(SEC.transit.title)} desc={L(SEC.transit.desc)} />
+          <JourneySection id="journey-transit" cards={TRANSIT} lang={lang} nested />
+          <SubHead title={L(SEC.stay.title)} desc={L(SEC.stay.desc)} />
+          <JourneySection id="journey-stay" cards={STAY} lang={lang} bypass={[BYPASS[2]]} nested />
+        </>
+      );
+    }
+    if (id === '03') {
+      return (
+        <>
+          <div role="tablist" aria-label={T('mapTitle03')} className="grid grid-cols-5 gap-0.5 border-b-2 border-neutral-200">
+            {SEOUL_TABS.map(s => {
+              const on = seoulTab === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="seoul-panel"
+                  onClick={() => setSeoulTab(s.id)}
+                  className={`-mb-[2px] min-h-[40px] px-1 py-2 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                    on
+                      ? 'border-[#dc2626] text-black'
+                      : 'border-transparent text-neutral-500 hover:text-black'
+                  }`}
+                >
+                  <span className={`t-tag ${on ? 'font-black' : ''}`}>{T(s.key)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div role="tabpanel" id="seoul-panel" className="mt-2">
+            {seoulBody()}
+          </div>
+        </>
+      );
+    }
+    if (id === '04') return <HangulHelperSection lang={lang} nested />;
+    if (id === '05') {
+      return (
+        <FanRoomSection
+          lang={lang}
+          nested
+          initialRoom={roomLink}
+          onEarn={action => void earnBeom(action)}
+        />
+      );
+    }
+    return <CourseSection lang={lang} nested />;
+  };
 
   return (
     <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-32 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
@@ -208,121 +397,100 @@ export default function HangangPage() {
 
         <PiReadOnlyBanner className="mt-2" />
 
-        {/* ── 2. 4탭 허브 — 고른 탭 하나만 아래에 그린다 ─────────── */}
-        <p className="t-tag uppercase text-gray-400 text-left mt-3 mb-1">{T('hubHint')}</p>
-        <div role="tablist" aria-label={T('hubHint')} className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-          {HUB.map(h => {
-            const on = tab === h.id;
+        {/* ── 2. 01~06 전체 지도 — 첫 화면에서 여섯 칸이 한 번에 보인다 ── */}
+        <p className="t-tag text-gray-500 text-left mt-3 mb-1.5">{T('mapHint')}</p>
+        <nav aria-label={T('mapHint')} className="grid grid-cols-3 md:grid-cols-6 gap-1.5">
+          {MAP.map(m => {
+            const on = openId === m.id;
             return (
               <button
-                key={h.id}
+                key={m.id}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={`hub-panel-${h.id}`}
-                id={`hub-tab-${h.id}`}
-                onClick={() => setTab(h.id)}
-                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2 py-2 rounded-xl border-2 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                aria-current={on ? 'true' : undefined}
+                aria-label={`${m.id} ${T(m.title)}`}
+                onClick={() => jumpTo(m.id)}
+                className={`min-h-[48px] rounded-xl border-2 px-2 py-1.5 text-left transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
                   on
-                    ? 'bg-neutral-50 text-black border-neutral-900'
-                    : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+                    ? 'border-[#dc2626] bg-white'
+                    : 'border-neutral-200 bg-white hover:border-neutral-400'
                 }`}
               >
-                <span aria-hidden translate="no" className="notranslate shrink-0 t-card leading-none">{h.icon}</span>
-                <span className="t-card leading-tight">{T(h.key)}</span>
+                <span translate="no" className={`notranslate block t-tag font-mono font-black ${on ? 'text-[#dc2626]' : 'text-neutral-400'}`}>
+                  {m.id}
+                </span>
+                <span className={`block t-tag mt-0.5 leading-tight ${on ? 'text-black' : 'text-neutral-600'}`}>
+                  {T(m.short)}
+                </span>
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        <div role="tabpanel" id={`hub-panel-${tab}`} aria-labelledby={`hub-tab-${tab}`} className="mt-2">
-
-          {/* ══ 🗺️ 여행 가이드 ═══════════════════════════════════ */}
-          {tab === 'guide' && (
-            <>
-              <div className="flex gap-1" role="group" aria-label={T('qsNav')}>
-                {([
-                  ['where', 'modeWhere'],
-                  ['order', 'modeOrder']
-                ] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={mode === key}
-                    onClick={() => {
-                      setMode(key);
-                      setSection(null);
-                    }}
-                    className={`t-tag rounded-lg px-2.5 py-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                      mode === key ? 'bg-[#dc2626] text-white border-[#dc2626]' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400'
+        {/* ── 3. 지도 카드 01~06 ───────────────────────────────── */}
+        <div className="mt-2 space-y-2">
+          {MAP.map(m => {
+            const on = openId === m.id;
+            const tags = T(m.tags).split(' · ').map(s => s.trim()).filter(Boolean);
+            return (
+              <article
+                key={m.id}
+                id={`map-${m.id}`}
+                className={`scroll-mt-20 rounded-2xl border-2 bg-white overflow-hidden ${
+                  on ? 'border-[#dc2626] shadow-[var(--card-shadow)]' : 'border-neutral-900'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`map-panel-${m.id}`}
+                  onClick={() => pickCard(m.id)}
+                  className="w-full text-left px-3 py-2.5 flex items-start gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                >
+                  <span
+                    aria-hidden
+                    translate="no"
+                    className={`notranslate shrink-0 w-10 h-10 rounded-lg border-2 flex items-center justify-center t-stat font-black leading-none ${
+                      on ? 'border-[#dc2626] text-[#dc2626]' : 'border-neutral-900 text-neutral-900'
                     }`}
                   >
-                    {T(label)}
-                  </button>
-                ))}
-              </div>
+                    {m.id}
+                  </span>
 
-              {mode === 'where' ? (
-                <QuickStart
-                  lang={lang}
-                  active={section && GUIDE_WHERE.includes(section as GuideId) ? (section as GuideId) : null}
-                  onPick={id => pickSection(id)}
-                />
-              ) : (
-                <JourneyRail lang={lang} active={section} onPick={pickSection} />
-              )}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-start justify-between gap-2">
+                      <span role="heading" aria-level={2} className="t-section-lg text-neutral-900 min-w-0">
+                        <span aria-hidden className="mr-1 notranslate">{m.icon}</span>
+                        {T(m.title)}
+                      </span>
+                      <span className={`shrink-0 t-tag whitespace-nowrap ${on ? 'text-[#dc2626]' : 'text-neutral-500'}`}>
+                        {on ? T('mapClose') : T('mapOpen')}{' '}
+                        <span aria-hidden>{on ? '▴' : '▾'}</span>
+                      </span>
+                    </span>
 
-              {!section && (
-                <p className="t-body text-gray-400 text-left mt-3">{T('chooseSection')}</p>
-              )}
+                    <span className="block t-sub text-neutral-600 mt-1 leading-snug">{T(m.desc)}</span>
 
-              {/* 고른 1구간만 */}
-              {section === 'arrival' && (
-                <JourneySection id="journey-arrival" no="01" title={SEC.arrival.title} desc={SEC.arrival.desc} cards={ARRIVAL} lang={lang} bypass={[BYPASS[1]]} />
-              )}
-              {section === 'transit' && (
-                <JourneySection id="journey-transit" no="02" title={SEC.transit.title} desc={SEC.transit.desc} cards={TRANSIT} lang={lang} />
-              )}
-              {section === 'journey-stay' && (
-                <JourneySection id="journey-stay" no="03" title={SEC.stay.title} desc={SEC.stay.desc} cards={STAY} lang={lang} bypass={[BYPASS[2]]} />
-              )}
-              {section === 'tickets' && <TicketsSection lang={lang} />}
-              {section === 'journey-eat' && <FoodMapSection lang={lang} bypass={[BYPASS[3]]} />}
-              {section === 'safety' && <SafetySection lang={lang} />}
-              {section === 'journey-zones' && <ZoneSection lang={lang} />}
-              {section === 'journey-tips' && (
-                <section id="journey-tips" className="scroll-mt-3">
-                  <SectionHead no="08" title={T('sec3Title')} desc={T('sec3Desc')} />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {TIPS.map(u => (
-                      <div key={u.title} className="bg-white border border-neutral-200 rounded-xl p-3 text-left">
-                        <p className="text-black t-card flex items-center gap-1.5">
-                          <span aria-hidden className="text-[length:calc(16px*var(--pi-scale))] leading-none">{u.icon}</span>
-                          {T(u.title)}
-                        </p>
-                        <p className="text-neutral-600 t-body mt-1.5">{T(u.body)}</p>
-                      </div>
-                    ))}
+                    <span className="mt-1.5 flex flex-wrap gap-1">
+                      {tags.map((tg, i) => (
+                        <span
+                          key={i}
+                          className="t-tag text-neutral-500 bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5 leading-tight"
+                        >
+                          {tg}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </button>
+
+                {on && (
+                  <div id={`map-panel-${m.id}`} className="px-3 pb-3 pt-0 border-t border-neutral-200 mt-0">
+                    <div className="pt-2">{cardBody(m.id)}</div>
                   </div>
-                </section>
-              )}
-            </>
-          )}
-
-          {/* ══ 🔤 한글 도우미 ═══════════════════════════════════ */}
-          {tab === 'hangul' && <HangulHelperSection lang={lang} />}
-
-          {/* ══ 💬 팬심방 ════════════════════════════════════════ */}
-          {tab === 'fan' && (
-            <FanRoomSection
-              lang={lang}
-              initialRoom={roomLink}
-              onEarn={action => void earnBeom(action)}
-            />
-          )}
-
-          {/* ══ ✨ 3일 코스 (무료) ═══════════════════════════════ */}
-          {tab === 'course' && <CourseSection lang={lang} />}
+                )}
+              </article>
+            );
+          })}
         </div>
 
         <p className="text-center text-gray-300 t-tag mt-6 mb-2">

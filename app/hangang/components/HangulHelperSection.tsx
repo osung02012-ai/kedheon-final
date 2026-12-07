@@ -69,7 +69,7 @@ function MoreToggle({ open, onClick, ko }: { open: boolean; onClick: () => void;
   );
 }
 
-export default function HangulHelperSection({ lang }: { lang: Lang }) {
+export default function HangulHelperSection({ lang, nested }: { lang: Lang; nested?: boolean }) {
   const ko = isKo(lang);
   const T = useCallback((v: Bilingual) => pick(v, lang), [lang]);
 
@@ -249,13 +249,15 @@ export default function HangulHelperSection({ lang }: { lang: Lang }) {
 
   return (
     <section id="hangul" tabIndex={-1} className="scroll-mt-3 focus:outline-none">
-      <SectionHead
-        no="🔤"
-        title={ko ? '한글 자판 · K-팬 도우미' : 'Hangul keyboard · K-fan helper'}
-        desc={ko
-          ? '탭 하나만 골라 바로 실행합니다.'
-          : 'Pick one tab — the tool opens right there.'}
-      />
+      {!nested && (
+        <SectionHead
+          no="🔤"
+          title={ko ? '한글 자판 · K-팬 도우미' : 'Hangul keyboard · K-fan helper'}
+          desc={ko
+            ? '탭 하나만 골라 바로 실행합니다.'
+            : 'Pick one tab — the tool opens right there.'}
+        />
+      )}
 
       {/* 5탭 — 고른 1개만 아래에 그린다 */}
       <div

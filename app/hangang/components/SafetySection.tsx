@@ -9,11 +9,11 @@ import { tr, ui, type Lang } from '../lib/i18n';
  * 🆘 안전·긴급 — 24시간 긴급(112·119)과 관광 통역 1330, 공식 안전망 링크.
  *  · 결제·주문은 없다. 실제로 걸 수 있는 번호와 공식 사이트만 둔다.
  */
-export default function SafetySection({ lang }: { lang: Lang }) {
+export default function SafetySection({ lang, nested }: { lang: Lang; nested?: boolean }) {
   const T = (k: Parameters<typeof ui>[0]) => ui(k, lang);
   return (
     <section id="journey-safety" className="scroll-mt-3">
-      <SectionHead no="06" title={T('sec4Title')} desc={T('sec4Desc')} />
+      {!nested && <SectionHead no="06" title={T('sec4Title')} desc={T('sec4Desc')} />}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-2">
         {[

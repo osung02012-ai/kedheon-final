@@ -20,7 +20,7 @@ const L: Record<'title' | 'desc' | 'day' | 'ics' | 'icsDone' | 'zone', L10> = {
     'Три дня по регионам', 'Tiga hari per wilayah'
   ],
   desc: [
-    '도착·숙소 → 문화 → 음식 순으로 3일을 묶었습니다. 마음에 안 드는 날은 07 권역별 추천에서 바꿔 보세요.',
+    '도착·숙소 → 문화 → 음식 순으로 3일을 묶었습니다. 마음에 안 드는 날은 03 서울 가이드의 7대 존에서 바꿔 보세요.',
     'Arrival and bed, then culture, then food — three days bundled. Swap any day from “By region”.',
     '按到达·住宿→文化→美食排了三天。不满意的一天可在“分区推荐”里替换。',
     '到着・宿→文化→グルメの順で3日を組みました。合わない日は「エリア別」で入れ替えを。',
@@ -37,7 +37,7 @@ const L: Record<'title' | 'desc' | 'day' | 'ics' | 'icsDone' | 'zone', L10> = {
   zone: ['권역', 'Region', '分区', 'エリア', 'Región', 'Vùng', 'Région', 'Região', 'Регион', 'Wilayah']
 };
 
-export default function CourseSection({ lang }: { lang: Lang }) {
+export default function CourseSection({ lang, nested }: { lang: Lang; nested?: boolean }) {
   const [zoneKey, setZoneKey] = useState('SEOUL');
   const [msg, setMsg] = useState('');
   const course = useMemo(() => courseOf(zoneKey), [zoneKey]);
@@ -65,10 +65,12 @@ export default function CourseSection({ lang }: { lang: Lang }) {
 
   return (
     <section id="journey-course" className="scroll-mt-3 text-left">
-      <div className="border-t-2 border-[#dc2626] pt-2">
-        <h2 className="t-section-lg text-neutral-900">{tr(L.title, lang)}</h2>
-        <p className="t-sub text-neutral-500 mt-1">{tr(L.desc, lang)}</p>
-      </div>
+      {!nested && (
+        <div className="border-t-2 border-[#dc2626] pt-2">
+          <h2 className="t-section-lg text-neutral-900">{tr(L.title, lang)}</h2>
+          <p className="t-sub text-neutral-500 mt-1">{tr(L.desc, lang)}</p>
+        </div>
+      )}
 
       <p className="t-tag uppercase text-gray-400 mt-2 mb-1">{T('zone')}</p>
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">

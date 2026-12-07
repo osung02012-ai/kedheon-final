@@ -433,7 +433,167 @@ export const UI = {
     'Выберите этап выше — здесь откроется только он.',
     'Pilih satu tahap di atas — hanya panduannya yang terbuka di sini.'
   ],
-  statFeeLabel: ['수수료 0%', '0% fee', '手续费 0%', '手数料 0%', 'comisión 0%', 'phí 0%', 'frais 0 %', 'taxa 0%', 'комиссия 0%', 'biaya 0%']
+  statFeeLabel: ['수수료 0%', '0% fee', '手续费 0%', '手数料 0%', 'comisión 0%', 'phí 0%', 'frais 0 %', 'taxa 0%', 'комиссия 0%', 'biaya 0%'],
+  /* ── 01~06 전체 지도 (2026-12-07) ─────────────────────────
+   * 4탭 허브를 없애고 첫 화면에 01부터 06까지 지도처럼 늘어놓는다.
+   * 제목·설명·태그·짧은 칩 이름을 10개 언어로 모두 채운다. */
+  mapHint: [
+    '01부터 06까지 — 위에서 아래로, 필요한 번호를 눌러 그 자리에서 쓰세요.',
+    '01 to 06 — top to bottom, tap a number and use it right there.',
+    '01 到 06——从上到下，按号码点开即用。',
+    '01から06へ — 上から順に、必要な番号を押せばその場で使えます。',
+    'Del 01 al 06: de arriba abajo, toca un número y úsalo al instante.',
+    'Từ 01 đến 06 — từ trên xuống, chạm số là dùng được ngay tại đó.',
+    'De 01 à 06 : de haut en bas, touchez un numéro et servez-vous.',
+    'De 01 a 06: de cima para baixo, toque no número e use na hora.',
+    '01–06: сверху вниз, нажмите номер и пользуйтесь на месте.',
+    '01 sampai 06 — dari atas ke bawah, ketuk nomor dan langsung pakai.'
+  ],
+  mapOpen: ['열기', 'Open', '展开', '開く', 'Abrir', 'Mở', 'Ouvrir', 'Abrir', 'Открыть', 'Buka'],
+  mapClose: ['접기', 'Close', '收起', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Свернуть', 'Tutup'],
+  mapShort01: ['입국·유심', 'Arrival', '入境', '入国', 'Llegada', 'Nhập cảnh', 'Arrivée', 'Chegada', 'Прилёт', 'Kedatangan'],
+  mapShort02: ['교통·이동', 'Transit', '交通', '交通', 'Transporte', 'Đi lại', 'Transports', 'Transporte', 'Транспорт', 'Transportasi'],
+  mapShort03: ['서울 가이드', 'Seoul', '首尔', 'ソウル', 'Seúl', 'Seoul', 'Séoul', 'Seul', 'Сеул', 'Seoul'],
+  mapShort04: ['한글·닉네임', 'Hangul', '韩语', 'ハングル', 'Hangul', 'Hangul', 'Hangul', 'Hangul', 'Хангыль', 'Hangul'],
+  mapShort05: ['팬심방', 'Fan rooms', '粉丝房', 'ファン', 'Fans', 'Phòng fan', 'Fans', 'Fãs', 'Фаны', 'Fan'],
+  mapShort06: ['3일 코스', '3-day', '3 日', '3日', '3 días', '3 ngày', '3 jours', '3 dias', '3 дня', '3 hari'],
+  mapTitle01: [
+    '입국 & 유심·환전', 'Arrival · SIM & money', '入境·手机卡与换钱', '入国・SIMと両替',
+    'Llegada · SIM y dinero', 'Nhập cảnh · SIM & đổi tiền', 'Arrivée · SIM et change',
+    'Chegada · chip e câmbio', 'Прилёт · SIM и обмен', 'Kedatangan · SIM & tukar uang'
+  ],
+  mapTitle02: [
+    '교통 & 서울 이동', 'Transit & getting around', '交通与市内移动', '交通・ソウル移動',
+    'Transporte y moverse', 'Giao thông & đi lại', 'Transports et déplacements',
+    'Transporte e deslocamento', 'Транспорт и передвижение', 'Transportasi & mobilitas'
+  ],
+  mapTitle03: [
+    '서울 가이드', 'Seoul guide', '首尔指南', 'ソウルガイド',
+    'Guía de Seúl', 'Cẩm nang Seoul', 'Guide de Séoul',
+    'Guia de Seul', 'Гид по Сеулу', 'Panduan Seoul'
+  ],
+  mapTitle04: [
+    '한글 도우미 & 닉네임', 'Hangul helper & nicknames', '韩语助手与昵称', 'ハングル補助・ニックネーム',
+    'Ayuda con hangul y apodos', 'Trợ giúp Hangul & biệt danh', 'Aide hangul et pseudos',
+    'Ajuda com hangul e apelidos', 'Хангыль и ники', 'Bantuan Hangul & nama panggilan'
+  ],
+  mapTitle05: [
+    'K-컬처 팬심방', 'K-culture fan rooms', 'K-文化粉丝房', 'K-カルチャー ファンルーム',
+    'Salas de fans K-culture', 'Phòng fan K-culture', 'Salles de fans K-culture',
+    'Salas de fãs K-culture', 'Фан-комнаты K-культуры', 'Ruang fan K-culture'
+  ],
+  mapTitle06: [
+    '무료 3일 서울 코스', 'Free 3-day Seoul course', '免费首尔 3 日路线', '無料ソウル3日コース',
+    'Ruta gratis de 3 días', 'Lịch Seoul 3 ngày miễn phí', 'Parcours Séoul 3 jours gratuit',
+    'Roteiro grátis de 3 dias', 'Бесплатный маршрут на 3 дня', 'Rute Seoul 3 hari gratis'
+  ],
+  mapDesc01: [
+    '공항에 내리면 여기부터. 유심·eSIM 개통, 수수료 0% 환전, 입국 체크리스트를 그 자리에서 끝내세요.',
+    'Start here when you land: SIM or eSIM, 0% fee money exchange and the arrival checklist, done on the spot.',
+    '落地就从这里开始：开通 SIM·eSIM、0% 手续费换钱、入境清单，当场办完。',
+    '空港に着いたらここから。SIM・eSIM 開通、手数料0%の両替、入国チェックリストをその場で。',
+    'Al aterrizar, empieza aquí: SIM o eSIM, cambio sin comisión y la lista de llegada, en el momento.',
+    'Bắt đầu ngay khi xuống sân bay: kích hoạt SIM/eSIM, đổi tiền phí 0% và danh sách nhập cảnh.',
+    'Dès l’atterrissage : SIM ou eSIM, change sans commission et la checklist d’arrivée, sur place.',
+    'Ao aterrissar, comece aqui: chip ou eSIM, câmbio sem taxa e a lista de chegada, na hora.',
+    'Сразу после прилёта: SIM или eSIM, обмен без комиссии и список для въезда — на месте.',
+    'Begitu mendarat, mulai di sini: SIM/eSIM, tukar uang tanpa biaya, dan checklist kedatangan.'
+  ],
+  mapDesc02: [
+    '공항철도·티머니·기후동행카드로 서울까지, 숙소까지 — 이동 동선을 순서대로 확인하고 바로 타세요.',
+    'Airport rail, T-money and the Climate Card to Seoul and your stay — check the route, then go.',
+    '用机场铁路、T-money、气候同行卡去首尔和住处——按顺序确认动线，直接上车。',
+    '空港鉄道・T-money・気候同行カードでソウルへ、宿へ — 動線を順に確認してそのまま乗車。',
+    'Del aeropuerto a Seúl y a tu alojamiento con tren, T-money y Climate Card: mira la ruta y sube.',
+    'Từ sân bay về Seoul và chỗ ở bằng tàu, T-money, Climate Card — xem lộ trình rồi đi ngay.',
+    'De l’aéroport à Séoul et à votre logement : train, T-money, Climate Card — vérifiez puis partez.',
+    'Do aeroporto a Seul e à hospedagem com trem, T-money e Climate Card: veja a rota e vá.',
+    'Из аэропорта в Сеул и до жилья: аэроэкспресс, T-money, Climate Card — проверьте маршрут и поезжайте.',
+    'Dari bandara ke Seoul dan penginapan dengan kereta, T-money, Climate Card — cek rute lalu berangkat.'
+  ],
+  mapDesc03: [
+    '아래 5개 탭에서 공연 예매, 로컬 맛집 지도, 긴급전화 1330, 성수·홍대·한강 7대 권역, 생활 팁을 골라 확인하세요.',
+    'Five tabs below: show tickets, the local food map, the 1330 emergency line, the seven Seoul zones and daily tips.',
+    '下方 5 个标签：演出购票、本地美食地图、紧急电话 1330、圣水·弘大·汉江 7 大区、生活贴士。',
+    '下の5タブから、公演予約・ローカルグルメ地図・緊急1330・聖水・弘大・漢江の7エリア・生活情報を。',
+    'Cinco pestañas: entradas, mapa de comida local, teléfono 1330, las 7 zonas de Seúl y consejos.',
+    'Năm tab bên dưới: vé show, bản đồ ăn địa phương, tổng đài 1330, 7 vùng Seoul và mẹo sinh hoạt.',
+    'Cinq onglets : billets, carte gourmande locale, ligne 1330, les 7 zones de Séoul et astuces.',
+    'Cinco abas: ingressos, mapa de comida local, telefone 1330, as 7 zonas de Seul e dicas.',
+    'Пять вкладок: билеты, карта местной еды, линия 1330, 7 районов Сеула и советы.',
+    'Lima tab: tiket pertunjukan, peta kuliner lokal, hotline 1330, 7 wilayah Seoul, dan tips harian.'
+  ],
+  mapDesc04: [
+    '레고처럼 한글을 조합하고, 상황별 한국어 문구 6개를 음성으로 듣고, 한자·숫자 아이디를 한글 닉네임으로 바꿔 보세요.',
+    'Build Hangul like Lego, hear six situation phrases out loud, and turn a hanja or number ID into a Korean nickname.',
+    '像拼乐高一样拼韩文，听 6 个场景韩语短句，把汉字·数字 ID 换成韩语昵称。',
+    'レゴのようにハングルを組み、場面別フレーズ6つを音声で聞き、漢字・数字のIDを韓国語ニックネームに。',
+    'Arma hangul como Lego, escucha seis frases por situación y convierte un ID en hanja o números en apodo coreano.',
+    'Ghép Hangul như Lego, nghe 6 câu theo tình huống, đổi ID chữ Hán hoặc số thành biệt danh tiếng Hàn.',
+    'Assemblez le hangul comme des Lego, écoutez six phrases et transformez un ID en hanja ou chiffres en pseudo coréen.',
+    'Monte o hangul como Lego, ouça seis frases por situação e transforme um ID em hanja ou números em apelido coreano.',
+    'Собирайте хангыль как конструктор, слушайте 6 фраз и превращайте ID из иероглифов или цифр в корейский ник.',
+    'Susun Hangul seperti Lego, dengarkan 6 frasa situasi, dan ubah ID hanja atau angka jadi nama panggilan Korea.'
+  ],
+  mapDesc05: [
+    'K-팝·뷰티·영화·드라마·푸드·여행 방에서 글·사진·유튜브를 올리고 팬을 모아 보세요. 상단 부스트는 0.5 Pi입니다.',
+    'Post text, photos and YouTube in the K-pop, beauty, film, drama, food and travel rooms, and gather fans. Top boost: 0.5 Pi.',
+    '在 K-팝·美妆·电影·电视剧·美食·旅行房间发文字、照片、YouTube，聚集粉丝。置顶推广 0.5 Pi。',
+    'K-POP・ビューティー・映画・ドラマ・フード・旅行の部屋に文章・写真・YouTubeを投稿してファンを集めましょう。上部ブーストは0.5 Pi。',
+    'Publica textos, fotos y YouTube en las salas de K-pop, belleza, cine, drama, comida y viaje, y reúne fans. Impulso: 0.5 Pi.',
+    'Đăng bài, ảnh, YouTube trong phòng K-pop, làm đẹp, phim, drama, ẩm thực, du lịch và gom fan. Đẩy bài: 0.5 Pi.',
+    'Publiez textes, photos et YouTube dans les salles K-pop, beauté, cinéma, drama, food et voyage, et réunissez des fans. Boost : 0,5 Pi.',
+    'Publique textos, fotos e YouTube nas salas de K-pop, beleza, cinema, drama, comida e viagem, e reúna fãs. Impulso: 0,5 Pi.',
+    'Пишите, публикуйте фото и YouTube в комнатах K-pop, красоты, кино, дорам, еды и путешествий и собирайте фанатов. Буст: 0,5 Pi.',
+    'Unggah teks, foto, dan YouTube di ruang K-pop, kecantikan, film, drama, kuliner, dan travel, lalu kumpulkan fan. Boost atas: 0,5 Pi.'
+  ],
+  mapDesc06: [
+    '첫 서울 방문자를 위한 1~3일차 추천 동선 — 시간대별 핵심 스팟을 그대로 따라가면 됩니다. 무료입니다.',
+    'A day 1–3 route for first-time visitors: follow the key spots hour by hour. Free.',
+    '为首次到访者准备的 1~3 日推荐路线——按时间跟着核心景点走即可，免费。',
+    '初めてのソウル向け1〜3日目のモデル動線 — 時間帯ごとの要点をたどるだけ。無料です。',
+    'Ruta de los días 1 a 3 para quien visita Seúl por primera vez: sigue los puntos clave por horas. Gratis.',
+    'Lộ trình ngày 1–3 cho người lần đầu đến Seoul — đi theo điểm chính từng khung giờ. Miễn phí.',
+    'Un parcours jours 1 à 3 pour une première visite : suivez les étapes heure par heure. Gratuit.',
+    'Roteiro dos dias 1 a 3 para quem vem a Seul pela primeira vez: siga os pontos por horário. Grátis.',
+    'Маршрут на 1–3-й день для первого визита: идите по ключевым точкам по часам. Бесплатно.',
+    'Rute hari 1–3 untuk pertama kali ke Seoul — ikuti titik utama per jam. Gratis.'
+  ],
+  mapTags01: [
+    '유심·eSIM · 0% 환전 · 입국 체크', 'SIM·eSIM · 0% exchange · arrival check', 'SIM·eSIM · 0% 换钱 · 入境清单', 'SIM・eSIM · 両替0% · 入国チェック',
+    'SIM·eSIM · cambio 0% · llegada', 'SIM·eSIM · đổi 0% · nhập cảnh', 'SIM·eSIM · change 0 % · arrivée',
+    'chip·eSIM · câmbio 0% · chegada', 'SIM·eSIM · обмен 0% · прилёт', 'SIM·eSIM · tukar 0% · kedatangan'
+  ],
+  mapTags02: [
+    '공항철도 · 티머니 · 기후동행카드', 'airport rail · T-money · Climate Card', '机场铁路 · T-money · 气候同行卡', '空港鉄道 · T-money · 気候同行カード',
+    'tren aeropuerto · T-money · Climate Card', 'tàu sân bay · T-money · Climate Card', 'train aéroport · T-money · Climate Card',
+    'trem aeroporto · T-money · Climate Card', 'аэроэкспресс · T-money · Climate Card', 'kereta bandara · T-money · Climate Card'
+  ],
+  mapTags03: [
+    '티켓 · 맛집 · 1330 · 7대 존 · 생활팁', 'tickets · food · 1330 · 7 zones · tips', '购票 · 美食 · 1330 · 7 大区 · 贴士', 'チケット · グルメ · 1330 · 7エリア · 生活情報',
+    'entradas · comida · 1330 · 7 zonas · consejos', 'vé · ăn uống · 1330 · 7 vùng · mẹo', 'billets · restos · 1330 · 7 zones · astuces',
+    'ingressos · comida · 1330 · 7 zonas · dicas', 'билеты · еда · 1330 · 7 зон · советы', 'tiket · kuliner · 1330 · 7 zona · tips'
+  ],
+  mapTags04: [
+    '한글 조합 · 음성 듣기 · 닉네임', 'Hangul builder · audio · nickname', '韩文组合 · 语音 · 昵称', 'ハングル組み · 音声 · ニックネーム',
+    'hangul · audio · apodo', 'ghép Hangul · nghe · biệt danh', 'hangul · audio · pseudo',
+    'hangul · áudio · apelido', 'хангыль · аудио · ник', 'Hangul · audio · nama panggilan'
+  ],
+  mapTags05: [
+    'K-팝 · 뷰티 · 영화 · 드라마 · 푸드 · 여행', 'K-pop · beauty · film · drama · food · travel', 'K-팝 · 美妆 · 电影 · 剧集 · 美食 · 旅行', 'K-POP · コスメ · 映画 · ドラマ · フード · 旅行',
+    'K-pop · belleza · cine · drama · comida · viaje', 'K-pop · làm đẹp · phim · drama · ẩm thực · du lịch', 'K-pop · beauté · cinéma · drama · food · voyage',
+    'K-pop · beleza · cinema · drama · comida · viagem', 'K-pop · красота · кино · дорамы · еда · путешествия', 'K-pop · kecantikan · film · drama · kuliner · travel'
+  ],
+  mapTags06: [
+    '1~3일차 · 시간대별 동선 · 무료', 'day 1–3 · hour by hour · free', '第 1~3 天 · 按时段 · 免费', '1〜3日目 · 時間帯別 · 無料',
+    'días 1–3 · por horas · gratis', 'ngày 1–3 · theo giờ · miễn phí', 'jours 1–3 · heure par heure · gratuit',
+    'dias 1–3 · por horário · grátis', 'дни 1–3 · по часам · бесплатно', 'hari 1–3 · per jam · gratis'
+  ],
+  seoulTabTickets: ['티켓', 'Tickets', '购票', 'チケット', 'Entradas', 'Vé', 'Billets', 'Ingressos', 'Билеты', 'Tiket'],
+  seoulTabFood: ['맛집', 'Food', '美食', 'グルメ', 'Comida', 'Ăn uống', 'Restos', 'Comida', 'Еда', 'Kuliner'],
+  seoulTabSafety: ['안전', 'Safety', '安全', '安全', 'Seguridad', 'An toàn', 'Sécurité', 'Segurança', 'Безопасность', 'Keamanan'],
+  seoulTabZones: ['7대 존', '7 zones', '7 大区', '7エリア', '7 zonas', '7 vùng', '7 zones', '7 zonas', '7 зон', '7 zona'],
+  seoulTabTips: ['생활팁', 'Tips', '贴士', '生活情報', 'Consejos', 'Mẹo', 'Astuces', 'Dicas', 'Советы', 'Tips']
 } satisfies Record<string, L10>;
 
 export type UIKey = keyof typeof UI;
