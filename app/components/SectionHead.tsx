@@ -53,7 +53,8 @@ export default function SectionHead({
         id={id}
         className={`mt-9 md:mt-11 mb-4 md:mb-5 text-left border-t border-[#e5e8eb] pt-5 md:pt-6 scroll-mt-24 ${className}`}
       >
-        <div className="flex items-center justify-between gap-3 md:gap-5">
+        {/* 넓은 화면에서도 그림이 오른쪽 여백에 떠 보이지 않도록, 머리글 폭을 본문 읽기 폭에 맞춘다 */}
+        <div className={`flex items-center justify-between gap-3 md:gap-5 ${aside ? 'md:max-w-[600px]' : ''}`}>
           <div className="min-w-0 flex-1">
             {/* 번호와 제목을 같은 체급으로 — `01 | 제목`이 한 줄에서 순서대로 읽힌다 */}
             <div className="flex items-baseline gap-0">
