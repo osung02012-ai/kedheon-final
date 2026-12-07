@@ -4019,7 +4019,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        · 말한 사람(내 차례면 나, 결과면 깐 사람) 아바타 + 한 마디.
        · 소리(🔊/🔇)와 별개로 항상 뜬다 — 무음으로도 판이 심심하지 않게.
      ------------------------------------------------------------ */
-  var barkAt = -1, barkTimer = 0;
+  var barkAt = -1, barkTimer = 0, BARK_MS = 1600;
+  /* 베팅 한 마디 — 칩을 전부 거는 '진짜 올인'만 '올인!'로 부른다(판돈 한도에 닿은 것과 구분) */
+  function barkKind(amount, seat) {
+    try {
+      var p = S && S.players && S.players[seat == null ? 0 : seat];
+      var chips = p ? Math.max(0, Math.floor(Number(p.chips) || 0)) : 0;
+      if (chips > 0 && Number(amount) >= chips) return 'allin';
+    } catch (e) {}
+    return 'call';
+  }
   function showBark(kind, text) {
     try {
       var el = $('#barkBox');
@@ -4036,7 +4045,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       barkTimer = setTimeout(function () {
         el.classList.remove('on');
         el.style.opacity = '0';
-      }, 1150);
+      }, BARK_MS);
     } catch (e) {}
   }
   VOICE.setHook(function (kind, text) { showBark(kind, text); });
@@ -5767,7 +5776,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var bb = $('#betBtn');
     if (bb) bb.onclick = function () {
       if (busy) return;
-      VOICE.action(ui.sel >= L.max ? 'allin' : 'call');
+      VOICE.action(barkKind(ui.sel, 0));
       var r = W.placeBet(S, ui.sel);
       if (r.ok) {
         showThird(true);
@@ -5788,7 +5797,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (!S || S.phase !== 'bet') return;
     var L = W.betLimits(S);
     var amt = clamp(ui.sel || L.min, L.min, Math.max(L.min, L.max));
-    VOICE.action(amt >= L.max ? 'allin' : 'call');
+    VOICE.action(barkKind(amt, 0));
     if (ON.isOn()) { ON.act('pair', amt, dir); return; }
     var r = W.placePairBet(S, amt, dir);
     if (r.ok) {
@@ -6075,7 +6084,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxPop('🎙️', r.err === 'pair' ? t('voxPairNeed') : t('voxNoChips'), { ms: 2000 });
       return false;
     }
-    VOICE.action(r.amount >= L.max ? 'allin' : 'call');
+    VOICE.action(barkKind(r.amount, 0));
     voxAfterBet(r.amount, kind, null);
     return true;
   }
@@ -6094,7 +6103,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxPop('🎙️', t('voxNoPair'), { ms: 2000 });
       return false;
     }
-    VOICE.action(r.amount >= L.max ? 'allin' : 'call');
+    VOICE.action(barkKind(r.amount, 0));
     voxAfterBet(r.amount, dir, dir);
     return true;
   }
@@ -6408,7 +6417,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       return;
     }
     var lim = W.betLimits(S);
-    VOICE.action(d.amount >= lim.max ? 'allin' : 'call');
+    VOICE.action(barkKind(d.amount, S.turn));
     var r = W.placeBet(S, d.amount);
     if (!r.ok) { W.fold(S); afterFold(); return; }
     showThird(false);
@@ -7129,7 +7138,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var bb = $('betBtn');
       if (bb) bb.onclick = function () {
         if (busy) return;
-        VOICE.action(ui.sel >= L.max ? 'allin' : 'call');
+        VOICE.action(barkKind(ui.sel, me));
         act('bet', ui.sel);
       };
       bindPairUI();
@@ -7464,7 +7473,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         case 'act':
           if (d.cid === st.cid) break;
           var lim = (S ? W.betLimits(S).max : 0);
-          VOICE.action(d.kind === 'pass' ? 'pass' : (d.amount >= lim && lim > 0 ? 'allin' : 'call'));
+          VOICE.action(d.kind === 'pass' ? 'pass' : barkKind(d.amount, (d.seat == null ? (S ? S.turn : 0) : d.seat)));
           if (isHost()) hostAct(d);
           break;
         case 'peek':
