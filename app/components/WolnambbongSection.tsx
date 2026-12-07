@@ -552,7 +552,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             >
               {L.playStart} →
             </button>
-            <div className="bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden">
+            <div className="bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden md:flex md:items-stretch">
               <img
                 src="/wolnambbong-preview.webp"
                 alt={L.playImgAlt}
@@ -560,9 +560,9 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 height={336}
                 loading="lazy"
                 decoding="async"
-                className="block w-full h-auto bg-white"
+                className="block w-full h-auto bg-white md:w-[55%] md:shrink-0"
               />
-              <div className="border-t border-neutral-200 px-3 py-2">
+              <div className="border-t md:border-t-0 md:border-l border-neutral-200 px-3 py-2 md:px-4 flex flex-col justify-center">
                 <p className="t-tag font-bold text-neutral-500">{L.playTitle}</p>
                 <p className="t-card text-black leading-snug mt-0.5">{L.playRules}</p>
                 <p className="t-sub-snug text-neutral-500 leading-snug mt-0.5">{L.playModes}</p>

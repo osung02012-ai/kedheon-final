@@ -1138,10 +1138,11 @@ export default function KedheonDesignSystemFinal() {
           ]}
         />
       </div>
-      {/* 두 탭은 한 덩어리로 묶어 좁은 화면에서 함께 다음 줄로 내려가게 한다. */}
-      <div className="flex items-center gap-1 shrink-0">
-        <button onClick={() => setTab('ROOKIE')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'ROOKIE' ? 'bg-[#dc2626] text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.rookie}</button>
-        <button onClick={() => setTab('PIONEER')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'PIONEER' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.pioneer}</button>
+      {/* 두 탭 — 좁은 화면에서는 한 줄을 다 쓰는 2칸 세그먼트(높은 터치 영역),
+          넓은 화면에서는 배지 옆 인라인 알약으로 돌아간다. */}
+      <div className="grid grid-cols-2 gap-1.5 w-full shrink-0 sm:flex sm:w-auto sm:items-center sm:gap-1">
+        <button onClick={() => setTab('ROOKIE')} className={`w-full sm:w-auto shrink-0 px-2 py-1.5 sm:py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'ROOKIE' ? 'bg-[#dc2626] text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.rookie}</button>
+        <button onClick={() => setTab('PIONEER')} className={`w-full sm:w-auto shrink-0 px-2 py-1.5 sm:py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'PIONEER' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.pioneer}</button>
       </div>
     </div>
   );
