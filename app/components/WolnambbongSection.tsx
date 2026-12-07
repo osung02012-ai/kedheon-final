@@ -57,8 +57,9 @@ const T = {
     },
     playTitle: '게임 방법',
     playStart: '지금 플레이',
-    playRules: '세 번째 카드가 두 패 사이에 들어오면 승리합니다.',
-    playModes: '칩이 부족하면 아래 칩 충전 탭에서 발자국 미션으로 받습니다.',
+    playRules: '두 패 사이의 숫자가 나오면 승리!',
+    playModes: '칩이 떨어지면 발자국 미션으로 충전하세요.',
+    playImgAlt: '화투 세 장 — 가운데 7이 두 패(2·10) 사이에 들어온 승리 예시',
     playNote: '칩은 무료 활동 점수입니다. 판 기록은 이 브라우저에만 남습니다.',
     invitedArrival: '친구 초대 링크로 도착했습니다 — 한 판 하면 초대한 친구에게 칩이 갑니다.',
     lowTitle: '칩이 부족합니다',
@@ -110,8 +111,9 @@ const T = {
     },
     playTitle: 'How to play',
     playStart: 'Play now',
-    playRules: 'Win when the third card lands between the two hands.',
-    playModes: 'Low on chips? Claim a footprint mission in the Refill tab.',
+    playRules: 'Win when the third card lands between the two hands!',
+    playModes: 'Out of chips? Refill with a footprint mission.',
+    playImgAlt: 'Three hwatu cards — the middle 7 lands between the two hands (2 and 10)',
     playNote: 'Chips are free activity points. Match records stay in this browser.',
     invitedArrival: 'You arrived from a friend’s invite — finish one round and your friend earns chips.',
     lowTitle: 'Out of chips',
@@ -550,10 +552,21 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             >
               {L.playStart} →
             </button>
-            <div className="bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 space-y-1">
-              <p className="t-card text-black">{L.playTitle}</p>
-              <p className="t-body text-neutral-600">{L.playRules}</p>
-              <p className="t-sub text-neutral-500">{L.playModes}</p>
+            <div className="bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden">
+              <img
+                src="/wolnambbong-preview.webp"
+                alt={L.playImgAlt}
+                width={640}
+                height={336}
+                loading="lazy"
+                decoding="async"
+                className="block w-full h-auto bg-white"
+              />
+              <div className="border-t border-neutral-200 px-3 py-2">
+                <p className="t-tag font-bold text-neutral-500">{L.playTitle}</p>
+                <p className="t-card text-black leading-snug mt-0.5">{L.playRules}</p>
+                <p className="t-sub-snug text-neutral-500 leading-snug mt-0.5">{L.playModes}</p>
+              </div>
             </div>
             {low && mounted && (
               <div className="border-2 border-[#dc2626] rounded-xl px-3 py-2.5 flex items-start justify-between gap-2">

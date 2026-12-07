@@ -1112,6 +1112,40 @@ export default function KedheonDesignSystemFinal() {
 
   if (!hasMounted) return <div className="bg-white min-h-screen" />;
 
+  /*
+   * 상단 컨트롤 바 — π 패스 시작 · π Pi 연결 · KR · ROOKIE/PIONEER
+   * ─ 2026-12-07 주군 지시("타이틀 위에 있는걸 아래로"): sticky 헤더는 브랜드 줄만 남기고,
+   *   이 바는 **대표 타이틀 카드(AppIdentity) 아래**로 내린다. 그래야 앱에 들어섰을 때
+   *   'KEDHEON → 이 앱은 무엇인가'가 먼저 읽히고(FactFilter·Hangang과 같은 위계),
+   *   파이 배지·언어·탭은 그 아래에서 조작한다.
+   * ─ ROOKIE 탭은 대표 카드를 쓰지 않으므로 같은 바를 본문 맨 위에 둔다(두 탭 모두 노출).
+   * ─ 좁은 화면에서는 배지 줄과 탭 줄이 자연스럽게 두 줄로 감긴다(justify-between).
+   */
+  const controls = (
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+        <PassBadge lang={lang} app="kedheon" />
+        <PiBadge en={lang !== 'KR'} />
+        <LangSelect
+          value={lang}
+          onChange={v => setLang(v as Lang)}
+          options={[
+            { value: 'KR', label: '🇰🇷 KR' }, { value: 'EN', label: '🇺🇸 EN' },
+            { value: 'CN', label: '🇨🇳 CN' }, { value: 'JP', label: '🇯🇵 JP' },
+            { value: 'ES', label: '🇪🇸 ES' }, { value: 'VN', label: '🇻🇳 VN' },
+            { value: 'FR', label: '🇫🇷 FR' }, { value: 'PT', label: '🇵🇹 PT' },
+            { value: 'RU', label: '🇷🇺 RU' }, { value: 'ID', label: '🇮🇩 ID' }
+          ]}
+        />
+      </div>
+      {/* 두 탭은 한 덩어리로 묶어 좁은 화면에서 함께 다음 줄로 내려가게 한다. */}
+      <div className="flex items-center gap-1 shrink-0">
+        <button onClick={() => setTab('ROOKIE')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'ROOKIE' ? 'bg-[#dc2626] text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.rookie}</button>
+        <button onClick={() => setTab('PIONEER')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'PIONEER' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.pioneer}</button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden">
 
@@ -1133,32 +1167,12 @@ export default function KedheonDesignSystemFinal() {
             </div>
           </>
         }
-      >
-          <PassBadge lang={lang} app="kedheon" />
-          <PiBadge en={lang !== 'KR'} />
-          <LangSelect
-            value={lang}
-            onChange={v => setLang(v as Lang)}
-            options={[
-              { value: 'KR', label: '🇰🇷 KR' }, { value: 'EN', label: '🇺🇸 EN' },
-              { value: 'CN', label: '🇨🇳 CN' }, { value: 'JP', label: '🇯🇵 JP' },
-              { value: 'ES', label: '🇪🇸 ES' }, { value: 'VN', label: '🇻🇳 VN' },
-              { value: 'FR', label: '🇫🇷 FR' }, { value: 'PT', label: '🇵🇹 PT' },
-              { value: 'RU', label: '🇷🇺 RU' }, { value: 'ID', label: '🇮🇩 ID' }
-            ]}
-          />
-
-          {/* 두 탭은 한 덩어리로 묶어 좁은 화면에서 함께 다음 줄로 내려가게 한다
-              (낱개로 두면 ROOKIE는 1줄, PIONEER는 3줄째로 흩어져 헤더가 세 줄이 된다). */}
-          <div className="flex items-center gap-1 shrink-0">
-            <button onClick={() => setTab('ROOKIE')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'ROOKIE' ? 'bg-[#dc2626] text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.rookie}</button>
-            <button onClick={() => setTab('PIONEER')} className={`shrink-0 px-2 py-1 rounded-lg t-btn transition-all whitespace-nowrap ${tab === 'PIONEER' ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}>{L.pioneer}</button>
-          </div>
-      </AppHeader>
+      />
 
       <main id="main" className="w-full max-w-5xl px-4 py-3">
         {tab === 'ROOKIE' ? (
           <div className="flex flex-col gap-3 animate-in fade-in duration-500">
+            {controls}
             <PiReadOnlyBanner />
             <div className="flex items-center gap-3 px-3 py-2.5 md:flex-col md:items-center md:text-center md:gap-3 md:py-6 bg-white rounded-2xl border border-[#E5E7EB] shadow-[var(--card-shadow)] relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-[#dc2626]"></div>
@@ -1260,6 +1274,9 @@ export default function KedheonDesignSystemFinal() {
               </div>
               }
             />
+
+            {/* 대표 타이틀 카드 바로 아래 — 파이 배지·언어·ROOKIE/PIONEER */}
+            {controls}
 
             <PiReadOnlyBanner />
 
