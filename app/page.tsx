@@ -1271,7 +1271,7 @@ export default function KedheonDesignSystemFinal() {
               summary={<SafeText text={H.summary} />}
               detail={<SafeText text={`${H.title[0]} ${H.title[1]} — ${H.sub}`} />}
               detailLabel={H.more}
-              /* 대표 얼굴 — 호랑이 수묵 한지 위의 먹글씨 'K' (2026-12-08 주군 확정 조합본) */
+              /* 대표 얼굴 — 90도 먹기둥 'K' + 호피 물결 한지 (2026-12-08 주군 최종 확정본) */
               symbol={<img src="/kedheon-hanji-k.webp" alt="" aria-hidden="true" width={512} height={512} className="w-full h-full object-cover" />}
               footer={
               /* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */
