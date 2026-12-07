@@ -182,18 +182,18 @@ export const GATE = {
     '닫기', 'Close', '关闭', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup'
   ] as L10,
 
-  /** 페이지 상단 읽기 전용 띠 */
+  /** 페이지 상단 읽기 전용 띠 — 40px 안팎의 슬림 바에 맞춘 짧은 문구(2026-12-07) */
   banner: [
-    '읽기 전용 모드 — 둘러보기는 자유롭게, 투표·제안·결제·등록은 Pi 지갑 인증 후 가능합니다.',
-    'Read-only mode — browse freely; voting, proposals, payments and submissions unlock after Pi wallet verification.',
-    '只读模式 — 可自由浏览；投票、提案、支付与提交需 Pi 钱包认证。',
-    '閲覧専用モード — 閲覧は自由、投票・提案・決済・登録は Pi ウォレット認証後です。',
-    'Modo solo lectura: navega libremente; votar, proponer, pagar y registrar requiere verificación Pi.',
-    'Chế độ chỉ đọc — tự do xem; bỏ phiếu, đề xuất, thanh toán và đăng ký cần xác thực ví Pi.',
-    'Mode lecture seule — naviguez librement ; voter, proposer, payer et publier après vérification Pi.',
-    'Modo somente leitura — navegue livremente; votar, propor, pagar e registrar exigem verificação Pi.',
-    'Режим чтения — просмотр свободен; голосование, предложения, оплата и заявки после верификации Pi.',
-    'Mode hanya baca — bebas menjelajah; voting, usulan, pembayaran, dan pendaftaran butuh verifikasi dompet Pi.'
+    '읽기 전용 — 둘러보기 자유, 실행은 Pi 인증 후',
+    'Read-only — browse freely, verify Pi to act',
+    '只读 — 可自由浏览，执行需 Pi 认证',
+    '閲覧のみ — 閲覧は自由、実行は Pi 認証後',
+    'Solo lectura — navega libre; ejecutar requiere Pi',
+    'Chỉ đọc — tự do xem; cần Pi để thực hiện',
+    'Lecture seule — naviguez librement ; agir avec Pi',
+    'Somente leitura — navegue livre; agir exige Pi',
+    'Только чтение — действия после Pi',
+    'Hanya baca — bebas melihat; aksi butuh Pi'
   ] as L10,
 
   bannerBtn: [

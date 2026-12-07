@@ -10,9 +10,15 @@ import { GATE, gate } from './pi-gate-i18n';
  *  - '인증 방법'을 누르면 PiAuthSheet(전역)가 뜬다.
  *  - Pi KYC 인증이 끝나면 스스로 사라진다.
  *
- * Pi Browser(Android WebView)의 글꼴 배율(실측 약 1.5배)·좁은 화면에서도 배너가 좌우로
- * 잘리지 않도록: 배너는 `w-full max-w-full`, 문구는 `flex-1 min-w-0 break-keep`,
- * 버튼은 `shrink-0 ml-auto` 로 두고 좁아지면 버튼이 다음 줄로 접히게(flex-wrap) 한다.
+ * 2026-12-07 주군 지적: "밑에 빨간박스를 최대한 타이트하게 하고 위 박스를 더 강조하자,
+ * 좀 옹색한 느낌이야". 이전에는 모바일에서 문구(2줄)와 버튼이 위아래로 갈라져
+ * 빨간 상자가 83px 를 차지해 위 AppIdentity 의 얼굴을 가렸다.
+ *  → 이제는 폭이 좁아도 **한 줄 인라인 플로우**(문구 flex-1 · 버튼 shrink-0)를 유지하는
+ *    슬림 바(높이 28~40px)다. 문구는 t-sub-snug(12px), 위계는 옅은 붉은 바탕 + 1px 테두리 +
+ *    흰 바탕의 조그만 테두리 버튼으로 낮춰 '주의 안내'로만 읽히고, 주인공은 위 카드가 된다.
+ *  · 버튼은 보이는 크기(24px)는 그대로 두고 before 가상요소로 세로 터치 영역만 40px 로 넓혔다.
+ *  · 문구는 한 줄에 들어가는 짧은 형태로 다듬었다(10개국어 동일 의미) — 동작 목록은
+ *    '인증 방법'을 누르면 열리는 PiAuthSheet 가 자세히 설명한다.
  */
 export default function PiReadOnlyBanner({ className = '' }: { className?: string }) {
   const { authenticated, gateLang, openAuthSheet } = usePi();
@@ -20,15 +26,16 @@ export default function PiReadOnlyBanner({ className = '' }: { className?: strin
 
   return (
     <div
-      className={`w-full max-w-full flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-1.5 bg-red-50 border border-[#dc2626]/30 rounded-xl px-3 py-2 ${className}`}
+      className={`w-full max-w-full flex items-center justify-between gap-2 bg-red-50/70 border border-[#dc2626]/25 rounded-lg pl-2.5 pr-1 py-1 ${className}`}
     >
-      <p className="min-w-0 flex-1 t-sub-snug text-[#dc2626] break-keep">
-        🔒 {gate(GATE.banner, gateLang)}
+      <p className="min-w-0 flex-1 t-sub-snug text-[#dc2626]/90 break-keep">
+        <span aria-hidden="true" className="mr-1 text-[0.9em]">🔒</span>
+        {gate(GATE.banner, gateLang)}
       </p>
       <button
         type="button"
         onClick={openAuthSheet}
-        className="shrink-0 self-end sm:self-auto sm:ml-auto whitespace-nowrap bg-black hover:bg-[#dc2626] text-white t-tag px-2 py-1.5 rounded-lg transition-all active:scale-95 cursor-pointer"
+        className="relative shrink-0 whitespace-nowrap bg-white border border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white t-tag px-2 py-1 rounded-md leading-tight transition-colors active:scale-95 cursor-pointer touch-manipulation before:absolute before:content-[''] before:-inset-y-2 before:inset-x-0"
       >
         {gate(GATE.bannerBtn, gateLang)}
       </button>
