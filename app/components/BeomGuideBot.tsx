@@ -512,9 +512,30 @@ function BotPanel({ app }: { app: AppKey }) {
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState<Faq | null>(null);
   const [status, setStatus] = useState('');
-
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  /* 앱이 정한 언어를 따라간다 — 각 앱은 document.documentElement.lang 를 자기 언어로 맞춘다
+     (FactFilter `?lang=en` → 'en'). 런처·패널이 한국어로 남지 않게 그 값을 읽고, 이후 바뀌어도 따라간다. */
+  useEffect(() => {
+    const sync = () => {
+      const docLang = (document.documentElement.lang || '').toLowerCase();
+      if (docLang.startsWith('en')) {
+        setLang('EN');
+        return;
+      }
+      if (docLang.startsWith('ko')) {
+        setLang('KR');
+        return;
+      }
+      const nav = typeof navigator !== 'undefined' ? (navigator.language || '').toLowerCase() : 'ko';
+      if (!nav.startsWith('ko')) setLang('EN');
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    return () => obs.disconnect();
+  }, []);
 
   const t = UI[lang];
   const meta = APP_META[app];
