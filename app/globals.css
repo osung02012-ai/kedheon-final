@@ -352,6 +352,16 @@ body {
   text-decoration-color: var(--kd-ink);
 }
 
+/* PassBadge(공용)의 '사용 중' 점 — 어두운 배지 위에서 흰 점으로만 남긴다(빨강 제거).
+ * 같은 배지의 π 딱지는 보라(#7d4698) 대신 배지 글자색을 그대로 쓴다 — 지면 안에서만. */
+.kd-ed .bg-\[\#DC2626\] {
+  background-color: #ffffff;
+}
+
+.kd-ed .text-\[\#7d4698\] {
+  color: inherit;
+}
+
 /* 머리카락 선 — 1px도 무겁지 않게 아주 옅은 회색으로만.
  * `.kd-rule`(세로/가로 어디든) · `.kd-rule-y`(divide-y 목록) 에 쓰고,
  * 기존 neutral-100/200 테두리도 케데헌 지면 안에서는 같은 톤으로 낮춘다. */
