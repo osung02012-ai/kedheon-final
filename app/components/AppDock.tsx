@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * 앱 공통 하단 고정 독 — KEDHEON · CIVIL · FACTFILTER · HANGANG · XAEA12 · VENDOR · NEXUS
+ * 앱 공통 하단 고정 독 — KEDHEON · FACTFILTER · HANGANG · CIVIL · XAEA12 · VENDOR · NEXUS
+ *
+ * 2026-12-07 주군 지시: 3대 앱(케데헌·팩트필터·한강)을 앞에 세운다.
  *
  * Pi Browser(Android WebView)는 시스템 글꼴 배율을 텍스트에 그대로 곱한다(실측 약 1.5배).
  * 예전 구현은 `flex-1 min-w-0` 로 6개를 한 줄에 밀어 넣어, 글자가 커지면 라벨끼리
@@ -16,9 +18,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
  */
 const DOCK_ITEMS: { name: string; path: string }[] = [
   { name: 'KEDHEON', path: '/' },
-  { name: 'CIVIL', path: '/civil' },
   { name: 'FACTFILTER', path: '/factfilter' },
   { name: 'HANGANG', path: '/hangang' },
+  { name: 'CIVIL', path: '/civil' },
   { name: 'XAEA12', path: '/xaea12' },
   { name: 'VENDOR', path: 'https://vendor.kedheon.com' },
   { name: 'NEXUS', path: '#' },

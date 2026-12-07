@@ -1224,7 +1224,7 @@ export default function KedheonDesignSystemFinal() {
               summary={<SafeText text={H.summary} />}
               detail={<SafeText text={`${H.title[0]} ${H.title[1]} — ${H.sub}`} />}
               detailLabel={H.more}
-              symbol={<img src="/kedheon-character.png" alt="K" className="w-full h-full object-cover" />}
+              symbol={<img src="/beom-token.png" alt="" aria-hidden="true" className="w-full h-full object-cover" />}
               footer={
               /* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">

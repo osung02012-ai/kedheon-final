@@ -367,12 +367,14 @@ export default function HangangPage() {
           detail={`${T('heroTitle')} — ${T('heroDesc')} ${T('heroTag1')} · ${T('heroTag2')}`}
           detailLabel={T('moreLabel')}
           symbol={
+            /* 원본 아래쪽의 'hangang.pi' 명판은 80px 썸네일에서 검은 얼룩으로 뭉개지므로
+               1.25배 확대해 위쪽(달·바다·호랑이 얼굴)만 담는다. */
             <img
               src="/hangang-hero-emerald.jpg"
               alt={T('imgAlt')}
               width={1024}
               height={1024}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover scale-[1.25] origin-top"
             />
           }
           footer={

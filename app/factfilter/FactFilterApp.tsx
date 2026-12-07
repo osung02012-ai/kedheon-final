@@ -2914,7 +2914,10 @@ export default function FactFilterPage() {
           }
           detailLabel={ko ? '자세히' : 'More'}
           symbol={
-            <span className="w-full h-full flex items-center justify-center bg-black text-white t-card" aria-hidden="true">
+            <span
+              className="w-full h-full flex items-center justify-center bg-black text-white font-black leading-none tracking-[-0.02em] text-[length:calc(42px*var(--pi-scale))]"
+              aria-hidden="true"
+            >
               F
             </span>
           }
