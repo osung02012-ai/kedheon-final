@@ -511,7 +511,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             {mounted ? fmt(chips) : '—'}
           </strong>
           {low && mounted && (
-            <span translate="no" className="notranslate t-tag px-1.5 py-0.5 rounded-full bg-[#dc2626] text-white leading-none">
+            <span translate="no" className="notranslate t-tag font-bold text-[#dc2626] leading-none">
               {L.lowBadge}
             </span>
           )}
