@@ -9,16 +9,24 @@ import { FACTFILTER_ORIGIN, factTopicUrl, findFactTopic } from './topics';
  *  · 이 파일이 서버에 남아 있는 이유는 `?topic=<slug>` 공유 주소의 메타데이터 때문이다.
  *    클라이언트 컴포넌트는 metadata/generateMetadata 를 내보낼 수 없어서, X·구글 크롤러가
  *    보는 제목·설명·canonical·OpenGraph 는 여기서 토픽별로 만든다.
+ *  · `?lang=en` 으로 공유된 링크는 카드 제목·설명·이미지까지 전부 영문으로 내려보낸다.
+ *    (X 에 영어로 답글을 달 때 한글 카드가 뜨던 문제)
  *  · 토픽 목록은 app/factfilter/topics.ts — 사이트맵(app/sitemap.ts)과 같은 출처를 쓴다.
  */
 
 const SITE_URL = FACTFILTER_ORIGIN;
 const OG_IMAGE = '/factfilter-og.png';
+const OG_IMAGE_EN = '/factfilter-og-en.png';
 
 /** 토픽 파라미터가 없을 때(=앱 기본 화면)의 제목·설명. layout.tsx 와 같은 톤을 유지한다. */
 const BASE_TITLE = 'FactFilter · 케데헌 AI 팩트체크 원장';
 const BASE_DESCRIPTION =
   '케데헌(Kedheon)의 팩트체크 앱 FactFilter — 사토시 지갑 이동 루머 · OpenAI P=BQP · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
+
+/** 같은 기본 화면의 영문 메타(`?lang=en`). */
+const BASE_TITLE_EN = 'FactFilter · Kedheon AI Fact-Check Ledger';
+const BASE_DESCRIPTION_EN =
+  'FactFilter by Kedheon checks viral claims against primary sources — the Satoshi wallet rumour, OpenAI P=BQP, BNPi $BOPI, Korea’s 162 trillion won fund and CEX.IO’s Pi delisting — with a 238-country accountability ledger and SHA-256 sealed evidence.';
 
 type FactFilterPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -32,14 +40,85 @@ function firstValue(value: string | string[] | undefined): string {
 
 export async function generateMetadata({ searchParams }: FactFilterPageProps): Promise<Metadata> {
   const params = await searchParams;
+  const isEn = String(firstValue(params.lang)).toLowerCase() === 'en';
   const topic = findFactTopic(firstValue(params.topic) || firstValue(params.t));
 
   // 알 수 없는 slug 면 기본 화면 그대로 — canonical 만 앱 대문으로 못박는다.
   if (!topic) {
+    if (isEn) {
+      const url = `${SITE_URL}/?lang=en`;
+      return {
+        title: BASE_TITLE_EN,
+        description: BASE_DESCRIPTION_EN,
+        alternates: { canonical: url },
+        openGraph: {
+          title: BASE_TITLE_EN,
+          description: BASE_DESCRIPTION_EN,
+          url,
+          siteName: 'FactFilter · Kedheon',
+          locale: 'en_US',
+          type: 'website',
+          images: [
+            {
+              url: OG_IMAGE_EN,
+              width: 1200,
+              height: 630,
+              alt: 'FactFilter — no room for false claims. Primary-source fact-checks, 238-country ledger, SHA-256 evidence seal.',
+              type: 'image/png',
+            },
+          ],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title: BASE_TITLE_EN,
+          description: BASE_DESCRIPTION_EN,
+          images: [OG_IMAGE_EN],
+        },
+      };
+    }
     return {
       title: BASE_TITLE,
       description: BASE_DESCRIPTION,
       alternates: { canonical: `${SITE_URL}/` },
+    };
+  }
+
+  const publishedTime = topic.date.replace(/\./g, '-');
+
+  if (isEn) {
+    const url = `${factTopicUrl(topic.slug)}&lang=en`;
+    const title = `${topic.titleEn} · FactFilter`;
+    const description = `Kedheon FactFilter · ${topic.descEn}`;
+    const ogAlt = `FactFilter fact-check — ${topic.titleEn}`;
+
+    return {
+      title,
+      description,
+      alternates: { canonical: url },
+      openGraph: {
+        title,
+        description,
+        url,
+        siteName: 'FactFilter · Kedheon',
+        locale: 'en_US',
+        type: 'article',
+        publishedTime,
+        images: [
+          {
+            url: OG_IMAGE_EN,
+            width: 1200,
+            height: 630,
+            alt: ogAlt,
+            type: 'image/png',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [OG_IMAGE_EN],
+      },
     };
   }
 
@@ -59,7 +138,7 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
       siteName: 'FactFilter · 케데헌',
       locale: 'ko_KR',
       type: 'article',
-      publishedTime: topic.date.replace(/\./g, '-'),
+      publishedTime,
       images: [
         {
           url: OG_IMAGE,

@@ -1453,10 +1453,11 @@ interface ShareProps {
   onShare: () => void;
 }
 
-/** 공유 주소 — `?topic=<slug>` 딥링크. 기존 X·네이버에 퍼진 공유 링크와 같은 형식이다. */
-const shareUrlOf = (slug: string): string => {
+/** 공유 주소 — `?topic=<slug>` 딥링크. 기존 X·네이버에 퍼진 공유 링크와 같은 형식이다.
+ *  · 영문 화면에서 복사한 링크는 `&lang=en`을 달아 카드 미리보기도 영문으로 뜨게 한다. */
+const shareUrlOf = (slug: string, ko: boolean): string => {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://factfilter.kedheon.com';
-  return `${origin}/?topic=${slug}`;
+  return `${origin}/?topic=${slug}${ko ? '' : '&lang=en'}`;
 };
 
 /** 클립보드 복사 — 보안 컨텍스트가 아니면 textarea 폴백. 성공 여부를 그대로 돌려준다(가짜 성공 없음). */
@@ -2180,6 +2181,15 @@ export default function FactFilterPage() {
     window.history.replaceState(null, '', `${url.pathname}${url.search}`);
   };
 
+  /** 언어를 바꾸면 화면과 주소의 `lang` 파라미터를 함께 맞춘다 — 새로고침·링크 복사가 같은 언어로 열린다. */
+  const chooseLang = (next: 'KO' | 'EN') => {
+    setLang(next);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', next === 'EN' ? 'en' : 'ko');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  };
+
   /** 카드 클릭 — 같은 카드면 접고, 다른 카드면 그것만 펼친다(한 번에 1건). */
   const toggleTopic = (slug: string) => {
     if (openSlug === slug) {
@@ -2196,8 +2206,21 @@ export default function FactFilterPage() {
     document.documentElement.lang = lang === 'KO' ? 'ko' : 'en';
   }, [lang]);
 
-  // 해외 방문자는 영어로 시작 (한국어 브라우저는 한국어 유지)
+  // 언어 시작값 — `?lang=en`으로 공유된 링크는 브라우저 언어와 무관하게 영문으로 열고,
+  // `?lang=ko`는 한국어로 고정한다. 파라미터가 없을 때만 브라우저 언어를 본다(해외 방문자는 영어).
   useEffect(() => {
+    const paramLang =
+      typeof window !== 'undefined'
+        ? (new URLSearchParams(window.location.search).get('lang') || '').trim().toLowerCase()
+        : '';
+    if (paramLang === 'en') {
+      setLang('EN');
+      return;
+    }
+    if (paramLang === 'ko') {
+      setLang('KO');
+      return;
+    }
     const nav = typeof navigator !== 'undefined' ? (navigator.language || '').toLowerCase() : 'ko';
     if (!nav.startsWith('ko')) setLang('EN');
   }, []);
@@ -2782,7 +2805,7 @@ export default function FactFilterPage() {
 
   /** 공유 링크 복사 — `?topic=<slug>` 딥링크(기존 공유 링크와 같은 형식). 실패하면 주소를 직접 보여 준다. */
   const handleShare = async (slug: string) => {
-    const url = shareUrlOf(slug);
+    const url = shareUrlOf(slug, ko);
     const copied = await copyTextToClipboard(url);
     setShareMessage(
       slug,
@@ -2851,7 +2874,7 @@ export default function FactFilterPage() {
           <PassBadge lang={passLangOf(ko)} app="factfilter" />
           <PiBadge en={!ko} />
           <button
-            onClick={() => setLang(l => (l === 'KO' ? 'EN' : 'KO'))}
+            onClick={() => chooseLang(lang === 'KO' ? 'EN' : 'KO')}
             className="bg-neutral-100 text-black t-tag rounded-lg px-2 py-1 outline-none cursor-pointer hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
           >
             {ko ? '🇺🇸 EN' : '🇰🇷 KO'}
