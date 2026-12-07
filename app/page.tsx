@@ -124,17 +124,18 @@ const HERO: Record<'KR' | 'EN', {
 };
 
 /**
- * 01 월남뽕 섹션 머리글 — KR/EN 두 벌(나머지 언어는 EN 폴백, HERO와 같은 규칙).
- * 게임 본문·칩 루프 문구는 components/WolnambbongSection 안에서 같은 규칙으로 갖고 있다.
+ * 04 K-놀이 체험(월남뽕) 섹션 머리글 — KR/EN 두 벌(나머지 언어는 EN 폴백, HERO와 같은 규칙).
+ * 도박·베팅이 아니라 '한국 놀이를 가볍게 한 판' 체험으로 읽히게 쓴다.
+ * 게임 본문·규칙·화투 도해·칩 루프 문구는 components/WolnambbongSection 안에서 같은 규칙으로 갖고 있다.
  */
 const WNB_HEAD: Record<'KR' | 'EN', { title: string; desc: string }> = {
   KR: {
-    title: '월남뽕 · K-HWATU BETWEEN',
-    desc: '숫자 화투 48장으로 두 패 사이를 맞히는 30초 심리전 — 설치도 로그인도 없이 바로 한 판. 칩은 무료 활동 점수입니다.'
+    title: 'K-놀이 체험 · 월남뽕',
+    desc: '한국 숫자 화투 48장으로 30초 만에 즐기는 가벼운 K-놀이 체험 — 설치도 로그인도 없이 한 판, 칩은 무료 활동 점수입니다.'
   },
   EN: {
-    title: 'Wolnambbong · K-HWATU BETWEEN',
-    desc: 'A 30-second Korean card game on 48 numbered hwatu cards — no install, no sign-in. Chips are free activity points.'
+    title: 'K-Play Experience · Wolnambbong',
+    desc: 'A light K-play in 30 seconds with 48 Korean hwatu cards — one round with no install or sign-in. Chips are free activity points.'
   }
 };
 
@@ -1328,17 +1329,8 @@ export default function KedheonDesignSystemFinal() {
               <PiReadOnlyBanner variant="editorial" />
             </div>
 
-            {/* ── 2단 · 01 월남뽕 — 핵심 체류·유입 게임(설치·로그인 없이) ── */}
-            <SectionHeader
-              variant="editorial"
-              no="01"
-              title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
-              desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
-            />
-            <WolnambbongSection lang={lang} />
-
-            {/* ── 2단 · 02 스마트 보안 QR (접지 않음) ──────────────── */}
-            <SectionHeader variant="editorial" no="02" title={L.auth} desc={L.authDesc} />
+            {/* ── 01 스마트 보안 QR · 패스 — 본업이 가장 먼저 (접지 않음) ── */}
+            <SectionHeader variant="editorial" no="01" id="qr" title={L.auth} desc={L.authDesc} />
             {/* 겉박스 없음 — 지면 위에 QR(도해 썸네일)과 입력칸만 놓는다. 입력칸·버튼은 프레임 유지. */}
             <div
               className={`text-left flex flex-col md:flex-row items-start ${
@@ -1497,8 +1489,8 @@ export default function KedheonDesignSystemFinal() {
               </div>
             </div>
 
-            {/* ── 2단 · 02 Kedheon.pi 연계 앱 (Kedheon 포함 6대) — 박스 없는 열린 목록 ─── */}
-            <SectionHeader variant="editorial" no="03" id="hub" title={L.hubTitle} desc={L.hubDesc} />
+            {/* ── 02 Kedheon.pi 연계 앱 (Kedheon 포함 6대) — 박스 없는 열린 목록 ─── */}
+            <SectionHeader variant="editorial" no="02" id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <ul className="divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
               {[...L.apps].sort((a, b) => HUB_ORDER.indexOf(a.url) - HUB_ORDER.indexOf(b.url)).map(a => (
                 <li key={a.url}>
@@ -1519,8 +1511,8 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </ul>
 
-            {/* ── 3단 · 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
-            <SectionHeader variant="editorial" no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            {/* ── 03 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
+            <SectionHeader variant="editorial" no="03" title={H.rewardsTitle} desc={H.rewardsDesc} />
             <MapaeRewards
               lang={lang}
               beomTotal={beomToken}
@@ -1533,6 +1525,17 @@ export default function KedheonDesignSystemFinal() {
             {/* 내 패스 상태·갱신 — 보상 카드 바로 아래 */}
             <PassCard lang={lang} />
 
+            {/* ── 04 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
+            <SectionHeader
+              variant="editorial"
+              no="04"
+              id="wolna-head"
+              title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
+              desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
+            />
+            <WolnambbongSection lang={lang} />
+
+            {/* ── 05 파트너십 · 생태계 ── */}
             <SectionHeader variant="editorial" no="05" title={L.partnership} desc={L.partnershipDesc} />
             {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 (겉박스 없음) */}
             <details className="border-t border-[#e5e8eb]">
