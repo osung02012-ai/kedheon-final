@@ -16,7 +16,8 @@ import React from 'react';
  *
  *  ▸ variant='editorial' — 2026-12-08 케데헌 기준 1호(무박스 편집 레이아웃)
  *    - 굵은 2px 빨간 선 대신 **1px 옅은 회색 가로 구분선**만 긋고, 위 여백을 넉넉히(py) 둔다.
- *    - 왼쪽 작은 빨간 번호(`01`) → 제목(font-bold · tracking-tight) → 1~2줄 설명(leading-[1.6]).
+ *    - 번호(`01`)는 **작고 연한 쿨그레이(#8b95a1)**로 눌러 제목이 주인공이 되게 한다(🖤 모노크롬).
+ *    - 제목은 20px(모바일)·22px(데스크톱) font-bold #191f28, 설명은 14px #4e5968 leading-[1.65].
  *    - 박스는 없음. 위계는 글 크기·굵기·색으로만 만든다.
  */
 export default function SectionHead({
@@ -42,22 +43,20 @@ export default function SectionHead({
     return (
       <div
         id={id}
-        className={`mt-8 md:mt-10 mb-4 md:mb-5 text-left border-t border-neutral-200 pt-5 md:pt-6 scroll-mt-24 ${className}`}
+        className={`mt-9 md:mt-11 mb-4 md:mb-5 text-left border-t border-[#e5e8eb] pt-5 md:pt-6 scroll-mt-24 ${className}`}
       >
         <div className="flex items-baseline gap-2.5">
           <span
             translate="no"
-            className={`notranslate shrink-0 font-mono font-bold leading-none text-[#dc2626] ${
-              numeric ? 't-tag' : 't-tag'
-            }`}
+            className="notranslate shrink-0 font-mono font-semibold leading-none text-[#8b95a1] text-[length:calc(12px*var(--pi-scale))]"
           >
             {no}
           </span>
-          <h2 className="min-w-0 text-[length:calc(17px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] font-bold leading-[1.25] tracking-[-0.02em] text-black break-keep">
+          <h2 className="min-w-0 text-[length:calc(20px*var(--pi-scale))] md:text-[length:calc(22px*var(--pi-scale))] font-bold leading-[1.25] tracking-[-0.025em] text-[#191f28] break-keep">
             {title}
           </h2>
         </div>
-        <p className="t-sub text-neutral-600 mt-2 leading-[1.6] max-w-[52ch] break-keep">{desc}</p>
+        <p className="mt-2 max-w-[52ch] text-[length:calc(14px*var(--pi-scale))] leading-[1.65] text-[#4e5968] break-keep">{desc}</p>
       </div>
     );
   }

@@ -57,22 +57,28 @@ export default function AppIdentity({
   const summaryBlock = detail ? (
     <details className={editorial ? 'group mt-3' : 'group mt-2.5'}>
       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-start justify-between gap-2">
-        <p className={`t-sub leading-snug min-w-0 ${editorial ? 'text-neutral-600' : 'text-neutral-500'}`}>{summary}</p>
-        <span className="shrink-0 t-tag text-neutral-400 group-hover:text-[#dc2626] transition-colors whitespace-nowrap">
+        <p className={`leading-snug min-w-0 ${editorial ? 'text-[length:calc(14px*var(--pi-scale))] text-[#4e5968] leading-[1.65]' : 't-sub text-neutral-500'}`}>{summary}</p>
+        <span
+          className={`shrink-0 whitespace-nowrap transition-colors ${
+            editorial
+              ? 'text-[length:calc(12px*var(--pi-scale))] font-medium text-[#8b95a1] group-hover:text-[#191f28]'
+              : 't-tag text-neutral-400 group-hover:text-[#dc2626]'
+          }`}
+        >
           {detailLabel} <span aria-hidden="true" className="group-open:hidden">▾</span>
           <span aria-hidden="true" className="hidden group-open:inline">▴</span>
         </span>
       </summary>
       <div
-        className={`t-sub text-neutral-500 leading-relaxed mt-2 border-t border-neutral-100 pt-2 md:max-w-3xl ${
-          editorial ? 'leading-[1.7]' : ''
+        className={`text-neutral-500 mt-2 border-t border-neutral-100 pt-2 md:max-w-3xl ${
+          editorial ? 'text-[length:calc(14px*var(--pi-scale))] leading-[1.7] text-[#4e5968]' : 't-sub leading-relaxed'
         }`}
       >
         {detail}
       </div>
     </details>
   ) : (
-    <p className={`t-sub leading-snug ${editorial ? 'text-neutral-600 mt-2' : 'text-neutral-500 mt-2.5'}`}>{summary}</p>
+    <p className={`leading-snug ${editorial ? 'text-[length:calc(14px*var(--pi-scale))] text-[#4e5968] mt-2 leading-[1.65]' : 't-sub text-neutral-500 mt-2.5'}`}>{summary}</p>
   );
 
   /* ── editorial : 무박스 편집 레이아웃 ─────────────────────────────── */
@@ -82,14 +88,14 @@ export default function AppIdentity({
         <div className="pt-2 pb-4 md:pt-3 md:pb-5">
           <div className="flex items-start gap-4 md:gap-5">
             {/* 대표 얼굴 96px / 데스크톱 112px — 프레임은 남기는 최소 예외 */}
-            <div className="shrink-0 w-24 h-24 md:w-28 md:h-28 rounded-xl border border-neutral-200 bg-white overflow-hidden flex items-center justify-center">
+            <div className="shrink-0 w-24 h-24 md:w-28 md:h-28 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] overflow-hidden flex items-center justify-center">
               {symbol}
             </div>
 
             <div className="min-w-0 flex-1">
               <h1
                 id="app-identity"
-                className="text-[length:calc(19px*var(--pi-scale))] md:text-[length:calc(22px*var(--pi-scale))] font-bold leading-[1.3] tracking-[-0.03em] text-black break-keep"
+                className="text-[length:calc(21px*var(--pi-scale))] md:text-[length:calc(23px*var(--pi-scale))] font-bold leading-[1.28] tracking-[-0.03em] text-[#191f28] break-keep"
               >
                 {identity}
               </h1>
@@ -100,7 +106,7 @@ export default function AppIdentity({
           </div>
         </div>
 
-        {footer && <div className="border-t border-neutral-200 py-2.5">{footer}</div>}
+        {footer && <div className="border-t border-[#e5e8eb] py-2.5">{footer}</div>}
       </section>
     );
   }

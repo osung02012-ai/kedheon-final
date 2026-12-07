@@ -484,8 +484,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         aria-controls={`wnb-panel-${id}`}
         id={`wnb-tab-${id}`}
         onClick={() => setTab(id)}
-        className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 pb-1.5 pt-2 border-b-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-          on ? 'border-[#dc2626] text-[#dc2626]' : 'border-transparent text-neutral-400 hover:text-black'
+        className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 pb-1.5 pt-2 border-b-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
+          on ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
         }`}
       >
         <span aria-hidden translate="no" className="notranslate leading-none text-[length:calc(16px*var(--pi-scale))]">
@@ -506,8 +506,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       {/* 1단 · 지갑 상태 (게임과 같은 지갑) + 한 줄 정체성 — 박스 없음 */}
       <div className="pb-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="t-tag font-bold text-neutral-500">{L.chipLabel}</span>
-          <strong translate="no" className="notranslate t-card font-mono leading-none text-black">
+          <span className="t-tag font-bold text-[#8b95a1]">{L.chipLabel}</span>
+          <strong translate="no" className="notranslate t-card font-mono leading-none text-[#191f28]">
             {mounted ? fmt(chips) : '—'}
           </strong>
           {low && mounted && (
@@ -515,21 +515,21 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               {L.lowBadge}
             </span>
           )}
-          <span className="t-tag text-neutral-400">{L.chipNote}</span>
+          <span className="t-tag text-[#8b95a1]">{L.chipNote}</span>
           {low && mounted && (
             <button
               type="button"
               onClick={() => setTab('chips')}
-              className="ml-auto t-tag font-bold text-[#dc2626] hover:text-black transition-colors"
+              className="ml-auto t-tag font-bold text-[#dc2626] hover:text-[#191f28] transition-colors"
             >
               {L.lowCta} →
             </button>
           )}
         </div>
-        <p className="t-tag text-neutral-500 mt-1.5">{L.identity}</p>
+        <p className="t-tag text-[#8b95a1] mt-1.5">{L.identity}</p>
       </div>
 
-      <div className="border-t border-neutral-200" aria-hidden="true" />
+      <div className="border-t border-[#e5e8eb]" aria-hidden="true" />
 
       {/* 3단 · 밑줄 탭 3개 — 고른 하나만 아래에 그린다 */}
       <div role="tablist" aria-label={L.tabAria} className="grid grid-cols-3 gap-2 md:flex md:justify-start md:gap-3">
@@ -541,14 +541,14 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         {tab === 'play' && (
           <div role="tabpanel" id="wnb-panel-play" aria-labelledby="wnb-tab-play" className="space-y-2.5">
             {refCode && (
-              <p className="t-sub text-neutral-700 border-l-2 border-[#dc2626] pl-2.5 py-0.5">
+              <p className="t-sub text-[#4e5968] border-l-2 border-[#8b95a1] pl-2.5 py-0.5">
                 {L.invitedArrival}
               </p>
             )}
             <button
               type="button"
               onClick={openPlay}
-              className="w-full md:w-auto bg-[#dc2626] text-white t-btn font-bold px-4 md:px-6 py-3 rounded-md hover:bg-black transition-colors active:scale-[0.99]"
+              className="w-full md:w-auto bg-[#191f28] text-white t-btn px-5 md:px-7 py-3.5 rounded-md hover:bg-[#2b3340] transition-colors active:scale-[0.99]"
             >
               {L.playStart} →
             </button>
@@ -561,24 +561,24 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 height={336}
                 loading="lazy"
                 decoding="async"
-                className="block w-full h-auto border border-neutral-200 md:w-[52%] md:shrink-0"
+                className="block w-full h-auto border border-[#e5e8eb] md:w-[52%] md:shrink-0"
               />
               <div className="pt-2.5 md:pt-0 md:flex-1 md:min-w-0">
-                <p className="t-tag font-bold text-neutral-500">{L.playTitle}</p>
-                <p className="t-card text-black leading-snug mt-1">{L.playRules}</p>
-                <p className="t-sub-snug text-neutral-600 leading-[1.55] mt-1">{L.playModes}</p>
+                <p className="t-tag font-bold text-[#8b95a1]">{L.playTitle}</p>
+                <p className="t-card text-[#191f28] leading-snug mt-1">{L.playRules}</p>
+                <p className="t-sub-snug text-[#4e5968] leading-[1.55] mt-1">{L.playModes}</p>
               </div>
             </div>
             {low && mounted && (
               <div className="border-l-2 border-[#dc2626] pl-2.5 py-0.5 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="t-card text-black">{L.lowTitle}</p>
-                  <p className="t-sub text-neutral-600 mt-0.5">{L.lowBody}</p>
+                  <p className="t-card text-[#191f28]">{L.lowTitle}</p>
+                  <p className="t-sub text-[#4e5968] mt-0.5">{L.lowBody}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setTab('chips')}
-                  className="shrink-0 self-center t-tag font-bold text-[#dc2626] hover:text-black transition-colors"
+                  className="shrink-0 self-center t-tag font-bold text-[#dc2626] hover:text-[#191f28] transition-colors"
                 >
                   {L.lowCta} →
                 </button>
@@ -590,26 +590,26 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         {/* ── 칩 충전 (무료 칩 + 발자국 미션) ───────────────────────── */}
         {tab === 'chips' && (
           <div role="tabpanel" id="wnb-panel-chips" aria-labelledby="wnb-tab-chips" className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2 border-b border-neutral-200 pb-1.5">
-              <p className="t-card text-black">{L.walletTitle}</p>
-              <p translate="no" className="notranslate t-card font-mono text-black">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#e5e8eb] pb-1.5">
+              <p className="t-card text-[#191f28]">{L.walletTitle}</p>
+              <p translate="no" className="notranslate t-card font-mono text-[#191f28]">
                 {mounted ? fmt(chips) : '—'}
               </p>
             </div>
-            <p className="t-sub text-neutral-500">{L.walletNote}</p>
-            <p className="t-tag text-neutral-600">{L.welcomeDone(fmt(WELCOME_CHIPS))}</p>
+            <p className="t-sub text-[#8b95a1]">{L.walletNote}</p>
+            <p className="t-tag text-[#4e5968]">{L.welcomeDone(fmt(WELCOME_CHIPS))}</p>
 
             <div className="pt-1">
               <div className="flex items-baseline justify-between gap-2">
-                <p className="t-card text-black">{L.missionTitle}</p>
-                <span translate="no" className="notranslate t-tag text-neutral-500">
+                <p className="t-card text-[#191f28]">{L.missionTitle}</p>
+                <span translate="no" className="notranslate t-tag text-[#8b95a1]">
                   {L.missionToday(doneCount, FOOTPRINT_DAILY_MAX)}
                 </span>
               </div>
-              <p className="t-sub text-neutral-500 mt-0.5">{L.missionDesc}</p>
+              <p className="t-sub text-[#8b95a1] mt-0.5">{L.missionDesc}</p>
             </div>
 
-            <ul className="divide-y divide-neutral-100 border-t border-neutral-200">
+            <ul className="divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
               {MISSION_ORDER.map(id => {
                 const done = Boolean(box.missions[id]);
                 const waiting = pendingId === id;
@@ -619,13 +619,13 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className={`t-card truncate ${done ? 'text-neutral-400' : 'text-black'}`}>{L.missions[id].name}</p>
-                      <p className="t-tag text-neutral-500 leading-snug">{L.missions[id].task}</p>
+                      <p className={`t-card truncate ${done ? 'text-[#8b95a1]' : 'text-[#191f28]'}`}>{L.missions[id].name}</p>
+                      <p className="t-tag text-[#8b95a1] leading-snug">{L.missions[id].task}</p>
                     </div>
                     {done ? (
-                      <span className="shrink-0 t-tag font-bold text-neutral-400">✓ {L.missionDone}</span>
+                      <span className="shrink-0 t-tag font-bold text-[#8b95a1]">✓ {L.missionDone}</span>
                     ) : left <= 0 ? (
-                      <span className="shrink-0 t-tag text-neutral-400">—</span>
+                      <span className="shrink-0 t-tag text-[#8b95a1]">—</span>
                     ) : (
                       <a
                         href={MISSION_URL[id]}
@@ -634,8 +634,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                         onClick={() => startMission(id)}
                         className={`shrink-0 t-tag font-bold underline decoration-1 underline-offset-[3px] transition-colors ${
                           waiting
-                            ? 'text-[#dc2626] decoration-[#dc2626]'
-                            : 'text-black decoration-neutral-300 hover:text-[#dc2626] hover:decoration-[#dc2626]'
+                            ? 'text-[#8b95a1] decoration-[#8b95a1]'
+                            : 'text-[#191f28] decoration-[#c9cdd2] hover:text-[#2b3340] hover:decoration-[#191f28]'
                         }`}
                       >
                         {L.missionGo} ↗
@@ -645,7 +645,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 );
               })}
             </ul>
-            {left <= 0 && <p className="t-tag text-neutral-500">{L.missionLeft}</p>}
+            {left <= 0 && <p className="t-tag text-[#8b95a1]">{L.missionLeft}</p>}
           </div>
         )}
 
@@ -653,22 +653,22 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         {tab === 'invite' && (
           <div role="tabpanel" id="wnb-panel-invite" aria-labelledby="wnb-tab-invite" className="space-y-2.5">
             <div>
-              <p className="t-card text-black">{L.inviteTitle}</p>
-              <p className="t-sub text-neutral-600 mt-0.5">{L.inviteDesc}</p>
+              <p className="t-card text-[#191f28]">{L.inviteTitle}</p>
+              <p className="t-sub text-[#4e5968] mt-0.5">{L.inviteDesc}</p>
             </div>
-            <div className="border-y border-neutral-200 py-2">
-              <p translate="no" className="notranslate t-tag font-mono text-neutral-600 break-all">
+            <div className="border-y border-[#e5e8eb] py-2">
+              <p translate="no" className="notranslate t-tag font-mono text-[#4e5968] break-all">
                 {device ? inviteUrl(device) : '—'}
               </p>
             </div>
             <button
               type="button"
               onClick={() => void copyInvite()}
-              className="w-full md:w-auto md:min-w-[280px] bg-black text-white t-btn font-bold px-4 py-2.5 rounded-md hover:bg-[#dc2626] transition-colors active:scale-[0.99]"
+              className="w-full md:w-auto md:min-w-[280px] bg-[#191f28] text-white t-btn px-4 py-3 rounded-md hover:bg-[#2b3340] transition-colors active:scale-[0.99]"
             >
               {copied ? `✓ ${L.inviteCopy}` : L.inviteCopy}
             </button>
-            <p translate="no" className="notranslate t-tag text-neutral-600">
+            <p translate="no" className="notranslate t-tag text-[#4e5968]">
               {inviteState === 'loading'
                 ? L.inviteChecking
                 : inviteState === 'ok'
@@ -688,8 +688,8 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 notice.kind === 'error'
                   ? 'text-[#dc2626] border-[#dc2626]'
                   : notice.kind === 'ok'
-                    ? 'text-black border-black'
-                    : 'text-neutral-600 border-neutral-400'
+                    ? 'text-[#191f28] border-black'
+                    : 'text-[#4e5968] border-[#8b95a1]'
               }`}
             >
               {noticeText(notice, L)}
@@ -697,22 +697,22 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
           )}
         </div>
 
-        <p className="t-tag text-neutral-400 border-t border-neutral-200 mt-3 pt-2 leading-relaxed">{L.rule}</p>
+        <p className="t-tag text-[#8b95a1] border-t border-[#e5e8eb] mt-3 pt-2 leading-relaxed">{L.rule}</p>
       </div>
 
       {/* 게임 전체 화면 — 같은 오리진 iframe 이라 지갑(localStorage)을 함께 쓴다 */}
       {playing && (
-        <div role="dialog" aria-modal="true" aria-label={L.gameAria} className="fixed inset-0 z-[2200] bg-black">
+        <div role="dialog" aria-modal="true" aria-label={L.gameAria} className="fixed inset-0 z-[2200] bg-[#191f28]">
           <iframe
             src={frameSrc}
             title={L.gameAria}
-            className="w-full h-full border-0 bg-black"
+            className="w-full h-full border-0 bg-[#191f28]"
             allow="clipboard-write; fullscreen"
           />
           <button
             type="button"
             onClick={() => closePlay()}
-            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[2300] focus:bg-white focus:text-black focus:px-3 focus:py-2 focus:rounded-lg t-tag"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[2300] focus:bg-white focus:text-[#191f28] focus:px-3 focus:py-2 focus:rounded-lg t-tag"
           >
             {L.close}
           </button>

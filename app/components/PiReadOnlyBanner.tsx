@@ -22,7 +22,8 @@ import { GATE, gate } from './pi-gate-i18n';
  *
  * 2026-12-08 — 케데헌 기준 1호(무박스 편집 레이아웃)를 위해 variant 를 둔다.
  *  · 'bar'(기본값): 위 슬림 빨간 띠 그대로 — Civil·FactFilter·Hangang·XAEA12·Vendor.
- *  · 'editorial'  : 겉박스 없이 얇은 1px 구분선 아래 한 줄로만 — 잠금 안내가 지면에 그냥 놓인다.
+ *  · 'editorial'  : 🖤 미니멀 모노크롬 — 빨강 없이 얇은 1px 구분선 아래 **쿨그레이 한 줄**로만
+ *    잠금 안내가 지면에 그냥 놓인다(문구 #4e5968, '인증 방법'은 먹색 밑줄 글자).
  */
 export default function PiReadOnlyBanner({
   className = '',
@@ -37,15 +38,15 @@ export default function PiReadOnlyBanner({
 
   if (variant === 'editorial') {
     return (
-      <div className={`w-full max-w-full flex items-center justify-between gap-2 border-b border-neutral-200 py-2 ${className}`}>
-        <p className="min-w-0 flex-1 t-sub-snug text-neutral-600 break-keep">
-          <span aria-hidden="true" className="mr-1 text-[0.9em]">🔒</span>
+      <div className={`w-full max-w-full flex items-center justify-between gap-2 border-b border-[#e5e8eb] py-2 ${className}`}>
+        <p className="min-w-0 flex-1 text-[length:calc(13px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
+          <span aria-hidden="true" className="mr-1 text-[0.9em] text-[#8b95a1]">🔒</span>
           {gate(GATE.banner, gateLang)}
         </p>
         <button
           type="button"
           onClick={openAuthSheet}
-          className="relative shrink-0 whitespace-nowrap t-tag font-bold text-[#dc2626] underline decoration-[#dc2626]/40 underline-offset-[3px] hover:text-black hover:decoration-black transition-colors cursor-pointer touch-manipulation before:absolute before:content-[''] before:-inset-y-2 before:inset-x-0"
+          className="relative shrink-0 whitespace-nowrap text-[length:calc(12px*var(--pi-scale))] font-semibold text-[#191f28] underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors cursor-pointer touch-manipulation before:absolute before:content-[''] before:-inset-y-2 before:inset-x-0"
         >
           {gate(GATE.bannerBtn, gateLang)}
         </button>
