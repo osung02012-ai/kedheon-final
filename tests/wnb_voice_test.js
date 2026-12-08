@@ -817,12 +817,88 @@ console.log('\n[5d] 결과 멘트 — 승리·아이고 없음');
     ok(!/승리|아이고|Win!|Oops/.test(String(env4.getEl('#barkBox').innerHTML)), '결과 말풍선에 승리·아이고 없음', String(env4.getEl('#barkBox').innerHTML).slice(0, 60));
   }
 
-  /* 정속·원음 — 1.08배 가속(=받첨 뜨개짐) 제거 */
-  ok(/u\.rate = 1\.0; u\.pitch = 1\.0/.test(block('uijs')), 'rate·pitch 를 1.0 으로 되돌림');
+  /* 좌석별 음색 — 0번은 정속·원음, 나머지는 자리마다 다른 톤(0.94~1.04 — 받침이 뭉개지지 않는다) */
+  ok(/u\.rate = \(diff && tone\.altRate\)/.test(block('uijs')), '좌석별 rate 적용');
+  ok(/u\.pitch = \(diff && tone\.altPitch\)/.test(block('uijs')), '좌석별 pitch 적용');
   ok(!/u\.rate = 1\.0[68]/.test(block('uijs')), '예전 1.08 가속 규정 제거');
   /* 고품질 음성 우선 + 없으면 voice 미지정 */
   ok(/natural/.test(block('uijs')) && /samsung/.test(block('uijs')) && /yuna/.test(block('uijs')), 'Natural·Google·Yuna·Samsung 등 고품질 음성 우선순위');
-  ok(/if \(vsel\) u\.voice = vsel/.test(block('uijs')), '쓸 만한 음성이 있을 때만 u.voice 지정');
+  ok(/if \(vsel && vsel\.voice\) u\.voice = vsel\.voice/.test(block('uijs')), '쓸 만한 음성이 있을 때만 u.voice 지정');
+  ok(typeof V4.voice.ppong === 'undefined', 'VOICE.ppong 제거됨');
+  ok(!/kind === 'ppong'/.test(block('uijs')), "sayTextOf 에 '뽕!' 분기 없음");
+}
+
+/* =====================================================================
+   [5e] 🔊 좌석별 목소리 구분 — '내 목소리'와 다른 플레이어가 갈린다 (2026-12-08)
+   ===================================================================== */
+console.log('\n[5e] 좌석별 음색 · 남/여 음성 배정');
+{
+  const env5 = makeSandbox({ speech: true, tts: true });
+  const B5 = boot(env5);
+  const V5 = B5.V, W5 = B5.W;
+  const said5 = () => env5.tts.said;
+  const lastU = () => said5()[said5().length - 1];
+  const voices5 = (list) => { env5.tts.syn.getVoices = () => list; };
+  const ui5 = block('uijs');
+
+  /* 소스 — 좌석 프로파일·성별 힌트·'뽕' 제거 */
+  ok(/var SEAT_TONE = \[/.test(ui5), '좌석별 음색 표(SEAT_TONE)');
+  ok(/pitch: 1\.26/.test(ui5) && /pitch: 0\.76/.test(ui5) && /pitch: 1\.32/.test(ui5), '여자 1.26 · 굵은 남자 0.76 · 하이톤 1.32');
+  ok(/injoon/.test(ui5) && /sunhi/.test(ui5) && /'male'/.test(ui5) && /'female'/.test(ui5), '남/여 음성 힌트 목록');
+  ok(!/ppong: function/.test(ui5) && !/VOICE\.ppong\(\)/.test(ui5), "VOICE 에 '뽕!' 메서드·호출 없음");
+
+  /* ① 고품질 음성이 하나뿐(안드로이드 크롬과 같은 상황) — 음정·속도로 갈린다 */
+  voices5([{ lang: 'ko-KR', name: 'Google 한국의' }]);
+  const seatTone = (seat) => { V5.voice.call(seat); const u = lastU(); return { rate: u.rate, pitch: u.pitch, voice: u.voice && u.voice.name }; };
+  const t0 = seatTone(0), t1 = seatTone(1), t2 = seatTone(2), t3 = seatTone(3), t4 = seatTone(4), t5 = seatTone(5);
+  ok(t0.rate === 1.0 && t0.pitch === 1.0, '좌석 0(나) = 정속·원음 1.0/1.0', t0);
+  ok(t1.rate === 1.03 && t1.pitch === 1.26, '좌석 1 = 밝은 여자 톤 1.03/1.26', t1);
+  ok(t2.rate === 0.94 && t2.pitch === 0.76, '좌석 2 = 굵은 남자 톤 0.94/0.76', t2);
+  ok(t3.pitch === 1.15 && t4.pitch === 0.86 && t5.pitch === 1.32, '좌석 3·4·5 = 밝은·중후한·하이톤', [t3.pitch, t4.pitch, t5.pitch]);
+  ok(new Set([t0.pitch, t1.pitch, t2.pitch, t3.pitch, t4.pitch, t5.pitch]).size === 6, '여섯 자리가 모두 다른 음정');
+  ok(t0.voice === 'Google 한국의' && t0.voice === t1.voice, '음성 1개 → 같은 음성을 쓰되 톤으로 갈린다', [t0.voice, t1.voice]);
+
+  /* ② 남/여 음성이 함께 있으면 성별에 맞는 음성을 먼저 배정한다 (구형 Heami 는 제외) */
+  voices5([
+    { lang: 'ko-KR', name: 'Microsoft SunHi Online (Natural)' },
+    { lang: 'ko-KR', name: 'Microsoft InJoon Online (Natural)' },
+    { lang: 'ko-KR', name: 'Microsoft Hyunsu Online (Natural)' },
+    { lang: 'ko-KR', name: 'Microsoft Heami' }
+  ]);
+  const g0 = seatTone(0), g1 = seatTone(1), g2 = seatTone(2);
+  ok(/InJoon/.test(g0.voice || ''), '좌석 0 = 남성 음성(InJoon)', g0.voice);
+  ok(/SunHi/.test(g1.voice || ''), '좌석 1 = 여성 음성(SunHi)', g1.voice);
+  ok(/Hyunsu/.test(g2.voice || ''), '좌석 2 = 다른 남성 음성(Hyunsu)', g2.voice);
+  ok(g0.voice !== g1.voice && g0.voice !== g2.voice && g1.voice !== g2.voice, '0·1·2번 음성이 서로 다르다', [g0.voice, g1.voice, g2.voice]);
+  ok(g0.pitch === 1.0 && g2.pitch === 0.84, '남성 음성이 갈려도 굵은 톤 유지(좌석 2 = 0.84)', [g0.pitch, g2.pitch]);
+  ok(g1.pitch > 1.0, '1번은 여전히 높은 톤', g1.pitch);
+  const names5 = [0, 1, 2, 3, 4, 5].map(s => seatTone(s).voice || '');
+  ok(names5.every(n => !/Heami/.test(n)), '구형 기계음(Heami)은 절대 고르지 않는다', names5);
+
+  /* ③ 실제 판 — AI 차례의 목소리는 내 것과 다르다(S.turn 을 그대로 읽는다) */
+  voices5([{ lang: 'ko-KR', name: 'Google 한국의' }]);
+  env5.modeNodes[1].onclick();                    /* AI 3인 */
+  let seed5 = 0;
+  for (let s = 1; s <= 80; s++) {
+    const A5 = () => String(env5.getEl('#actions').innerHTML);
+    env5.getEl('#restartBtn').onclick();
+    env5.store.set(KEY, JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+    env5.sandbox.Math.random = W5.mulberry32(s * 331 + 5);
+    env5.getEl('#startBtn').onclick();
+    if (/id="betBtn"/.test(A5())) { seed5 = s; break; }
+  }
+  ok(seed5 > 0, 'AI 3인 판 시작', seed5);
+  if (seed5) {
+    env5.getEl('#micBtn').onclick();              /* 🎙️ ON — 음성 명령으로 내 몫을 넘긴다 */
+    V5.run(V5.parse('패스'));                     /* 내 몫을 말하고 넘긴다 — 이 말은 내 톤 */
+    ok(lastU().pitch === 1.0, '내 말 = 1.0', lastU().pitch);
+    const n5 = said5().length;
+    env5.flush(6000);                             /* AI 가 이어서 말한다 */
+    const aiU = said5().slice(n5);
+    ok(aiU.length > 0, 'AI 차례에도 한 마디 한다', aiU.length);
+    ok(aiU.some(u => u.pitch !== 1.0), 'AI 목소리는 내 목소리와 다르다', aiU.map(u => [u.pitch, u.rate]));
+    ok(aiU.every(u => u.rate >= 0.94 && u.rate <= 1.04), '속도는 받침이 살아 있는 범위(0.94~1.04)', aiU.map(u => u.rate));
+  }
 }
 
 console.log('\n[6] 화면 전환 · 언어 · 권한 거부');
