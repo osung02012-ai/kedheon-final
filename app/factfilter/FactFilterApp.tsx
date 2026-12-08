@@ -3095,7 +3095,7 @@ export default function FactFilterPage() {
 
         {/* Country filter — 주요국 빠른 필터 + 전 세계 238개국 검색 (GLOBAL 포함) */}
         {activeTab !== 'VAULT' && (
-          <div ref={chipBarRef} className="flex items-center gap-3 overflow-x-auto border-b border-[#e5e8eb] py-1 no-scrollbar">
+          <div ref={chipBarRef} className="flex items-center gap-3 overflow-x-auto border-b border-[#e5e8eb] py-1 no-scrollbar md:flex-wrap md:overflow-visible">
             {tabs.map(code => {
               const info = countryOf(code);
               const active = viewCountry === code;
