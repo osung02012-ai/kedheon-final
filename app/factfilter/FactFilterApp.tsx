@@ -277,8 +277,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     statusEn: '✅ FACT',
     note: '국민권익위원회 공익신고자 보호 및 행정처분 원장 일치',
     noteEn: 'Matches the ACRC whistleblower and enforcement records',
-    badge: 'bg-black text-white',
-    border: 'border-neutral-200'
+    badge: 'bg-[#191f28] text-white',
+    border: 'border-[#e5e8eb]'
   },
   {
     country: 'KR',
@@ -288,8 +288,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     statusEn: 'FALSE',
     note: '한전 PPA 임대차 계약 구조상 건물 소유권 보장 법적 확인',
     noteEn: 'Ownership is preserved under the PPA lease structure',
-    badge: 'bg-[#dc2626] text-white',
-    border: 'border-[#dc2626]'
+    badge: 'bg-[#191f28] text-white',
+    border: 'border-[#e5e8eb]'
   },
   {
     country: 'GLOBAL',
@@ -299,8 +299,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     statusEn: 'FAKE',
     note: '공식 코어팀 발표 부재 및 피싱 유도 악성 링크 판명',
     noteEn: 'No core team announcement; a phishing link',
-    badge: 'bg-[#dc2626] text-white',
-    border: 'border-[#dc2626]'
+    badge: 'bg-[#191f28] text-white',
+    border: 'border-[#e5e8eb]'
   },
   {
     country: 'GLOBAL',
@@ -310,8 +310,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     statusEn: 'FALSE',
     note: '각국 중앙은행 공식 발표 부재 — 파일럿 단계와 혼동 유도',
     noteEn: 'No central bank has announced a full launch; pilot stages conflated',
-    badge: 'bg-[#dc2626] text-white',
-    border: 'border-[#dc2626]'
+    badge: 'bg-[#191f28] text-white',
+    border: 'border-[#e5e8eb]'
   },
   {
     country: 'US',
@@ -321,8 +321,8 @@ const VERIFIED_CASES: VerifiedCase[] = [
     statusEn: 'FALSE',
     note: '규제기관 리콜 공시 원문 대조 — 은폐 정황 없음',
     noteEn: 'Checked against the regulator recall notices; no concealment found',
-    badge: 'bg-[#dc2626] text-white',
-    border: 'border-[#dc2626]'
+    badge: 'bg-[#191f28] text-white',
+    border: 'border-[#e5e8eb]'
   }
 ];
 
@@ -397,22 +397,21 @@ const FLEET_APPS = [
 
 /** 상단 피처드 — 진짜뉴스 원문 대조(서밋 Day 3 · Pi Next 공식 요강) + Kedheon.pi 연계 앱 링크 */
 const SummitFactCheck = ({ ko }: { ko: boolean }) => (
-  <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
-    <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
-      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+  <section className="border-t border-[#e5e8eb] pt-4 text-left">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="t-tag font-bold uppercase tracking-wide text-[#8b95a1]">
         {ko ? '피처드 · 진짜뉴스 원문 대조' : 'Featured · verified from primary sources'}
       </span>
-      <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
+      <span translate="no" className="notranslate t-tag text-[#8b95a1] whitespace-nowrap">
         2026.11.20 · Day 3
       </span>
     </div>
 
-    <div className="px-3 py-2.5 md:p-4">
-      <h2 className="t-section text-black">
+    <div className="pt-2">
+      <h2 className="t-section text-[#191f28]">
         {ko ? 'Pi Ecosystem Summit Day 3 — Pi Next 해커톤 공식 요강' : 'Pi Ecosystem Summit Day 3 — the Pi Next hackathon (official rules)'}
       </h2>
-      <p className="t-sub text-neutral-500 mt-0.5">
+      <p className="t-sub text-[#4e5968] mt-0.5">
         {ko
           ? '코어팀 공식 해커톤 페이지(11.19) 원문과 1:1로 대조한 요강입니다.'
           : 'Taken line by line from the Core Team’s official hackathon page (Nov 19).'}
@@ -420,28 +419,28 @@ const SummitFactCheck = ({ ko }: { ko: boolean }) => (
 
       <div className="mt-2 space-y-1.5">
         {SUMMIT_FACTS.map(f => (
-          <div key={f.key} className="border-t border-neutral-200 pt-1.5">
-            <p className="t-card text-black flex items-start gap-1.5">
-              <span translate="no" className="notranslate font-mono t-tag text-neutral-400 shrink-0 pt-0.5">{f.key}</span>
+          <div key={f.key} className="border-t border-[#e5e8eb] pt-1.5">
+            <p className="t-card text-[#191f28] flex items-start gap-1.5">
+              <span translate="no" className="notranslate font-mono t-tag text-[#8b95a1] shrink-0 pt-0.5">{f.key}</span>
               <span className="min-w-0">{ko ? f.head : f.headEn}</span>
             </p>
-            <p className="t-sub text-black mt-0.5 flex items-start gap-1.5">
-              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ Fact'}</span>
+            <p className="t-sub text-[#191f28] mt-0.5 flex items-start gap-1.5">
+              <span className="shrink-0 t-tag text-[#8b95a1]">{ko ? '✅ 팩트' : '✅ Fact'}</span>
               <span className="min-w-0">{ko ? f.fact : f.factEn}</span>
             </p>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 mt-2">
-        <span className="t-tag text-neutral-400">{ko ? '공식 출처' : 'Sources'}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3">
+        <span className="t-tag text-[#8b95a1]">{ko ? '공식 출처' : 'Sources'}</span>
         {SUMMIT_SOURCES.map(s => (
           <a
             key={s.url}
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+            className="t-tag text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
           >
             🔗 {ko ? s.label : s.labelEn}
           </a>
@@ -1665,9 +1664,7 @@ const CheckCard = ({
   return (
     <article
       id={`topic-${check.slug}`}
-      className={`bg-white rounded-2xl overflow-hidden text-left scroll-mt-24 border-2 border-neutral-900 transition-colors ${
-        expanded ? 'shadow-[var(--card-shadow)]' : ''
-      }`}
+      className="text-left scroll-mt-24 border-b border-[#e5e8eb]"
     >
       {/* ── 목록 행: 이 줄 전체가 '전문 보기' 버튼이다 ── */}
       <button
@@ -1675,52 +1672,51 @@ const CheckCard = ({
         onClick={onToggle}
         aria-expanded={expanded}
         aria-controls={`topic-body-${check.slug}`}
-        className="block w-full text-left px-3 py-2.5 md:px-4 md:py-3 cursor-pointer hover:bg-neutral-50 transition-colors"
+        className="block w-full text-left px-0 py-3.5 md:py-4 cursor-pointer hover:bg-[#f8f9fa] transition-colors"
       >
-        <span className="flex flex-wrap items-center gap-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {latest && (
-            <span className="t-tag px-1.5 py-0.5 rounded bg-[#dc2626] text-white font-bold whitespace-nowrap">
+            <span className="t-tag px-1.5 py-0.5 rounded bg-[#191f28] text-white font-bold whitespace-nowrap">
               {ko ? '최신' : 'LATEST'}
             </span>
           )}
-          <span translate="no" className="notranslate t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 tabular-nums whitespace-nowrap">
+          <span translate="no" className="notranslate t-tag text-[#8b95a1] tabular-nums whitespace-nowrap">
             {check.date}
           </span>
-          <span className="t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 whitespace-nowrap">
+          <span aria-hidden="true" className="t-tag text-[#d1d6db]">·</span>
+          <span className="t-tag text-[#8b95a1] whitespace-nowrap">
             {meta.category[ko ? 'ko' : 'en']}
           </span>
           <span
-            className={`t-tag px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${
-              meta.tone === 'red' ? 'bg-[#dc2626] text-white' : 'bg-neutral-900 text-white'
-            }`}
+            className="t-tag px-1.5 py-0.5 rounded bg-[#191f28] text-white font-bold whitespace-nowrap"
           >
             {meta.verdict[ko ? 'ko' : 'en']}
           </span>
         </span>
 
         {/* 제목 — 목록에서는 2줄, 펼치면 전문 제목 그대로 */}
-        <span className={`t-card font-bold text-black mt-1.5 leading-snug ${expanded ? '' : 'line-clamp-2'}`}>
+        <span className={`t-card font-bold text-[#191f28] mt-1.5 leading-snug block ${expanded ? '' : 'line-clamp-2'}`}>
           {ko ? check.title : check.titleEn}
         </span>
 
         {/* 결론 1~2줄 — 목록에서만. 펼치면 아래 본문 '결론'과 겹치므로 숨긴다. */}
         {!expanded && (
           <span className="mt-1 flex items-start gap-1.5">
-            <span className="shrink-0 t-tag px-1.5 py-0.5 mt-px rounded bg-white border border-neutral-300 text-neutral-500 whitespace-nowrap">
+            <span className="shrink-0 t-tag text-[#8b95a1] whitespace-nowrap">
               {ko ? '결론' : 'VERDICT'}
             </span>
-            <span className="t-sub text-neutral-700 line-clamp-2">{ko ? check.lead : check.leadEn}</span>
+            <span className="t-sub text-[#4e5968] line-clamp-2">{ko ? check.lead : check.leadEn}</span>
           </span>
         )}
 
         <span className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="t-tag text-neutral-500 flex items-center gap-1.5 min-w-0">
+          <span className="t-tag text-[#8b95a1] flex items-center gap-1.5 min-w-0">
             <span aria-hidden="true">👍</span>
             <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
-            <span className="text-neutral-300">·</span>
+            <span className="text-[#d1d6db]">·</span>
             <span className="truncate">{ko ? '1인 1표' : 'one vote per Pioneer'}</span>
           </span>
-          <span className="t-tag font-bold text-[#dc2626] whitespace-nowrap">
+          <span className="t-tag font-semibold text-[#191f28] whitespace-nowrap">
             {expanded ? (ko ? '접기 ▴' : 'Close ▴') : (ko ? '전문 보기 ▾' : 'Read full ▾')}
           </span>
         </span>
@@ -1728,18 +1724,18 @@ const CheckCard = ({
 
       {/* ── 상세: 눌렀을 때만 열린다 ── */}
       {expanded && (
-        <div id={`topic-body-${check.slug}`} className="border-t-2 border-neutral-900 px-3 py-3 md:px-4 md:py-4 space-y-2.5 bg-white">
-          {/* 결론 — 펼친 본문 맨 위 */}
-          <div className="rounded-xl border border-neutral-900 px-2.5 py-2 space-y-1">
-            <p className="t-tag font-bold text-black">{ko ? '결론' : 'Verdict'}</p>
-            <p className="t-body text-black">{ko ? check.sub : check.subEn}</p>
+        <div id={`topic-body-${check.slug}`} className="border-t border-[#e5e8eb] py-3.5 md:py-4 space-y-3">
+          {/* 결론 — 펼친 본문 맨 위. 상자 대신 위 라벨 + 본문. */}
+          <div className="space-y-1">
+            <p className="t-tag font-bold text-[#191f28]">{ko ? '결론' : 'Verdict'}</p>
+            <p className="t-body text-[#191f28]">{ko ? check.sub : check.subEn}</p>
           </div>
 
-          {/* 루머 박스 — '루머' 하나로만 표기(이중부정 없음) */}
-          <div className="space-y-1.5 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
+          {/* 루머 — '루머' 하나로만 표기(이중부정 없음) */}
+          <div className="space-y-1.5 pt-2.5 border-t border-[#e5e8eb]">
             {(ko ? check.rumors : check.rumorsEn).map(r => (
-              <p key={r} className="t-sub text-neutral-500 flex items-start gap-1.5">
-                <span className="shrink-0 px-1.5 rounded bg-white border border-neutral-300 text-neutral-500 t-tag whitespace-nowrap">
+              <p key={r} className="t-sub text-[#4e5968] flex items-start gap-1.5">
+                <span className="shrink-0 t-tag text-[#8b95a1] whitespace-nowrap">
                   {ko ? '루머' : 'RUMOR'}
                 </span>
                 <span className="min-w-0">{r}</span>
@@ -1750,28 +1746,28 @@ const CheckCard = ({
           {/* ①②③④ 팩트 근거 */}
           <div className="space-y-2">
             {(ko ? check.facts : check.facts.map(f => ({ tag: f.tagEn, text: f.textEn }))).map(f => (
-              <div key={f.tag} className="border-t border-neutral-200 pt-2 first:border-t-0 first:pt-0">
-                <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag whitespace-nowrap">
+              <div key={f.tag} className="border-t border-[#e5e8eb] pt-2 first:border-t-0 first:pt-0">
+                <p className="t-card text-[#191f28] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  <span className="shrink-0 t-tag text-[#8b95a1] whitespace-nowrap">
                     {ko ? '✅ 팩트' : '✅ FACT'}
                   </span>
                   <span className="min-w-0 flex-1">{f.tag}</span>
                 </p>
-                <p className="t-sub text-neutral-700 mt-0.5">{f.text}</p>
+                <p className="t-sub text-[#4e5968] mt-0.5">{f.text}</p>
               </div>
             ))}
           </div>
 
           {/* 출처 — 1차 원문 링크 */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="t-tag text-[#8b95a1]">{ko ? '출처' : 'Sources'}</span>
             {check.sources.map(s => (
               <a
                 key={s.url}
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+                className="t-tag text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
               >
                 🔗 {ko ? s.label : s.labelEn}
               </a>
@@ -1779,7 +1775,7 @@ const CheckCard = ({
           </div>
 
           {/* 동의 투표 · 공유 링크 복사 · 접기 (터치 높이 44px) */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-200">
+          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#e5e8eb]">
             {onLike && (
               <button
                 type="button"
@@ -1788,10 +1784,10 @@ const CheckCard = ({
                 aria-label={
                   liked ? (ko ? `동의 완료 ${likeCount}개` : `Agreed, ${likeCount}`) : ko ? `동의 ${likeCount}개` : `Agree, ${likeCount}`
                 }
-                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border transition-all active:scale-95 cursor-pointer select-none t-btn ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 border transition-colors active:scale-95 cursor-pointer select-none t-btn ${
                   liked
-                    ? 'bg-[#dc2626] border-[#dc2626] text-white shadow-sm'
-                    : 'bg-white border-[#dc2626]/40 text-[#dc2626] hover:bg-[#dc2626] hover:text-white'
+                    ? 'bg-[#191f28] border-[#191f28] text-white'
+                    : 'bg-white border-[#d1d6db] text-[#191f28] hover:border-[#191f28]'
                 }`}
               >
                 <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
@@ -1803,7 +1799,7 @@ const CheckCard = ({
               <button
                 type="button"
                 onClick={onShare}
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 border border-neutral-900 bg-white text-black hover:bg-black hover:text-white transition-all active:scale-95 cursor-pointer t-btn"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 border border-[#d1d6db] bg-white text-[#191f28] hover:border-[#191f28] transition-colors active:scale-95 cursor-pointer t-btn"
               >
                 🔗 {ko ? '공유 링크 복사' : 'Copy link'}
               </button>
@@ -1811,7 +1807,7 @@ const CheckCard = ({
             <button
               type="button"
               onClick={onToggle}
-              className="min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 t-btn bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-all active:scale-95 cursor-pointer ml-auto"
+              className="min-h-[44px] inline-flex items-center justify-center rounded-md px-3 t-btn text-[#8b95a1] hover:text-[#191f28] transition-colors active:scale-95 cursor-pointer ml-auto"
             >
               {ko ? '목록으로 ✕' : 'Back to list ✕'}
             </button>
@@ -1850,14 +1846,13 @@ const LatestFactCheck = ({
   likeProps?: (slug: string) => LikeProps;
   shareProps?: (slug: string) => ShareProps;
 }) => (
-  <div className="space-y-2">
-    <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-      <h2 className="t-card font-bold text-black flex items-center gap-1.5">
-        <span className="w-2 h-2 rounded-full bg-[#dc2626] inline-block shrink-0" aria-hidden="true" />
+  <div className="space-y-0">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#e5e8eb] pb-2">
+      <h2 className="t-card font-bold text-[#191f28] flex items-center gap-1.5">
         {ko ? '최신 팩트체크' : 'Latest fact checks'}
-        <span translate="no" className="notranslate t-tag text-neutral-400">{LATEST_CHECKS.length}</span>
+        <span translate="no" className="notranslate t-tag text-[#8b95a1] font-normal">{LATEST_CHECKS.length}</span>
       </h2>
-      <span className="t-tag text-neutral-400">
+      <span className="t-tag text-[#8b95a1]">
         {ko ? '제목을 누르면 전문이 열립니다' : 'Tap a headline to open the full check'}
       </span>
     </div>
@@ -1878,22 +1873,21 @@ const LatestFactCheck = ({
 
 /** 피처드 2 — 가짜뉴스 박제 아카이브 카드 (3건) */
 const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
-  <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
-    <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
-      <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+  <section className="border-t border-[#e5e8eb] pt-4 text-left">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="t-tag font-bold uppercase tracking-wide text-[#8b95a1]">
         {ko ? '가짜뉴스 박제 · 아카이브' : 'Fake news archive'}
       </span>
-      <span translate="no" className="notranslate t-tag text-neutral-500 whitespace-nowrap">
+      <span translate="no" className="notranslate t-tag text-[#8b95a1] whitespace-nowrap">
         2026.11.20
       </span>
     </div>
 
-    <div className="px-3 py-2.5 md:p-4">
-      <h2 className="t-section text-black">
+    <div className="pt-2">
+      <h2 className="t-section text-[#191f28]">
         {ko ? '3건의 가짜뉴스 — 파이 지갑 사칭 · 거래소 사칭 · 게임 편승 루머' : 'Three fake-news cases — Pi wallet impersonation · exchange impersonation · game hype'}
       </h2>
-      <p className="t-sub text-neutral-500 mt-0.5">
+      <p className="t-sub text-[#4e5968] mt-0.5">
         {ko
           ? '공식 공지·업계 확인과 대조했습니다. 세 건 모두 돈을 먼저 보내게 만드는 구조입니다.'
           : 'Checked against official posts and industry reporting. All three exist to make you send money first.'}
@@ -1901,36 +1895,36 @@ const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
 
       <div className="mt-2 space-y-2.5">
         {FAKE_ARCHIVES.map((f, i) => (
-          <div key={f.key} className={i === 0 ? '' : 'border-t border-neutral-200 pt-2.5'}>
+          <div key={f.key} className={i === 0 ? '' : 'border-t border-[#e5e8eb] pt-2.5'}>
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span translate="no" className="notranslate font-mono t-tag text-neutral-400">{f.key}</span>
-              <span className="t-tag font-bold text-neutral-500">{ko ? f.tag : f.tagEn}</span>
-              <span className="inline-flex items-center rounded-full border border-[#dc2626]/30 bg-[#dc2626]/5 px-1.5 t-tag font-bold text-[#dc2626]">
+              <span translate="no" className="notranslate font-mono t-tag text-[#8b95a1]">{f.key}</span>
+              <span className="t-tag font-bold text-[#8b95a1]">{ko ? f.tag : f.tagEn}</span>
+              <span translate="no" className="notranslate t-tag px-1.5 py-0.5 rounded bg-[#191f28] text-white font-bold whitespace-nowrap">
                 {ko ? f.verdict : f.verdictEn}
               </span>
             </div>
 
-            <h3 className="t-card text-black mt-1">{ko ? f.head : f.headEn}</h3>
-            <p className="t-sub text-neutral-500 mt-0.5">{ko ? f.lede : f.ledeEn}</p>
+            <h3 className="t-card text-[#191f28] mt-1">{ko ? f.head : f.headEn}</h3>
+            <p className="t-sub text-[#4e5968] mt-0.5">{ko ? f.lede : f.ledeEn}</p>
 
-            <p className="t-sub text-neutral-500 mt-1 flex items-start gap-1.5">
-              <span className="shrink-0 px-1.5 rounded bg-neutral-100 text-neutral-500 t-tag">{ko ? '루머' : 'Rumor'}</span>
+            <p className="t-sub text-[#4e5968] mt-1 flex items-start gap-1.5">
+              <span className="shrink-0 t-tag text-[#8b95a1]">{ko ? '루머' : 'Rumor'}</span>
               <span className="min-w-0">{ko ? f.rumor : f.rumorEn}</span>
             </p>
-            <p className="t-sub text-black mt-0.5 flex items-start gap-1.5">
-              <span className="shrink-0 px-1.5 rounded bg-black text-white t-tag">{ko ? '✅ 팩트' : '✅ Fact'}</span>
+            <p className="t-sub text-[#191f28] mt-0.5 flex items-start gap-1.5">
+              <span className="shrink-0 t-tag text-[#8b95a1]">{ko ? '✅ 팩트' : '✅ Fact'}</span>
               <span className="min-w-0">{ko ? f.fact : f.factEn}</span>
             </p>
 
-            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span className="t-tag text-neutral-400">{ko ? '출처' : 'Sources'}</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1.5">
+              <span className="t-tag text-[#8b95a1]">{ko ? '출처' : 'Sources'}</span>
               {f.sources.map(s => (
                 <a
                   key={s.url}
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="t-tag px-2 py-1 rounded-lg bg-neutral-100 text-black hover:bg-black hover:text-white transition-colors"
+                  className="t-tag text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
                 >
                   🔗 {ko ? s.label : s.labelEn}
                 </a>
@@ -1945,29 +1939,29 @@ const FakeNewsArchive = ({ ko }: { ko: boolean }) => (
 
 /** 하단 — 케드헌 5대 축 링크 카드 */
 const FleetPromo = ({ ko }: { ko: boolean }) => (
-  <section className="bg-neutral-50 border border-[#E5E7EB] rounded-2xl px-3 py-2.5 text-left">
-    <p className="t-card text-black">
+  <section className="border-t border-[#e5e8eb] pt-4 text-left">
+    <p className="t-card text-[#191f28]">
       {ko ? '하나의 뿌리 — 계정(근본) · 투표 · 진실 · 문화 · 기여 · 거래' : 'One Root — Account · Vote · Truth · Culture · Contribution · Trade'}
     </p>
-    <p className="t-sub text-neutral-500 mt-0.5">
+    <p className="t-sub text-[#4e5968] mt-0.5">
       {ko
         ? 'Kedheon.pi 연계 앱 — 진실(FactFilter)과 함께 움직이는 다섯 개의 자리'
         : 'Kedheon.pi-linked apps — five pillars moving alongside Truth (FactFilter)'}
     </p>
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-1.5 mt-1.5">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 mt-1">
       {FLEET_APPS.map(a => (
         <a
           key={a.name}
           href={a.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between gap-1.5 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 hover:border-black transition-colors"
+          className="flex items-center justify-between gap-1.5 border-b border-[#e5e8eb] py-2 hover:text-[#191f28] transition-colors"
         >
           <span className="min-w-0">
-            <span translate="no" className="notranslate block t-btn font-bold text-black truncate">{a.name}</span>
-            <span className="block t-tag text-neutral-500 truncate">{ko ? a.ko : a.en}</span>
+            <span translate="no" className="notranslate block t-btn font-bold text-[#191f28] truncate">{a.name}</span>
+            <span className="block t-tag text-[#8b95a1] truncate">{ko ? a.ko : a.en}</span>
           </span>
-          <span className="t-tag text-neutral-400 shrink-0">↗</span>
+          <span className="t-tag text-[#8b95a1] shrink-0">↗</span>
         </a>
       ))}
     </div>
@@ -2065,20 +2059,19 @@ const SpecialAgenda = ({
   const total = options.reduce((sum, o) => sum + (counts[o.key] || 0), 0);
 
   return (
-    <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-[var(--card-shadow)] overflow-hidden text-left">
-      <div className="flex items-center justify-between gap-2 bg-neutral-50 border-b border-[#E5E7EB] px-3 py-1.5">
-        <span className="flex items-center gap-1.5 t-tag font-bold text-neutral-500">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] inline-block shrink-0" />
+    <section className="border-t border-[#e5e8eb] pt-4 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="t-tag font-bold uppercase tracking-wide text-[#8b95a1]">
           {ko ? '특별 안건 · 함께 팩트체크' : 'Special agenda · fact-check together'}
         </span>
-        <span translate="no" className="notranslate t-tag text-neutral-400 whitespace-nowrap">
+        <span translate="no" className="notranslate t-tag text-[#8b95a1] whitespace-nowrap">
           2026.11.20
         </span>
       </div>
 
-      <div className="px-3 py-2.5 md:p-4">
-        {/* 안건 제목 — 카드에서 가장 먼저·가장 선명하게 */}
-        <h2 className="t-subhead text-black">
+      <div className="pt-2">
+        {/* 안건 제목 — 지면에서 가장 먼저·가장 선명하게 */}
+        <h2 className="t-card text-[#191f28]">
           {ko
             ? '앤트로픽 역대 최대 IPO(자금 블랙홀·증시 급락) × 구글 AI 503 장애 × 파이 서밋 MCP — 단순 우연일까, 하나의 흐름일까?'
             : 'Anthropic’s record IPO (a liquidity sink, a market slide) × the Google AI 503 outage × the Pi Summit’s MCP — coincidence, or one current?'}
@@ -2091,9 +2084,9 @@ const SpecialAgenda = ({
 
         <div className="mt-2 space-y-1.5">
           {SPECIAL_FACTS.map(f => (
-            <div key={f.key} className="border-t border-neutral-200 pt-1.5">
-              <p className="t-card text-black flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span translate="no" className="notranslate font-mono t-tag text-neutral-400 shrink-0">{f.key}</span>
+            <div key={f.key} className="border-t border-[#e5e8eb] pt-1.5">
+              <p className="t-card text-[#191f28] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span translate="no" className="notranslate font-mono t-tag text-[#8b95a1] shrink-0">{f.key}</span>
                 <span className="min-w-0 flex-1">{ko ? f.tag : f.tagEn}</span>
                 {[f.source, ...(f.source2 ? [f.source2] : [])].map(src => (
                   <a
@@ -2101,18 +2094,18 @@ const SpecialAgenda = ({
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 t-tag px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 hover:bg-black hover:text-white transition-colors whitespace-nowrap"
+                    className="shrink-0 t-tag text-[#8b95a1] hover:text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 transition-colors whitespace-nowrap"
                   >
                     🔗 {ko ? src.label : src.labelEn}
                   </a>
                 ))}
               </p>
-              <p className="t-sub text-neutral-700 mt-0.5">{ko ? f.fact : f.factEn}</p>
+              <p className="t-sub text-[#4e5968] mt-0.5">{ko ? f.fact : f.factEn}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-2 border-l-2 border-neutral-300 pl-2.5">
+        <div className="mt-3 border-l border-[#d1d6db] pl-3">
           <p className="t-body text-neutral-700">
             {ko
               ? '“단순한 시장 일정 우연일까요, 아니면 AI 에이전트·MCP 생태계의 큰 흐름이 맞물린 걸까요? 여러분의 판단(흐름이다 / 우연이다 / 보류)을 남겨 주세요.”'
@@ -2120,7 +2113,7 @@ const SpecialAgenda = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 mt-2">
+        <div className="grid grid-cols-3 gap-2 mt-3">
           {options.map(o => {
             const n = counts[o.key] || 0;
             const pct = total > 0 ? Math.round((n / total) * 100) : 0;
@@ -2130,31 +2123,31 @@ const SpecialAgenda = ({
                 key={o.key}
                 onClick={() => onVote(o.key)}
                 aria-pressed={picked}
-                className={`rounded-lg border px-1.5 py-1.5 text-center transition-colors cursor-pointer active:scale-95 ${
-                  picked ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-300 hover:border-black'
+                className={`rounded-md border-b-2 px-1.5 py-2 text-center transition-colors cursor-pointer active:scale-95 ${
+                  picked ? 'border-[#191f28] text-[#191f28]' : 'border-[#e5e8eb] text-[#4e5968] hover:border-[#8b95a1]'
                 }`}
               >
-                <span className={`block t-tag leading-tight ${picked ? 'text-white' : 'text-neutral-600'}`}>
+                <span className="block t-tag leading-tight font-semibold">
                   {ko ? o.label : o.labelEn}{picked && ' ✓'}
                 </span>
-                <span className="mt-0.5 flex items-baseline justify-center gap-1">
-                  <span translate="no" className="notranslate t-card">{n}</span>
-                  <span className={`t-tag ${picked ? 'text-white/60' : 'text-neutral-400'}`}>{pct}%</span>
+                <span className="mt-1 flex items-baseline justify-center gap-1">
+                  <span translate="no" className="notranslate t-card text-[#191f28]">{n}</span>
+                  <span className="t-tag text-[#8b95a1]">{pct}%</span>
                 </span>
               </button>
             );
           })}
         </div>
 
-        <p className="t-tag text-neutral-500 mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span translate="no" className="notranslate font-bold text-black">
+        <p className="t-tag text-[#8b95a1] mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <span translate="no" className="notranslate font-bold text-[#191f28]">
             {ko ? `👥 ${total}명 참여` : `👥 ${total} joined`}
           </span>
           <span>{ko ? '· 실시간 원장 집계' : '· live ledger count'}</span>
-          <span className="text-neutral-400">
+          <span>
             {ko ? '· KYC 파이오니어 1인 1표(변경 가능)' : '· one vote per KYC Pioneer (changeable)'}
           </span>
-          {mine && <span className="text-[#dc2626] font-bold">{ko ? '· 내 판단 기록됨' : '· your call is on the ledger'}</span>}
+          {mine && <span className="text-[#191f28] font-bold">{ko ? '· 내 판단 기록됨' : '· your call is on the ledger'}</span>}
         </p>
       </div>
     </section>
@@ -2204,7 +2197,7 @@ const CountryPicker = ({
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder={ko ? '국가명 또는 ISO 코드 검색 (예: 브라질, Brazil, BR)' : 'Search country or ISO code (e.g. Brazil, BR)'}
-            className="mt-2 w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+            className="mt-2 w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] px-3 py-2.5"
           />
         </div>
 
@@ -2996,52 +2989,32 @@ export default function FactFilterPage() {
   };
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-red-50 overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
 
-      {/* Navigation — Kedheon 규격 */}
+      {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-[#191f28] focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"
+      >
+        {ko ? '본문으로 바로 건너뛰기' : 'Skip to main content'}
+      </a>
+
+      {/* 상단 헤더는 타이틀 글자만 — 작은 아이콘은 두지 않는다(2026-12-08 케데헌 기준 1호와 동일).
+          앱을 알아보는 얼굴은 바로 아래 대표 이미지(어사 흑표범)가 맡는다. */}
       <AppHeader
         brand={
-          <div className="flex items-center gap-2 md:gap-3 cursor-pointer min-w-0" onClick={() => window.location.href = '/'}>
-            <div className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black bg-black flex items-center justify-center shrink-0 overflow-hidden">
-              <img src="/factfilter-icon.png" alt="FactFilter" width={44} height={44} className="w-full h-full object-cover" />
-            </div>
-            <div className="text-left leading-tight font-bold min-w-0">
-              <h1 translate="no" className="notranslate t-brand text-black italic uppercase">FactFilter</h1>
-              <span className="block text-gray-400 t-tag font-mono uppercase whitespace-nowrap">TRUTH LEDGER</span>
-            </div>
+          <div className="text-left leading-tight font-bold min-w-0 cursor-pointer" onClick={() => window.location.href = '/'}>
+            <h1 translate="no" className="notranslate t-brand text-[#191f28] italic uppercase">FactFilter</h1>
+            <span translate="no" className="notranslate block text-[#8b95a1] t-tag font-mono uppercase whitespace-nowrap">TRUTH LEDGER</span>
           </div>
         }
-      >
-          <PassBadge lang={passLangOf(ko)} app="factfilter" />
-          <PiBadge en={!ko} />
-          <button
-            onClick={() => chooseLang(lang === 'KO' ? 'EN' : 'KO')}
-            className="bg-neutral-100 text-black t-tag rounded-lg px-2 py-1 outline-none cursor-pointer hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
-          >
-            {ko ? '🇺🇸 EN' : '🇰🇷 KO'}
-          </button>
-          <div
-            title={
-              authenticated
-                ? (ko ? '서버 원장(/api/beom)의 BEOM 합계' : 'BEOM total from the server ledger')
-                : (ko ? 'π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
-            }
-            className="bg-neutral-100 rounded-lg px-2 py-1 t-tag text-black flex items-center gap-1 whitespace-nowrap shrink-0"
-          >
-            🐾 {beomTotal.toLocaleString('en-US')} <span translate="no" className="notranslate text-gray-400 hidden min-[420px]:inline">BEOM</span>
-          </div>
-          <button
-            onClick={() => window.location.href = '/'}
-            className="hidden min-[420px]:block px-2 py-1 rounded-lg t-tag bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black whitespace-nowrap shrink-0"
-          >
-            {ko ? '케데헌 홈' : 'Kedheon'}
-          </button>
-      </AppHeader>
+      />
 
-      <main className="w-full max-w-5xl px-4 py-3 space-y-3">
+      <main id="main" className="kd-ed w-full max-w-5xl px-4 py-3 space-y-3">
 
-        {/* Hero — 6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
+        {/* Hero — 케데헌 기준 1호(무박스 편집 레이아웃): 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
+          variant="editorial"
           identity={ko ? '1차 원문 대조 기반 실시간 팩트체크 원장' : 'A live fact-check ledger built on primary sources'}
           summary={
             ko
@@ -3065,11 +3038,41 @@ export default function FactFilterPage() {
           }
         />
 
-        <PiReadOnlyBanner />
-        <PassStrip app="factfilter" lang={passLangOf(ko)} className="mb-2" />
+        {/* 대표 타이틀 바로 아래 — π 패스 · 파이 연결 · 언어 · BEOM (케데헌과 같은 밑줄 컨트롤 바) */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-[#e5e8eb] pb-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+            <PassBadge lang={passLangOf(ko)} app="factfilter" />
+            <PiBadge en={!ko} />
+            <button
+              onClick={() => chooseLang(lang === 'KO' ? 'EN' : 'KO')}
+              className="t-btn text-[#4e5968] hover:text-[#191f28] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {ko ? '🇺🇸 EN' : '🇰🇷 KO'}
+            </button>
+            <div
+              title={
+                authenticated
+                  ? (ko ? '서버 원장(/api/beom)의 BEOM 합계' : 'BEOM total from the server ledger')
+                  : (ko ? 'π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
+              }
+              className="t-btn text-[#4e5968] flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              🐾 {beomTotal.toLocaleString('en-US')} <span translate="no" className="notranslate text-[#8b95a1] hidden min-[420px]:inline">BEOM</span>
+            </div>
+          </div>
+          <button
+            onClick={() => window.location.href = '/'}
+            className="shrink-0 t-btn text-[#8b95a1] hover:text-[#191f28] transition-colors whitespace-nowrap"
+          >
+            {ko ? '케데헌 홈' : 'Kedheon'} →
+          </button>
+        </div>
 
-        {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다 */}
-        <div id="ff-tools" className="flex gap-1.5 overflow-x-auto scroll-mt-24">
+        <PiReadOnlyBanner variant="editorial" />
+        <PassStrip app="factfilter" lang={passLangOf(ko)} className="mt-1" />
+
+        {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다. 알약 대신 밑줄 탭(무박스). */}
+        <div id="ff-tools" className="scroll-mt-24 grid grid-cols-2 gap-x-5 border-b border-[#e5e8eb] sm:flex sm:items-center">
           {[
             { key: 'CHECK', label: ko ? '🔍 팩트체크 요청' : '🔍 Fact-check Request' },
             { key: 'REPORT', label: ko ? '🚨 채널·기자 제보' : '🚨 Report Fake News' },
@@ -3079,9 +3082,10 @@ export default function FactFilterPage() {
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key as any)}
-              className={`shrink-0 md:flex-1 px-3 py-2 rounded-xl border-2 t-btn whitespace-nowrap transition-all text-center cursor-pointer active:scale-95 ${
+              aria-pressed={activeTab === t.key}
+              className={`-mb-px shrink-0 px-0 sm:px-1 py-2.5 border-b-2 t-btn whitespace-nowrap transition-colors text-center cursor-pointer ${
                 activeTab === t.key
-                  ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+                  ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
               }`}
             >
               {t.label}
@@ -3091,7 +3095,7 @@ export default function FactFilterPage() {
 
         {/* Country filter — 주요국 빠른 필터 + 전 세계 238개국 검색 (GLOBAL 포함) */}
         {activeTab !== 'VAULT' && (
-          <div ref={chipBarRef} className="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div ref={chipBarRef} className="flex items-center gap-3 overflow-x-auto border-b border-[#e5e8eb] py-1">
             {tabs.map(code => {
               const info = countryOf(code);
               const active = viewCountry === code;
@@ -3100,8 +3104,9 @@ export default function FactFilterPage() {
                   key={code}
                   data-cc={code}
                   onClick={() => setViewCountry(code)}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl t-btn transition-all whitespace-nowrap active:scale-95 ${
-                    active ? 'bg-black text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                  aria-pressed={active}
+                  className={`-mb-px shrink-0 py-1.5 border-b-2 t-btn transition-colors whitespace-nowrap cursor-pointer ${
+                    active ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                   }`}
                 >
                   {info.flag} {ko ? info.ko : info.en}
@@ -3110,7 +3115,9 @@ export default function FactFilterPage() {
             })}
             <button
               onClick={() => setPicker('VIEW')}
-              className="shrink-0 px-3 py-1.5 rounded-xl t-btn bg-red-50 text-[#dc2626] hover:bg-[#dc2626] hover:text-white transition-all whitespace-nowrap active:scale-95"
+              className={`-mb-px shrink-0 py-1.5 border-b-2 t-btn transition-colors whitespace-nowrap cursor-pointer ${
+                tabs.includes(viewCountry) ? 'border-transparent text-[#8b95a1] hover:text-[#191f28]' : 'border-[#191f28] text-[#191f28]'
+              }`}
             >
               🌐 {ko ? `전체 ${COUNTRIES.length}개국` : `All ${COUNTRIES.length} countries`} ▾
             </button>
@@ -3138,13 +3145,13 @@ export default function FactFilterPage() {
             <FakeNewsArchive ko={ko} />
             <FleetPromo ko={ko} />
 
-            <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
+            <div className="border-t border-[#e5e8eb] pt-4 space-y-3 text-left">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-black t-card flex items-center gap-2">
+                <h2 className="text-[#191f28] t-card flex items-center gap-2">
                   <span>🔎</span> {ko ? '의심 뉴스 URL 또는 문장 입력' : 'Enter Article URL or Claim'}
                 </h2>
-                <span className="t-tag text-neutral-600 bg-neutral-100 rounded-lg px-2 py-0.5">
-                  {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} <span translate="no" className="notranslate font-mono text-gray-400">{viewInfo.code}</span>
+                <span className="t-tag text-[#8b95a1]">
+                  {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} <span translate="no" className="notranslate font-mono">{viewInfo.code}</span>
                 </span>
               </div>
               <div className="flex flex-col md:flex-row gap-2">
@@ -3153,12 +3160,12 @@ export default function FactFilterPage() {
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder={ko ? '예: [단독] 특정 사건 왜곡 보도 기사 링크 또는 제목' : 'e.g. Article link or sensational headline...'}
-                  className="flex-1 bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                  className="flex-1 bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] px-3 py-2.5"
                 />
                 <button
                   onClick={runFactCheck}
                   disabled={checking}
-                  className="bg-[#dc2626] hover:bg-black text-white px-5 py-2.5 rounded-xl t-btn transition-all disabled:opacity-50 cursor-pointer active:scale-95 whitespace-nowrap"
+                  className="bg-[#191f28] hover:bg-[#2b3340] text-white px-5 py-2.5 rounded-md t-btn transition-colors disabled:opacity-50 cursor-pointer active:scale-95 whitespace-nowrap"
                 >
                   {checking ? (ko ? '대기열에 접수 중…' : 'Submitting…') : (ko ? '검증 요청 접수' : 'Request review')}{!authenticated && ' 🔒'}
                 </button>
@@ -3166,58 +3173,58 @@ export default function FactFilterPage() {
 
               {/* Kedheon.pi Pass — 우선 순위는 서버가 계정 상태로 판정한다(예전의 켜기/끄기 토글은 없앴다). */}
               {passSnap.available && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border border-neutral-200 rounded-lg px-2.5 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2">
                   <button
                     onClick={() => { if (!passActive) setPassOpen(true); }}
-                    className={`t-tag rounded-full px-2.5 py-1 border transition-colors ${
+                    className={`t-tag transition-colors ${
                       passActive
-                        ? 'bg-[#dc2626] text-white border-[#dc2626]'
-                        : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500'
+                        ? 'text-[#191f28] font-bold'
+                        : 'text-[#8b95a1] hover:text-[#191f28]'
                     }`}
                   >
                     ⚡ {pt('priorityLabel')} {passActive ? 'ON' : `· ${pt('passOnly')}`}
                   </button>
-                  <p className="t-tag text-gray-400 min-w-0 flex-1 text-right">
+                  <p className="t-tag text-[#8b95a1] min-w-0 flex-1 text-right">
                     {passActive ? pt('priorityHintPass') : pt('priorityHintFree')}
                     {queueInfo ? ` · ${ko ? '현재 대기' : 'queued'} ${queueInfo.queued}` : ''}
                   </p>
                 </div>
               )}
 
-              <p className="t-sub text-gray-500">
+              <p className="t-sub text-[#8b95a1]">
                 {ko
                   ? '입력한 URL·문장은 KYC 실명 계정으로 검증 대기열에 접수됩니다. 접수 순서와 Kedheon.pi Pass 우선 순위는 서버가 정합니다.'
                   : 'Your claim is queued for review under your KYC account. Queue order and Kedheon.pi Pass priority are set by the server.'}
               </p>
 
               {checkResult && checkResult.ok && (
-                <div className="p-4 rounded-xl bg-neutral-50 border border-black/20 space-y-2">
+                <div className="py-3 border-t border-[#e5e8eb] space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="t-tag px-2.5 py-1 rounded bg-black text-white">
+                    <span className="t-tag px-2.5 py-1 rounded bg-[#191f28] text-white">
                       ✅ {ko ? '검증 요청 접수 완료' : 'Verification request received'}
                     </span>
-                    <span className="t-body text-black">
+                    <span className="t-body text-[#191f28]">
                       {countryOf(checkResult.country).flag}{' '}
                       {ko ? `${countryOf(checkResult.country).ko} 원장` : `${countryOf(checkResult.country).en} ledger`}
                     </span>
                   </div>
-                  <p className="t-body text-black">
+                  <p className="t-body text-[#191f28]">
                     {ko ? '대기 순번 ' : 'Queue position '}
                     <span className="font-bold">
                       {checkResult.queue === null ? (ko ? '확인 중' : 'checking') : `#${checkResult.queue}`}
                     </span>
-                    <span className="text-gray-400"> · </span>
+                    <span className="text-[#8b95a1]"> · </span>
                     {checkResult.priority > 0
                       ? (ko ? 'Kedheon.pi Pass 우선 큐' : 'Kedheon.pi Pass priority queue')
                       : (ko ? '일반 큐 (Pass는 우선 배치)' : 'Standard queue (Pass moves you up)')}
                   </p>
-                  <p className="t-sub text-gray-500">
+                  <p className="t-sub text-[#8b95a1]">
                     {ko
                       ? '실제 판정은 AI 목업 점수가 아니라 운영 검증 절차로 진행됩니다. 확정된 결과만 해당 국가 원장에 등재되며, 확정 전에는 결론을 표시하지 않습니다.'
                       : 'Verdicts come from the editorial review process, not a mock AI score. Only concluded reviews are posted to the country ledger.'}
                   </p>
                   {checkResult.id && (
-                    <div translate="no" className="notranslate font-mono t-tag text-gray-400 break-all">
+                    <div translate="no" className="notranslate font-mono t-tag text-[#8b95a1] break-all">
                       {ko ? '접수 ID' : 'Request ID'}: {checkResult.id}
                     </div>
                   )}
@@ -3225,27 +3232,28 @@ export default function FactFilterPage() {
               )}
 
               {checkResult && !checkResult.ok && (
-                <div className="p-4 rounded-xl bg-red-50 border border-[#dc2626]/40 space-y-1.5">
+                <div className="py-3 border-t border-[#dc2626]/30 space-y-1.5">
                   <span className="t-tag px-2.5 py-1 rounded bg-[#dc2626] text-white">
                     ⚠️ {ko ? '접수되지 않았습니다' : 'Not submitted'}
                   </span>
-                  <p className="t-body text-black">{serverErrorText(checkResult.error)}</p>
+                  <p className="t-body text-[#191f28]">{serverErrorText(checkResult.error)}</p>
                 </div>
               )}
             </div>
 
             <div>
               <SectionHead
+                variant="editorial"
                 no="01"
                 title={ko ? `${viewInfo.ko} 최근 시민 팩트체크` : `Recently Verified Claims · ${viewInfo.en}`}
                 desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the KYC citizen panel for the selected country.'}
               />
-              <div className="space-y-2">
+              <div className="space-y-0">
                 {cases.map((item, idx) => (
-                  <div key={idx} className={`bg-white border ${item.border} rounded-xl p-3 md:p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-left`}>
+                  <div key={idx} className="border-b border-[#e5e8eb] py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-left">
                     <div className="min-w-0">
-                      <div className="t-card text-black">{ko ? item.title : item.titleEn}</div>
-                      <div className="t-sub text-neutral-500 mt-0.5">{ko ? item.note : item.noteEn}</div>
+                      <div className="t-card text-[#191f28]">{ko ? item.title : item.titleEn}</div>
+                      <div className="t-sub text-[#8b95a1] mt-0.5">{ko ? item.note : item.noteEn}</div>
                     </div>
                     <span className={`t-tag px-2 py-0.5 rounded whitespace-nowrap ${item.badge}`}>
                       {ko ? item.status : item.statusEn}
@@ -3254,19 +3262,19 @@ export default function FactFilterPage() {
                 ))}
 
                 {cases.length === 0 && (
-                  <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-5 text-center space-y-2">
+                  <div className="border-t border-[#e5e8eb] py-6 text-center space-y-2">
                     <div className="text-[length:calc(28px*var(--pi-scale))]">{viewInfo.flag}</div>
-                    <p className="text-black t-card">
+                    <p className="text-[#191f28] t-card">
                       {ko ? `${viewInfo.ko} 검증 사례가 아직 없습니다` : `No verified cases for ${viewInfo.en} yet`}
                     </p>
-                    <p className="text-gray-500 t-sub">
+                    <p className="text-[#8b95a1] t-sub">
                       {ko
                         ? '위에 의심 기사 URL이나 문장을 넣으면 KYC 검증 대기열에 접수됩니다. 검증이 끝난 사례가 이 국가 원장에 등재됩니다.'
                         : 'Paste a suspicious article above — it is queued for KYC review, and verified cases appear in this country ledger.'}
                     </p>
                     <button
                       onClick={() => setViewCountry('GLOBAL')}
-                      className="mt-1 px-3 py-1.5 rounded-xl t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                      className="mt-1 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors"
                     >
                       🌍 {ko ? '글로벌 검증 사례 보기' : 'View global verdicts'}
                     </button>
@@ -3281,15 +3289,16 @@ export default function FactFilterPage() {
         {activeTab === 'REPORT' && (
           <div className="space-y-2">
           <SectionHead
+            variant="editorial"
             no="02"
             title={ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
             desc={ko
               ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 제보해 주세요. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
               : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
           />
-          <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-4 text-left">
+          <div className="pt-1 space-y-4 text-left">
             {submitted && (
-              <div className="bg-white border-2 border-neutral-900 text-black rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div className="border-b border-[#e5e8eb] pb-3 text-[#191f28] flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <p className="t-body">
                   ✅ {countryOf(submitted.country).flag} {ko ? countryOf(submitted.country).ko : countryOf(submitted.country).en}
                   {ko
@@ -3298,17 +3307,17 @@ export default function FactFilterPage() {
                 </p>
                 <button
                   onClick={() => setActiveTab('LEDGER')}
-                  className="shrink-0 px-3 py-1.5 rounded-lg bg-black text-white t-tag hover:bg-[#dc2626] transition-all"
+                  className="shrink-0 px-3 py-1.5 rounded-md bg-[#191f28] text-white t-tag hover:bg-[#2b3340] transition-colors"
                 >
                   {ko ? '원장에서 확인 →' : 'View on ledger →'}
                 </button>
               </div>
             )}
 
-            <form onSubmit={handleReportSubmit} className="space-y-3">
+            <form onSubmit={handleReportSubmit} className="space-y-4">
               <div>
-                <label className="text-black t-sub block mb-1.5">{ko ? '제보 대상 분류' : 'Target Category'}</label>
-                <div className="grid grid-cols-3 gap-2">
+                <label className="text-[#8b95a1] t-tag block mb-1.5">{ko ? '제보 대상 분류' : 'Target Category'}</label>
+                <div className="grid grid-cols-3 gap-3 border-b border-[#e5e8eb]">
                   {[
                     { key: 'REPORTER', label: ko ? '✍️ 왜곡 기자' : '✍️ Reporter' },
                     { key: 'CHANNEL', label: ko ? '📺 악성 채널' : '📺 Channel' },
@@ -3318,9 +3327,10 @@ export default function FactFilterPage() {
                       type="button"
                       key={c.key}
                       onClick={() => setReportType(c.key as any)}
-                      className={`py-2 rounded-xl border-2 t-tag transition-all cursor-pointer active:scale-95 ${
+                      aria-pressed={reportType === c.key}
+                      className={`-mb-px py-2 border-b-2 t-tag transition-colors cursor-pointer ${
                         reportType === c.key
-                          ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+                          ? 'border-[#191f28] text-[#191f28] font-bold' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                       }`}
                     >
                       {c.label}
@@ -3330,73 +3340,73 @@ export default function FactFilterPage() {
               </div>
 
               <div>
-                <label className="text-black t-sub block mb-1">{ko ? '제보 대상 국가 (원장 등재 국가)' : 'Country of the target'}</label>
+                <label className="text-[#8b95a1] t-tag block mb-1">{ko ? '제보 대상 국가 (원장 등재 국가)' : 'Country of the target'}</label>
                 <button
                   type="button"
                   onClick={() => setPicker('REPORT')}
-                  className="w-full flex items-center justify-between gap-1 bg-white border border-neutral-300 text-black t-btn rounded-lg shadow-xs px-3 py-2.5 hover:border-neutral-400 focus:border-black transition-colors"
+                  className="w-full flex items-center justify-between gap-1 bg-white border border-[#d1d6db] text-[#191f28] t-btn rounded-md px-3 py-2.5 hover:border-[#191f28] transition-colors"
                 >
                   <span className="truncate">
                     {reportInfo.flag} {ko ? reportInfo.ko : reportInfo.en} (<span translate="no" className="notranslate font-mono t-tag">{reportInfo.code}</span>)
                   </span>
-                  <span className="t-sub text-neutral-500 shrink-0 border-l border-neutral-200 pl-1.5 leading-none">
+                  <span className="t-sub text-[#8b95a1] shrink-0 border-l border-[#e5e8eb] pl-1.5 leading-none">
                     ▾<span className="hidden min-[400px]:inline"> {ko ? '변경' : 'Change'}</span>
                   </span>
                 </button>
               </div>
 
               <div>
-                <label className="text-black t-sub block mb-1">{ko ? '대상 명칭 (기자 실명 / 채널명 / 언론사명)' : 'Target Name'}</label>
+                <label className="text-[#8b95a1] t-tag block mb-1">{ko ? '대상 명칭 (기자 실명 / 채널명 / 언론사명)' : 'Target Name'}</label>
                 <input
                   type="text"
                   value={targetName}
                   onChange={e => setTargetName(e.target.value)}
                   placeholder={ko ? '예: OO일보 홍OO 기자 또는 유튜브 채널명' : 'Name of reporter, channel, or outlet'}
-                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                  className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] px-3 py-2.5"
                 />
               </div>
 
               <div>
-                <label className="text-black t-sub block mb-1">{ko ? '가짜뉴스 / 왜곡 증거 URL 또는 영상 링크' : 'Evidence URL'}</label>
+                <label className="text-[#8b95a1] t-tag block mb-1">{ko ? '가짜뉴스 / 왜곡 증거 URL 또는 영상 링크' : 'Evidence URL'}</label>
                 <input
                   type="url"
                   value={targetUrl}
                   onChange={e => setTargetUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 px-3 py-2.5"
+                  className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] px-3 py-2.5"
                 />
               </div>
 
               <div>
-                <label className="text-black t-sub block mb-1">{ko ? '왜곡 내용과 피해 사실' : 'Detailed Misconduct'}</label>
+                <label className="text-[#8b95a1] t-tag block mb-1">{ko ? '왜곡 내용과 피해 사실' : 'Detailed Misconduct'}</label>
                 <textarea
                   value={targetDetail}
                   onChange={e => setTargetDetail(e.target.value)}
                   rows={3}
                   placeholder={ko ? '실제 팩트와 어떻게 다르게 왜곡했는지 구체적인 반박 근거를 적어주세요.' : 'Explain how the report was fabricated with concrete counter-evidence.'}
-                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3"
+                  className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] p-3"
                 />
               </div>
 
-              <div className="bg-neutral-50 border border-neutral-200 p-3 rounded-xl t-sub text-neutral-600">
+              <div className="border-t border-[#e5e8eb] pt-3 t-sub text-[#4e5968]">
                 🔒 {ko
                   ? `제보자의 신원은 영구 비공개로 처리되며, 허위 악성 제보 방지를 위해 파이 KYC 실명 인증자만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장에 접수번호와 함께 기록되고(+10 BEOM), 검증이 끝나면 상태가 바뀝니다.`
                   : `Whistleblower identity is kept private; only Pi KYC-verified users may report. Your report is stored on the ${reportInfo.en} ledger with a ticket number (+10 BEOM) and its status changes once reviewed.`}
               </div>
 
-              <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-3 space-y-2">
+              <div className="border-t border-[#e5e8eb] pt-3 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-black t-card">
+                    <p className="text-[#191f28] t-card">
                       {ko ? '제보 에스크로 · 허위·보복 제보 차단' : 'Report escrow · anti-false-report'}
                     </p>
-                    <p className="text-gray-400 t-tag mt-0.5">
+                    <p className="text-[#8b95a1] t-tag mt-0.5">
                       {ko
                         ? '2 Pi를 예치하면 KYC 시민 검증이 시작되고, 검증을 통과하면 전액 환급됩니다.'
                         : 'Stake 2 Pi to open KYC citizen review — refunded in full once your report is verified.'}
                     </p>
                   </div>
-                  <span className="shrink-0 text-gray-300 t-sub">🔐</span>
+                  <span className="shrink-0 text-[#8b95a1] t-sub">🔐</span>
                 </div>
                 <PiPayButton
                   amount={2}
@@ -3412,7 +3422,7 @@ export default function FactFilterPage() {
               <button
                 type="submit"
                 disabled={submittingReport}
-                className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                className="w-full bg-[#191f28] hover:bg-[#2b3340] text-white py-3 rounded-md t-btn transition-colors active:scale-[0.99] cursor-pointer disabled:opacity-50"
               >
                 {submittingReport
                   ? (ko ? '서버 원장에 접수 중…' : 'Submitting to ledger…')
@@ -3429,6 +3439,7 @@ export default function FactFilterPage() {
         {activeTab === 'LEDGER' && (
           <div className="text-left">
             <SectionHead
+              variant="editorial"
               no="03"
               title={ko ? '왜곡 언론·허위 보도 원장' : 'Disinformation & Media Watchlist'}
               desc={ko
@@ -3437,15 +3448,15 @@ export default function FactFilterPage() {
             />
 
             {/* 선택 국가 원장 헤더 */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2 mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2 mb-1">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[length:calc(18px*var(--pi-scale))]">{viewInfo.flag}</span>
                 <div className="min-w-0">
-                  <p className="text-black t-card truncate">
+                  <p className="text-[#191f28] t-card truncate">
                     {ko ? viewInfo.ko : viewInfo.en}
-                    <span translate="no" className="notranslate text-gray-400 font-mono t-tag ml-1">{viewInfo.code}</span>
+                    <span translate="no" className="notranslate text-[#8b95a1] font-mono t-tag ml-1">{viewInfo.code}</span>
                   </p>
-                  <p className="text-neutral-500 t-sub">
+                  <p className="text-[#8b95a1] t-sub">
                     {ko
                       ? `${filteredLedgerItems.length}건 등재`
                       : `${filteredLedgerItems.length} ${filteredLedgerItems.length === 1 ? 'entry' : 'entries'}`}
@@ -3454,7 +3465,7 @@ export default function FactFilterPage() {
               </div>
               <button
                 onClick={() => setPicker('VIEW')}
-                className="shrink-0 px-2.5 py-1.5 rounded-lg t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                className="shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors"
               >
                 🌐 {ko ? '국가 변경' : 'Change country'}
               </button>
@@ -3477,10 +3488,10 @@ export default function FactFilterPage() {
                       setLedgerStatus(s);
                     }}
                     aria-pressed={ledgerStatus === s}
-                    className={`t-tag rounded-full px-2.5 py-1 border transition-colors ${
+                    className={`t-tag px-0.5 pb-0.5 border-b-2 transition-colors ${
                       ledgerStatus === s && passActive
-                        ? 'bg-black text-white border-black'
-                        : 'bg-white text-neutral-600 border-neutral-300 hover:border-neutral-500'
+                        ? 'border-[#191f28] text-[#191f28] font-bold'
+                        : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                     }`}
                   >
                     {s === 'ALL' ? pt('filterAll') : s === 'VERIFIED' ? pt('filterVerified') : pt('filterPending')}
@@ -3488,43 +3499,43 @@ export default function FactFilterPage() {
                 ))}
                 <button
                   onClick={downloadPassCsv}
-                  className="t-tag rounded-full px-2.5 py-1 border border-neutral-300 text-neutral-700 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors"
+                  className="t-tag px-0.5 pb-0.5 text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
                 >
                   ⬇ {pt('csvBtn')}
                 </button>
               </div>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-0">
               {filteredLedgerItems.map(item => {
                 const info = countryOf(item.country);
                 return (
-                  <div key={item.id} className="bg-white border border-neutral-200 rounded-2xl px-3.5 py-3 md:p-4 hover:border-neutral-400 transition-colors">
+                  <div key={item.id} className="border-b border-[#e5e8eb] py-3.5 md:py-4">
                     {/* 제목 먼저 — 원장 항목도 주제가 먼저 읽힌다 */}
-                    <h3 className="t-subhead text-black">{ko ? item.title : (item.titleEn || item.title)}</h3>
-                    <p className="t-tag text-neutral-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                      <span className="text-black font-bold">{ko ? item.type : (item.typeEn || item.type)}</span>
-                      <span aria-hidden className="text-neutral-300">·</span>
+                    <h3 className="t-subhead text-[#191f28]">{ko ? item.title : (item.titleEn || item.title)}</h3>
+                    <p className="t-tag text-[#8b95a1] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="text-[#191f28] font-bold">{ko ? item.type : (item.typeEn || item.type)}</span>
+                      <span aria-hidden className="text-[#d1d6db]">·</span>
                       <span className="min-w-0 truncate">{ko ? item.name : (item.nameEn || item.name)}</span>
-                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span aria-hidden className="text-[#d1d6db]">·</span>
                       <span>{info.flag} {ko ? info.ko : info.en}</span>
-                      <span aria-hidden className="text-neutral-300">·</span>
+                      <span aria-hidden className="text-[#d1d6db]">·</span>
                       <span>{ko ? item.status : (item.statusEn || item.status)}</span>
                     </p>
 
-                    <p className="t-sub text-neutral-600 mt-1.5 border-l-2 border-neutral-200 pl-2 break-all">
-                      <span className="text-black font-bold">{ko ? '반박 증빙:' : 'Proof:'}</span> {ko ? item.proof : (item.proofEn || item.proof)}
+                    <p className="t-sub text-[#4e5968] mt-1.5 border-l border-[#e5e8eb] pl-2.5 break-all">
+                      <span className="text-[#191f28] font-bold">{ko ? '반박 증빙:' : 'Proof:'}</span> {ko ? item.proof : (item.proofEn || item.proof)}
                     </p>
 
-                    <div className="mt-2 flex justify-between items-center t-tag text-neutral-500">
+                    <div className="mt-2 flex justify-between items-center t-tag text-[#8b95a1]">
                       <span>👥 {item.votes + (serverVotes[item.id] || 0)} {ko ? '시민 검증 참여' : 'Pioneers Verified'}</span>
                       <button
                         onClick={() => endorse(item.id)}
                         aria-pressed={myVotes[item.id] === 'endorse'}
-                        className={`t-btn px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                        className={`t-btn px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                           myVotes[item.id] === 'endorse'
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white text-neutral-800 border-neutral-300 hover:border-black'
+                            ? 'bg-[#191f28] text-white border-[#191f28]'
+                            : 'bg-white text-[#191f28] border-[#d1d6db] hover:border-[#191f28]'
                         }`}
                       >
                         {myVotes[item.id] === 'endorse'
@@ -3538,12 +3549,12 @@ export default function FactFilterPage() {
 
               {ledgerItems.length === 0 && (
                 <div className="space-y-2">
-                  <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-2xl p-5 text-center space-y-2">
+                  <div className="border-t border-[#e5e8eb] py-6 text-center space-y-2">
                     <div className="text-[length:calc(34px*var(--pi-scale))]">{viewInfo.flag}</div>
-                    <p className="text-black t-card">
+                    <p className="text-[#191f28] t-card">
                       {ko ? `${viewInfo.ko} 언론 원장이 아직 비어 있습니다` : `No ${viewInfo.en} media reports yet`}
                     </p>
-                    <p className="text-gray-500 t-sub">
+                    <p className="text-[#8b95a1] t-sub">
                       {ko
                         ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장에 접수됩니다. KYC 실명 시민이면 누구나 첫 제보자가 될 수 있습니다.`
                         : `Report a fabricated or distorted story from ${viewInfo.en} and it is filed to this ledger right away.`}
@@ -3551,13 +3562,13 @@ export default function FactFilterPage() {
                     <div className="flex flex-col md:flex-row gap-2 justify-center pt-1">
                       <button
                         onClick={() => setActiveTab('REPORT')}
-                        className="px-3 py-2 rounded-xl t-tag bg-[#dc2626] text-white hover:bg-black transition-all active:scale-95"
+                        className="px-3 py-2 rounded-md t-tag bg-[#191f28] text-white hover:bg-[#2b3340] transition-colors active:scale-95"
                       >
                         🚨 {ko ? `${viewInfo.ko} 언론 제보하기` : `Report ${viewInfo.en} media`}
                       </button>
                       <button
                         onClick={() => setViewCountry('GLOBAL')}
-                        className="px-3 py-2 rounded-xl t-tag bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                        className="px-3 py-2 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors"
                       >
                         🌍 {ko ? '글로벌 원장 보기' : 'View global ledger'}
                       </button>
@@ -3565,17 +3576,17 @@ export default function FactFilterPage() {
                   </div>
 
                   {viewCountry !== 'GLOBAL' && (
-                    <div className="bg-white border border-neutral-200 rounded-2xl p-3">
-                      <p className="text-gray-400 t-tag uppercase mb-2">
+                    <div className="border-t border-[#e5e8eb] pt-3">
+                      <p className="text-[#8b95a1] t-tag uppercase mb-2">
                         🌍 {ko ? '글로벌 공통 검증 사례' : 'Global verified cases'}
                       </p>
                       <div className="space-y-1.5">
                         {SEED_REPORTS.filter(r => r.country === 'GLOBAL').map(r => (
-                          <div key={r.id} className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-neutral-200 pb-1.5 last:border-0 last:pb-0">
-                            <span className="t-card text-black truncate">
+                          <div key={r.id} className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-[#e5e8eb] pb-1.5 last:border-0 last:pb-0">
+                            <span className="t-card text-[#191f28] truncate">
                               {ko ? r.name : (r.nameEn || r.name)} · {ko ? r.title : (r.titleEn || r.title)}
                             </span>
-                            <span className="t-sub text-neutral-500 whitespace-nowrap">{ko ? r.status : (r.statusEn || r.status)}</span>
+                            <span className="t-sub text-[#8b95a1] whitespace-nowrap">{ko ? r.status : (r.statusEn || r.status)}</span>
                           </div>
                         ))}
                       </div>
@@ -3591,26 +3602,27 @@ export default function FactFilterPage() {
         {activeTab === 'VAULT' && (
           <div className="space-y-2">
           <SectionHead
+            variant="editorial"
             no="04"
             title={ko ? '외압으로도 지울 수 없는 증거 지문' : 'Immutable Evidence Vault'}
             desc={ko
               ? '외압으로 기사가 삭제되거나 증거가 인멸되어도, 입력한 원문의 SHA-256 지문을 서버 원장에 접수번호와 함께 남겨 최초 작성 시점을 입증합니다. 증거 원문은 저장하지 않습니다.'
               : 'If an article is deleted or evidence destroyed, the SHA-256 fingerprint of your text is recorded on the server ledger with a ticket number, proving when it existed. The evidence text itself is not stored.'}
           />
-          <div className="bg-white border border-neutral-200 rounded-2xl p-4 md:p-5 space-y-3 text-left">
+          <div className="pt-1 space-y-3 text-left">
 
             <textarea
               value={vaultText}
               onChange={e => setVaultText(e.target.value)}
               rows={4}
               placeholder={ko ? '봉인할 공익제보 증거 요약, 부당 지시 녹취록, 계약 위반 사실 등을 입력하세요.' : 'Paste evidence details, transcript, or unfair contract terms to seal...'}
-              className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none transition-colors focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 p-3"
+              className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:border-[#191f28] p-3"
             />
 
             <button
               onClick={handleSealEvidence}
               disabled={sealing}
-              className="w-full bg-[#dc2626] hover:bg-black text-white py-3 rounded-xl t-btn transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              className="w-full bg-[#191f28] hover:bg-[#2b3340] text-white py-3 rounded-md t-btn transition-colors active:scale-[0.99] cursor-pointer disabled:opacity-50"
             >
               {sealing
                 ? (ko ? 'SHA-256 계산·원장 접수 중…' : 'Hashing and sealing…')
@@ -3621,23 +3633,23 @@ export default function FactFilterPage() {
             {sealMsg && <p className="t-tag text-[#dc2626]">{sealMsg}</p>}
 
             {vaultHash && (
-              <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <div className="t-tag text-[#dc2626] uppercase">
+              <div className="border-t border-[#e5e8eb] pt-3 space-y-1">
+                <div className="t-tag text-[#8b95a1] uppercase">
                   {ko ? '증거 고유 해시 (SHA-256)' : 'Evidence Fingerprint (SHA-256)'}
                 </div>
-                <div translate="no" className="notranslate font-mono t-tag text-black break-all bg-neutral-50 p-2 rounded border border-neutral-200">{vaultHash}</div>
+                <div translate="no" className="notranslate font-mono t-tag text-[#191f28] break-all p-2 rounded-md border border-[#e5e8eb] bg-[#f8f9fa]">{vaultHash}</div>
                 {sealInfo && (
-                  <div className="t-sub text-black pt-1 space-y-0.5">
+                  <div className="t-sub text-[#191f28] pt-1 space-y-0.5">
                     <div>
-                      <span className="text-gray-400">{ko ? '접수번호' : 'Ticket'} </span>
+                      <span className="text-[#8b95a1]">{ko ? '접수번호' : 'Ticket'} </span>
                       <span translate="no" className="notranslate font-mono font-bold">{sealInfo.ticket || '—'}</span>
-                      <span className="text-gray-400"> · </span>
+                      <span className="text-[#8b95a1]"> · </span>
                       {countryOf(sealInfo.country).flag} {ko ? countryOf(sealInfo.country).ko : countryOf(sealInfo.country).en}
-                      <span className="text-gray-400"> · </span>
+                      <span className="text-[#8b95a1]"> · </span>
                       {sealInfo.size.toLocaleString('en-US')} bytes
-                      {sealInfo.at && <span className="text-gray-400"> · {sealInfo.at}</span>}
+                      {sealInfo.at && <span className="text-[#8b95a1]"> · {sealInfo.at}</span>}
                     </div>
-                    <div className="text-gray-500">
+                    <div className="text-[#4e5968]">
                       ✓ {ko
                         ? '서버 원장에 지문이 기록되었습니다. 같은 원문이면 언제든 같은 해시가 나오고, 한 글자만 바뀌어도 전혀 다른 값이 됩니다.'
                         : 'The fingerprint is recorded on the server ledger. The same text always produces this hash; a single changed character yields a different one.'}
@@ -3645,7 +3657,7 @@ export default function FactFilterPage() {
                   </div>
                 )}
                 {!sealInfo && (
-                  <div className="t-sub text-gray-500 pt-1">
+                  <div className="t-sub text-[#8b95a1] pt-1">
                     {ko ? '원장 접수 결과를 확인하는 중입니다…' : 'Checking the ledger record…'}
                   </div>
                 )}

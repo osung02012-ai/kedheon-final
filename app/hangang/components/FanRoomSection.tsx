@@ -641,16 +641,16 @@ export default function FanRoomSection({
       {!openRoom && (
         <>
           {/* 국가 칩 — 주요 국가별 커뮤니티방 */}
-          <p className="t-tag uppercase text-gray-400 text-left mb-1">{T('country')}</p>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="group" aria-label={T('country')}>
+          <p className="t-tag uppercase text-[#8b95a1] text-left mb-1">{T('country')}</p>
+          <div className="flex gap-4 overflow-x-auto border-b border-[#e5e8eb] no-scrollbar" role="group" aria-label={T('country')}>
             {FAN_COUNTRY_ORDER.map(c => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setCountry(c)}
                 aria-pressed={country === c}
-                className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                  country === c ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                className={`shrink-0 -mb-px t-tag py-2 border-b-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
+                  country === c ? 'border-[#191f28] text-[#191f28] font-bold' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                 }`}
               >
                 <span aria-hidden>{FAN_COUNTRY_FLAG[c]}</span> {tr(FAN_COUNTRIES[c], lang)}
@@ -659,16 +659,16 @@ export default function FanRoomSection({
           </div>
 
           {/* 주제 칩 — 다시 누르면 전체 */}
-          <p className="t-tag uppercase text-gray-400 text-left mt-2 mb-1">{T('topic')}</p>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="group" aria-label={T('topic')}>
+          <p className="t-tag uppercase text-[#8b95a1] text-left mt-3 mb-1">{T('topic')}</p>
+          <div className="flex gap-4 overflow-x-auto border-b border-[#e5e8eb] no-scrollbar" role="group" aria-label={T('topic')}>
             {FAN_TOPIC_ORDER.map(t => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setCat(prev => (prev === t ? '' : t))}
                 aria-pressed={cat === t}
-                className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                  cat === t ? 'bg-[#dc2626] text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'
+                className={`shrink-0 -mb-px t-tag py-2 border-b-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
+                  cat === t ? 'border-[#191f28] text-[#191f28] font-bold' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                 }`}
               >
                 <span aria-hidden>{FAN_TOPIC_EMOJI[t]}</span> {tr(FAN_TOPICS[t], lang)}
@@ -689,23 +689,23 @@ export default function FanRoomSection({
                   type="button"
                   onClick={() => setSort(key)}
                   aria-pressed={sort === key}
-                  className={`t-tag rounded-full px-2 py-1 border transition-colors ${
+                  className={`t-tag px-0.5 pb-0.5 border-b-2 transition-colors ${
                     sort === key
-                      ? 'bg-black text-white border-black'
-                      : 'bg-white text-neutral-500 border-neutral-200 hover:border-neutral-400'
+                      ? 'border-[#191f28] text-[#191f28] font-bold'
+                      : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                   }`}
                 >
                   {T(label)}
                 </button>
               ))}
             </div>
-            <span className="t-tag text-gray-400">
+            <span className="t-tag text-[#8b95a1]">
               🔥 {T('boost')} · {T('boostPrice')}
             </span>
           </div>
 
           {/* 방 카드 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 mt-1 border-t border-[#e5e8eb]">
             {cards.map(r => (
               <button
                 key={r.key}
@@ -716,37 +716,37 @@ export default function FanRoomSection({
                   setErr('');
                   setBoostMsg('');
                 }}
-                className="text-left bg-white border border-neutral-200 rounded-xl px-3 py-2.5 hover:border-neutral-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                className="text-left border-b border-[#e5e8eb] py-3 hover:bg-[#f8f9fa] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28]"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <p className="t-card text-black truncate">
+                  <p className="t-card text-[#191f28] truncate">
                     <span aria-hidden>{FAN_TOPIC_EMOJI[r.topic]}</span> {tr(FAN_TOPICS[r.topic], lang)}
                   </p>
                   <div className="flex items-center gap-1 shrink-0">
                     {boosted(r) && (
-                      <span className="t-tag bg-[#dc2626] text-white rounded-full px-1.5 py-0.5">🔥 {T('boost')}</span>
+                      <span className="t-tag text-[#191f28] font-bold">🔥 {T('boost')}</span>
                     )}
-                    {r.hostMine && <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">{T('myRoom')}</span>}
+                    {r.hostMine && <span className="t-tag text-[#8b95a1]">{T('myRoom')}</span>}
                   </div>
                 </div>
-                <p className="t-tag text-gray-400 mt-1 truncate">
+                <p className="t-tag text-[#8b95a1] mt-1 truncate">
                   {r.host ? `${T('host')} π ${r.host}` : T('openFirst')}
                 </p>
-                <p className="t-tag text-gray-500 mt-1">
+                <p className="t-tag text-[#8b95a1] mt-0.5">
                   {T('posts')} {r.posts} · ♥ {r.likes} · {T('inflow')} {r.inflow}
                 </p>
               </button>
             ))}
           </div>
 
-          {roomsLoaded && cards.length === 0 && <p className="t-body text-gray-400 mt-2 text-left">{T('empty')}</p>}
+          {roomsLoaded && cards.length === 0 && <p className="t-body text-[#8b95a1] mt-2 text-left">{T('empty')}</p>}
 
           {/* 내 방 · 방장 보상 */}
           {myRooms.length > 0 && (
-            <div className="mt-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-left">
-              <p className="t-card text-black">🏅 {T('hostReward')}</p>
-              <p className="t-tag text-neutral-500 mt-1">{T('hostRule')}</p>
-              <p className="t-tag text-neutral-600 mt-1.5">
+            <div className="mt-4 border-t border-[#e5e8eb] pt-3 text-left">
+              <p className="t-card text-[#191f28]">🏅 {T('hostReward')}</p>
+              <p className="t-tag text-[#8b95a1] mt-1">{T('hostRule')}</p>
+              <p className="t-tag text-[#4e5968] mt-1.5">
                 {T('myRoom')} {myRooms.length} · {T('inflow')} {myInflow}
                 {myInflow >= HOST_BADGE_AT && ` · ${T('popularHost')}`}
               </p>
@@ -754,12 +754,12 @@ export default function FanRoomSection({
                 type="button"
                 onClick={() => void claimReward()}
                 disabled={!authenticated}
-                className="mt-2 bg-black hover:bg-[#dc2626] disabled:opacity-50 text-white t-btn px-3 py-2 rounded-lg transition-colors"
+                className="mt-2 bg-[#191f28] hover:bg-[#2b3340] disabled:opacity-50 text-white t-btn px-3 py-2 rounded-md transition-colors"
               >
                 {T('claim')}{!authenticated && ' 🔒'}
               </button>
               {rewardMsg && (
-                <p aria-live="polite" className="t-tag text-[#dc2626] mt-1.5">
+                <p aria-live="polite" className="t-tag text-[#b91c1c] mt-1.5">
                   {rewardMsg}
                 </p>
               )}
@@ -775,38 +775,38 @@ export default function FanRoomSection({
             <button
               type="button"
               onClick={() => setOpenRoom(null)}
-              className="t-tag text-neutral-500 hover:text-black underline underline-offset-2"
+              className="t-tag text-[#8b95a1] hover:text-[#191f28] underline underline-offset-2"
             >
               ← {T('title')}
             </button>
             <button
               type="button"
               onClick={() => void share()}
-              className="t-tag rounded-full px-2.5 py-1 border border-neutral-200 text-neutral-600 hover:border-black hover:text-black"
+              className="t-tag px-0.5 pb-0.5 text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28]"
             >
               🔗 {T('share')}
             </button>
           </div>
 
           {/* ── 방 머리글 (정체성 · 방장 · 소개 · 현황 · 공유) ── */}
-          <div className="mt-1.5 bg-white border-2 border-black rounded-2xl p-3 text-left">
+          <div className="mt-3 border-t border-[#e5e8eb] pt-4 text-left">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="t-card text-black break-keep">{roomName(active.country, active.topic, lang)}</h3>
-                <p className="t-tag text-gray-500 mt-0.5 flex flex-wrap items-center gap-1">
+                <h3 className="t-card text-[#191f28] break-keep">{roomName(active.country, active.topic, lang)}</h3>
+                <p className="t-tag text-[#8b95a1] mt-0.5 flex flex-wrap items-center gap-1">
                   <span>
                     {meta?.host.username
                       ? `${T('host')} π ${meta.host.username}`
                       : T('openFirst')}
                   </span>
-                  {meta?.host.mine && <span className="bg-neutral-100 text-neutral-700 rounded-full px-1.5 py-0.5">{T('myRoom')}</span>}
+                  {meta?.host.mine && <span className="text-[#8b95a1]">{T('myRoom')}</span>}
                   {meta && meta.inflow >= HOST_BADGE_AT && (
-                    <span className="bg-black text-white rounded-full px-1.5 py-0.5">🏅 {T('popularHost')}</span>
+                    <span className="text-[#191f28] font-bold">🏅 {T('popularHost')}</span>
                   )}
                 </p>
               </div>
               {meta?.boosted && (
-                <span className="shrink-0 t-tag bg-[#dc2626] text-white rounded-full px-2 py-0.5">🔥 {T('boostActive')}</span>
+                <span className="shrink-0 t-tag text-[#191f28] font-bold">🔥 {T('boostActive')}</span>
               )}
             </div>
 
@@ -818,29 +818,29 @@ export default function FanRoomSection({
                   onChange={e => setNoticeDraft(e.target.value)}
                   maxLength={120}
                   placeholder={T('introPh')}
-                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body p-2 h-16 outline-none focus:bg-white focus:border-black"
+                  className="w-full bg-white border border-[#d1d6db] rounded-md t-body p-2 h-16 outline-none focus:border-[#191f28]"
                 />
                 <div className="flex gap-1.5 mt-1.5">
                   <button
                     type="button"
                     onClick={() => void saveNotice()}
                     disabled={noticeBusy}
-                    className="bg-black text-white t-btn px-3 py-1.5 rounded-lg disabled:opacity-60"
+                    className="bg-[#191f28] text-white t-btn px-3 py-1.5 rounded-md disabled:opacity-60"
                   >
                     {T('introSave')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setNoticeEditing(false)}
-                    className="t-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600"
+                    className="t-btn px-3 py-1.5 rounded-md border border-[#d1d6db] text-[#4e5968]"
                   >
                     {T('cancel')}
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-2.5 py-2">
-                <p className="t-body text-neutral-700 whitespace-pre-line break-words">
+              <div className="mt-2 border-l border-[#e5e8eb] pl-3">
+                <p className="t-body text-[#4e5968] whitespace-pre-line break-words">
                   {noticeText || T('introDefault')}
                 </p>
                 {meta?.host.mine && (
@@ -850,7 +850,7 @@ export default function FanRoomSection({
                       setNoticeDraft(noticeText);
                       setNoticeEditing(true);
                     }}
-                    className="t-tag text-neutral-500 underline underline-offset-2 hover:text-black mt-1"
+                    className="t-tag text-[#8b95a1] underline underline-offset-2 hover:text-[#191f28] mt-1"
                   >
                     ✎ {T('editIntro')}
                   </button>
@@ -858,7 +858,7 @@ export default function FanRoomSection({
               </div>
             )}
 
-            <p className="t-tag text-gray-500 mt-2">
+            <p className="t-tag text-[#8b95a1] mt-3">
               {T('posts')} <span translate="no" className="notranslate">{posts.length}</span> · ❤️{' '}
               <span translate="no" className="notranslate">{likeCount}</span> · {T('inflow')}{' '}
               <span translate="no" className="notranslate">{meta?.inflow ?? 0}</span>
@@ -867,15 +867,15 @@ export default function FanRoomSection({
             <button
               type="button"
               onClick={() => void share()}
-              className="mt-2 w-full min-h-[44px] bg-black hover:bg-[#dc2626] text-white t-btn rounded-xl transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+              className="mt-3 w-full min-h-[44px] bg-[#191f28] hover:bg-[#2b3340] text-white t-btn rounded-md transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28]"
             >
               🔗 {T('share')}
             </button>
 
             {/* 부스트 — 누구나 방을 밀어 줄 수 있다(0.5 Pi · 24시간). 방장은 그만큼 유입을 받는다. */}
-            <div className="mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5">
-              <p className="t-tag text-neutral-600">🔥 {T('boost')} · {T('boostPrice')}</p>
-              <p className="t-tag text-gray-400 mt-0.5">{T('boostRule')}</p>
+            <div className="mt-3 border-t border-[#e5e8eb] pt-3">
+              <p className="t-tag text-[#191f28]">🔥 {T('boost')} · {T('boostPrice')}</p>
+              <p className="t-tag text-[#8b95a1] mt-0.5">{T('boostRule')}</p>
               <div className="mt-1.5">
                 <PiPayButton
                   amount={BOOST_PI}
@@ -890,7 +890,7 @@ export default function FanRoomSection({
                 />
               </div>
               {boostMsg && (
-                <p aria-live="polite" className="t-tag text-[#dc2626] mt-1">
+                <p aria-live="polite" className="t-tag text-[#b91c1c] mt-1">
                   {boostMsg}
                 </p>
               )}
@@ -898,7 +898,7 @@ export default function FanRoomSection({
           </div>
 
           {/* ── 글쓰기 ── */}
-          <div className="mt-2 bg-white border-2 border-black rounded-2xl p-3 text-left">
+          <div className="mt-4 border-t border-[#e5e8eb] pt-3 text-left">
             <label className="block">
               <span className="block t-tag uppercase text-gray-400 mb-1">{T('write')}</span>
               <textarea
@@ -912,7 +912,7 @@ export default function FanRoomSection({
                 maxLength={POST_MAX}
                 rows={3}
                 placeholder={T('writePh')}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 min-h-[84px] focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none p-2.5 min-h-[84px] focus:border-[#191f28]"
               />
             </label>
 
@@ -921,7 +921,7 @@ export default function FanRoomSection({
               <div className="mt-2 flex items-start gap-2">
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo} alt="" className="w-24 h-24 object-cover rounded-lg border border-neutral-200" />
+                  <img src={photo} alt="" className="w-24 h-24 object-cover rounded-md border border-[#e5e8eb]" />
                   <button
                     type="button"
                     onClick={() => setPhoto(null)}
@@ -947,9 +947,9 @@ export default function FanRoomSection({
                     if (err) setErr('');
                   }}
                   placeholder={T('videoPh')}
-                  className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none px-2.5 py-2 focus:bg-white focus:border-black"
+                  className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none px-2.5 py-2 focus:bg-white focus:border-black"
                 />
-                {videoUrl.trim() && !videoPreviewId && <p className="t-tag text-[#dc2626] mt-1">{T('videoBad')}</p>}
+                {videoUrl.trim() && !videoPreviewId && <p className="t-tag text-[#b91c1c] mt-1">{T('videoBad')}</p>}
                 {videoPreviewId && (
                   <div className="mt-1.5 flex items-start gap-2">
                     <div className="relative">
@@ -957,7 +957,7 @@ export default function FanRoomSection({
                       <img
                         src={`https://i.ytimg.com/vi/${videoPreviewId}/hqdefault.jpg`}
                         alt=""
-                        className="w-32 h-[72px] object-cover rounded-lg border border-neutral-200"
+                        className="w-32 h-[72px] object-cover rounded-md border border-[#e5e8eb]"
                       />
                       <button
                         type="button"
@@ -1022,31 +1022,31 @@ export default function FanRoomSection({
             </div>
 
             <div aria-live="polite" role="status">
-              {err && <p className="t-tag text-[#dc2626] mt-1">{err}</p>}
-              {!err && msg && <p className="t-tag text-neutral-700 mt-1">✓ {msg}</p>}
+              {err && <p className="t-tag text-[#b91c1c] mt-1">{err}</p>}
+              {!err && msg && <p className="t-tag text-[#191f28] mt-1">✓ {msg}</p>}
             </div>
-            <p className="t-tag text-gray-400 mt-1">{accessToken ? T('shared') : T('loginHint')}</p>
+            <p className="t-tag text-[#8b95a1] mt-1">{accessToken ? T('shared') : T('loginHint')}</p>
           </div>
 
           {/* ── 피드 ── */}
-          <div className="space-y-2 mt-2">
+          <div className="mt-3 border-t border-[#e5e8eb]">
             {posts.map(p => (
-              <article key={p.id} className="bg-white border border-neutral-200 rounded-2xl p-3 text-left">
+              <article key={p.id} className="border-b border-[#e5e8eb] py-3 text-left">
                 <div className="flex flex-wrap items-center gap-1">
-                  <span translate="no" className="notranslate t-tag text-gray-500">
+                  <span translate="no" className="notranslate t-tag text-[#8b95a1]">
                     π {p.username || 'π'}
                   </span>
                   {p.isHost && (
-                    <span className="t-tag bg-black text-white rounded-full px-1.5 py-0.5">👑 {T('host')}</span>
+                    <span className="t-tag text-[#191f28] font-bold">👑 {T('host')}</span>
                   )}
-                  {p.mine && <span className="t-tag text-[#dc2626]">{T('mine')}</span>}
+                  {p.mine && <span className="t-tag text-[#8b95a1]">{T('mine')}</span>}
                   <span className="ml-auto flex items-center gap-2 shrink-0">
-                    <span className="t-tag text-gray-400">{fmtTime(p.createdAt, lang)}</span>
+                    <span className="t-tag text-[#8b95a1]">{fmtTime(p.createdAt, lang)}</span>
                     {p.mine && confirmDelete !== p.id && (
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(p.id)}
-                        className="t-tag text-gray-400 hover:text-[#dc2626] underline underline-offset-2"
+                        className="t-tag text-[#8b95a1] hover:text-[#b91c1c] underline underline-offset-2"
                       >
                         {T('delete')}
                       </button>
@@ -1055,33 +1055,33 @@ export default function FanRoomSection({
                 </div>
 
                 {confirmDelete === p.id && (
-                  <div className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-neutral-50 border border-neutral-200 px-2 py-1.5">
-                    <span className="t-tag text-neutral-700">{T('deleteAsk')}</span>
+                  <div className="mt-1.5 flex items-center gap-1.5 border-l border-[#e5e8eb] pl-2 py-1">
+                    <span className="t-tag text-[#4e5968]">{T('deleteAsk')}</span>
                     <button
                       type="button"
                       onClick={() => void removePost(p)}
-                      className="t-tag bg-[#dc2626] text-white rounded px-2 py-1"
+                      className="t-tag bg-[#191f28] text-white rounded px-2 py-1"
                     >
                       {T('delete')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(null)}
-                      className="t-tag text-neutral-500 rounded px-2 py-1 border border-neutral-200"
+                      className="t-tag text-[#4e5968] rounded px-2 py-1 border border-[#d1d6db]"
                     >
                       {T('cancel')}
                     </button>
                   </div>
                 )}
 
-                {p.body && <p className="t-body text-black mt-1.5 whitespace-pre-line break-words">{p.body}</p>}
+                {p.body && <p className="t-body text-[#191f28] mt-1.5 whitespace-pre-line break-words">{p.body}</p>}
 
                 {p.media?.img && (
                   <button
                     type="button"
                     onClick={() => setLightbox(p.media?.img ?? null)}
                     aria-label={T('viewPhoto')}
-                    className="mt-2 block w-full aspect-[4/3] max-h-[420px] rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100"
+                    className="mt-2 block w-full aspect-[4/3] max-h-[420px] rounded-md overflow-hidden border border-[#e5e8eb] bg-[#f4f5f7]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.media.img} alt="" loading="lazy" className="w-full h-full object-cover" />
@@ -1090,16 +1090,16 @@ export default function FanRoomSection({
 
                 {p.media?.video && <YouTubeCard id={p.media.video} short={p.media.short} label={T('video')} />}
 
-                <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-neutral-100">
+                <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-[#e5e8eb]">
                   <button
                     type="button"
                     onClick={() => void toggleLike(p)}
                     aria-pressed={p.liked}
                     aria-label={`${T(p.liked ? 'liked' : 'like')} ${p.likes}`}
-                    className={`min-h-[36px] t-tag rounded-full px-2.5 border transition-colors ${
+                    className={`min-h-[36px] t-tag px-0 border-b-2 transition-colors ${
                       p.liked
-                        ? 'bg-[#dc2626] text-white border-[#dc2626]'
-                        : 'bg-white text-neutral-600 border-neutral-200 hover:border-[#dc2626] hover:text-[#dc2626]'
+                        ? 'border-[#191f28] text-[#191f28] font-bold'
+                        : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                     }`}
                   >
                     <span aria-hidden>❤️</span> {p.liked ? T('liked') : T('like')}{' '}
@@ -1112,10 +1112,10 @@ export default function FanRoomSection({
                     onClick={() => setOpenComments(prev => (prev === p.id ? null : p.id))}
                     aria-expanded={openComments === p.id}
                     aria-controls={`comments-${p.id}`}
-                    className={`min-h-[36px] t-tag rounded-full px-2.5 border transition-colors ${
+                    className={`min-h-[36px] t-tag px-0 ml-4 border-b-2 transition-colors ${
                       openComments === p.id
-                        ? 'bg-black text-white border-black'
-                        : 'bg-white text-neutral-600 border-neutral-200 hover:border-black hover:text-black'
+                        ? 'border-[#191f28] text-[#191f28] font-bold'
+                        : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                     }`}
                   >
                     <span aria-hidden>💬</span> {T('comment')}{' '}
@@ -1128,17 +1128,17 @@ export default function FanRoomSection({
                 {openComments === p.id && (
                   <div id={`comments-${p.id}`} className="mt-2">
                     {p.comments.length === 0 ? (
-                      <p className="t-tag text-gray-400">{T('commentEmpty')}</p>
+                      <p className="t-tag text-[#8b95a1]">{T('commentEmpty')}</p>
                     ) : (
                       <ul className="space-y-1.5">
                         {p.comments.map(c => (
                           <li key={c.id} className="flex flex-wrap items-baseline gap-x-1.5">
-                            <span translate="no" className="notranslate t-tag text-neutral-500 shrink-0">
+                            <span translate="no" className="notranslate t-tag text-[#8b95a1] shrink-0">
                               π {c.username || 'π'}
                               {c.isHost && ' 👑'}
                             </span>
-                            <span className="t-body text-neutral-800 break-words">{c.body}</span>
-                            <span className="t-tag text-gray-300 ml-auto shrink-0">{fmtTime(c.createdAt, lang)}</span>
+                            <span className="t-body text-[#4e5968] break-words">{c.body}</span>
+                            <span className="t-tag text-[#8b95a1] ml-auto shrink-0">{fmtTime(c.createdAt, lang)}</span>
                           </li>
                         ))}
                       </ul>
@@ -1157,13 +1157,13 @@ export default function FanRoomSection({
                         maxLength={COMMENT_MAX}
                         placeholder={T('commentPh')}
                         aria-label={T('comment')}
-                        className="flex-1 min-w-0 bg-neutral-50 border border-neutral-300 rounded-full t-body text-black placeholder-neutral-400 outline-none px-3 py-2 focus:bg-white focus:border-black"
+                        className="flex-1 min-w-0 bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none px-3 py-2 focus:border-[#191f28]"
                       />
                       <button
                         type="button"
                         onClick={() => void sendComment(p)}
                         disabled={sendingComment === p.id || !(drafts[p.id] ?? '').trim()}
-                        className="shrink-0 min-h-[36px] bg-black hover:bg-[#dc2626] disabled:opacity-50 text-white t-btn px-3 rounded-full"
+                        className="shrink-0 min-h-[36px] bg-[#191f28] hover:bg-[#2b3340] disabled:opacity-50 text-white t-btn px-3 rounded-md"
                       >
                         {T('commentSend')}
                       </button>
@@ -1174,7 +1174,7 @@ export default function FanRoomSection({
             ))}
           </div>
 
-          {postsLoaded && posts.length === 0 && <p className="t-body text-gray-400 mt-2 text-left">{T('empty')}</p>}
+          {postsLoaded && posts.length === 0 && <p className="t-body text-[#8b95a1] mt-2 text-left">{T('empty')}</p>}
 
           {/* 하단 독 여백 — 안드로이드 내비게이션 바와 겹치지 않게 */}
           <div className="h-8" aria-hidden />

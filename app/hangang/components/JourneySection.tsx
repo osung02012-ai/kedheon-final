@@ -51,7 +51,7 @@ export default function JourneySection({
         <SectionHead no={no} title={tr(title, lang)} desc={tr(desc, lang)} />
       )}
 
-      <div className="space-y-1">
+      <div className="border-t border-[#e5e8eb]">
         {cards.map(c => (
           <AccRow
             key={c.id}

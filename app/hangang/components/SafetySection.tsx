@@ -56,7 +56,7 @@ export default function SafetySection({ lang, nested }: { lang: Lang; nested?: b
         ))}
       </div>
 
-      <div className="mt-2 bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-3 py-2.5">
+      <div className="mt-2 border-l-2 border-[#d1d6db] px-3 py-2.5">
         <p className="t-tag text-gray-500 text-left">{T('safetyNote')}</p>
       </div>
     </section>

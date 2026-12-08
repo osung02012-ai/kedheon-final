@@ -352,6 +352,33 @@ body {
   text-decoration-color: var(--kd-ink);
 }
 
+/* 2026-12-08 FactFilter·Hangang 도입 — 지면 안의 장식용 빨강 글자·테두리도 먹색으로 눕힌다.
+ * 선多·번호·링크 표시("전문 보기", "지도", ★별점 등)가 빨간색으로 튀면 무박스 편집 톤이 깨진다.
+ * 경고·오류 문장은 이 규칙의 영향을 받지 않도록 각 컴포넌트에서 #b91c1c 를 쓴다. */
+.kd-ed .text-\[\#dc2626\] {
+  color: var(--kd-ink);
+}
+
+.kd-ed .border-\[\#dc2626\] {
+  border-color: var(--kd-ink);
+}
+
+.kd-ed .border-\[\#dc2626\]\/40 {
+  border-color: color-mix(in srgb, var(--kd-ink) 40%, transparent);
+}
+
+.kd-ed .border-\[\#dc2626\]\/30 {
+  border-color: color-mix(in srgb, var(--kd-ink) 30%, transparent);
+}
+
+.kd-ed .border-\[\#dc2626\]\/25 {
+  border-color: color-mix(in srgb, var(--kd-ink) 25%, transparent);
+}
+
+.kd-ed .bg-\[\#dc2626\]\/5 {
+  background-color: var(--kd-wash);
+}
+
 /* PassBadge(공용)의 '사용 중' 점 — 어두운 배지 위에서 흰 점으로만 남긴다(빨강 제거).
  * 같은 배지의 π 딱지는 보라(#7d4698) 대신 배지 글자색을 그대로 쓴다 — 지면 안에서만. */
 .kd-ed .bg-\[\#DC2626\] {

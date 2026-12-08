@@ -46,36 +46,36 @@ export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boo
     <section id="journey-zones" className="scroll-mt-3">
       {!nested && <SectionHead no="07" title={T('sec1Title')} desc={T('zoneOptionsDesc')} />}
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <div className="flex gap-4 overflow-x-auto border-b border-[#e5e8eb] no-scrollbar">
         {ZONES.map(z => (
           <button
             key={z.key}
             translate="no"
             onClick={() => setZoneKey(z.key)}
             aria-pressed={zoneKey === z.key}
-            className={`notranslate shrink-0 px-3 py-2 rounded-xl border-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-              zone.key === z.key ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+            className={`notranslate shrink-0 -mb-px py-2 border-b-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
+              zone.key === z.key ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
             }`}
           >
-            <span className="block t-card">{z.code}</span>
-            <span className={`block t-tag mt-1 ${zone.key === z.key ? 'text-neutral-500' : 'text-gray-400'}`}>{tr(z.sub, lang)}</span>
+            <span className={`block t-card ${zone.key === z.key ? 'font-bold' : ''}`}>{z.code}</span>
+            <span className="block t-tag mt-1 text-[#8b95a1]">{tr(z.sub, lang)}</span>
           </button>
         ))}
       </div>
 
-      <div className="mt-2 bg-neutral-50 border border-neutral-200 rounded-2xl px-3 py-2.5">
-        <p className="t-tag uppercase text-neutral-500 mb-1.5">{T('tipsLabel')}</p>
+      <div className="mt-3">
+        <p className="t-tag uppercase text-[#8b95a1] mb-1.5">{T('tipsLabel')}</p>
         <ul className="space-y-1">
           {zone.tips.map((tip, i) => (
             <li key={i} className="flex gap-1.5 text-left">
-              <span className="shrink-0 t-tag text-neutral-500">{i + 1}</span>
-              <span className="t-body text-gray-600">{tr(tip, lang)}</span>
+              <span className="shrink-0 t-tag text-[#8b95a1]">{i + 1}</span>
+              <span className="t-body text-[#4e5968]">{tr(tip, lang)}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="mt-2 space-y-1">
+      <div className="mt-3 border-t border-[#e5e8eb]">
         {PICK_ORDER.map(k => (
           <AccRow
             key={k}
@@ -84,17 +84,17 @@ export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boo
             onToggle={() => toggle(`zone-${k}`)}
             icon={PICK_ICON[k]}
             title={T(PICK_LABEL_KEY[k])}
-            meta={<span className="t-tag text-gray-400">{zone.picks[k].length}</span>}
+            meta={<span className="t-tag text-[#8b95a1]">{zone.picks[k].length}</span>}
           >
             <ul className="space-y-1">
               {zone.picks[k].map((o, i) => (
                 <li key={i} className="flex gap-1.5">
-                  <span className="shrink-0 t-tag text-[#dc2626]">{i + 1}</span>
-                  <span className="t-body text-neutral-700">{tr(o.t, lang)}</span>
+                  <span className="shrink-0 t-tag text-[#8b95a1]">{i + 1}</span>
+                  <span className="t-body text-[#4e5968]">{tr(o.t, lang)}</span>
                 </li>
               ))}
             </ul>
-            <p className="t-tag text-gray-400">{tr(NOTE, lang)}</p>
+            <p className="t-tag text-[#8b95a1]">{tr(NOTE, lang)}</p>
           </AccRow>
         ))}
       </div>

@@ -66,14 +66,14 @@ export default function CourseSection({ lang, nested }: { lang: Lang; nested?: b
   return (
     <section id="journey-course" className="scroll-mt-3 text-left">
       {!nested && (
-        <div className="border-t-2 border-[#dc2626] pt-2">
-          <h2 className="t-section-lg text-neutral-900">{tr(L.title, lang)}</h2>
-          <p className="t-sub text-neutral-500 mt-1">{tr(L.desc, lang)}</p>
+        <div className="border-t border-[#e5e8eb] pt-4">
+          <h2 className="t-section-lg text-[#191f28]">{tr(L.title, lang)}</h2>
+          <p className="t-sub text-[#4e5968] mt-1">{tr(L.desc, lang)}</p>
         </div>
       )}
 
-      <p className="t-tag uppercase text-gray-400 mt-2 mb-1">{T('zone')}</p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <p className="t-tag uppercase text-[#8b95a1] mt-3 mb-1">{T('zone')}</p>
+      <div className="flex gap-4 overflow-x-auto border-b border-[#e5e8eb] no-scrollbar">
         {ZONES.map(z => (
           <button
             key={z.key}
@@ -83,31 +83,31 @@ export default function CourseSection({ lang, nested }: { lang: Lang; nested?: b
               setMsg('');
             }}
             aria-pressed={zoneKey === z.key}
-            className={`notranslate shrink-0 px-3 py-2 rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-              zoneKey === z.key ? 'bg-neutral-50 text-black border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-black'
+            className={`notranslate shrink-0 -mb-px py-2 border-b-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
+              zoneKey === z.key ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
             }`}
           >
             <span className="block t-tag">{z.code}</span>
-            <span className={`block t-tag mt-0.5 ${zoneKey === z.key ? 'text-neutral-500' : 'text-gray-400'}`}>
+            <span className="block t-tag mt-0.5 text-[#8b95a1]">
               {tr(z.sub, lang)}
             </span>
           </button>
         ))}
       </div>
 
-      <div className="mt-2 space-y-1.5">
+      <div className="mt-3 border-t border-[#e5e8eb]">
         {course.days.map(day => (
-          <div key={day.day} className="bg-white border border-neutral-200 rounded-xl px-3 py-2.5">
-            <p className="t-card text-black">
-              <span className="text-[#dc2626] mr-1" translate="no">
+          <div key={day.day} className="border-b border-[#e5e8eb] py-2.5">
+            <p className="t-card text-[#191f28]">
+              <span className="text-[#8b95a1] font-mono mr-1" translate="no">
                 {lang === 'KR' ? `${day.day}일차` : lang === 'CN' ? `第${day.day}天` : lang === 'JP' ? `${day.day}日目` : `Day ${day.day}`}
               </span>
             </p>
             <ul className="mt-1 space-y-1">
               {day.items.map((it, i) => (
                 <li key={i} className="flex gap-1.5">
-                  <span className="shrink-0 t-tag text-neutral-400" aria-hidden>·</span>
-                  <span className="t-body text-neutral-700">{tr(it.label, lang)}</span>
+                  <span className="shrink-0 t-tag text-[#8b95a1]" aria-hidden>·</span>
+                  <span className="t-body text-[#4e5968]">{tr(it.label, lang)}</span>
                 </li>
               ))}
             </ul>
@@ -116,16 +116,16 @@ export default function CourseSection({ lang, nested }: { lang: Lang; nested?: b
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="t-tag text-gray-400">{tr(zone.venues, lang)}</p>
+        <p className="t-tag text-[#8b95a1]">{tr(zone.venues, lang)}</p>
         <button
           type="button"
           onClick={saveIcs}
-          className="t-tag border border-neutral-200 rounded-lg px-2.5 py-1.5 text-neutral-600 hover:border-[#dc2626] hover:text-[#dc2626] transition-colors"
+          className="t-tag border border-[#d1d6db] rounded-md px-2.5 py-1.5 text-[#191f28] hover:border-[#191f28] transition-colors"
         >
           📅 {T('ics')}
         </button>
       </div>
-      <p aria-live="polite" className="t-tag text-[#dc2626] mt-1">
+      <p aria-live="polite" className="t-tag text-[#b91c1c] mt-1">
         {msg}
       </p>
     </section>

@@ -293,7 +293,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
         role="tabpanel"
         id={`hangul-panel-${tab}`}
         aria-labelledby={`hangul-tab-${tab}`}
-        className="mt-2 rounded-2xl border border-neutral-200 bg-white p-3"
+        className="mt-2 border-t border-[#e5e8eb] pt-3"
       >
         {/* ══ 01 레고 한글 ═══════════════════════════════════════ */}
         {tab === 'lab' && (
@@ -335,7 +335,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                   ))}
                 </div>
 
-                <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-2 py-3">
+                <div className="mt-2 border-t border-[#e5e8eb] pt-3">
                   <div className="flex flex-wrap items-end justify-center gap-2">
                     {word.syllables.map((syl, i) => {
                       const done = filled[i];
@@ -453,7 +453,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
               </>
             ) : (
               <>
-                <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-3 flex items-center justify-center gap-3">
+                <div className="mt-2 border-t border-[#e5e8eb] pt-3 flex items-center justify-center gap-3">
                   <span translate="no" className="notranslate text-black font-bold text-[length:calc(40px*var(--pi-scale))] leading-none">
                     {fbChar}
                   </span>
@@ -514,7 +514,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                     id="hangul-fb-jong"
                     value={fbJong}
                     onChange={e => { setFbJong(e.target.value); setMsg(''); }}
-                    className="flex-1 min-h-[40px] rounded-lg border border-neutral-300 bg-neutral-50 px-2 t-body text-black outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                    className="flex-1 min-h-[40px] rounded-lg border border-neutral-300 bg-neutral-50 px-2 t-body text-[#191f28] outline-none focus:border-black focus:ring-2 focus:ring-black/10"
                   >
                     <option value="">{ko ? '없음' : 'none'}</option>
                     {JONG_LIST.map(j => (
@@ -639,7 +639,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
             </div>
 
             {card && (
-              <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-2 text-left">
+              <div className="mt-2 border-t border-[#e5e8eb] pt-2 text-left">
                 <div className="flex items-baseline justify-between gap-2">
                   <p translate="no" className="notranslate text-black font-bold text-[length:calc(18px*var(--pi-scale))] leading-tight">{card.ko}</p>
                   <p translate="no" className="notranslate t-tag font-mono text-gray-500 shrink-0">{card.roman}</p>
@@ -693,7 +693,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                 spellCheck={false}
                 placeholder={ko ? '이름 · 王伟 · 888' : 'Name · 王伟 · 888'}
                 aria-label={ko ? '한글로 바꿀 이름·한자·숫자' : 'Name, Hanja or number'}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none px-2.5 py-2.5 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none px-2.5 py-2.5 focus:border-[#191f28]"
               />
             </label>
 
@@ -718,7 +718,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
             ) : (
               <>
                 {/* ② 내 이름 한글 표기 */}
-                <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-2">
+                <div className="mt-2 border-t border-[#e5e8eb] pt-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="t-tag uppercase text-gray-400 text-left">{ko ? '한글 표기' : 'IN HANGUL'}</p>
@@ -866,7 +866,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                 rows={3}
                 placeholder={ko ? '예: This stage was 대박! 진짜 멋져요 🙌' : 'e.g. This stage was 대박! 진짜 멋져요 🙌'}
                 aria-label={ko ? '한·영 믹스 댓글 입력창' : 'English–Korean comment box'}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 h-20 resize-y focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none p-2.5 h-20 resize-y focus:border-[#191f28]"
               />
             </label>
 

@@ -44,17 +44,7 @@ export default function AccRow({
   const panelId = `acc-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const buttonId = `accbtn-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   return (
-    <div
-      className={`bg-white border rounded-xl overflow-hidden transition-colors ${
-        accent === 'red'
-          ? open
-            ? 'border-[#dc2626]'
-            : 'border-[#dc2626]/40'
-          : open
-            ? 'border-neutral-400'
-            : 'border-neutral-200'
-      }`}
-    >
+    <div className="border-b border-[#e5e8eb] transition-colors">
       <button
         type="button"
         id={buttonId}
@@ -62,7 +52,7 @@ export default function AccRow({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={title}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left active:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-inset"
+        className="w-full flex items-center gap-2 py-2.5 text-left hover:bg-[#f8f9fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] focus-visible:ring-inset"
       >
         {icon && (
           <span
@@ -75,17 +65,17 @@ export default function AccRow({
         )}
         <span
           translate={titleNoTranslate ? 'no' : undefined}
-          className={`min-w-0 flex-1 t-card truncate ${accent === 'red' ? 'text-[#dc2626]' : 'text-black'} ${
+          className={`min-w-0 flex-1 t-card truncate ${accent === 'red' ? 'text-[#b91c1c]' : 'text-[#191f28]'} ${
             titleNoTranslate ? 'notranslate' : ''
-          }`}
+          } ${open ? 'font-bold' : ''}`}
           title={title}
         >
           {title}
         </span>
-        {meta && <span className="shrink-0 t-tag text-gray-400 whitespace-nowrap">{meta}</span>}
+        {meta && <span className="shrink-0 t-tag text-[#8b95a1] whitespace-nowrap">{meta}</span>}
         <span
           aria-hidden
-          className={`shrink-0 text-gray-400 t-tag transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-[#8b95a1] t-tag transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         >
           ▾
         </span>
@@ -97,7 +87,7 @@ export default function AccRow({
         role="region"
         aria-labelledby={buttonId}
         hidden={!open}
-        className="px-3 pb-3 pt-2 border-t border-neutral-100 space-y-1.5 text-left"
+        className="pb-3 pt-1 space-y-1.5 text-left"
       >
         {children}
       </div>
@@ -110,7 +100,7 @@ export function Requirement({ kind, lang }: { kind: BadgeKind; lang: Lang }) {
   return (
     <div className="flex items-start gap-1.5">
       <AuthBadge kind={kind} lang={lang} className="mt-[1px]" />
-      <p className="t-tag text-neutral-500 leading-relaxed min-w-0">{tr(BADGE_DESC[kind], lang)}</p>
+      <p className="t-tag text-[#8b95a1] leading-relaxed min-w-0">{tr(BADGE_DESC[kind], lang)}</p>
     </div>
   );
 }

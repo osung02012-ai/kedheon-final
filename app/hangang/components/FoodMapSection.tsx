@@ -188,19 +188,19 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
           {lang === 'KR' ? '' : ' '}
           {tr(FOOD_LABEL.count, lang)}
         </span>
-        <span translate="no" className="notranslate t-tag bg-neutral-100 text-neutral-500 rounded-full px-2 py-0.5">
+        <span translate="no" className="notranslate t-tag text-[#8b95a1]">
           🗄️ {ui('serverLedger', lang)}
         </span>
       </div>
 
       {/* 지역 필터 */}
-      <p className="t-tag uppercase text-gray-400 text-left mb-1">{tr(FOOD_LABEL.sortByArea, lang)}</p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <p className="t-tag uppercase text-[#8b95a1] text-left mb-1">{tr(FOOD_LABEL.sortByArea, lang)}</p>
+      <div className="flex gap-4 overflow-x-auto border-b border-[#e5e8eb] no-scrollbar">
         <button
           type="button"
           onClick={() => pickArea('ALL')}
           aria-pressed={area === 'ALL'}
-          className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${area === 'ALL' ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
+          className={`shrink-0 -mb-px t-tag py-2 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${area === 'ALL' ? 'border-[#191f28] text-[#191f28] font-bold' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'}`}
         >
           {tr(FOOD_LABEL.all, lang)}
         </button>
@@ -210,7 +210,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
             type="button"
             onClick={() => pickArea(a.key)}
             aria-pressed={area === a.key}
-            className={`shrink-0 t-tag rounded-lg px-2.5 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${area === a.key ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:text-black'}`}
+            className={`shrink-0 -mb-px t-tag py-2 border-b-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${area === a.key ? 'border-[#191f28] text-[#191f28] font-bold' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'}`}
           >
             {tr(a.label, lang)}
           </button>
@@ -218,7 +218,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
       </div>
 
       {/* 가게 1줄 행 — 누른 행만 메뉴·태그·지도 링크가 열린다 */}
-      <div className="space-y-1 mt-2">
+      <div className="mt-1 border-t border-[#e5e8eb]">
         {shown.map(row => {
           if (row.kind === 'v' && row.v) {
             const v = row.v;
@@ -241,21 +241,21 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
                 }
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
+                  <span className="t-tag text-[#8b95a1]">
                     {tr(FOOD_LABEL.visitor, lang)}
-                    {v.username ? <span translate="no" className="notranslate text-gray-400"> · {v.username}</span> : null}
+                    {v.username ? <span translate="no" className="notranslate"> · {v.username}</span> : null}
                   </span>
                   <Stars value={v.rating} />
                 </div>
                 {v.menu && (
-                  <p translate="no" className="notranslate t-body text-neutral-700">{v.menu}</p>
+                  <p translate="no" className="notranslate t-body text-[#191f28]">{v.menu}</p>
                 )}
-                <p className="t-body text-neutral-600">{v.note}</p>
+                <p className="t-body text-[#4e5968]">{v.note}</p>
                 <div className="flex items-center justify-end gap-2 pt-0.5">
-                  <a href={links.naver} target="_blank" rel="noopener noreferrer" className="t-tag text-[#dc2626] hover:underline">
+                  <a href={links.naver} target="_blank" rel="noopener noreferrer" className="t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28]">
                     {tr(FOOD_LABEL.mapLink, lang)} ↗
                   </a>
-                  <a href={links.google} target="_blank" rel="noopener noreferrer" className="t-tag text-gray-400 hover:underline">
+                  <a href={links.google} target="_blank" rel="noopener noreferrer" className="t-tag text-[#8b95a1] hover:text-[#191f28] underline underline-offset-2">
                     Google ↗
                   </a>
                   {v.mine && (
@@ -263,7 +263,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
                       type="button"
                       onClick={() => void remove(v.id)}
                       aria-label={`${tr(FOOD_LABEL.delete, lang)} ${v.name}`}
-                      className="t-tag text-gray-400 hover:text-[#dc2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] rounded"
+                      className="t-tag text-[#8b95a1] hover:text-[#b91c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] rounded"
                     >
                       {tr(FOOD_LABEL.delete, lang)}
                     </button>
@@ -292,9 +292,9 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
               }
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="t-body text-neutral-700 min-w-0">
+                <p className="t-body text-[#191f28] min-w-0">
                   {tr(DISH[r.dish], lang)}
-                  <span translate="no" className="notranslate t-tag text-gray-400 ml-1.5">
+                  <span translate="no" className="notranslate t-tag text-[#8b95a1] ml-1.5">
                     {r.price.replace(/~/g, '–')}
                     {lang === 'KR' ? '원' : ' KRW'}
                     {r.per === 'person' ? ` ${tr(FOOD_LABEL.perPerson, lang)}` : r.per === 'two' ? ` ${tr(FOOD_LABEL.perTwo, lang)}` : ''}
@@ -305,7 +305,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
 
               <div className="flex flex-wrap gap-1">
                 {r.tags.map(t => (
-                  <span key={t} className="t-tag bg-neutral-100 text-neutral-600 rounded-full px-1.5 py-0.5">
+                  <span key={t} className="t-tag text-[#8b95a1]">
                     {tr(FOOD_TAGS[t as FoodTag], lang)}
                   </span>
                 ))}
@@ -330,7 +330,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
           type="button"
           onClick={() => setShowAll(v => !v)}
           aria-expanded={showAll}
-          className="w-full mt-1.5 bg-white border border-neutral-300 rounded-xl t-tag text-neutral-600 py-2.5 hover:border-neutral-500 hover:text-black transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+          className="w-full mt-2 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28]"
         >
           {showAll ? (
             <><span aria-hidden>▲</span> {tr(ACL.showLess, lang)}</>
@@ -369,7 +369,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
                 onChange={e => { setFName(e.target.value); if (hint) setHint(''); }}
                 maxLength={40}
                 aria-label={tr(FOOD_LABEL.name, lang)}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg px-2.5 py-2 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md px-2.5 py-2 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:border-[#191f28]"
               />
             </label>
             <label className="block">
@@ -392,7 +392,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
                 onChange={e => setFWhere(e.target.value)}
                 maxLength={40}
                 aria-label={tr(FOOD_LABEL.where, lang)}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg px-2.5 py-2 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md px-2.5 py-2 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:border-[#191f28]"
               />
             </label>
             <label className="block">
@@ -402,7 +402,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
                 onChange={e => setFMenu(e.target.value)}
                 maxLength={40}
                 aria-label={tr(FOOD_LABEL.menu, lang)}
-                className="w-full bg-neutral-50 border border-neutral-300 rounded-lg px-2.5 py-2 t-body text-black placeholder-neutral-400 outline-none focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+                className="w-full bg-white border border-[#d1d6db] rounded-md px-2.5 py-2 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:border-[#191f28]"
               />
             </label>
           </div>
@@ -439,7 +439,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
               placeholder={tr(FOOD_LABEL.notePh, lang)}
               aria-label={tr(FOOD_LABEL.note, lang)}
               aria-labelledby="food-note-label"
-              className="w-full bg-neutral-50 border border-neutral-300 rounded-lg t-body text-black placeholder-neutral-400 outline-none p-2.5 h-16 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10"
+              className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none p-2.5 h-16 focus:border-[#191f28]"
             />
           </div>
 
@@ -458,7 +458,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
           <div aria-live="polite" role="status">
             {hint && <p className="t-tag text-[#dc2626]">{hint}</p>}
             {!hint && savedMsg && (
-              <div className="bg-neutral-50 border-l-[3px] border-[#dc2626] rounded-lg px-2.5 py-2">
+              <div className="border-l-2 border-[#d1d6db] px-2.5 py-2">
                 <p className="t-tag text-black">{savedMsg}</p>
               </div>
             )}

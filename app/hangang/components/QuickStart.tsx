@@ -31,7 +31,7 @@ export default function QuickStart({
   return (
     <section
       aria-labelledby="qs-title"
-      className="mt-2 rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-[var(--card-shadow)]"
+      className="mt-3 border-t border-[#e5e8eb] pt-3"
     >
       <h2 id="qs-title" className="t-card text-black text-left">
         {T('qsTitle')}

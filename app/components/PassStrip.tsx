@@ -32,25 +32,25 @@ export default function PassStrip({
   return (
     <>
       <div
-        className={`flex items-center justify-between gap-2 border border-neutral-200 rounded-xl px-2.5 py-1.5 bg-neutral-50 ${className}`}
+        className={`flex items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2 ${className}`}
       >
-        <p className="t-tag text-neutral-600 min-w-0 truncate">
+        <p className="t-tag text-[#4e5968] min-w-0 truncate">
           {active && pass ? (
             <>
-              <span translate="no" className="notranslate bg-black text-white rounded px-1.5 py-0.5 mr-1 font-mono">
+              <span translate="no" className="notranslate bg-[#191f28] text-white rounded px-1.5 py-0.5 mr-1 font-mono">
                 {pass.badge}
               </span>
-              <span className="text-[#dc2626]">D-{pass.daysLeft}</span>
-              <span className="text-neutral-400"> · </span>
+              <span className="text-[#191f28] font-semibold">D-{pass.daysLeft}</span>
+              <span className="text-[#8b95a1]"> · </span>
             </>
           ) : (
-            <span translate="no" className="notranslate text-[#7d4698] mr-1">π</span>
+            <span translate="no" className="notranslate text-[#191f28] mr-1">π</span>
           )}
           {text}
         </p>
         <button
           onClick={() => setOpen(true)}
-          className="shrink-0 t-tag text-[#dc2626] hover:text-black transition-colors whitespace-nowrap"
+          className="shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
         >
           {t('more')} →
         </button>

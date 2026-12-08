@@ -72,12 +72,12 @@ const LANG_PARAM: Record<string, Lang> = {
   es: 'ES', vi: 'VN', vn: 'VN', fr: 'FR', pt: 'PT', ru: 'RU', id: 'ID'
 };
 
-/** 카드 안쪽 소제목 — 대주제 머리글(번호+빨강 선)보다 한 단계 작게 */
+/** 카드 안쪽 소제목 — 대주제 번호(18~20px)보다 한 단계 작게, 빨간 세로선 대신 먹색 글자만 */
 function SubHead({ title, desc, first }: { title?: string; desc?: string; first?: boolean }) {
   return (
-    <div className={`${first ? 'mt-0.5' : 'mt-3'} mb-1.5 text-left border-l-[3px] border-[#dc2626] pl-2`}>
-      {title && <h3 className="t-subhead text-neutral-900">{title}</h3>}
-      {desc && <p className="t-sub text-neutral-500 mt-0.5 leading-snug">{desc}</p>}
+    <div className={`${first ? 'mt-0.5' : 'mt-4'} mb-2 text-left`}>
+      {title && <h3 className="t-subhead text-[#191f28]">{title}</h3>}
+      {desc && <p className="t-sub text-[#4e5968] mt-1 leading-[1.65] max-w-[52ch]">{desc}</p>}
     </div>
   );
 }
@@ -253,12 +253,12 @@ export default function HangangPage() {
         <SubHead first title={T('sec3Title')} desc={T('sec3Desc')} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {TIPS.map(u => (
-            <div key={u.title} className="bg-white border border-neutral-200 rounded-xl p-3 text-left">
-              <p className="text-black t-card flex items-center gap-1.5">
+            <div key={u.title} className="border-t border-[#e5e8eb] pt-2.5 text-left">
+              <p className="text-[#191f28] t-card flex items-center gap-1.5">
                 <span aria-hidden className="text-[length:calc(16px*var(--pi-scale))] leading-none">{u.icon}</span>
                 {T(u.title)}
               </p>
-              <p className="text-neutral-600 t-body mt-1.5">{T(u.body)}</p>
+              <p className="text-[#4e5968] t-body mt-1.5">{T(u.body)}</p>
             </div>
           ))}
         </div>
@@ -283,7 +283,7 @@ export default function HangangPage() {
     if (id === '03') {
       return (
         <>
-          <div role="tablist" aria-label={T('mapTitle03')} className="grid grid-cols-5 gap-0.5 border-b-2 border-neutral-200">
+          <div role="tablist" aria-label={T('mapTitle03')} className="grid grid-cols-5 gap-0 border-b border-[#e5e8eb]">
             {SEOUL_TABS.map(s => {
               const on = seoulTab === s.id;
               return (
@@ -294,18 +294,18 @@ export default function HangangPage() {
                   aria-selected={on}
                   aria-controls="seoul-panel"
                   onClick={() => setSeoulTab(s.id)}
-                  className={`-mb-[2px] min-h-[40px] px-1 py-2 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
+                  className={`-mb-px min-h-[40px] px-0.5 py-2 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
                     on
-                      ? 'border-[#dc2626] text-black'
-                      : 'border-transparent text-neutral-500 hover:text-black'
+                      ? 'border-[#191f28] text-[#191f28] font-bold'
+                      : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
                   }`}
                 >
-                  <span className={`t-tag ${on ? 'font-black' : ''}`}>{T(s.key)}</span>
+                  <span className="t-tag">{T(s.key)}</span>
                 </button>
               );
             })}
           </div>
-          <div role="tabpanel" id="seoul-panel" className="mt-2">
+          <div role="tabpanel" id="seoul-panel" className="mt-3">
             {seoulBody()}
           </div>
         </>
@@ -328,54 +328,37 @@ export default function HangangPage() {
   /* 하단 여백 — 고정 독(약 61px)과 우하단 범 도우미(96~144px)를 모두 넘겨 마지막 푸터·법적 링크가
      독이나 도우미 박스에 걸치지 않게 한다. 아이폰 홈 인디케이터 영역(safe-area)도 더한다. */
   return (
-    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-black focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-[#191f28] focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"
       >
         {T('skipMain')}
       </a>
 
-      {/* ── 상단 네비게이션 (케데헌 규격 · 10개국어) ─────────────── */}
+      {/* ── 상단 네비게이션 (케데헌 규격 · 10개국어) — 타이틀 글자만 ─────────── */}
       <AppHeader
         brand={
-          <div className="flex items-center gap-2 md:gap-3 min-w-0">
-            <div className="w-8 h-8 md:w-11 md:h-11 rounded-lg border border-black bg-black flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src="/hangang-icon.png"
-                alt="Hangang"
-                width={44}
-                height={44}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="text-left leading-tight font-bold min-w-0">
-              <h1 className="notranslate t-brand text-black italic uppercase truncate" translate="no">Hangang</h1>
-              <span className="block text-gray-400 t-tag font-mono uppercase whitespace-nowrap">K-CULTURE PASS</span>
-            </div>
+          <div className="text-left leading-tight font-bold min-w-0">
+            <h1 className="notranslate t-brand text-[#191f28] italic uppercase truncate" translate="no">Hangang</h1>
+            <span className="block text-[#8b95a1] t-tag font-mono uppercase whitespace-nowrap">K-CULTURE PASS</span>
           </div>
         }
-      >
-        <PiBadge en={lang !== 'KR'} />
-        <LangSelect
-          value={lang}
-          onChange={v => setLang(v as Lang)}
-          options={LANGS.map(l => ({ value: l.code, label: `${l.flag} ${l.label}` }))}
-        />
-      </AppHeader>
+      />
 
-      <main id="main" className="w-full max-w-5xl px-4 py-3">
+      <main id="main" className="kd-ed w-full max-w-5xl px-4 py-3">
 
-        {/* ── 1. 정체성 (6대 앱 공통 규격: 대표 얼굴 + 1줄 정체성) ─── */}
+        {/* ── 1. 정체성 (케데헌 기준 1호 — 무박스 편집 레이아웃) ─── */}
         <AppIdentity
+          variant="editorial"
           identity={T('appIdentity')}
           summary={T('appSummary')}
           detail={`${T('heroTitle')} — ${T('heroDesc')} ${T('heroTag1')} · ${T('heroTag2')}`}
           detailLabel={T('moreLabel')}
           symbol={
-            /* 원본 아래쪽의 'hangang.pi' 명판은 80px 썸네일에서 검은 얼룩으로 뭉개지므로
+            /* 원본 아래쪽의 'hangang.pi' 명판은 작은 얼굴에서 검은 얼룩으로 뭉개지므로
                1.25배 확대해 위쪽(달·바다·호랑이 얼굴)만 담는다. */
             <img
               src="/hangang-hero-emerald.jpg"
@@ -386,16 +369,16 @@ export default function HangangPage() {
             />
           }
           footer={
-            <div className="grid grid-cols-4 items-center gap-x-1 md:gap-2 md:max-w-3xl md:mx-auto">
+            <div className="grid grid-cols-4 items-center gap-x-2 md:max-w-3xl">
               {[
                 { v: '0%', label: T('statFee'), short: T('statFeeS') },
                 { v: '7', label: T('statZones'), short: T('statZonesS') },
                 { v: '1330', label: T('statHotline'), short: T('statHotlineS') },
                 { v: `🐾 ${beom}`, label: T('statBeom'), short: T('statBeomS') }
               ].map((s, i) => (
-                <div key={i} className="flex flex-col items-center gap-0 md:items-start md:gap-0 md:bg-white md:border md:border-neutral-200 md:rounded-xl md:px-2 md:py-2">
-                  <p translate="no" className="notranslate text-black t-tag font-black md:text-[length:var(--t-stat)] whitespace-nowrap">{s.v}</p>
-                  <p className="text-gray-400 t-tag md:mt-0.5 whitespace-nowrap">
+                <div key={i} className="flex flex-col items-start gap-0">
+                  <p translate="no" className="notranslate text-[#191f28] t-card font-bold whitespace-nowrap">{s.v}</p>
+                  <p className="text-[#8b95a1] t-tag mt-0.5 whitespace-nowrap">
                     <span className="md:hidden">{s.short}</span>
                     <span className="hidden md:inline">{s.label}</span>
                   </p>
@@ -405,11 +388,24 @@ export default function HangangPage() {
           }
         />
 
-        <PiReadOnlyBanner className="mt-2" />
+        {/* 대표 타이틀 바로 아래 — 파이 연결 · 언어 (케데헌과 같은 밑줄 컨트롤 바) */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-[#e5e8eb] pb-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+            <PiBadge en={lang !== 'KR'} />
+            <LangSelect
+              value={lang}
+              onChange={v => setLang(v as Lang)}
+              options={LANGS.map(l => ({ value: l.code, label: `${l.flag} ${l.label}` }))}
+            />
+          </div>
+          <span translate="no" className="notranslate shrink-0 t-tag text-[#8b95a1] font-mono uppercase">hangang.pi</span>
+        </div>
 
-        {/* ── 2. 01~06 전체 지도 — 첫 화면에서 여섯 칸이 한 번에 보인다 ── */}
-        <p className="t-tag text-gray-500 text-left mt-3 mb-1.5">{T('mapHint')}</p>
-        <nav aria-label={T('mapHint')} className="grid grid-cols-3 md:grid-cols-6 gap-1.5">
+        <PiReadOnlyBanner variant="editorial" className="mt-1" />
+
+        {/* ── 2. 01~06 전체 지도 — 박스 없이 얇은 선 아래 번호·이름만 ── */}
+        <p className="t-tag text-[#8b95a1] text-left mt-4 mb-1.5">{T('mapHint')}</p>
+        <nav aria-label={T('mapHint')} className="grid grid-cols-3 md:grid-cols-6 border-y border-[#e5e8eb]">
           {MAP.map(m => {
             const on = openId === m.id;
             return (
@@ -419,16 +415,14 @@ export default function HangangPage() {
                 aria-current={on ? 'true' : undefined}
                 aria-label={`${m.id} ${T(m.title)}`}
                 onClick={() => jumpTo(m.id)}
-                className={`min-h-[48px] rounded-xl border-2 px-2 py-1.5 text-left transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] ${
-                  on
-                    ? 'border-[#dc2626] bg-white'
-                    : 'border-neutral-200 bg-white hover:border-neutral-400'
+                className={`min-h-[48px] px-0 py-2 text-left transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] border-b-2 ${
+                  on ? 'border-[#191f28]' : 'border-transparent'
                 }`}
               >
-                <span translate="no" className={`notranslate block t-tag font-mono font-black ${on ? 'text-[#dc2626]' : 'text-neutral-400'}`}>
+                <span translate="no" className={`notranslate block font-mono font-bold leading-none text-[length:calc(15px*var(--pi-scale))] ${on ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}>
                   {m.id}
                 </span>
-                <span className={`block t-tag mt-0.5 leading-tight ${on ? 'text-black' : 'text-neutral-600'}`}>
+                <span className={`block t-tag mt-1 leading-tight truncate ${on ? 'text-[#191f28] font-semibold' : 'text-[#8b95a1]'}`}>
                   {T(m.short)}
                 </span>
               </button>
@@ -436,8 +430,8 @@ export default function HangangPage() {
           })}
         </nav>
 
-        {/* ── 3. 지도 카드 01~06 ───────────────────────────────── */}
-        <div className="mt-2 space-y-2">
+        {/* ── 3. 지도 카드 01~06 — 겉박스 없이 머리카락 선으로만 나뉜다 ─────── */}
+        <div>
           {MAP.map(m => {
             const on = openId === m.id;
             const tags = T(m.tags).split(' · ').map(s => s.trim()).filter(Boolean);
@@ -445,57 +439,50 @@ export default function HangangPage() {
               <article
                 key={m.id}
                 id={`map-${m.id}`}
-                className={`scroll-mt-20 rounded-2xl border-2 bg-white overflow-hidden ${
-                  on ? 'border-[#dc2626] shadow-[var(--card-shadow)]' : 'border-neutral-900'
-                }`}
+                className="scroll-mt-20 mt-9 md:mt-11 border-t border-[#e5e8eb] pt-5 md:pt-6"
               >
                 <button
                   type="button"
                   aria-expanded={on}
                   aria-controls={`map-panel-${m.id}`}
                   onClick={() => pickCard(m.id)}
-                  className="w-full text-left px-3 py-2.5 flex items-start gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                  className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28]"
                 >
-                  <span
-                    aria-hidden
-                    translate="no"
-                    className={`notranslate shrink-0 w-10 h-10 rounded-lg border-2 flex items-center justify-center t-stat font-black leading-none ${
-                      on ? 'border-[#dc2626] text-[#dc2626]' : 'border-neutral-900 text-neutral-900'
-                    }`}
-                  >
-                    {m.id}
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-start justify-between gap-2">
-                      <span role="heading" aria-level={2} className="t-section-lg text-neutral-900 min-w-0">
-                        <span aria-hidden className="mr-1 notranslate">{m.icon}</span>
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 flex items-baseline">
+                      <span
+                        aria-hidden
+                        translate="no"
+                        className="notranslate shrink-0 font-mono font-bold leading-none text-[#191f28] text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] tracking-[-0.01em]"
+                      >
+                        {m.id}
+                      </span>
+                      <span role="heading" aria-level={2} className="min-w-0 ml-2.5 pl-2.5 border-l-2 border-[#d1d6db] text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(20px*var(--pi-scale))] font-bold leading-[1.25] tracking-[-0.025em] text-[#191f28] break-keep">
+                        <span aria-hidden className="mr-1.5 notranslate">{m.icon}</span>
                         {T(m.title)}
                       </span>
-                      <span className={`shrink-0 t-tag whitespace-nowrap ${on ? 'text-[#dc2626]' : 'text-neutral-500'}`}>
-                        {on ? T('mapClose') : T('mapOpen')}{' '}
-                        <span aria-hidden>{on ? '▴' : '▾'}</span>
+                    </span>
+                    <span className={`shrink-0 t-tag whitespace-nowrap ${on ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}>
+                      {on ? T('mapClose') : T('mapOpen')}{' '}
+                      <span aria-hidden>{on ? '▴' : '▾'}</span>
+                    </span>
+                  </span>
+
+                  <span className="block t-sub text-[#4e5968] mt-2 leading-[1.65] max-w-[52ch]">{T(m.desc)}</span>
+
+                  <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                    {tags.map((tg, i) => (
+                      <span key={i} className="t-tag text-[#8b95a1]">
+                        {i > 0 && <span aria-hidden className="mr-2 text-[#d1d6db]">·</span>}
+                        {tg}
                       </span>
-                    </span>
-
-                    <span className="block t-sub text-neutral-600 mt-1 leading-snug">{T(m.desc)}</span>
-
-                    <span className="mt-1.5 flex flex-wrap gap-1">
-                      {tags.map((tg, i) => (
-                        <span
-                          key={i}
-                          className="t-tag text-neutral-500 bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5 leading-tight"
-                        >
-                          {tg}
-                        </span>
-                      ))}
-                    </span>
+                    ))}
                   </span>
                 </button>
 
                 {on && (
-                  <div id={`map-panel-${m.id}`} className="px-3 pb-3 pt-0 border-t border-neutral-200 mt-0">
-                    <div className="pt-2">{cardBody(m.id)}</div>
+                  <div id={`map-panel-${m.id}`} className="pt-3">
+                    {cardBody(m.id)}
                   </div>
                 )}
               </article>
@@ -503,7 +490,7 @@ export default function HangangPage() {
           })}
         </div>
 
-        <p className="text-center text-gray-300 t-tag mt-6 mb-2">
+        <p className="text-center text-[#8b95a1] t-tag mt-6 mb-2">
           <span translate="no" className="notranslate">Hangang</span> · <span translate="no" className="notranslate">hangang.pi</span> · {T('footerTag')}
         </p>
         <LegalLinks className="mt-1 mb-2" />

@@ -17,7 +17,7 @@ export default function TicketsSection({ lang, nested }: { lang: Lang; nested?: 
     <section id="journey-tickets" className="scroll-mt-3">
       {!nested && <SectionHead no="04" title={tr(SEC.tickets.title, lang)} desc={tr(SEC.tickets.desc, lang)} />}
 
-      <div className="space-y-1">
+      <div className="border-t border-[#e5e8eb]">
         {CHANNELS.map(c => (
           <AccRow
             key={c.id}
@@ -58,7 +58,7 @@ export default function TicketsSection({ lang, nested }: { lang: Lang; nested?: 
             {BOOK_STEPS.map((s, i) => (
               <li
                 key={i}
-                className="flex gap-2 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5 text-left"
+                className="flex gap-2 border-l-2 border-[#d1d6db] pl-2.5 py-1 text-left"
               >
                 <span translate="no" className="notranslate shrink-0 t-tag text-[#dc2626]">
                   {String(i + 1).padStart(2, '0')}
@@ -71,7 +71,7 @@ export default function TicketsSection({ lang, nested }: { lang: Lang; nested?: 
           <p className="t-tag uppercase text-gray-400 pt-1">{tr(TICKET_LABEL.notes, lang)}</p>
           <div className="space-y-1">
             {TICKET_NOTES.map(c => (
-              <div key={c.id} className="bg-white border border-neutral-200 rounded-lg px-2.5 py-2">
+              <div key={c.id} className="border-b border-[#e5e8eb] pb-2">
                 <div className="flex items-start gap-1.5">
                   <span
                     aria-hidden

@@ -7,7 +7,14 @@ import type { Metadata } from 'next';
  *  · 제목·설명은 최신 팩트체크와 원장 성격을 그대로 담되, 가짜 AI 판정 같은 과장은 쓰지 않는다.
  */
 
-const SITE_URL = 'https://factfilter.kedheon.com';
+/**
+ * 표준 주소(canonical) — 같은 앱이 두 주소로 열리기 때문이다.
+ *   · https://factfilter.kedheon.com/  (Pi 개발자 콘솔에 등록한 오리진)
+ *   · https://kedheon.com/factfilter   (본도메인 경로)
+ * 둘 다 같은 화면이라, 검색엔진에는 오리진 한 곳만 표준으로 알린다(중복 페이지 알림 대응).
+ * 끝의 `/`까지 포함해 본도메인 표기(https://kedheon.com/)와 같은 형식으로 맞춘다.
+ */
+const SITE_URL = 'https://factfilter.kedheon.com/';
 const OG_IMAGE = '/factfilter-og.png';
 
 // 검색 결과에서 '케데헌' 한글 키워드와 앱 이름이 함께 읽히도록 한국어 제목을 앞세운다.
