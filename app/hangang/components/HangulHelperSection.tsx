@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SectionHead from './SectionHead';
-import type { Lang } from '../lib/i18n';
+import { ui, type Lang } from '../lib/i18n';
 import {
   HANGUL_WORDS, OS_GUIDES, CULTURE_CATS, CULTURE_CARDS, MIX_PRESETS, REGION_TIPS,
   NAME_SAMPLES, cardPoliteness, generateNames,
@@ -55,6 +55,186 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/* ────────────────────────────────────────────────────────────────
+ * 큰 글씨 · 소장 카드 (Canvas → PNG)
+ *  · 식당·카페·택시에서 현지인에게 그대로 보여 주거나, 여행 기록으로
+ *    사진첩에 남길 수 있는 한지 바탕 카드 한 장을 그린다.
+ *  · 1080×1440 PNG · 먹색 이중 테 · 한글 크게 + 로마자 발음 + 뜻 + hangang.pi
+ *  · 외부 라이브러리 없음 — Canvas 2D만 쓴다(번들 증가 0).
+ * ──────────────────────────────────────────────────────────────── */
+const CARD_FONT = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+
+type CardSpec = { ko: string; roman: string; meaning: string };
+
+/** 카드 섬유 결을 매번 같은 자리에 그리기 위한 고정 시드 난수. */
+function cardRandom() {
+  let seed = 20261208;
+  return () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+}
+
+/** 공백 위치 중 가운데에 가장 가까운 곳에서 두 줄로 나눈니다. */
+function splitTwo(text: string): string[] {
+  const mid = text.length / 2;
+  let at = -1;
+  let best = Infinity;
+  for (let i = 1; i < text.length; i += 1) {
+    if (text[i] !== ' ') continue;
+    const diff = Math.abs(i - mid);
+    if (diff < best) {
+      best = diff;
+      at = i;
+    }
+  }
+  if (at < 0) return [text];
+  return [text.slice(0, at).trim(), text.slice(at + 1).trim()].filter(Boolean);
+}
+
+/** 폭에 맞는 글자 크기 — 300px부터 4px씩 줄여 내려간다. */
+function fitCardSize(ctx: CanvasRenderingContext2D, lines: string[], maxWidth: number, start: number): number {
+  let size = start;
+  for (; size > 84; size -= 4) {
+    ctx.font = `700 ${size}px ${CARD_FONT}`;
+    if (lines.every(line => ctx.measureText(line).width <= maxWidth)) break;
+  }
+  return size;
+}
+
+/** 한지·먹선 카드 한 장을 그려 캔버스로 돌려준다. */
+function drawCard(spec: CardSpec, labels: { meaning: string; say: string }): HTMLCanvasElement {
+  const W = 1080;
+  const H = 1440;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas unavailable');
+
+  /* ① 한지 바탕 — 섬유 결을 옅게 깔고 이중 먹 테를 두른다. */
+  ctx.fillStyle = '#F7F1E3';
+  ctx.fillRect(0, 0, W, H);
+  const rnd = cardRandom();
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 460; i += 1) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const len = 10 + rnd() * 80;
+    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(118,98,62,0.06)' : 'rgba(118,98,62,0.035)';
+    ctx.beginPath();
+    if (rnd() > 0.5) {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len, y);
+    } else {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + len);
+    }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#1C1A17';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(44, 44, W - 88, H - 88);
+  ctx.strokeStyle = 'rgba(28,26,23,0.32)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(64, 64, W - 128, H - 128);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  /* ② 머리글 */
+  ctx.fillStyle = '#6B6459';
+  ctx.font = `600 26px ${CARD_FONT}`;
+  ctx.fillText('HANGANG · K-CULTURE PASS', W / 2, 172);
+
+  /* ③ 큰 한글 — 한 줄에 안 들어가면 가운데서 두 줄로 나눈다. */
+  const safe = spec.ko.trim() || '—';
+  ctx.font = `700 200px ${CARD_FONT}`;
+  const lines = ctx.measureText(safe).width <= 840 ? [safe] : splitTwo(safe);
+  const size = fitCardSize(ctx, lines, 840, lines.length === 1 ? 300 : 240);
+  const lineH = size * 1.14;
+  const blockCenter = 600;
+  const firstY = blockCenter - ((lines.length - 1) * lineH) / 2;
+  ctx.fillStyle = '#101010';
+  ctx.font = `700 ${size}px ${CARD_FONT}`;
+  lines.forEach((line, i) => ctx.fillText(line, W / 2, firstY + i * lineH));
+  const afterBig = firstY + (lines.length - 1) * lineH;
+
+  /* ④ 로마자 발음 */
+  const romanY = Math.min(afterBig + 132, 940);
+  ctx.fillStyle = '#8A8172';
+  ctx.font = `600 24px ${CARD_FONT}`;
+  ctx.fillText(labels.say.toUpperCase(), W / 2, romanY - 46);
+  ctx.fillStyle = '#4A453D';
+  ctx.font = `500 46px ${CARD_FONT}`;
+  ctx.fillText(spec.roman || '—', W / 2, romanY);
+
+  /* ⑤ 짧은 선 하나, 그 다음 뜻 */
+  ctx.strokeStyle = 'rgba(28,26,23,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 64, romanY + 54);
+  ctx.lineTo(W / 2 + 64, romanY + 54);
+  ctx.stroke();
+
+  ctx.fillStyle = '#8A8172';
+  ctx.font = `600 24px ${CARD_FONT}`;
+  ctx.fillText(labels.meaning.toUpperCase(), W / 2, romanY + 112);
+
+  ctx.fillStyle = '#3C3830';
+  ctx.font = `400 34px ${CARD_FONT}`;
+  const words = spec.meaning.split(/\s+/).filter(Boolean);
+  const rows: string[] = [];
+  let cur = '';
+  for (const word of words) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(next).width > 780 && cur) {
+      rows.push(cur);
+      cur = word;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) rows.push(cur);
+  rows.slice(0, 3).forEach((row, i) => ctx.fillText(row, W / 2, romanY + 168 + i * 48));
+
+  /* ⑥ 낙관 한 칸 + hangang.pi */
+  ctx.save();
+  ctx.translate(W / 2, 1246);
+  ctx.fillStyle = '#1C1A17';
+  ctx.fillRect(-33, -33, 66, 66);
+  ctx.fillStyle = '#F7F1E3';
+  ctx.font = `700 34px ${CARD_FONT}`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText('한', 0, 2);
+  ctx.restore();
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#1C1A17';
+  ctx.font = `600 34px ${CARD_FONT}`;
+  ctx.fillText('hangang.pi', W / 2, 1322);
+
+  return canvas;
+}
+
+/** 캔버스 → PNG 다운로드. 파일명은 카드의 한글을 쓰고, 실패하면 onFail로 알린다. */
+function downloadCard(canvas: HTMLCanvasElement, name: string, onFail: () => void) {
+  canvas.toBlob(blob => {
+    if (!blob) {
+      onFail();
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hangang-${name}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }, 'image/png');
+}
+
 /** 작은 토글 — 접힌 해설을 펼치는 버튼. */
 function MoreToggle({ open, onClick, ko }: { open: boolean; onClick: () => void; ko: boolean }) {
   return (
@@ -78,6 +258,31 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
   /* ── 공통 피드백(복사·음성 안내) ─────────────────────────────── */
   const [msg, setMsg] = useState('');
   const [copied, setCopied] = useState('');
+
+  /* ── 03 문구 · 04 이름 공용 — 큰 글씨 모달 · PNG 카드 ────── */
+  const [bigCard, setBigCard] = useState<CardSpec | null>(null);
+  const [cardMsg, setCardMsg] = useState('');
+
+  const saveCard = (spec: CardSpec) => {
+    try {
+      const canvas = drawCard(spec, { meaning: ui('cardMeaning', lang), say: ui('cardSay', lang) });
+      const slug = spec.ko.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'hangang';
+      downloadCard(canvas, slug, () => setCardMsg(ui('cardFailed', lang)));
+      setCardMsg(ui('cardSaved', lang));
+    } catch {
+      setCardMsg(ui('cardFailed', lang));
+    }
+  };
+
+  /* 큰 글씨 모달 — Esc로도 닫힌다 */
+  useEffect(() => {
+    if (!bigCard) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBigCard(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [bigCard]);
 
   const copy = async (key: string, text: string) => {
     if (!text.trim()) return;
@@ -673,6 +878,22 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                   >
                     {ko ? '댓글에 넣기' : 'To comment'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setBigCard({ ko: card.ko, roman: card.roman, meaning: T(card.nuance) })}
+                    aria-label={`‘${card.ko}’ ${ui('bigShow', lang)}`}
+                    className="t-tag rounded-lg border-2 border-neutral-900 px-2 py-1.5 text-black hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                  >
+                    🔍 {ui('bigShow', lang)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => saveCard({ ko: card.ko, roman: card.roman, meaning: T(card.nuance) })}
+                    aria-label={`‘${card.ko}’ ${ui('savePng', lang)}`}
+                    className="t-tag rounded-lg bg-black text-white px-2 py-1.5 hover:bg-[#2b3340] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                  >
+                    🖼️ {ui('savePng', lang)}
+                  </button>
                 </div>
               </div>
             )}
@@ -745,6 +966,24 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                       >
                         {copied === 'reading' ? (ko ? '복사됨' : 'Copied') : (ko ? '복사' : 'Copy')}
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setBigCard({ ko: result.reading, roman: result.readingRoman, meaning: name })}
+                        aria-label={ui('bigShow', lang)}
+                        title={ui('bigShow', lang)}
+                        className="t-tag rounded-lg border border-neutral-300 px-2 py-1 text-neutral-600 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                      >
+                        🔍
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveCard({ ko: result.reading, roman: result.readingRoman, meaning: name })}
+                        aria-label={ui('savePng', lang)}
+                        title={ui('savePng', lang)}
+                        className="t-tag rounded-lg border border-neutral-300 px-2 py-1 text-neutral-600 hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                      >
+                        🖼️
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -781,6 +1020,24 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                     </div>
                   </div>
                   <p className="t-tag text-neutral-600 mt-1 leading-snug text-left">{T(result.korean.why)}</p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    <button
+                      type="button"
+                      onClick={() => setBigCard({ ko: result.korean.full, roman: result.korean.roman, meaning: T(result.korean.why) })}
+                      aria-label={`${result.korean.full} ${ui('bigShow', lang)}`}
+                      className="t-tag rounded-lg border-2 border-neutral-900 px-2.5 py-1.5 text-black hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    >
+                      🔍 {ui('bigShow', lang)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => saveCard({ ko: result.korean.full, roman: result.korean.roman, meaning: T(result.korean.why) })}
+                      aria-label={`${result.korean.full} ${ui('savePng', lang)}`}
+                      className="t-tag rounded-lg bg-black text-white px-2.5 py-1.5 hover:bg-[#2b3340] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+                    >
+                      🖼️ {ui('savePng', lang)}
+                    </button>
+                  </div>
                 </div>
 
                 {/* ① 글로벌 영어 닉네임 3안 */}
@@ -922,8 +1179,58 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
         {/* 공통 상태 — 모든 피드백은 여기 한 곳 */}
         <div aria-live="polite" role="status" className="min-h-[16px]">
           {msg && <p className="t-tag text-neutral-800 text-left mt-1 break-all">{msg}</p>}
+          {!msg && cardMsg && <p className="t-tag text-neutral-800 text-left mt-1">{cardMsg}</p>}
         </div>
       </div>
+
+      {/* ── 큰 글씨 보기 — 현지인에게 그대로 보여 주는 고대비 화면 ───────── */}
+      {bigCard && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={ui('bigShow', lang)}
+          className="fixed inset-0 z-[3000] bg-white flex flex-col"
+        >
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#e5e8eb]">
+            <span className="t-tag uppercase text-[#8b95a1] truncate">
+              <span translate="no" className="notranslate">Hangang</span> · {ui('bigShow', lang)}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => saveCard(bigCard)}
+                className="t-tag rounded-lg bg-[#191f28] text-white px-2.5 py-1.5 hover:bg-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+              >
+                🖼️ {ui('savePng', lang)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBigCard(null)}
+                className="t-tag rounded-lg border border-[#d1d6db] px-2.5 py-1.5 text-[#4e5968] hover:border-black hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
+              >
+                {ui('bigClose', lang)}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto grid place-items-center px-4 py-6">
+            <div className="w-full text-center">
+              <p
+                translate="no"
+                className="notranslate text-[#101010] font-bold leading-[1.06] break-keep text-[length:clamp(56px,17vw,196px)]"
+              >
+                {bigCard.ko}
+              </p>
+              <p translate="no" className="notranslate font-mono text-[#4e5968] mt-5 text-[length:calc(20px*var(--pi-scale))]">
+                {bigCard.roman}
+              </p>
+              <p className="t-body text-[#4e5968] mt-2 max-w-[46ch] mx-auto break-keep">{bigCard.meaning}</p>
+            </div>
+          </div>
+
+          <p translate="no" className="notranslate text-center t-tag text-[#8b95a1] pb-6">hangang.pi</p>
+        </div>
+      )}
     </section>
   );
 }

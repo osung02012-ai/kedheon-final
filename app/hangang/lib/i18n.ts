@@ -35,6 +35,30 @@ export const LANGS: { code: Lang; flag: string; label: string }[] = [
   { code: 'ID', flag: '🇮🇩', label: 'ID' }
 ];
 
+/** 사용자가 직접 고른 언어 — localStorage 키. `?lang=` 공유 링크가 있으면 그쪽이 먼저다. */
+export const LANG_STORE_KEY = 'hangang:lang';
+
+/** 저장된 선택이 없으면 null — 그때만 브라우저 언어로 자동 감지한다. */
+export function readSavedLang(): Lang | null {
+  try {
+    const raw = window.localStorage.getItem(LANG_STORE_KEY);
+    if (!raw) return null;
+    const code = raw.trim().toUpperCase();
+    return (LANG_ORDER as string[]).includes(code) ? (code as Lang) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 언어 선택을 이 브라우저에 남긴다 — 다음 방문부터는 감지 대신 이 값을 쓴다. */
+export function saveLang(lang: Lang): void {
+  try {
+    window.localStorage.setItem(LANG_STORE_KEY, lang);
+  } catch {
+    /* 사생활 보호 모드·저장소 차단 — 이번 방문만 적용되고 넘어간다 */
+  }
+}
+
 /** Read one language out of a 10-tuple. */
 export function tr(v: L10, lang: Lang): string {
   return v[LANG_INDEX[lang]] ?? v[1];
@@ -51,6 +75,8 @@ export function detectLang(): Lang {
     const l = raw.split('-')[0];
     if (l === 'ko') return 'KR';
     if (l === 'en') return 'EN';
+    /* 중국어는 간체·번체 모두 CN 한 화면으로 받는다(zh-CN · zh-TW · zh-HK). */
+    if (l === 'in' || l === 'id') return 'ID';
     if (l === 'zh') return 'CN';
     if (l === 'ja') return 'JP';
     if (l === 'es') return 'ES';
@@ -593,7 +619,76 @@ export const UI = {
   seoulTabFood: ['맛집', 'Food', '美食', 'グルメ', 'Comida', 'Ăn uống', 'Restos', 'Comida', 'Еда', 'Kuliner'],
   seoulTabSafety: ['안전', 'Safety', '安全', '安全', 'Seguridad', 'An toàn', 'Sécurité', 'Segurança', 'Безопасность', 'Keamanan'],
   seoulTabZones: ['7대 존', '7 zones', '7 大区', '7エリア', '7 zonas', '7 vùng', '7 zones', '7 zonas', '7 зон', '7 zona'],
-  seoulTabTips: ['생활팁', 'Tips', '贴士', '生活情報', 'Consejos', 'Mẹo', 'Astuces', 'Dicas', 'Советы', 'Tips']
+  seoulTabTips: ['생활팁', 'Tips', '贴士', '生活情報', 'Consejos', 'Mẹo', 'Astuces', 'Dicas', 'Советы', 'Tips'],
+
+  /* ── 만 18세 미만 · Pi 지갑·결제 제한 안내 (상단 고정 문구) ────────── */
+  minorTitle: [
+    '만 18세 미만 · Pi 지갑·결제 제한',
+    'Under 18 · Pi wallet & payments',
+    '未满 18 岁 · Pi 钱包与支付限制',
+    '18歳未満 · Piウォレット・決済の制限',
+    'Menores de 18 · cartera y pagos Pi',
+    'Dưới 18 tuổi · ví & thanh toán Pi',
+    'Moins de 18 ans · portefeuille et paiements Pi',
+    'Menores de 18 · carteira e pagamentos Pi',
+    'До 18 лет · кошелёк и платежи Pi',
+    'Di bawah 18 · dompet & pembayaran Pi'
+  ],
+  minorNotice: [
+    '만 18세 미만 미성년자는 파이 네트워크 시작은 가능하지만, 메인넷 지갑 생성 및 Pi 결제는 성인(KYC 완료) 전까지 제한됩니다. 무료 여행 가이드·한글 도우미·BEOM 활동은 누구나 이용할 수 있습니다.',
+    'Users under 18 can start Pi Network, but Mainnet wallet creation and Pi payments are restricted until adulthood (KYC). Free travel guides, Hangul helper, and BEOM activities are open to everyone.',
+    '未满18岁的用户可以开始使用 Pi Network，但在成年（完成 KYC）之前，主网钱包创建和 Pi 支付受到限制。免费旅行指南、韩语助手和 BEOM 活动对所有人开放。',
+    '18歳未満のユーザーはPi Networkを始められますが、成人（KYC完了）までメインネットウォレットの作成とPi決済は制限されます。無料の旅行ガイド・ハングルヘルパー・BEOMアクティビティはどなたでも利用できます。',
+    'Los menores de 18 años pueden empezar en Pi Network, pero la creación de la billetera Mainnet y los pagos con Pi están restringidos hasta la mayoría de edad (KYC). Las guías de viaje gratuitas, el asistente de hangul y las actividades BEOM están abiertos a todos.',
+    'Người dưới 18 tuổi có thể bắt đầu với Pi Network, nhưng việc tạo ví Mainnet và thanh toán bằng Pi bị hạn chế cho đến khi đủ tuổi trưởng thành (KYC). Cẩm nang du lịch miễn phí, trợ lý Hangul và hoạt động BEOM mở cho tất cả mọi người.',
+    'Les personnes de moins de 18 ans peuvent démarrer sur Pi Network, mais la création d’un portefeuille Mainnet et les paiements en Pi sont limités jusqu’à la majorité (KYC). Les guides de voyage gratuits, l’assistant hangul et les activités BEOM sont ouverts à tous.',
+    'Menores de 18 anos podem começar na Pi Network, mas a criação da carteira Mainnet e os pagamentos em Pi ficam restritos até a maioridade (KYC). Guias de viagem gratuitos, o assistente de hangul e as atividades BEOM estão abertos a todos.',
+    'Пользователи младше 18 лет могут начать в Pi Network, но создание кошелька Mainnet и платежи в Pi ограничены до совершеннолетия (KYC). Бесплатные путеводители, помощник по хангылю и активности BEOM доступны всем.',
+    'Pengguna di bawah 18 tahun dapat memulai Pi Network, tetapi pembuatan dompet Mainnet dan pembayaran Pi dibatasi hingga dewasa (KYC). Panduan perjalanan gratis, asisten Hangul, dan aktivitas BEOM terbuka untuk semua.'
+  ],
+
+  /* ── 04 한글 도우미 · 큰 글씨 보기 / PNG 카드 저장 ───────────────── */
+  bigShow: [
+    '큰 글씨 보기', 'Show big', '大字显示', '大きく表示', 'Ver en grande',
+    'Xem cỡ lớn', 'Afficher en grand', 'Ver grande', 'Показать крупно', 'Lihat besar'
+  ],
+  bigClose: [
+    '닫기', 'Close', '关闭', '閉じる', 'Cerrar',
+    'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup'
+  ],
+  savePng: [
+    '이미지로 저장', 'Save PNG', '保存为图片', '画像で保存', 'Guardar PNG',
+    'Lưu PNG', 'Enregistrer PNG', 'Salvar PNG', 'Сохранить PNG', 'Simpan PNG'
+  ],
+  cardSaved: [
+    '카드를 저장했습니다. 사진첩·다운로드 폴더를 확인해 주세요.',
+    'Card saved — check your photos or downloads.',
+    '卡片已保存，请查看相册或下载文件夹。',
+    'カードを保存しました。写真・ダウンロードフォルダをご確認ください。',
+    'Tarjeta guardada: revisa tus fotos o descargas.',
+    'Đã lưu thẻ — kiểm tra thư viện ảnh hoặc mục tải về.',
+    'Carte enregistrée : voir vos photos ou téléchargements.',
+    'Cartão salvo — confira suas fotos ou downloads.',
+    'Карточка сохранена — проверьте галерею или загрузки.',
+    'Kartu disimpan — cek galeri atau folder unduhan.'
+  ],
+  cardFailed: [
+    '카드를 만들지 못했습니다. 다시 시도해 주세요.',
+    'Could not create the card. Please try again.',
+    '无法生成卡片，请重试。',
+    'カードを作成できませんでした。もう一度お試しください。',
+    'No se pudo crear la tarjeta. Inténtalo de nuevo.',
+    'Không tạo được thẻ. Vui lòng thử lại.',
+    'Impossible de créer la carte. Réessayez.',
+    'Não foi possível criar o cartão. Tente novamente.',
+    'Не удалось создать карточку. Попробуйте снова.',
+    'Gagal membuat kartu. Coba lagi.'
+  ],
+  cardMeaning: ['뜻', 'Meaning', '意思', '意味', 'Significado', 'Nghĩa', 'Sens', 'Significado', 'Значение', 'Arti'],
+  cardSay: [
+    '이렇게 읽어요', 'Say it like this', '这样读', '読み方', 'Pronunciación',
+    'Cách đọc', 'Prononciation', 'Pronúncia', 'Произношение', 'Cara baca'
+  ]
 } satisfies Record<string, L10>;
 
 export type UIKey = keyof typeof UI;

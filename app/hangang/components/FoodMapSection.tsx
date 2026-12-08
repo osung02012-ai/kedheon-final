@@ -168,6 +168,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
   ];
   const limited = area === 'ALL' && !showAll;
   const shown = limited ? rows.slice(0, COLLAPSED_ROWS) : rows;
+  /** 접혀 있는 행 수 — 버튼 문구에는 쓰지 않는다(총 개수와 헷갈린다). */
   const hidden = rows.length - shown.length;
 
   const pickArea = (key: string) => {
@@ -336,7 +337,7 @@ export default function FoodMapSection({ lang, bypass, nested }: { lang: Lang; b
             <><span aria-hidden>▲</span> {tr(ACL.showLess, lang)}</>
           ) : (
             <>
-              <span aria-hidden>▼</span> {tr(ACL.showAll, lang)} {hidden}
+              <span aria-hidden>▼</span> {tr(ACL.showAll, lang)} {rows.length}
               {lang === 'KR' ? '' : ' '}
               {tr(FOOD_LABEL.count, lang)}
             </>

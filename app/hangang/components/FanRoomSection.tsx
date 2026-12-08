@@ -25,6 +25,7 @@ import {
   type FanTopic
 } from '../lib/fanroom';
 import { tr, ui, type Lang } from '../lib/i18n';
+import { FAN_GUIDES, FAN_GUIDE_LABEL } from '../lib/fanSeed';
 
 /**
  * 💬 팬심방 — 나라 × 주제 커뮤니티방
@@ -1174,7 +1175,27 @@ export default function FanRoomSection({
             ))}
           </div>
 
-          {postsLoaded && posts.length === 0 && <p className="t-body text-[#8b95a1] mt-2 text-left">{T('empty')}</p>}
+          {postsLoaded && posts.length === 0 && (
+            <div className="mt-3 text-left">
+              <p className="t-body text-[#8b95a1]">{T('empty')}</p>
+
+              {/* 빈 방 안내 — Hangang 공식 팁 1~2장(글·방장·유입 집계에는 잡히지 않는다) */}
+              <div className="mt-2 border-t border-[#e5e8eb] pt-3">
+                <p className="t-tag uppercase text-[#191f28] font-semibold">
+                  📌 {tr(FAN_GUIDE_LABEL.title, lang)}
+                </p>
+                <p className="t-tag text-[#8b95a1] mt-1 leading-[1.6]">{tr(FAN_GUIDE_LABEL.note, lang)}</p>
+                <ul className="mt-2 space-y-2">
+                  {FAN_GUIDES[active.topic].map(g => (
+                    <li key={g.id} className="border-l-2 border-[#d1d6db] pl-2.5 py-0.5">
+                      <p className="t-card text-[#191f28] leading-snug">{tr(g.title, lang)}</p>
+                      <p className="t-body text-[#4e5968] mt-1 leading-[1.65] break-words">{tr(g.body, lang)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
 
           {/* 하단 독 여백 — 안드로이드 내비게이션 바와 겹치지 않게 */}
           <div className="h-8" aria-hidden />

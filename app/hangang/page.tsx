@@ -18,7 +18,7 @@ import HangulHelperSection from './components/HangulHelperSection';
 import CourseSection from './components/CourseSection';
 import { usePi } from '../components/PiProvider';
 import {
-  LANGS, LANG_TAG, detectLang, tr, ui,
+  LANGS, LANG_TAG, detectLang, readSavedLang, saveLang, tr, ui,
   type Lang, type L10, type UIKey
 } from './lib/i18n';
 import { SEC, ARRIVAL, TRANSIT, STAY, BYPASS } from './lib/journey';
@@ -159,7 +159,8 @@ export default function HangangPage() {
       /* URL을 읽지 못하면 기본값 */
     }
 
-    setLang(nextLang ?? detectLang());
+    /* 언어 우선순위 — ① `?lang=` 공유 링크 ② 이 브라우저에서 직접 고른 언어 ③ 브라우저 언어 ④ EN */
+    setLang(nextLang ?? readSavedLang() ?? detectLang());
     if (room) setRoomLink(room);
     if (targetSeoul) setSeoulTab(targetSeoul);
     if (target) {
@@ -394,7 +395,11 @@ export default function HangangPage() {
             <PiBadge en={lang !== 'KR'} />
             <LangSelect
               value={lang}
-              onChange={v => setLang(v as Lang)}
+              onChange={v => {
+                const next = v as Lang;
+                setLang(next);
+                saveLang(next);
+              }}
               options={LANGS.map(l => ({ value: l.code, label: `${l.flag} ${l.label}` }))}
             />
           </div>
@@ -402,6 +407,18 @@ export default function HangangPage() {
         </div>
 
         <PiReadOnlyBanner variant="editorial" className="mt-1" />
+
+        {/* 만 18세 미만 안내 — Pi 연결 바로 아래, 무료 기능은 모두 열려 있음을 함께 밝힌다. */}
+        <aside
+          aria-label={T('minorTitle')}
+          className="mt-2 border-l-2 border-[#d1d6db] pl-2.5 text-left"
+        >
+          <p className="t-tag text-[#191f28] font-semibold">
+            <span aria-hidden className="notranslate mr-1">🔒</span>
+            {T('minorTitle')}
+          </p>
+          <p className="t-sub text-[#4e5968] mt-0.5 leading-[1.6] max-w-[62ch]">{T('minorNotice')}</p>
+        </aside>
 
         {/* ── 2. 01~06 전체 지도 — 박스 없이 얇은 선 아래 번호·이름만 ── */}
         <p className="t-tag text-[#8b95a1] text-left mt-4 mb-1.5">{T('mapHint')}</p>
