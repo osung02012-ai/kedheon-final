@@ -354,28 +354,31 @@ body {
 
 /* 2026-12-08 FactFilter·Hangang 도입 — 지면 안의 장식용 빨강 글자·테두리도 먹색으로 눕힌다.
  * 선多·번호·링크 표시("전문 보기", "지도", ★별점 등)가 빨간색으로 튀면 무박스 편집 톤이 깨진다.
- * 경고·오류 문장은 이 규칙의 영향을 받지 않도록 각 컴포넌트에서 #b91c1c 를 쓴다. */
-.kd-ed .text-\[\#dc2626\] {
+ *
+ * ▸ 반드시 `.kd-ed-flat` 을 함께 쓴 앱(FactFilter·Hangang)에서만 적용한다.
+ *   kedheon.com 본진은 ROOKIE 07 경고 문장 등 **빨강이어야 하는 안내**를 그대로 쓰므로 건드리지 않는다.
+ * ▸ 경고·오류 문장은 이 규칙에 먹히지 않도록 각 컴포넌트에서 #b91c1c 를 쓴다. */
+.kd-ed-flat .text-\[\#dc2626\] {
   color: var(--kd-ink);
 }
 
-.kd-ed .border-\[\#dc2626\] {
+.kd-ed-flat .border-\[\#dc2626\] {
   border-color: var(--kd-ink);
 }
 
-.kd-ed .border-\[\#dc2626\]\/40 {
+.kd-ed-flat .border-\[\#dc2626\]\/40 {
   border-color: color-mix(in srgb, var(--kd-ink) 40%, transparent);
 }
 
-.kd-ed .border-\[\#dc2626\]\/30 {
+.kd-ed-flat .border-\[\#dc2626\]\/30 {
   border-color: color-mix(in srgb, var(--kd-ink) 30%, transparent);
 }
 
-.kd-ed .border-\[\#dc2626\]\/25 {
+.kd-ed-flat .border-\[\#dc2626\]\/25 {
   border-color: color-mix(in srgb, var(--kd-ink) 25%, transparent);
 }
 
-.kd-ed .bg-\[\#dc2626\]\/5 {
+.kd-ed-flat .bg-\[\#dc2626\]\/5 {
   background-color: var(--kd-wash);
 }
 

@@ -3010,7 +3010,7 @@ export default function FactFilterPage() {
         }
       />
 
-      <main id="main" className="kd-ed w-full max-w-5xl px-4 py-3 space-y-3">
+      <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl px-4 py-3 space-y-3">
 
         {/* Hero — 케데헌 기준 1호(무박스 편집 레이아웃): 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
