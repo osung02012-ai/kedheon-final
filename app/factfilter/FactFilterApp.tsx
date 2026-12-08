@@ -3062,7 +3062,7 @@ export default function FactFilterPage() {
           </div>
           <button
             onClick={() => window.location.href = '/'}
-            className="shrink-0 t-btn text-[#8b95a1] hover:text-[#191f28] transition-colors whitespace-nowrap"
+            className="hidden min-[480px]:inline shrink-0 t-btn text-[#8b95a1] hover:text-[#191f28] transition-colors whitespace-nowrap"
           >
             {ko ? '케데헌 홈' : 'Kedheon'} →
           </button>
@@ -3095,7 +3095,7 @@ export default function FactFilterPage() {
 
         {/* Country filter — 주요국 빠른 필터 + 전 세계 238개국 검색 (GLOBAL 포함) */}
         {activeTab !== 'VAULT' && (
-          <div ref={chipBarRef} className="flex items-center gap-3 overflow-x-auto border-b border-[#e5e8eb] py-1">
+          <div ref={chipBarRef} className="flex items-center gap-3 overflow-x-auto border-b border-[#e5e8eb] py-1 no-scrollbar">
             {tabs.map(code => {
               const info = countryOf(code);
               const active = viewCountry === code;

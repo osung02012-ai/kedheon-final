@@ -439,7 +439,7 @@ export default function HangangPage() {
               <article
                 key={m.id}
                 id={`map-${m.id}`}
-                className="scroll-mt-20 mt-9 md:mt-11 border-t border-[#e5e8eb] pt-5 md:pt-6"
+                className="scroll-mt-20 mt-7 md:mt-10 border-t border-[#e5e8eb] pt-5 md:pt-6"
               >
                 <button
                   type="button"
