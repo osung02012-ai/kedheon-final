@@ -571,5 +571,42 @@ console.log('\n[UI-15] 🪙 하프 칩 — 판돈 절반이 MAX 를 넘어도 �
   }
 }
 
+console.log('\n[UI-16] ⭐ AI 대전 “3인” 추천 배지 — 한/영');
+{
+  modeNodes[1].onclick();                              /* data-mode="ai" */
+  const seg = getEl('#aiSeg');
+  const btns = seg.children;
+  ok(btns.length === 3, 'AI 인원 버튼 3개(2·3·4인)', btns.map(b => b.textContent));
+  ok(btns.map(b => b.textContent).join(',') === '2인,3인,4인', '라벨은 2인·3인·4인 그대로', btns.map(b => b.textContent));
+  const rec = btns[1];
+  ok(/\brec\b/.test(rec.className), '3인 버튼에 rec 클래스', rec.className);
+  ok(/\bon\b/.test(rec.className), '기본 선택(3인)은 on 클래스도 유지', rec.className);
+  ok(rec.children.some(c => c.className === 'recb' && c.textContent === '추천'), '"추천" 배지가 3인 버튼 안에 붙는다', rec.children.map(c => [c.className, c.textContent]));
+  ok(/3인/.test(rec.title || ''), '버튼 title 에 추천 문구', rec.title);
+  ok(/aria-label/.test(Object.keys(rec.attrs).join(',')) && /추천/.test(rec.attrs['aria-label'] || ''), '스크린리더용 aria-label', rec.attrs['aria-label']);
+  ok(!btns[0].children.some(c => c.className === 'recb') && !btns[2].children.some(c => c.className === 'recb'), '2인·4인에는 배지 없음');
+
+  /* 추천 문구 한 줄 — AI 모드에서만 보인다 */
+  ok(getEl('#aiRecHint').style.display === '', 'AI 모드에서 추천 문구 표시', getEl('#aiRecHint').style.display);
+  ok(/⭐ 추천 · 가장 쫄깃한 3인 판/.test(src), '한국어 추천 문구', true);
+  modeNodes[0].onclick();                              /* 솔로 */
+  ok(getEl('#aiRecHint').style.display === 'none', '솔로에서는 추천 문구 숨김', getEl('#aiRecHint').style.display);
+
+  /* 영어로 바꾸면 배지·문구도 영어 */
+  modeNodes[1].onclick();
+  const langBtn = getEl('#langBtn');
+  langBtn.onclick();
+  const recEn = getEl('#aiSeg').children[1];
+  ok(recEn.children.some(c => c.className === 'recb' && c.textContent === 'Best'), 'EN 배지 "Best"', recEn.children.map(c => c.textContent));
+  ok(/⭐ Recommended · Best 3-player table/.test(src), '영어 추천 문구', true);
+  langBtn.onclick();                                   /* 한국어 복귀 */
+  modeNodes[0].onclick();
+
+  /* CSS — 배지·문구가 보이도록 배선 */
+  ok(/\.seg button\{?[\s\S]{0,80}position:relative/.test(src), '배지의 기준이 되는 position:relative', true);
+  ok(/\.seg button \.recb\{[\s\S]{0,240}position:absolute/.test(src), '.recb 는 버튼 모서리에 절대 배치', true);
+  ok(/\.seg button\.on \.recb\{background:#2a1b06/.test(src), '선택된 금빛 버튼 위에서도 배지 대비 유지', true);
+}
+
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 process.exit(fail ? 1 : 0);

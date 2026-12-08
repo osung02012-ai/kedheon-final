@@ -781,6 +781,50 @@ console.log('\n[5c] 하프 한도 초과 — 버튼/음성 같은 금액');
   }
 }
 
+/* =====================================================================
+   [5d] 🔊 결과 멘트 정리 — '승리!'·'아이고…' 음성/말풍선 없음
+   ===================================================================== */
+console.log('\n[5d] 결과 멘트 — 승리·아이고 없음');
+{
+  const env4 = makeSandbox({ speech: true, tts: true });
+  const B4 = boot(env4);
+  const V4 = B4.V, W4 = B4.W;
+  const A4 = () => String(env4.getEl('#actions').innerHTML);
+  ok(typeof V4.voice.win === 'undefined', 'VOICE.win 제거됨');
+  ok(typeof V4.voice.lose === 'undefined', 'VOICE.lose 제거됨');
+  ok(!/VOICE\.win\(/.test(block('uijs')) && !/VOICE\.lose\(/.test(block('uijs')), '게임 코드에 VOICE.win/lose 호출 없음');
+  ok(!/kind === 'win'|kind === 'lose'/.test(block('uijs')), 'sayTextOf 에 승리·아이고 분기 없음');
+
+  /* 솔로 — 패스(폰) 결과에서도 TTS·말풍선이 조용하다 */
+  env4.modeNodes[0].onclick();
+  env4.getEl('#micBtn').onclick();              /* 🎙️ ON — 음성이 켜져야 예전 증상이 재현된다 */
+  let seed4 = 0;
+  for (let s = 1; s <= 80; s++) {
+    env4.getEl('#restartBtn').onclick();
+    env4.store.set(KEY, JSON.stringify({ init: true, chips: 50000, seedDay: '', grade: 0 }));
+    env4.sandbox.Math.random = W4.mulberry32(s * 613 + 7);
+    env4.getEl('#startBtn').onclick();
+    if (/id="betBtn"/.test(A4()) && !/id="upBtn"/.test(A4())) { seed4 = s; break; }
+  }
+  ok(seed4 > 0 && V4.gate() === '', '패스할 수 있는 판', [seed4, V4.gate()]);
+  if (seed4) {
+    const before4 = env4.tts.said.length;
+    env4.getEl('#barkBox').innerHTML = '';
+    V4.run(V4.parse('패스'));
+    env4.flush(600);                            /* 결과 연출(420ms) 지나VOICE 호출까지 */
+    const said4 = env4.tts.said.slice(before4).map(u => u.text).join(' ');
+    ok(!/승리|아이고|Win!|Oops/.test(said4), '패스 결과 TTS 에 승리·아이고 없음', said4);
+    ok(!/승리|아이고|Win!|Oops/.test(String(env4.getEl('#barkBox').innerHTML)), '결과 말풍선에 승리·아이고 없음', String(env4.getEl('#barkBox').innerHTML).slice(0, 60));
+  }
+
+  /* 정속·원음 — 1.08배 가속(=받첨 뜨개짐) 제거 */
+  ok(/u\.rate = 1\.0; u\.pitch = 1\.0/.test(block('uijs')), 'rate·pitch 를 1.0 으로 되돌림');
+  ok(!/u\.rate = 1\.0[68]/.test(block('uijs')), '예전 1.08 가속 규정 제거');
+  /* 고품질 음성 우선 + 없으면 voice 미지정 */
+  ok(/natural/.test(block('uijs')) && /samsung/.test(block('uijs')) && /yuna/.test(block('uijs')), 'Natural·Google·Yuna·Samsung 등 고품질 음성 우선순위');
+  ok(/if \(vsel\) u\.voice = vsel/.test(block('uijs')), '쓸 만한 음성이 있을 때만 u.voice 지정');
+}
+
 console.log('\n[6] 화면 전환 · 언어 · 권한 거부');
 {
   freshStart(5);
