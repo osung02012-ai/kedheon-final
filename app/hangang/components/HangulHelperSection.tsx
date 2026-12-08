@@ -235,6 +235,20 @@ function downloadCard(canvas: HTMLCanvasElement, name: string, onFail: () => voi
   }, 'image/png');
 }
 
+/** 큰 글씨 화면의 글자 크기 — 화면 폭·높이에 꽉 차게. 낱말(띄어쓰기)은 쪼개지 않는다. */
+function bigFontSize(text: string): number {
+  const vw = typeof window === 'undefined' ? 390 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 844 : window.innerHeight;
+  const maxW = Math.min(vw - 32, 980);
+  const maxH = Math.max(140, vh * 0.44);
+  const chars = Math.max(1, [...text.replace(/\s+/g, '')].length);
+  const lines = /\s/.test(text) && chars > 3 ? 2 : 1;
+  const perLine = Math.ceil(chars / lines);
+  const byWidth = Math.floor((maxW / perLine) * 0.98);
+  const byHeight = Math.floor(maxH / lines);
+  return Math.max(56, Math.min(byWidth, byHeight, 300));
+}
+
 /** 작은 토글 — 접힌 해설을 펼치는 버튼. */
 function MoreToggle({ open, onClick, ko }: { open: boolean; onClick: () => void; ko: boolean }) {
   return (
@@ -1217,7 +1231,8 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
             <div className="w-full text-center">
               <p
                 translate="no"
-                className="notranslate text-[#101010] font-bold leading-[1.06] break-keep text-[length:clamp(56px,17vw,196px)]"
+                style={{ fontSize: `${bigFontSize(bigCard.ko)}px`, lineHeight: 1.05 }}
+                className="notranslate text-[#101010] font-bold break-keep"
               >
                 {bigCard.ko}
               </p>
