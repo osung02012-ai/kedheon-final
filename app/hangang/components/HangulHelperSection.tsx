@@ -1236,10 +1236,12 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
               >
                 {bigCard.ko}
               </p>
-              <p translate="no" className="notranslate font-mono text-[#4e5968] mt-5 text-[length:calc(20px*var(--pi-scale))]">
+              <p translate="no" className="notranslate font-mono text-[#4e5968] mt-5 text-[length:clamp(20px,2.2vw,34px)]">
                 {bigCard.roman}
               </p>
-              <p className="t-body text-[#4e5968] mt-2 max-w-[46ch] mx-auto break-keep">{bigCard.meaning}</p>
+              <p className="text-[#4e5968] mt-2 max-w-[52ch] mx-auto px-2 leading-[1.55] break-words text-[length:clamp(15px,1.4vw,20px)]">
+                {bigCard.meaning}
+              </p>
             </div>
           </div>
 
