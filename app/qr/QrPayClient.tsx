@@ -123,7 +123,7 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
     <div className="min-h-screen bg-white text-black font-sans flex flex-col items-center px-4 py-6">
       <div className="w-full max-w-sm">
         <header className="flex items-center gap-2 mb-4">
-          <img src="/kedheon-character.png" alt="" className="w-8 h-8 rounded-lg border border-black" width={32} height={32} />
+          <img src="/kedheon-character.webp" alt="" className="w-8 h-8 rounded-lg border border-black" width={32} height={32} />
           <div className="leading-tight">
             <p translate="no" className="notranslate t-brand italic uppercase">Kedheon</p>
             <p translate="no" className="notranslate t-tag font-mono uppercase text-neutral-500">SMART SECURITY QR</p>
