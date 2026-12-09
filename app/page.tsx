@@ -97,8 +97,8 @@ const HERO: Record<'KR' | 'EN', {
     noBadge: '배지 발급 전',
     guide: '초보자 8단계 가이드',
     core: '핵심',
-    rewardsTitle: '유저 보상 & 범 마패 3종',
-    rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 담았습니다. 활동을 증명하는 마패 3종(선착순 3,141명)도 함께.',
+    rewardsTitle: '유저 보상 & 범 마패 4종',
+    rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 담았습니다. 활동을 증명하는 마패 4단계(선착순 3,141 · 3,141 · 1,000 · 314명)도 함께.',
     partnerToggle: 'B2B 제안서 작성 · 접수번호 발급',
     partnerHint: '눌러서 펼치기',
     skip: '본문으로 바로 건너뛰기'
@@ -115,8 +115,8 @@ const HERO: Record<'KR' | 'EN', {
     noBadge: 'Badge pending',
     guide: '8-step starter guide',
     core: 'CORE',
-    rewardsTitle: 'Rewards & three Beom mapae',
-    rewardsDesc: 'Attendance, pass benefits and where BEOM is used in one card — plus three mapae that prove activity (first 3,141).',
+    rewardsTitle: 'Rewards & four Beom mapae',
+    rewardsDesc: 'Attendance, pass benefits and where BEOM is used in one card — plus four tiers of mapae that prove activity (first 3,141 · 3,141 · 1,000 · 314).',
     partnerToggle: 'Submit a B2B proposal · get a receipt number',
     partnerHint: 'Tap to expand',
     skip: 'Skip to main content'
@@ -1511,7 +1511,7 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </ul>
 
-            {/* ── 03 유저 보상 & 범 마패 3종 (선착순 3,141명) ── */}
+            {/* ── 03 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
             <SectionHeader variant="editorial" no="03" title={H.rewardsTitle} desc={H.rewardsDesc} />
             <MapaeRewards
               lang={lang}

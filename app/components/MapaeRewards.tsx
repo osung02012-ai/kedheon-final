@@ -4,13 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { passT, type PassLang } from './pass-i18n';
 
 /**
- * MapaeRewards — PIONEER 탭 3단 '유저 보상 & 범 마패 3종'
+ * MapaeRewards — PIONEER 탭 3단 '유저 보상 & 범 마패 4종'
  *
  *  · 내 보상 통합 카드: 출석(+50 BEOM · Pass ×1.5)은 항상 보이게 두고,
  *    패스 등급·혜택·BEOM 사용처는 <details> 접이식(기본 접힘)으로 내려 섹션이 늘어지지 않게 한다.
- *  · 범 마패 3종: 모바일 390px에서도 3열로 나란히 보이는 컴팩트 카드(aspect-[720/1049]).
+ *  · 범 마패 4종: 모바일 390px에서는 2×2(2열), 640px 이상에서는 4열로 깨지지 않는 컴팩트 카드(aspect-[720/1049]).
  *    긴 획득 조건은 카드에서 빼고, 카드를 누르면 뜨는 확대 모달(라이트박스)에서 보여준다.
- *  · 코어팀 규정: '앱 내 활동·기여를 증명하는 디지털 기념 배지(선착순 3,141명)'로만 표기.
+ *  · 4단계 위계(선착순 정원): ORIGIN 3,141 · HUNTER 3,141 · HONOR 1,000 · PLATINUM 314.
+ *  · 코어팀 규정: '앱 내 활동·기여를 증명하는 디지털 기념 배지(단계별 선착순)'로만 표기.
  *    현금가·환전·수익 보장·사행성 경품 문구는 쓰지 않는다. alert() 없음 — 안내는 aria-live.
  *
  *  새 문구는 KR/EN 두 벌을 두고, 나머지 언어는 EN으로 폴백한다(패스 등급·혜택은 pass-i18n 10개국어).
@@ -18,7 +19,12 @@ import { passT, type PassLang } from './pass-i18n';
 
 type L2 = 'KR' | 'EN';
 
-const MAPAE_IMAGES = ['/images/mapae-origin.jpg', '/images/mapae-hunter.jpg', '/images/mapae-honor.jpg'];
+const MAPAE_IMAGES = [
+  '/images/mapae-origin.jpg',
+  '/images/mapae-hunter.jpg',
+  '/images/mapae-honor.jpg',
+  '/images/mapae-platinum.jpg'
+];
 
 const T = {
   KR: {
@@ -44,23 +50,26 @@ const T = {
     ],
     beomFootnote: 'BEOM은 앱 안 활동을 나타내는 지표입니다. 현금·환전 불가, 재산적 가치 없음.',
     moreToggle: '패스 등급 · BEOM 사용처 자세히 보기',
-    mapaeEyebrow: 'BEOM MAPAE · 디지털 기념 배지 3종',
+    mapaeEyebrow: 'BEOM MAPAE · 디지털 기념 배지 4종',
     mapae: [
-      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', cond: '내 앱(ROOKIE) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
-      { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', cond: '일반 파이 유저 + Pi KYC 로그인 + 연계 앱 활동 1회', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
-      { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '그림자·광채', cond: '기본 활동 + 월남뽕 게임 참여 + 추가 생태계 기여 완수', alt: '그림자와 광채가 번지는 금빛 범 마패 — HONOR 최고의 영예' }
+      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', quota: '3,141', cond: '입문 — 내 앱(ROOKIE) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
+      { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', quota: '3,141', cond: '중급 — Pi KYC 로그인 + 연계 앱 3곳 이상 활동', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
+      { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '금빛', quota: '1,000', cond: '숙련 — 월남뽕 참여 + 실결제 또는 팩트체크 제보 등 생태계 기여 완수', alt: '금빛으로 빛나는 범 마패 — HONOR 최고의 영예' },
+      { en: 'PLATINUM', ko: '최상위 수호자', short: '수호자', mat: '백금', quota: '314', cond: '최상위 — 연계 앱 전종 활동 + 장기 누적 기여 + 핵심 커뮤니티 수호자', alt: '백금빛 범 마패 — PLATINUM 최상위 수호자' }
     ],
+    quotaShort: (q: string) => `선착순 ${q}`,
+    quotaText: (q: string) => `선착순 ${q}명 · 정원 마감 시 종료`,
     zoomHint: '눌러서 확대',
     zoomEyebrow: 'BEOM MAPAE · 확대 보기',
     zoomCondTitle: '획득 조건',
     zoomClose: '확대 보기 닫기',
     zoomPrev: '이전 마패',
     zoomNext: '다음 마패',
-    zoomCount: (i: number) => `${i + 1} / 3`,
+    zoomCount: (i: number) => `${i + 1} / 4`,
     ruleTitle: '코어팀 규정',
     ruleBody:
-      '마패는 앱 내 활동·기여를 증명하는 디지털 기념 배지입니다(선착순 3,141명). 현금·환전·수익을 보장하지 않으며 사행성 경품이 아닙니다.',
-    limit: '선착순 3,141명'
+      '마패는 앱 내 활동·기여를 증명하는 디지털 기념 배지입니다. 단계별 선착순 정원은 ORIGIN 3,141 · HUNTER 3,141 · HONOR 1,000 · PLATINUM 314명이며, 현금·환전·수익을 보장하지 않고 사행성 경품이 아닙니다.',
+    limit: '4단계 · 선착순'
   },
   EN: {
     eyebrow: 'MY REWARDS',
@@ -85,23 +94,26 @@ const T = {
     ],
     beomFootnote: 'BEOM is an indicator of activity inside the apps. Not cash, not exchangeable, no property value.',
     moreToggle: 'Pass tiers · where BEOM is used',
-    mapaeEyebrow: 'BEOM MAPAE · three digital commemorative badges',
+    mapaeEyebrow: 'BEOM MAPAE · four digital commemorative badges',
     mapae: [
-      { en: 'ORIGIN', ko: 'The first start', short: 'Origin', mat: 'Hanji paper', cond: 'New sign-up through ROOKIE + Pi KYC login + first attendance', alt: 'Beom mapae in a gold frame on hanji paper — ORIGIN' },
-      { en: 'HUNTER', ko: 'Activity hunter', short: 'Hunter', mat: 'Ink paper', cond: 'General Pi user + Pi KYC login + one linked-app activity', alt: 'Jade-green beom mapae on ink paper — HUNTER' },
-      { en: 'HONOR', ko: 'Highest honor', short: 'Honor', mat: 'Shadow & glow', cond: 'Base activity + a round of Wolnambbong + further ecosystem contribution', alt: 'Golden beom mapae with shadow and glow — HONOR' }
+      { en: 'ORIGIN', ko: 'The first start', short: 'Origin', mat: 'Hanji paper', quota: '3,141', cond: 'Entry — new sign-up through ROOKIE + Pi KYC login + first attendance', alt: 'Beom mapae in a gold frame on hanji paper — ORIGIN' },
+      { en: 'HUNTER', ko: 'Activity hunter', short: 'Hunter', mat: 'Ink paper', quota: '3,141', cond: 'Intermediate — Pi KYC login + activity in three or more linked apps', alt: 'Jade-green beom mapae on ink paper — HUNTER' },
+      { en: 'HONOR', ko: 'Highest honor', short: 'Honor', mat: 'Gold', quota: '1,000', cond: 'Veteran — a round of Wolnambbong + a real payment or a FactFilter report and other ecosystem contribution', alt: 'Gold beom mapae — HONOR' },
+      { en: 'PLATINUM', ko: 'Supreme guardian', short: 'Guardian', mat: 'Platinum', quota: '314', cond: 'Top tier — activity in every linked app + long-term accumulated contribution + core community guardian', alt: 'Platinum beom mapae — PLATINUM supreme guardian' }
     ],
+    quotaShort: (q: string) => `first ${q}`,
+    quotaText: (q: string) => `First ${q} · closes when the quota is filled`,
     zoomHint: 'Tap to enlarge',
     zoomEyebrow: 'BEOM MAPAE · enlarged view',
     zoomCondTitle: 'How to earn',
     zoomClose: 'Close enlarged view',
     zoomPrev: 'Previous mapae',
     zoomNext: 'Next mapae',
-    zoomCount: (i: number) => `${i + 1} / 3`,
+    zoomCount: (i: number) => `${i + 1} / 4`,
     ruleTitle: 'Core team rules',
     ruleBody:
-      'Mapae are digital commemorative badges proving in-app activity and contribution (first 3,141). They carry no cash value, cannot be exchanged, guarantee no returns, and are not a prize draw.',
-    limit: 'first 3,141'
+      'Mapae are digital commemorative badges proving in-app activity and contribution. Each tier has its own first-come quota — ORIGIN 3,141 · HUNTER 3,141 · HONOR 1,000 · PLATINUM 314. They carry no cash value, cannot be exchanged, guarantee no returns, and are not a prize draw.',
+    limit: '4 tiers · first come'
   }
 } as const;
 
@@ -291,16 +303,16 @@ export default function MapaeRewards({
         </details>
       </section>
 
-      {/* ── 범 마패 3종 — 모바일 포함 항상 3열, 박스 없이 그림과 이름만 ───────────── */}
+      {/* ── 범 마패 4종 — 모바일 2×2, 640px 이상 4열. 박스 없이 그림과 이름만 ───────────── */}
       <div className="mt-7">
         <p className="t-tag uppercase text-[#8b95a1] pb-2 border-b border-[#e5e8eb]">{t.mapaeEyebrow}</p>
-        <div className="grid grid-cols-3 gap-3 pt-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
           {t.mapae.map((m, i) => (
             <button
               key={m.en}
               type="button"
               onClick={e => openZoom(i, e.currentTarget)}
-              aria-label={`${m.en} ${m.short} — ${t.zoomHint}`}
+              aria-label={`${m.en} ${m.short} — ${t.quotaText(m.quota)} — ${t.zoomHint}`}
               aria-haspopup="dialog"
               className="group flex flex-col text-left cursor-pointer transition-transform hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] focus-visible:ring-offset-2"
             >
@@ -318,6 +330,9 @@ export default function MapaeRewards({
                   {m.en}
                 </p>
                 <p className="t-tag text-[#191f28] leading-tight truncate">{m.short}</p>
+                <p translate="no" className="notranslate t-tag font-mono text-[#8b95a1] leading-none truncate">
+                  {t.quotaShort(m.quota)}
+                </p>
                 <p className="t-tag text-[#8b95a1] leading-none truncate">{t.zoomHint}</p>
               </div>
             </button>
@@ -406,6 +421,9 @@ export default function MapaeRewards({
                 <p className="t-tag uppercase text-[#8b95a1]">{t.zoomCondTitle}</p>
                 <p id="mapae-zoom-cond" className="t-sub text-[#4e5968] mt-1 leading-relaxed">
                   {active.cond}
+                </p>
+                <p translate="no" className="notranslate t-tag font-mono text-[#8b95a1] mt-1.5 leading-none">
+                  {t.quotaText(active.quota)}
                 </p>
               </div>
 
