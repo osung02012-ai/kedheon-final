@@ -43,6 +43,13 @@ interface Mall { name: string; nameEn: string; tag: string; tagEn: string; signe
 const QUICK_CODES = ['KR', 'US', 'JP', 'CN', 'IN', 'BR', 'DE', 'GB', 'FR', 'ID', 'NG', 'MX', 'TR', 'PH', 'VN'];
 
 const AGENDAS: Agenda[] = [
+  // ── 생활 주권 (사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳) ──
+  {
+    id: 'global-ai-consumer-shield', country: 'GLOBAL', tag: 'AI 주권', tagEn: 'AI Sovereignty',
+    title: '기업의 자동응답(ARS·봇) 방벽에 맞선 소비자 AI 대리 민원·청구권 보장',
+    titleEn: "Protecting consumers' right to use AI agents against corporate ARS & chatbot walls",
+    yes: 92, no: 8, baseVoters: 3180
+  },
   // ── 글로벌 ──
   {
     id: 'global-kyc-vote', country: 'GLOBAL', tag: '선거 공정성', tagEn: 'Election Integrity',
@@ -61,6 +68,19 @@ const AGENDAS: Agenda[] = [
     title: '모든 국가의 공공예산·조달 계약 실시간 온체인 공개 표준 제정',
     titleEn: 'Global standard for real-time on-chain disclosure of public budgets and procurement',
     yes: 84, no: 16, baseVoters: 5310
+  },
+  // ── 대한민국 · 생활 주권 ──
+  {
+    id: 'kr-ars-darkpattern', country: 'KR', tag: '소비자 주권', tagEn: 'Consumer Rights',
+    title: '기업·관공서 ARS·AI 챗봇 해지·상담 방해 금지 및 인간 상담원 연결 의무화',
+    titleEn: 'Ban on ARS & AI chatbot cancellation barriers — mandatory human agent connection',
+    yes: 95, no: 5, baseVoters: 4620
+  },
+  {
+    id: 'kr-hidden-refund', country: 'KR', tag: '숨은 권리 찾기', tagEn: 'Unclaimed Rights',
+    title: '약관·메뉴 뒤에 숨긴 실효 보험 환급금 및 미청구 권리 자동 고지 의무화',
+    titleEn: 'Mandatory auto-notification of hidden insurance refunds and unclaimed consumer rights',
+    yes: 96, no: 4, baseVoters: 4310
   },
   // ── 대한민국 ──
   {
@@ -400,6 +420,9 @@ export default function CivilPage() {
 
   const T = {
     subtitle: ko ? 'KYC 실명 1인 1표 거버넌스' : 'KYC One Person One Vote Governance',
+    philosophy: ko
+      ? '사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳'
+      : 'Where human grievances, collective will, and AI intelligence come together to reclaim sovereignty',
     identity: ko ? '실명 시민이 참여하는 공공 투표 · 제안 원장' : 'A public vote and proposal ledger run by verified citizens',
     summary: ko
       ? `π KYC 1인 1표 · ${COUNTRIES.length}개국 투표방`
@@ -429,13 +452,13 @@ export default function CivilPage() {
     allCountries: ko ? `전체 ${COUNTRIES.length}개국` : `All ${COUNTRIES.length} countries`,
     roomTitle: ko ? '투표방 (선택 국가)' : 'Voting Room',
     roomCount: ko ? '개 안건' : ' agendas',
-    propose: ko ? '✍️ 안건 제안 (+10 BEOM)' : '✍️ Propose Agenda (+10 BEOM)',
+    propose: ko ? '✍️ 안건 제안 · 내 피해·주권 요구 올리기' : '✍️ Propose Agenda · Submit Grievance',
     proposeDesc: ko
-      ? '어느 나라든 그 나라 시민이 직접 안건을 올릴 수 있습니다. 제안 즉시 이 투표방 목록에 등록됩니다.'
-      : 'Any citizen can file an agenda for their country. It appears in this room immediately.',
+      ? '내 피해·주권 요구를 직접 올릴 수 있습니다. ARS·챗봇 상담 방해나 숨은 환급금 같은 생활 주권 안건도 제안 즉시 이 투표방에 등록됩니다.'
+      : 'Submit your own grievance or sovereignty demand — ARS/chatbot barriers, hidden refunds and other everyday rights. It appears in this room immediately.',
     propKoLabel: ko ? '안건 제목 (한국어)' : 'Agenda title (Korean, optional)',
     propEnLabel: ko ? 'Agenda title (English)' : 'Agenda title (English)',
-    propSubmit: ko ? '안건 등록 (+10 BEOM)' : 'File Agenda (+10 BEOM)',
+    propSubmit: ko ? '내 피해 요구 등록 (+10 BEOM)' : 'File Grievance (+10 BEOM)',
     propCancel: ko ? '취소' : 'Cancel',
     noAgenda: ko ? '아직 등록된 안건이 없습니다. 첫 안건을 제안해 보세요.' : 'No agenda yet. File the first one.',
     yes: ko ? '찬성' : 'YES',
@@ -623,6 +646,14 @@ export default function CivilPage() {
             </span>
           }
         />
+
+        {/* 주군 철학 — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳 */}
+        <p className="text-left t-body md:t-card leading-snug text-black border-l-[3px] border-[#dc2626] pl-3 py-0.5">
+          <span aria-hidden="true" className="text-[#dc2626]">“</span>
+          {T.philosophy}
+          <span aria-hidden="true" className="text-[#dc2626]">”</span>
+        </p>
+
         <PiReadOnlyBanner />
         <div className="bg-white rounded-2xl border border-neutral-200 px-3 py-2.5 md:p-4 text-left md:flex md:items-center md:gap-6">
           <div className="flex items-baseline justify-between gap-2 md:block md:shrink-0">
@@ -718,7 +749,7 @@ export default function CivilPage() {
           {showPropose && (
             <div className="bg-white border border-[#dc2626]/35 rounded-2xl p-3 md:p-4 mb-2 space-y-2 text-left">
               <p className="text-black t-card">
-                {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} — {ko ? '안건 제안' : 'Propose an agenda'}
+                {viewInfo.flag} {ko ? viewInfo.ko : viewInfo.en} — {ko ? '내 피해·주권 요구 올리기' : 'Submit your grievance'}
               </p>
               <p className="text-neutral-500 t-sub">{T.proposeDesc}</p>
               <input

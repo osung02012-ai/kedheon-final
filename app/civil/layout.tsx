@@ -11,10 +11,10 @@ const SITE_URL = 'https://civil.kedheon.com';
 
 const TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
 const DESCRIPTION =
-  '케데헌(Kedheon)의 Civil — KYC 실명 인증으로 1인 1표를 보장하는 238개국 거버넌스 DApp. 내 국가 안건만 투표하고 다른 나라는 참관하며, 시민이 직접 안건을 올리면 즉시 투표가 열립니다.';
+  '케데헌(Kedheon)의 Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. KYC 실명 1인 1표로 238개국 시민이 ARS·챗봇 상담 방해·숨은 보험 환급금 같은 생활 주권 안건에 투표하고, 내 피해·주권 요구를 직접 올릴 수 있습니다.';
 const OG_TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
 const OG_DESCRIPTION =
-  '케데헌(Kedheon) Civil — 238개국 KYC 실명 1인 1표 거버넌스. 내 국가 안건만 투표, 타국은 참관, 시민 제안은 즉시 투표로.';
+  '케데헌(Kedheon) Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. 238개국 KYC 실명 1인 1표 거버넌스, 생활 주권 안건에 시민이 직접 투표.';
 
 export const metadata: Metadata = {
   title: TITLE,
