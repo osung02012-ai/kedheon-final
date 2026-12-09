@@ -172,7 +172,6 @@ export default function PiBrowserHintBanner({
               >
                 {host}
               </span>
-              {ko ? '' : ' in the address bar'}
             </p>
             <button
               type="button"
