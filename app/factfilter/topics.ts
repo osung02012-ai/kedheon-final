@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'quantum-21sec-2026',
+    date: '2026.12.09',
+    titleKo: '구글 양자 AI “비트코인 키 21초 복구” 논문 팩트체크 — 수치는 사실, 오늘 뚫린 키는 없다',
+    titleEn: 'Fact-Check: Google Quantum AI’s “21-Second Bitcoin Key Recovery” — the Numbers Are Real, and No Key Is Broken Today',
+    descKo:
+      '구글 양자 AI의 21초 키 복구 논문은 실재하고 수치도 원문 그대로입니다. 다만 미래 내결함성 하드웨어와 사전 프라이밍을 전제한 조건부 추정이고, 현재 풀린 키는 없습니다.',
+    descEn:
+      'Google Quantum AI’s 21-second key-recovery paper is real and its figures match the text — but it assumes fast fault-tolerant hardware plus advance priming, and no key is broken today.',
+  },
+  {
     slug: 'pi-node-mainnet-relay-2026',
     date: '2026.12.09',
     titleKo: 'Pi 노드 “메인넷 승인 중” 팩트체크 — 릴레이는 사실, 검증인 선정은 아직',

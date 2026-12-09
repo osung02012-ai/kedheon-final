@@ -1475,7 +1475,90 @@ const SATOSHI_LABEL_CHECK: CheckBlock = {
 };
 
 /**
- * 2026-12-09 — “파이 코어팀이 테스트넷 노드를 메인넷 검증 노드로 대량 승인 중” 루머 (최상단)
+ * 2026-12-09 — 구글 양자 AI “비트코인 개인키 21초 복구” 논문 (최상단)
+ *  · 1차 원문: arXiv:2612.13694 v1 (quant-ph, 2026-12-08) “Quantum attacks on elliptic curve cryptography
+ *    within the block times of most cryptocurrencies” — Khattar·Zalcman(Google Quantum AI), Ekerå(KTH·Swedish NCSA),
+ *    Babbush·Gidney(Google Quantum AI).
+ *  · 원문 수치: 양자 네트워크 13대 / 고전 네트워크 37대, secp256k1 사후(post-key) 지연 ~21초,
+ *    온스펜드 성공률 BTC 61.4%→96.6%·ETH 0.0%→9.8% (Table 1) — 초록은 ~61%→~96%로 반올림 표기.
+ *  · 조건: 머신당 1,457 논리 큐비트(Häner 등 회로, 창 큐비트 16 포함), WPA 1회 ≈ 1.40e6 Toffoli,
+ *    표면코드 사이클 1μs·반응 10μs·Toffoli당 ~15μs 고속 초전도 가정. 13대≈1.9만 / 37대≈5.4만 논리 큐비트(단순 곱).
+ *  · 사전(pre-key) 프라이밍 선행: 단일 기기 16회(~334초) → 표적키당 13~14회(~272~292초),
+ *    37대 각자 16회(고전) 또는 13대 사전 얽힘 1~2회(양자)면 표적키당 사후 1회(~21초). 프라이밍은 여러 키에 재사용.
+ *  · 저자 결론: “Quantum networking remains an unresolved technological challenge.” / PQC 전환 촉구.
+ *  · 12-02 ONCD·NSA·CISA 공동성명(“즉각적·광범위한 위협 아님”)과 충돌 없음 — 논문은 사고 보고가 아닌 이론 추정.
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기만, 시세·가격 전망 없음, 현재 풀린 키 없음을 결론에 둔다.
+ */
+const QUANTUM_21SEC_CHECK: CheckBlock = {
+  slug: 'quantum-21sec-2026',
+  country: 'GLOBAL',
+  date: '2026.12.09',
+  title: '구글 양자 AI “비트코인 키 21초 복구” 논문 팩트체크 — 수치는 사실, 오늘 뚫린 키는 없다',
+  titleEn: 'Fact-Check: Google Quantum AI’s “21-Second Bitcoin Key Recovery” — the Numbers Are Real, and No Key Is Broken Today',
+  sub: '결론부터: 논문은 실재하고 수치도 원문 그대로입니다. 구글 양자 AI 연구진과 마르틴 에케로가 2026년 12월 8일 공개한 프리프린트(arXiv:2612.13694)는 쇼어 알고리즘을 사전(pre-key)과 사후(post-key) 단계로 나눠, 미리 프라이밍한 초전도 양자컴퓨터 13대(양자 네트워크) 또는 37대(고전 네트워크)로 secp256k1 개인키 복구의 사후 지연을 약 21초까지 줄일 수 있다고 추정합니다. 비트코인 온스펜드 공격 성공률 61.4%→96.6%, 이더리움 0%→9.8%도 논문 표 그대로입니다. 다만 이는 아직 존재하지 않는 고속 내결함성 하드웨어(머신당 1,457 논리 큐비트, Toffoli당 약 15μs)와 사전 프라이밍을 전제로 한 조건부 추정이고, 오늘 어떤 키도 풀리지 않았습니다.',
+  subEn: 'Bottom line: the paper is real and its figures match the text. The preprint released on 8 December 2026 by Google Quantum AI researchers with Martin Ekerå (arXiv:2612.13694) splits Shor’s algorithm into a pre-key and a post-key phase and estimates that 13 primed superconducting machines on a quantum network, or 37 on a classical network, can cut the post-key latency of recovering a secp256k1 private key to about 21 seconds. The table figures — Bitcoin on-spend success rising from 61.4% to 96.6%, Ethereum from 0% to 9.8% — are exactly as published. But this is a conditional estimate that assumes fast fault-tolerant hardware that does not exist yet (1,457 logical qubits per machine, about 15μs per Toffoli) plus advance priming, and no key has been broken today.',
+  lead: '논문과 21초 추정은 사실입니다. 다만 ‘미래 하드웨어 + 사전 프라이밍’을 전제한 조건부 추정이고, 지금 키가 풀린 사례는 없습니다.',
+  leadEn: 'The paper and its 21-second estimate are real. They assume future hardware and advance priming — and no key has been broken today.',
+  rumors: [
+    '“구글 양자컴퓨터가 비트코인 개인키를 21초 만에 뚫었다 — 지금 당장 지갑 키를 바꾸고 자금을 옮겨야 한다”',
+    '“이 논문이 나왔으니 비트코인·이더리움 보안은 이미 끝났다”'
+  ],
+  rumorsEn: [
+    '“Google’s quantum computer cracked a Bitcoin private key in 21 seconds — change your keys and move your funds now.”',
+    '“With this paper out, Bitcoin and Ethereum security is already finished.”'
+  ],
+  facts: [
+    {
+      tag: '사실 — 논문과 21초 추정치의 원문',
+      tagEn: 'Fact — the paper and the 21-second estimate as written',
+      text: '구글 양자 AI의 타누즈 카타르·아담 잘크만·라이언 배부시·크레이그 기드니와 KTH 왕립공대의 마르틴 에케로가 2026년 12월 8일 arXiv에 올린 프리프린트(arXiv:2612.13694)는 실재합니다. 내용은 쇼어 알고리즘을 둘로 나누는 것입니다 — 군의 설명과 생성원만 주어진 상태에서 미리 계산해 두는 사전(pre-key) 단계와, 표적 공개키가 정해진 뒤에 도는 사후(post-key) 단계입니다. 사전에 프라이밍해 둔 양자컴퓨터 13대(양자 네트워크로 얽음) 또는 37대(고전 네트워크로 연결)에 계산을 나누면, secp256k1 개인키 복구의 사후 지연이 약 21초까지 줄어든다는 추정입니다. 이 전제에서 비트코인 온스펜드(on-spend) 공격 성공 확률은 61.4%에서 96.6%로, 이더리움은 0.0%에서 9.8%로 올라간다는 표(Table 1)도 논문에 그대로 있습니다.',
+      textEn: 'The preprint posted to arXiv on 8 December 2026 (arXiv:2612.13694) by Tanuj Khattar, Adam Zalcman, Ryan Babbush and Craig Gidney of Google Quantum AI with Martin Ekerå of KTH Royal Institute of Technology is real. It splits Shor’s algorithm in two: a pre-key phase computed in advance once the group description and generator are known, and a post-key phase that runs after the target public key is known. Distribute that computation across 13 primed quantum computers entangled over a quantum network — or 37 linked only by classical networking — and the estimated post-key latency for recovering a secp256k1 private key falls to about 21 seconds. The table it publishes (Table 1) shows the success probability of Bitcoin on-spend attacks rising from 61.4% to 96.6%, and Ethereum from 0.0% to 9.8%.'
+    },
+    {
+      tag: '구분 — 존재하지 않는 하드웨어를 가정한 값',
+      tagEn: 'Distinction — it assumes hardware that does not exist',
+      text: '21초는 오늘의 양자컴퓨터가 아니라 아직 없는 기계를 가정한 값입니다. 논문은 회로 비용을 Häner 등(2026)의 점 덧셈 회로로 잡습니다 — 창 연산 1회(WPA)당 약 140만 Toffoli 게이트, 머신당 1,457 논리 큐비트(창 큐비트 16개 포함)입니다. 속도 가정은 표면코드 사이클 1μs, 반응 시간 10μs, Toffoli당 약 15μs인 고속 초전도 아키텍처입니다. 논문이 대수별 합계를 따로 적지는 않지만, 머신당 1,457개를 곱하면 13대 약 1.9만, 37대 약 5.4만 논리 큐비트 규모입니다. 저자들도 결론에서 “양자 네트워킹은 아직 해결되지 않은 기술적 과제”라고 밝혔고, 이 규모와 속도를 갖춘 기계는 현재 존재하지 않습니다. 이번 논문이 앞당긴 것은 ‘필요한 크기’가 아니라 ‘공격에 걸리는 시간’입니다. 선행 연구(Babbush 등 2026)는 secp256k1 회로를 논리 큐비트 1,200개·Toffoli 9,000만 개 또는 1,450개·7,000만 개 규모로 낮춰 두었습니다.',
+      textEn: 'The 21 seconds describes a machine that does not exist, not today’s quantum computers. The paper costs the circuit with Häner et al. (2026): about 1.40 million Toffoli gates per windowed group operation (WPA) on 1,457 logical qubits per machine, including 16 window qubits. The speed assumptions are a fast superconducting architecture with a 1μs surface-code cycle, 10μs reaction time and about 15μs per Toffoli. The paper does not print a fleet-wide logical-qubit total, but 1,457 per machine works out to roughly 19,000 for 13 machines and 54,000 for 37. The authors themselves note in the conclusion that “quantum networking remains an unresolved technological challenge,” and no machine at this scale or clock speed exists today. What this paper shortened is the attack time, not the size of the machine required. Earlier work (Babbush et al., 2026) had already brought the secp256k1 circuit down to 1,200 logical qubits and 90 million Toffolis, or 1,450 logical qubits and 70 million Toffolis.'
+    },
+    {
+      tag: '조건 — 21초는 ‘사후’ 단계 시간만 잰 값',
+      tagEn: 'Conditions — 21 seconds times only the post-key phase',
+      text: '21초에는 사전 프라이밍 시간이 들어 있지 않습니다. 단일 기기로는 사전 창 연산 16회(약 334초)를 먼저 돌린 뒤 표적키마다 13~14회(약 272~292초)가 걸립니다. 이를 37대가 각자 16회씩 미리 끝내 두거나(고전 연결), 13대가 사전 얽힘으로 1~2회씩 나눠 하면(양자 연결) 표적키당 사후 1회, 약 21초가 됩니다. 프라이밍은 한 번 해 두면 여러 키에 다시 쓸 수 있습니다. 공격 형태도 온스펜드, 즉 거래가 아직 확정되지 않은 순간 드러난 공개키를 노리는 데 한정됩니다. 한 번도 출금하지 않아 공개키가 체인에 없는 주소는 이 공격의 표적이 아니지만, 첫 출금 순간 공개키가 드러납니다 — 저자들은 “비트코인 사용자는 공개키의 저장(at-rest) 노출을 피하는 것만으로는 온스펜드 공격을 막을 수 없다”고 씁니다. 이더리움은 첫 출금 거래에 공개키가 체인에 기록되므로 저장 노출을 피할 수 없고, 9.8%는 2025년 11월 1일~2026년 10월 31일 제출된 거래 중 포함 지연이 21초 이상이었던 비율로 계산한 근사치입니다.',
+      textEn: 'Those 21 seconds do not include the priming. On a single machine, 16 pre-key WPAs (about 334 seconds) run first, then 13 to 14 per target key (roughly 272–292 seconds). Have 37 machines each finish those 16 WPAs in advance (classical networking), or 13 machines split 1–2 each after an initial entanglement (quantum networking), and the post-key phase drops to one WPA per key — about 21 seconds. Once primed, the state can be reused for many keys. The attack shape is also narrow: it is an on-spend attack on the public key revealed while a transaction is still unconfirmed. An address that has never spent, whose public key is not on the chain, is not a target of this attack — but the first spend reveals that key. The authors note that “Bitcoin users cannot thwart on-spend attacks by avoiding at-rest exposure of their public keys.” On Ethereum the public key of an account is recorded on-chain in its first outgoing transaction, so at-rest exposure is unavoidable; the 9.8% is an approximation from the share of transactions submitted between 1 November 2025 and 31 October 2026 whose inclusion was delayed by 21 seconds or more.'
+    },
+    {
+      tag: '맥락 — 정부·업계 평가와 어긋나지 않는다',
+      tagEn: 'Context — it does not contradict official assessments',
+      text: '이 논문은 새로 뚫린 키를 보고하는 사고 보고서가 아니라, 미래 하드웨어에서 어떤 공격이 가능한지 계산한 이론 연구입니다. 12월 2일 미국 국가사이버국장실(ONCD)·NSA·CISA 공동성명의 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다”는 평가와 충돌하지 않습니다. 오히려 저자들은 결론에서 “양자내성암호(PQC)로의 전환이 더 급해졌다”고 강조하고, 단일 창 연산이 빨라지는 만큼 공격 시간도 그대로 줄어든다고 씁니다. 지금 개인이 급히 바꿀 것은 없습니다. 실제 위험은 이 공포를 파는 쪽입니다 — “21초 만에 뚫린다, 양자 안전 지갑으로 자금을 옮겨라, 시드 구문을 입력하라”는 메시지와 링크는 사기입니다. 양자 대응은 각 체인이 프로토콜 차원에서 하는 업그레이드이고, 개인이 지금 할 일은 니모닉을 사진첩·클라우드가 아닌 오프라인 종이에 두는 정도입니다.',
+      textEn: 'This is a theoretical study of what a future machine could do, not an incident report about a key that was broken. It does not conflict with the 2 December joint statement from the White House Office of the National Cyber Director, the NSA and CISA that “recent SI advances do not present an immediate and widespread threat to that cryptography.” The authors in fact conclude that the work “further increases the urgency of the migration to post-quantum cryptography,” and note that any future speed-up of a single windowed group operation translates immediately into an equal speed-up of the attack. There is nothing an individual must change right now. The real danger is the side selling that fear: messages and links saying “21 seconds and it’s broken — move funds to a quantum-safe wallet, enter your seed phrase” are scams. Quantum readiness is a protocol-level upgrade each network ships itself; the sensible personal step today is keeping your recovery phrase on offline paper, not in a photo album or cloud drive.'
+    }
+  ],
+  sources: [
+    {
+      label: 'arXiv 2612.13694 — 논문 초록(2026-12-08)',
+      labelEn: 'arXiv 2612.13694 — abstract (8 Dec 2026)',
+      url: 'https://arxiv.org/abs/2612.13694'
+    },
+    {
+      label: 'arXiv HTML 전문 — Table 1·Figure 1',
+      labelEn: 'arXiv HTML full text — Table 1 and Figure 1',
+      url: 'https://arxiv.org/html/2612.13694'
+    },
+    {
+      label: 'CryptoBriefing — 21초 키 복구 보도(12-09)',
+      labelEn: 'CryptoBriefing — 21-second key recovery (Dec 9)',
+      url: 'https://cryptobriefing.com/google-quantum-ai-bitcoin-key-recovery-21-seconds/'
+    },
+    {
+      label: 'ONCD·NSA·CISA 공동성명(12-02)',
+      labelEn: 'ONCD, NSA and CISA joint statement (Dec 2)',
+      url: 'https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/'
+    }
+  ]
+};
+
+/**
+ * 2026-12-09 — “파이 코어팀이 테스트넷 노드를 메인넷 검증 노드로 대량 승인 중” 루머
  *  · 화면: 게시된 노드 앱 스크린샷의 Environment mainnet_relay, Local/Latest block 30,158,253.
  *  · 대조: 같은 시각 Pi 메인넷 Horizon API 원장 30,173,177(2026-12-09 06:53 UTC), 테스트넷 2,812만 대.
  *    14,924블록 차이 ≈ 5초/블록 20시간 남짓 = 게시물 시점(20시간 전).
@@ -1561,7 +1644,7 @@ const PI_NODE_RELAY_CHECK: CheckBlock = {
 };
 
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1616,6 +1699,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'quantum-21sec-2026': {
+    category: { ko: '크립토 · 양자보안', en: 'Crypto · Quantum' },
+    verdict: { ko: '부분 사실 · 조건부', en: 'Partly true · conditional' },
+    tone: 'black'
+  },
   'pi-node-mainnet-relay-2026': {
     category: { ko: '파이 · 노드', en: 'Pi · Node' },
     verdict: { ko: '부분 사실', en: 'Partly true' },
