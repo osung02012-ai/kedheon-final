@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   //  · 각 앱(/civil · /factfilter · /hangang · /xaea12 · /vendor)은 자기 layout에서 제목·설명을 덮어쓴다.
   title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
   description:
-    "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), XAEA12, 월남뽕과 Pi 결제·보안 QR·BEOM 리워드까지.",
+    "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), 게임 포인트·선물하기 허브(XAEA12)와 월남뽕 화투 놀이, Pi 결제·보안 QR·BEOM 리워드까지.",
   metadataBase: new URL("https://kedheon.com"),
   alternates: { canonical: "https://kedheon.com/" },
   // 브라우저 탭·홈화면 아이콘 — 2026-12-07 확정한 얼굴 확대 + 먹물 'K' 아이콘
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
     description:
-      "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12 · 월남뽕.",
+      "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12(게임 포인트 · 선물하기) · 월남뽕 화투.",
     url: "https://kedheon.com",
     siteName: "케데헌 (Kedheon)",
     locale: "ko_KR",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
     description:
-      "케데헌(Kedheon) — Pi Network 기반 Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12 · 월남뽕을 한곳에서.",
+      "케데헌(Kedheon) — Pi Network 기반 Civil · FactFilter · 한강(Hangang) · Vendor · XAEA12(게임 포인트 · 선물하기)와 월남뽕 화투를 한곳에서.",
     images: ["/kedheon-og.jpg"],
   },
   robots: {

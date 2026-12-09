@@ -42,7 +42,7 @@ const APP_META: Record<AppKey, { name: string; role: Bi; home: string }> = {
   civil: { name: 'Civil', role: { ko: 'KYC 1인 1표 투표', en: 'KYC one-person-one-vote' }, home: 'https://civil.kedheon.com' },
   factfilter: { name: 'FactFilter', role: { ko: '팩트체크·언론 책임', en: 'Fact-check · press ledger' }, home: 'https://factfilter.kedheon.com' },
   hangang: { name: 'Hangang', role: { ko: '방한 K-실물 경제', en: 'K-real economy for visitors' }, home: 'https://hangang.kedheon.com' },
-  xaea12: { name: 'XAEA12', role: { ko: '월남뽕 · 게임 포인트', en: 'Wolnambbong · game points' }, home: 'https://xaea12.kedheon.com' },
+  xaea12: { name: 'XAEA12', role: { ko: '게임 포인트 · 선물하기', en: 'Game points · gifting hub' }, home: 'https://xaea12.kedheon.com' },
   vendor: { name: 'Vendor', role: { ko: '인력·중고·B2B 실물거래', en: 'Work · local · B2B trade' }, home: 'https://vendor.kedheon.com' }
 };
 
@@ -56,8 +56,8 @@ const FAQS: Faq[] = [
     app: 'kedheon',
     q: { ko: '6대 앱에는 무엇이 있나요?', en: 'What are the six apps?' },
     a: {
-      ko: 'Kedheon(포털·계정) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(월남뽕 화투 게임) · Vendor(인력·중고·B2B 실물거래)입니다. 하나의 π 계정으로 이어집니다.',
-      en: 'Kedheon (portal and account), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the Wolnambbong hwatu game) and Vendor (work, local and B2B trade) — all carried by one π account.'
+      ko: 'Kedheon(포털·계정·K-놀이) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(게임 포인트·선물하기 허브) · Vendor(인력·중고·B2B 실물거래)입니다. 하나의 π 계정으로 이어지고, 월남뽕 화투 게임은 Kedheon의 K-놀이 체험(/wolnambbong.html)에서 즐깁니다.',
+      en: 'Kedheon (portal, account and K-play), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the game-point and gifting hub) and Vendor (work, local and B2B trade) — all carried by one π account, with the Wolnambbong hwatu game played in Kedheon\'s K-play section (/wolnambbong.html).'
     },
     kw: ['6대', '앱', '소개', '연계', '허브', '어떤', '종류', 'apps', 'six', 'hub', 'kedheon', 'portfolio'],
     anchor: 'hub'
@@ -279,41 +279,41 @@ const FAQS: Faq[] = [
     anchor: 'journey-tickets'
   },
 
-  /* ── XAEA12 ────────────────────────────────────────────────── */
+  /* ── 월남뽕 · K-놀이 — 게임은 Kedheon 포털(/wolnambbong.html)에 있다 ── */
   {
     id: 'x-rule',
-    app: 'xaea12',
+    app: 'kedheon',
     q: { ko: '월남뽕 룰을 알려 주세요', en: 'How do you play Wolnambbong?' },
     a: {
       ko: '화투 48장의 숫자 1~12(1을 A로 읽습니다)로 하는 30초 승부입니다. 두 장을 깔고 세 번째 장이 두 숫자 사이에 들어오면 건 만큼 판돈에서 받고, 경계와 같거나 바깥이면 건 만큼 판돈에 넣습니다.',
       en: 'A 30-second game with the numbers 1–12 of a 48-card hwatu deck (1 reads as A). Two cards are laid down; if the third falls between them you take your stake from the pot, if it matches an edge or falls outside you pay your stake into the pot.'
     },
     kw: ['월남뽕', '룰', '규칙', '화투', '게임', 'hwatu', 'rule', 'game', 'between', '사이'],
-    href: 'https://xaea12.kedheon.com/wolnambbong.html',
+    href: 'https://kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
     id: 'x-ttaeng',
-    app: 'xaea12',
+    app: 'kedheon',
     q: { ko: '땡이 나오면 어떻게 거나요?', en: 'What happens when I get a pair?' },
     a: {
       ko: '두 장이 같은 숫자(땡)면 업(더 높은 숫자) 또는 다운(더 낮은 숫자)을 골라 겁니다. 세 번째 장이 같은 숫자면 업·다운 모두 패배하고, 배당은 일반 사이값과 같은 1배입니다.',
       en: 'If the two cards match (a pair) you choose UP (a higher number) or DOWN (a lower one). If the third card is the same number, both UP and DOWN lose, and the payout is 1× like a normal between bet.'
     },
     kw: ['땡', '업', '다운', '같은숫자', 'pair', 'up', 'down', 'pair bet'],
-    href: 'https://xaea12.kedheon.com/wolnambbong.html',
+    href: 'https://kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
     id: 'x-ado',
-    app: 'xaea12',
+    app: 'kedheon',
     q: { ko: '아도·쇼당은 무엇인가요?', en: 'What are ado and shodang?' },
     a: {
       ko: '아도는 판에 쌓인 머니 전액을 걸고, 이기면 팟을 통째로 쓸어가는 최대 베팅입니다(영문판 MAX). 고스톱에서 말하는 쇼당(판돈 걸기)은 이 게임에서 \'판돈 올리기\'(2,000~50,000원 단계)와 아도로 표현됩니다.',
       en: 'Ado stakes the entire pot and sweeps it all on a win — the maximum bet (MAX in English). What go-stop players call shodang (betting into the pot) appears here as "raise the pot" (2,000–50,000 steps) and ado.'
     },
     kw: ['아도', '쇼당', '베팅', '판돈', 'ado', 'max', 'bet', 'raise'],
-    href: 'https://xaea12.kedheon.com/wolnambbong.html',
+    href: 'https://kedheon.com/wolnambbong.html',
     linkLabel: { ko: '월남뽕 시작', en: 'Play Wolnambbong' }
   },
   {
@@ -325,19 +325,31 @@ const FAQS: Faq[] = [
       en: 'Game points work together with BEOM: a cheer costs 15 BEOM, recording a gift earns +10, attendance +10 (7-day streak +20). Gifts match with the gifting boards of the other apps and lead to real goods and services.'
     },
     kw: ['포인트', '선물', '선물하기', 'beom', '응원', '출석', 'gift', 'point'],
-    href: 'https://xaea12.kedheon.com/wolnambbong.html',
-    linkLabel: { ko: '게임 열기', en: 'Open the game' }
+    href: 'https://xaea12.kedheon.com',
+    linkLabel: { ko: 'XAEA12 열기', en: 'Open XAEA12' }
+  },
+  {
+    id: 'x-gift',
+    app: 'xaea12',
+    q: { ko: 'XAEA12는 어떤 앱의 선물을 잇나요?', en: 'Which apps does XAEA12 connect?' },
+    a: {
+      ko: 'BoPi World의 BOPIES, Pi ELF의 Sigil·Gems, Hangang·Kedheon의 🐾 BEOM처럼 각 앱의 게임 포인트가 모자랄 때 사연을 올리면, 여유 있는 파이오니어가 그 앱의 선물하기로 채워 줍니다. XAEA12는 그 선물을 정확히 기록하는 허브이고, 포인트를 발행·교환·보관하지는 않습니다.',
+      en: 'When you are short of the game points of each app — BOPIES in BoPi World, Sigil and Gems in Pi ELF, 🐾 BEOM in Hangang and Kedheon — you post the shortfall and pioneers with a surplus fill it through that app’s gifting feature. XAEA12 is the hub that records each gift accurately; it never issues, exchanges or holds points.'
+    },
+    kw: ['선물', '선물하기', '매칭', '허브', 'bopies', 'sigil', 'gems', 'beom', 'gift', 'match', 'hub'],
+    href: 'https://xaea12.kedheon.com',
+    linkLabel: { ko: 'XAEA12 열기', en: 'Open XAEA12' }
   },
   {
     id: 'x-hall',
-    app: 'xaea12',
+    app: 'kedheon',
     q: { ko: '명예의 전당과 등급은 어떻게 되나요?', en: 'How do the hall of fame and grades work?' },
     a: {
       ko: '1등급 풋내기부터 7등급 \'신\'까지 7단계이고, 전 등급을 합쳐 59,058석에 고유 번호가 붙습니다. 등급별로 하루 한 번 시드가 지급되고(미등급 50,000 ~ 7등급 150,000), 최초 달성 기록은 등급이 내려가도 남습니다.',
       en: 'Seven grades, from grade 1 rookie to grade 7 "God", with 59,058 seats across all grades, each with a unique number. A daily seed is granted by grade (50,000 unranked to 150,000 at grade 7), and the record of first achievement stays even if your grade drops.'
     },
     kw: ['명예의전당', '등급', '시드', '순위', 'hall of fame', 'rank', 'grade', 'seed', '좌석'],
-    href: 'https://xaea12.kedheon.com/wolnambbong.html',
+    href: 'https://kedheon.com/wolnambbong.html',
     linkLabel: { ko: '명예의 전당 보기', en: 'See the hall of fame' }
   },
 

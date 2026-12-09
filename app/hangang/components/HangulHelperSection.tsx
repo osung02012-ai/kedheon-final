@@ -1096,12 +1096,12 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                     💜 {ko ? 'K-팬심방' : 'Fan room'}
                   </a>
                   <a
-                    href="https://xaea12.kedheon.com"
+                    href="https://kedheon.com/wolnambbong.html"
                     target="_blank"
                     rel="noreferrer"
                     className="flex-1 min-h-[38px] grid place-items-center rounded-xl border-2 border-neutral-900 bg-white text-black t-tag hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
                   >
-                    🎴 XAEA12 월남뽕
+                    🎴 {ko ? '월남뽕 화투' : 'Wolnambbong hwatu'}
                   </a>
                 </div>
               </>
