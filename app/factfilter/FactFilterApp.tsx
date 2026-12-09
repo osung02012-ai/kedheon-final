@@ -1473,8 +1473,94 @@ const SATOSHI_LABEL_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-09 — “파이 코어팀이 테스트넷 노드를 메인넷 검증 노드로 대량 승인 중” 루머 (최상단)
+ *  · 화면: 게시된 노드 앱 스크린샷의 Environment mainnet_relay, Local/Latest block 30,158,253.
+ *  · 대조: 같은 시각 Pi 메인넷 Horizon API 원장 30,173,177(2026-12-09 06:53 UTC), 테스트넷 2,812만 대.
+ *    14,924블록 차이 ≈ 5초/블록 20시간 남짓 = 게시물 시점(20시간 전).
+ *  · 구분: 릴레이는 원장·트랜잭션 중계, 합의·블록 확정은 검증인(SuperNode). 화면 본문도 “node candidate …
+ *    We have not selected the SuperNodes or Nodes that participate in the Pi Testnet yet … We will make selection soon.”
+ *  · 맥락: pinetwork/pi-node-docker 의 mainnet-relay 이미지 p26.1.0 → p27.1.0 → p28.0.1 계속 배포.
+ *    노드 앱 0.6.4 = 2026-10-23 릴리스, 프로토콜 28 클라이언트. 업데이트 ≠ 메인넷 승인.
+ *  · 공식: Pi 블로그 최신 글 2026-12-04 ‘Developer Web Console’, 공식 노드 페이지는 여전히
+ *    “apply to join the Pi Testnet”. 2025-02 오픈 네트워크 발표 = 기여 이력·신뢰도 순 점진 초대 + KYC.
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기만, 시세·가격 전망 없음.
+ */
+const PI_NODE_RELAY_CHECK: CheckBlock = {
+  slug: 'pi-node-mainnet-relay-2026',
+  country: 'GLOBAL',
+  date: '2026.12.09',
+  title: 'Pi 노드 “메인넷 승인 중” 팩트체크 — 릴레이는 사실, 검증인 선정은 아직',
+  titleEn: 'Fact-Check: Pi Nodes Running Mainnet Relays Are Real — “Mass Mainnet Node Selection” Is Not Announced',
+  sub: '노드 앱에 mainnet_relay가 뜨고 로컬 블록 높이가 메인넷과 맞는 것은 사실입니다. 그 컴퓨터는 메인넷 체인을 중계하는 릴레이로 돌고 있습니다. 다만 릴레이는 합의에 참여하는 검증인(SuperNode)이 아니고, 같은 화면도 “아직 후보(candidate)이며 선정 전”이라고 스스로 밝힙니다. 메인넷은 여전히 프로토콜 28, 테스트넷은 30이며, 노드 앱 0.6.4는 10월 23일 나온 프로토콜 28 클라이언트입니다.',
+  subEn: 'Screens showing mainnet_relay with a local block height matching Mainnet are real: that machine relays the Mainnet chain. But a relay is not a consensus validator (SuperNode), and the same screen still says the node is a candidate that has not been selected. Mainnet remains on Protocol 28 while Testnet is on 30, and Node 0.6.4 is the Protocol 28 client released on 23 October.',
+  lead: '메인넷 릴레이로 도는 것은 사실입니다. 다만 “코어팀이 검증인으로 대량 선정 중”이라는 공식 발표는 없습니다.',
+  leadEn: 'Mainnet relays are real. A “mass selection of Mainnet validators” has not been announced.',
+  rumors: [
+    '“파이 코어팀이 지금 테스트넷 노드를 메인넷 검증 노드로 대량 승인하고 있다”',
+    '“노드 앱을 0.6.4로 업데이트하면 메인넷 노드로 승인된다”'
+  ],
+  rumorsEn: [
+    '“Pi Core Team is mass-approving Testnet nodes into Mainnet validator nodes right now.”',
+    '“Updating the Node app to 0.6.4 gets you approved as a Mainnet node.”'
+  ],
+  facts: [
+    {
+      tag: '사실 — 그 컴퓨터는 메인넷을 따라간다',
+      tagEn: 'Fact — that machine follows Mainnet',
+      text: '공개된 화면의 Local block number와 Latest block number가 모두 30,158,253이고, 환경은 mainnet_relay입니다. 같은 시각 Pi 메인넷 Horizon API의 원장은 30,173,177(2026-12-09 06:53 UTC)이었고 테스트넷은 2,812만 대였습니다. 14,924블록 차이는 약 5초/블록 기준 20시간 남짓으로, 게시물이 올라온 시점(20시간 전)과 맞아떨어집니다. 즉 그 노드는 테스트넷이 아니라 메인넷 체인을 동기화하고 있습니다.',
+      textEn: 'In the published screen both the Local block number and the Latest block number read 30,158,253, and the environment is mainnet_relay. At the same time the Pi Mainnet Horizon API ledger stood at 30,173,177 (2026-12-09 06:53 UTC), while Testnet was around 28.12 million. The gap of 14,924 blocks is a little over 20 hours at roughly five seconds per block, which matches the post going up about 20 hours earlier. That node was syncing the Mainnet chain, not Testnet.'
+    },
+    {
+      tag: '구분 — 릴레이는 검증인이 아니다',
+      tagEn: 'Distinction — a relay is not a validator',
+      text: '릴레이 노드는 원장과 트랜잭션을 받아 중계하는 역할이고, 합의로 블록을 확정하는 것은 검증인(SuperNode)입니다. 화면 본문도 “You\'re a node candidate. We have not selected the SuperNodes or Nodes that participate in the Pi Testnet yet which requires passing KYC. We will make selection soon.”라고 적어 검증인 선정이 아직 남아 있음을 밝힙니다.',
+      textEn: 'A relay node receives and passes on ledgers and transactions; what finalises blocks by consensus is a validator (SuperNode). The screen’s own text says so: “You\'re a node candidate. We have not selected the SuperNodes or Nodes that participate in the Pi Testnet yet which requires passing KYC. We will make selection soon.” Selection is still pending.'
+    },
+    {
+      tag: '맥락 — mainnet_relay는 새 기능이 아니다',
+      tagEn: 'Context — mainnet_relay is not new',
+      text: '공식 Docker 저장소 pinetwork/pi-node-docker에는 mainnet-relay 이미지가 p26.1.0 → p27.1.0(약 4개월 전 푸시) → p28.0.1(약 2개월 전 푸시)까지 버전별로 계속 배포돼 왔습니다. 노드 데스크톱 앱 0.6.4도 2026-10-23 릴리스로, 프로토콜 28 대응 클라이언트 업데이트입니다. 업데이트 자체는 메인넷 승인 절차가 아닙니다.',
+      textEn: 'The official Docker repository pinetwork/pi-node-docker has shipped mainnet-relay images version after version: p26.1.0, then p27.1.0 (pushed about four months ago), then p28.0.1 (pushed about two months ago). The Node desktop app 0.6.4 was released on 23 October 2026 as the Protocol 28 client update. Updating it is not a Mainnet approval step.'
+    },
+    {
+      tag: '공식 발표 — 여전히 없다',
+      tagEn: 'Official announcement — still none',
+      text: 'Pi 공식 블로그의 최신 글은 2026-12-04 ‘Developer Web Console’이고, 공식 노드 페이지는 지금도 “apply to join the Pi Testnet” 문구입니다. Pi는 2025년 2월 오픈 네트워크 발표에서 테스트넷 노드를 메인넷으로 옮기는 초대를 기여 이력·신뢰도 순으로 점진 진행하고 KYC를 요구한다고 밝혔습니다. “지금 대량 선정이 시작됐다”는 새 공지나 수치는 확인되지 않습니다.',
+      textEn: 'The latest post on the official Pi blog is “Developer Web Console” dated 4 December 2026, and the official node page still says “apply to join the Pi Testnet.” In its February 2025 Open Network announcement Pi said invitations to move Testnet nodes to Mainnet would proceed gradually, ordered by contribution history and trust, and would require KYC. No new notice or figure announcing that mass selection has begun can be found.'
+    }
+  ],
+  sources: [
+    {
+      label: 'Pi Node 공식 페이지',
+      labelEn: 'Pi Node official page',
+      url: 'https://node.minepi.com/'
+    },
+    {
+      label: 'Pi 노드 릴리스 0.6.4 (2026-10-23)',
+      labelEn: 'Pi Node release 0.6.4 (23 Oct 2026)',
+      url: 'https://github.com/pi-node/pi-node/releases/tag/0.6.4'
+    },
+    {
+      label: 'Pi Node Docker 태그 (mainnet-relay p26~p28)',
+      labelEn: 'Pi Node Docker tags (mainnet-relay p26–p28)',
+      url: 'https://hub.docker.com/r/pinetwork/pi-node-docker/tags'
+    },
+    {
+      label: 'Pi 메인넷 Horizon API (프로토콜 28)',
+      labelEn: 'Pi Mainnet Horizon API (Protocol 28)',
+      url: 'https://api.mainnet.minepi.com/'
+    },
+    {
+      label: 'Pi 공식 블로그',
+      labelEn: 'Official Pi blog',
+      url: 'https://minepi.com/blog'
+    }
+  ]
+};
+
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1529,6 +1615,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'pi-node-mainnet-relay-2026': {
+    category: { ko: '파이 · 노드', en: 'Pi · Node' },
+    verdict: { ko: '부분 사실', en: 'Partly true' },
+    tone: 'black'
+  },
   'ecny-2027-rumor-2026': {
     category: { ko: '경제 · 통화', en: 'Economy · Currency' },
     verdict: { ko: '사실 아님', en: 'Not true' },

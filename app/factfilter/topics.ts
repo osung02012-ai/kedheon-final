@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'pi-node-mainnet-relay-2026',
+    date: '2026.12.09',
+    titleKo: 'Pi 노드 “메인넷 승인 중” 팩트체크 — 릴레이는 사실, 검증인 선정은 아직',
+    titleEn: 'Fact-Check: Pi Nodes Running Mainnet Relays Are Real — “Mass Mainnet Node Selection” Is Not Announced',
+    descKo:
+      '노드 앱에 mainnet_relay가 뜨고 블록 높이가 메인넷과 일치하는 것은 사실입니다. 그 컴퓨터는 메인넷을 중계하는 릴레이로 도는 것이고, 검증인(SuperNode) 선정은 아닙니다. 같은 화면도 아직 후보(candidate)라고 명시합니다. 노드 0.6.4는 10월 23일 나온 프로토콜 28 클라이언트로, 업데이트가 메인넷 승인은 아닙니다.',
+    descEn:
+      'Screens showing mainnet_relay with a block height matching Mainnet are real: that machine relays the Mainnet chain. It is not a consensus validator, and the same screen still calls the node a candidate that has not been selected. Node 0.6.4 is the Protocol 28 client released on 23 October — updating it is not a Mainnet approval.',
+  },
+  {
     slug: 'ecny-2027-rumor-2026',
     date: '2026.12.07',
     titleKo: '중국 디지털 위안 2027년 1월 1일 전면 강제·현금 폐지 루머 팩트체크 — 날짜도 내용도 반대다',
