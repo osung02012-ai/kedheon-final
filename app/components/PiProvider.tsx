@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import Script from 'next/script';
 import PiAuthSheet from './PiAuthSheet';
 import type { GateLang } from './pi-gate-i18n';
+import { captureSource } from '../lib/attribution';
 
 /**
  * Pi SDK 2.0 커넥터 + Pi 결제(pay) 파이프라인
@@ -121,6 +122,30 @@ const getPi = (): PiSdk | null => {
 
 let piInited = false;
 
+/**
+ * Pi 로그인 성공 트래픽 집계 — 세션(탭)당 1회만 서버에 알린다.
+ *  · 서버(/api/pi/session)가 accessToken을 Pi /v2/me 로 다시 검증하고 uid·username·src 한 줄만 남긴다.
+ *  · 실패해도 앱 동작은 그대로 — 조용히 무시한다(집계는 부가 기능).
+ */
+const SESSION_REPORT_KEY = 'kd.pi.session.reported';
+let sessionReportedInPage = false;
+
+function shouldReportSession(): boolean {
+  if (sessionReportedInPage) return false;
+  try {
+    if (window.sessionStorage.getItem(SESSION_REPORT_KEY) === '1') return false;
+  } catch {
+    /* 저장소가 막히다면 페이지 수명 기준 플래그만 쓴다 */
+  }
+  sessionReportedInPage = true;
+  try {
+    window.sessionStorage.setItem(SESSION_REPORT_KEY, '1');
+  } catch {
+    /* 무시 */
+  }
+  return true;
+}
+
 /** 서버 라우트 호출 공용 (approve · complete · incomplete) — 서버가 사용자 신원을 확인하도록 토큰을 함께 보낸다. */
 async function postPiServer(url: string, payload: Record<string, unknown>, token?: string | null) {
   try {
@@ -222,6 +247,10 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
       // (실패해도 로그인·화면 동작은 그대로 — 각 앱은 localStorage로 계속 동작한다.)
       if (token) {
         void postPiServer('/api/pi/verify', { accessToken: token }).catch(() => undefined);
+        // 유입 채널(?src=cafe·x)까지 함께 남긴다 — Pi 심사·성과 집계용 한 줄 로그.
+        if (shouldReportSession()) {
+          void postPiServer('/api/pi/session', { src: captureSource() }, token).catch(() => undefined);
+        }
       }
     } catch (err) {
       // 사용자가 취소했거나, 앱이 아직 콘솔에서 도메인 승인 전인 경우 — 화면을 막지 않는다.
@@ -377,6 +406,9 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
   );
 
   useEffect(() => {
+    // 첫 유입 채널은 도착 즉시 기억한다(로그인 전에 다른 링크로 이동해도 first-touch 유지).
+    captureSource();
+
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
     const isPiBrowser = /PiBrowser/i.test(ua);
     setInPiBrowser(isPiBrowser);

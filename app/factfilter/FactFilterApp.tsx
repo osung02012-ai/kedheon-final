@@ -12,6 +12,7 @@ import { usePass } from '../components/passStore';
 import PiPayButton from '../components/PiPayButton';
 import { usePi } from '../components/PiProvider';
 import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
+import PiBrowserHintBanner from '../components/PiBrowserHintBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
@@ -1733,6 +1734,8 @@ const CheckCard = ({
   latest = false,
   expanded = false,
   onToggle,
+  authenticated = false,
+  onVerify,
   likeCount = 0,
   liked = false,
   likeMsg,
@@ -1745,6 +1748,10 @@ const CheckCard = ({
   latest?: boolean;
   expanded?: boolean;
   onToggle: () => void;
+  /** Pi KYC 인증 여부 — false 면 펼친 카드의 전문·출처를 잠근다(요약 lead 까지만 공개). */
+  authenticated?: boolean;
+  /** 잠금 패널의 'Pi로 인증' — 기존 requireAuth 흐름을 연다. */
+  onVerify?: () => void;
   likeCount?: number;
   liked?: boolean;
   likeMsg?: string;
@@ -1817,12 +1824,17 @@ const CheckCard = ({
       {/* ── 상세: 눌렀을 때만 열린다 ── */}
       {expanded && (
         <div id={`topic-body-${check.slug}`} className="border-t border-[#e5e8eb] py-3.5 md:py-4 space-y-3">
-          {/* 결론 — 펼친 본문 맨 위. 상자 대신 위 라벨 + 본문. */}
+          {/* 결론 — 펼친 본문 맨 위. 상자 대신 위 라벨 + 본문.
+              미인증이면 요약(lead)까지만 — 전문 결론(sub)·근거·출처는 잠근다(2026-12-09 주군 결정). */}
           <div className="space-y-1">
             <p className="t-tag font-bold text-[#191f28]">{ko ? '결론' : 'Verdict'}</p>
-            <p className="t-body text-[#191f28]">{ko ? check.sub : check.subEn}</p>
+            <p className="t-body text-[#191f28]">
+              {authenticated ? (ko ? check.sub : check.subEn) : ko ? check.lead : check.leadEn}
+            </p>
           </div>
 
+          {authenticated ? (
+            <>
           {/* 루머 — '루머' 하나로만 표기(이중부정 없음) */}
           <div className="space-y-1.5 pt-2.5 border-t border-[#e5e8eb]">
             {(ko ? check.rumors : check.rumorsEn).map(r => (
@@ -1865,6 +1877,32 @@ const CheckCard = ({
               </a>
             ))}
           </div>
+            </>
+          ) : (
+            /* 미인증 — 본문(facts·rumors 상세)과 출처 목록을 그리지 않고 잠금 패널로 대체한다. */
+            <div className="rounded-lg border border-[#e5e8eb] bg-[#f8f7f3] px-3.5 py-3">
+              <p className="t-card text-[#191f28] flex items-start gap-2">
+                <span aria-hidden="true" className="shrink-0 text-[13px] leading-[1.5] text-[#8b95a1]">
+                  🔒
+                </span>
+                <span className="min-w-0 break-keep">
+                  {ko ? '전문은 Pi 인증 후 열람할 수 있습니다.' : 'The full card opens after Pi verification.'}
+                </span>
+              </p>
+              <p className="t-sub text-[#4e5968] mt-1 break-keep">
+                {ko
+                  ? 'Pi Browser 앱 주소창에 factfilter.kedheon.com 을 입력하면 바로 인증됩니다.'
+                  : 'Open factfilter.kedheon.com in Pi Browser to sign in.'}
+              </p>
+              <button
+                type="button"
+                onClick={onVerify}
+                className="mt-2.5 min-h-[40px] inline-flex items-center justify-center rounded-md border border-[#191f28] bg-white px-3.5 text-[#191f28] hover:bg-[#191f28] hover:text-white transition-colors active:scale-95 cursor-pointer touch-manipulation t-btn"
+              >
+                {ko ? 'Pi로 인증' : 'Verify with Pi'}
+              </button>
+            </div>
+          )}
 
           {/* 동의 투표 · 공유 링크 복사 · 접기 (터치 높이 44px) */}
           <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#e5e8eb]">
@@ -1929,12 +1967,17 @@ const LatestFactCheck = ({
   ko,
   openSlug,
   onToggle,
+  authenticated = false,
+  onVerify,
   likeProps,
   shareProps
 }: {
   ko: boolean;
   openSlug?: string | null;
   onToggle: (slug: string) => void;
+  /** Pi KYC 인증 여부 — 미인증이면 펼친 카드의 전문을 잠근다. */
+  authenticated?: boolean;
+  onVerify?: () => void;
   likeProps?: (slug: string) => LikeProps;
   shareProps?: (slug: string) => ShareProps;
 }) => (
@@ -1956,6 +1999,8 @@ const LatestFactCheck = ({
         latest={i === 0}
         expanded={openSlug === c.slug}
         onToggle={() => onToggle(c.slug)}
+        authenticated={authenticated}
+        {...(onVerify ? { onVerify } : {})}
         {...(likeProps ? likeProps(c.slug) : {})}
         {...(shareProps ? shareProps(c.slug) : {})}
       />
@@ -3129,7 +3174,7 @@ export default function FactFilterPage() {
   };
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-clip">
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -3149,6 +3194,10 @@ export default function FactFilterPage() {
           </div>
         }
       />
+
+      {/* 일반 브라우저로 들어온 방문자(카페·X 공유 링크)에게 Pi Browser 로 옮기라고 알리는 상단 띠.
+          Pi Browser 안에서는 뜨지 않고, ✕ 로 닫으면 이번 방문 동안만 숨는다. */}
+      <PiBrowserHintBanner ko={ko} />
 
       <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl px-4 py-3 space-y-3">
 
@@ -3272,6 +3321,8 @@ export default function FactFilterPage() {
               ko={ko}
               openSlug={openSlug}
               onToggle={toggleTopic}
+              authenticated={authenticated}
+              onVerify={() => requireAuth(ko ? '전문 열람' : 'Full check')}
               likeProps={likeProps}
               shareProps={shareProps}
             />
