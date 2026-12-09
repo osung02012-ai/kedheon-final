@@ -75,6 +75,7 @@ export async function POST(req: Request) {
   // c. Pi가 가진 결제 원본으로 소유자 확인
   const lookup = await fetchPayment(app, paymentId);
   if (!lookup.ok || !lookup.payment) {
+    console.error('[pi/approve] fetchPayment failed', { app, paymentId, piStatus: lookup.status, error: lookup.error });
     return NextResponse.json(
       { ok: false, action: 'approve', app, paymentId, error: lookup.error || 'payment not found', piStatus: lookup.status },
       { status: 502 }
@@ -185,6 +186,9 @@ export async function POST(req: Request) {
   }
 
   const approved = await approvePayment(app, paymentId);
+  if (!approved.ok) {
+    console.error('[pi/approve] approvePayment failed', { app, paymentId, piStatus: approved.status, error: approved.error });
+  }
   return NextResponse.json(
     {
       ok: approved.ok,
