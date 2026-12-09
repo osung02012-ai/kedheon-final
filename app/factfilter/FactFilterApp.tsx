@@ -7,6 +7,7 @@ import PassBadge from '../components/PassBadge';
 import PassStrip from '../components/PassStrip';
 import PassSheet from '../components/PassSheet';
 import { passLangOf, passT } from '../components/pass-i18n';
+import { PaywallHost, usePaywall, type PaywallEntitlement } from '../components/Paywall';
 import { usePass } from '../components/passStore';
 import PiPayButton from '../components/PiPayButton';
 import { usePi } from '../components/PiProvider';
@@ -2242,6 +2243,7 @@ const CountryPicker = ({
 export default function FactFilterPage() {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const passSnap = usePass();
+  const { show: showPaywall } = usePaywall();
   const [lang, setLang] = useState<'KO' | 'EN'>('KO');
   const [activeTab, setActiveTab] = useState<'CHECK' | 'REPORT' | 'LEDGER' | 'VAULT'>('CHECK');
   /** 🐾 BEOM — 서버 원장(/api/beom)의 합계만 표시한다. 미로그인은 0. */
@@ -2470,6 +2472,9 @@ export default function FactFilterPage() {
   const [reportedList, setReportedList] = useState<ReportItem[]>(SEED_REPORTS);
   const [submittingReport, setSubmittingReport] = useState(false);
   const [reportMsg, setReportMsg] = useState<string | null>(null);
+  /** 제보 에스크로 — 결제 paymentId(환급 신청에 쓴다) */
+  const [escrowPaymentId, setEscrowPaymentId] = useState<string | null>(null);
+  const [escrowMsg, setEscrowMsg] = useState<string | null>(null);
 
   // Vault State
   const [vaultText, setVaultText] = useState('');
@@ -2502,6 +2507,18 @@ export default function FactFilterPage() {
 
   const pt = (key: Parameters<typeof passT>[1]) => passT(passLangOf(ko), key);
   const passActive = Boolean(passSnap.pass?.active);
+  /** 패스 잠금 안내 — 가격은 서버가 준 값(priceNextPi)만 쓴다. */
+  const passLock = (key: string, reason: 'pass_required' | 'limit' = 'pass_required', limit: number | null = null): PaywallEntitlement => ({
+    key,
+    allowed: false,
+    reason: authenticated ? reason : 'login',
+    limit,
+    used: null,
+    remaining: null,
+    passExpiresAt: passSnap.pass?.passExpiresAt ?? null,
+    upgrade: { productId: 'pass_30d', amountPi: passSnap.pass?.priceNextPi ?? 1 }
+  });
+  const openPassSheet = () => setPassOpen(true);
   const isVerifiedItem = (item: ReportItem) =>
     /검증 완료|Verified/i.test(`${item.status} ${item.statusEn || ''}`);
   const filteredLedgerItems = ledgerItems.filter(item => {
@@ -2625,30 +2642,62 @@ export default function FactFilterPage() {
     }
   };
 
-  /** 패스 혜택 — 원장 기록 CSV 내보내기(분당 3회, 서버에서 패스 확인) */
-  const downloadPassCsv = async () => {
-    if (!passActive) {
-      setPassOpen(true);
+  /**
+   * 패스 혜택 — **원장** CSV 내보내기(/api/fact/ledger/export).
+   *  무료 사용자는 200 + reason:'pass_required' + entitlement 를 받아 맥락형 팝업 1회.
+   *  (예전에는 /api/pass/export 로 BEOM·투표·저장 기록을 내보내 원장 버튼이 오표기였다 — G4)
+   */
+  const downloadLedgerCsv = async () => {
+    if (!accessToken) {
+      showPaywall(passLock('factfilter.export.csv'), { onUpgrade: openPassSheet });
       return;
     }
-    if (!accessToken) return;
     try {
-      const res = await fetch('/api/pass/export', { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' });
-      if (!res.ok) {
-        setPassOpen(true);
+      const qs = new URLSearchParams({ country: viewCountry, status: ledgerStatus });
+      const res = await fetch(`/api/fact/ledger/export?${qs.toString()}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store'
+      });
+      const type = res.headers.get('content-type') || '';
+      if (!type.includes('text/csv')) {
+        const data = (await res.json().catch(() => null)) as { entitlement?: PaywallEntitlement } | null;
+        showPaywall(data?.entitlement ?? passLock('factfilter.export.csv'), { onUpgrade: openPassSheet });
         return;
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kedheon-pass-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `kedheon-fact-ledger-${viewCountry.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     } catch {
       /* 네트워크 실패는 다음 시도 */
+    }
+  };
+
+  /** 에스크로 환급 **신청** — 메인넷 자동환급이 없으므로 신청만 접수하고, 확인 후 지갑으로 지급한다(D3=A). */
+  const requestEscrowRefund = async () => {
+    if (!escrowPaymentId || !accessToken) return;
+    setEscrowMsg(null);
+    try {
+      const res = await fetch('/api/pay/escrow/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ paymentId: escrowPaymentId })
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; note?: string; error?: string } | null;
+      setEscrowMsg(
+        res.ok && data?.ok
+          ? ko
+            ? '환급 신청이 접수되었습니다. 확인 후 지갑으로 지급합니다.'
+            : 'Refund requested — paid to your wallet after review.'
+          : data?.note || data?.error || (ko ? '환급을 신청할 수 없습니다.' : 'Could not request a refund.')
+      );
+    } catch {
+      setEscrowMsg(ko ? '네트워크 오류' : 'Network error');
     }
   };
 
@@ -3175,7 +3224,7 @@ export default function FactFilterPage() {
               {passSnap.available && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2">
                   <button
-                    onClick={() => { if (!passActive) setPassOpen(true); }}
+                    onClick={() => { if (!passActive) showPaywall(passLock('factfilter.priority'), { onUpgrade: openPassSheet }); }}
                     className={`t-tag transition-colors ${
                       passActive
                         ? 'text-[#191f28] font-bold'
@@ -3402,8 +3451,8 @@ export default function FactFilterPage() {
                     </p>
                     <p className="text-[#8b95a1] t-tag mt-0.5">
                       {ko
-                        ? '2 Pi를 예치하면 KYC 시민 검증이 시작되고, 검증을 통과하면 전액 환급됩니다.'
-                        : 'Stake 2 Pi to open KYC citizen review — refunded in full once your report is verified.'}
+                        ? '2 Pi를 예치하면 KYC 시민 검증이 시작됩니다. 검증을 통과하면 환급을 신청할 수 있고, 확인 후 지갑으로 지급합니다.'
+                        : 'Stake 2 Pi to open KYC citizen review. If your report passes, you can request a refund — paid to your wallet after review.'}
                     </p>
                   </div>
                   <span className="shrink-0 text-[#8b95a1] t-sub">🔐</span>
@@ -3411,12 +3460,28 @@ export default function FactFilterPage() {
                 <PiPayButton
                   amount={2}
                   memo="FactFilter report escrow"
+                  metadata={{ product: 'fact_report_escrow_2pi' }}
+                  onPaid={id => {
+                    if (id) setEscrowPaymentId(id);
+                  }}
                   label={ko ? '2 Pi 에스크로 예치' : 'Stake 2 Pi escrow'}
                   doneLabel={ko ? '에스크로 예치 완료' : 'Escrow staked'}
                   webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
                   cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
                   failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
                 />
+                {escrowPaymentId && (
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={requestEscrowRefund}
+                      className="t-tag text-[#4e5968] underline underline-offset-2 hover:text-[#191f28]"
+                    >
+                      {ko ? '환급 신청' : 'Request refund'}
+                    </button>
+                    {escrowMsg && <p className="t-tag text-[#8b95a1] leading-relaxed">{escrowMsg}</p>}
+                  </div>
+                )}
               </div>
 
               <button
@@ -3482,7 +3547,7 @@ export default function FactFilterPage() {
                     key={s}
                     onClick={() => {
                       if (!passActive) {
-                        setPassOpen(true);
+                        showPaywall(passLock('factfilter.ledger.filter'), { onUpgrade: openPassSheet });
                         return;
                       }
                       setLedgerStatus(s);
@@ -3498,7 +3563,7 @@ export default function FactFilterPage() {
                   </button>
                 ))}
                 <button
-                  onClick={downloadPassCsv}
+                  onClick={downloadLedgerCsv}
                   className="t-tag px-0.5 pb-0.5 text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
                 >
                   ⬇ {pt('csvBtn')}
@@ -3667,6 +3732,7 @@ export default function FactFilterPage() {
           </div>
         )}
         <LegalLinks className="mt-4 mb-2" />
+        <PaywallHost lang={passLangOf(ko)} />
         <PassSheet open={passOpen} onClose={() => setPassOpen(false)} lang={passLangOf(ko)} app="factfilter" />
       </main>
 

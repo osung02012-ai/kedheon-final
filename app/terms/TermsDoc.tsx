@@ -224,7 +224,7 @@ const KO_SECTIONS: Section[] = [
         type: 'p',
         text: 'Kedheon.pi Pass는 Kedheon · FactFilter · Hangang에 함께 적용되는 30일 이용권입니다. 한 번 결제하면 만료일까지 이 세 앱의 패스 전용 기능을 쓸 수 있고, Pi 아이디 하나에 회원번호 하나가 발급됩니다.',
       },
-      { type: 'li', text: '적용 범위 — Kedheon의 BEOM 적립 배율과 통합 패스 관리, FactFilter의 우선 검증 요청·원장 필터·기록 내보내기, Hangang의 무제한 저장과 프리미엄 3일 코스입니다. 기본 열람·기본 팩트체크·기본 여행 정보는 패스 없이도 무료입니다.' },
+      { type: 'li', text: '적용 범위 — Kedheon의 BEOM 적립 배율과 통합 패스 관리, FactFilter의 우선 검증 요청·원장 필터·기록 내보내기, Hangang의 장소 저장 무제한입니다(3일 추천 동선은 누구나 무료). 기본 열람·기본 팩트체크·기본 여행 정보는 패스 없이도 무료입니다.' },
       { type: 'li', text: '가격 — 회원번호 순번에 따라 30일 기준 Genesis 0.5 Pi, Early 0.7 Pi, Member 1 Pi입니다. 화면에 표시되는 가격은 결제 직전 서버가 확정한 견적 금액이며, 견적은 15분간 유효합니다.' },
       { type: 'li', text: '창립 이벤트 — 회원번호 1번부터 3,141번까지는 첫 30일 이용권이 무료로 부여됩니다. 이벤트의 조건·기간·잔여 수량은 운영자가 변경할 수 있으며, 변경 시 앱 화면에 공지합니다.' },
       { type: 'li', text: '만료와 연장 — 이용권은 결제일로부터 30일입니다. 만료 후에도 자동으로 결제되지 않으며, 이용자가 직접 다시 결제해야 연장됩니다. 연장 시에는 남은 기간과 지금 중 늦은 시점부터 30일이 더해집니다(중복 결제 시 누적).' },
@@ -517,7 +517,7 @@ const EN_SECTIONS: Section[] = [
       },
       {
         type: 'li',
-        text: 'What it covers — Kedheon BEOM earning multiplier and unified pass control, FactFilter priority verification requests, ledger filters and record export, and Hangang unlimited saves and premium 3-day courses. Basic reading, basic fact checking and basic travel information stay free without a pass.',
+        text: 'What it covers — Kedheon BEOM earning multiplier and unified pass control, FactFilter priority verification requests, ledger filters and record export, and unlimited place saves on Hangang (3-day routes are free for everyone). Basic reading, basic fact checking and basic travel information stay free without a pass.',
       },
       {
         type: 'li',

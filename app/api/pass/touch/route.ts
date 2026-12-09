@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { bearerToken, readJson, verifyPiAccessToken } from '../../../lib/piServerAuth';
-import { appIdFromRequest } from '../../../lib/piAppContext';
+import { appIdFromRequest, passAppIdOf } from '../../../lib/piAppContext';
 import { loadCounter, lookupAccount, passEnabled, passPayload } from '../../../lib/passServer';
 
 /**
@@ -20,6 +20,10 @@ export async function POST(req: Request) {
   const app = appIdFromRequest(req);
   if (!passEnabled()) {
     return NextResponse.json({ ok: true, enabled: false, available: false, app, pass: null });
+  }
+  // 패스는 Kedheon·FactFilter·Hangang 3앱에만 적용된다(civil·xaea12·vendor 는 DB 접근도 하지 않는다).
+  if (!passAppIdOf(app)) {
+    return NextResponse.json({ ok: true, enabled: false, available: false, app, pass: null, error: 'pass is not available for this app' });
   }
 
   const token = bearerToken(req);

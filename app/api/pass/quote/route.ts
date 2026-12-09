@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { bearerToken, readJson, verifyPiAccessToken } from '../../../lib/piServerAuth';
-import { appIdFromRequest, paymentsReadyFor } from '../../../lib/piAppContext';
+import { appIdFromRequest, passAppIdOf, paymentsReadyFor } from '../../../lib/piAppContext';
 import { loadCounter, lookupAccount, passEnabled, passPayload } from '../../../lib/passServer';
 import { PASS_PRODUCT, priceForTier, summarizeAccount } from '../../../lib/passPlan';
 import { sbFetch } from '../../../lib/supabaseAdmin';
@@ -24,6 +24,9 @@ export async function POST(req: Request) {
   const app = appIdFromRequest(req);
   if (!passEnabled()) {
     return NextResponse.json({ ok: false, enabled: false, available: false, app, error: 'pass disabled' }, { status: 404 });
+  }
+  if (!passAppIdOf(app)) {
+    return NextResponse.json({ ok: false, available: false, app, error: 'pass is not available for this app' }, { status: 404 });
   }
 
   const token = bearerToken(req);

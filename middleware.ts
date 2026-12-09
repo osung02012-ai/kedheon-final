@@ -22,10 +22,12 @@ const HOST_PREFIX: Record<string, string> = {
  *  - /terms          : 이용약관(6개 앱 공통 · Pi 메인넷 리스팅 terms_of_service_url)
  *  - /api/*          : Pi 결제 승인·완료 서버 라우트
  *  - /_next/*        : 빌드 자산
+ *  - /pass           : 통합 패스 허브(서브도메인에서도 같은 화면 — 리라이트하면 /hangang/pass 로 가 404)
+ *  - /verify         : /pass 로 301 (예전 링크 호환)
  *  - /validation-key, /robots.txt, /sitemap.xml : 도메인·검색 검증 파일
  * 이 경로들은 서브도메인에서 앱 접두어(/civil 등)를 붙이면 404가 되므로 절대 리라이트하지 않는다.
  */
-const COMMON_PREFIXES = ['/_next', '/api', '/privacy', '/terms'];
+const COMMON_PREFIXES = ['/_next', '/api', '/privacy', '/terms', '/pass', '/verify'];
 const COMMON_EXACT = new Set([
   '/validation-key.txt',
   '/robots.txt',

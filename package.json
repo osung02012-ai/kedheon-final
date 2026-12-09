@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:pass": "node tests/pass_copy_enforcement_test.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

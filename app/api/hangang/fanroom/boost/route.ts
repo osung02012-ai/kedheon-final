@@ -5,6 +5,8 @@ import { rateLimit } from '../../../../lib/rateLimit';
 import { amountMatches, fetchPayment, isCancelled, paymentMetadataOf } from '../../../../lib/piPayment';
 import { hasPiApiKey, isValidPaymentId, requestAppId } from '../../../pi/lib';
 import { BOOST_PI, FAN_TOPIC_ORDER, parseRoom } from '../../../../hangang/lib/fanroom';
+import { pay_settle } from '../../../../lib/paySettle';
+import { productOf } from '../../../../lib/registry';
 
 /**
  * /api/hangang/fanroom/boost — 🔥 상단 부스트 (0.5 Pi · 24시간)
@@ -123,5 +125,25 @@ export async function POST(req: Request) {
   if (!inserted.ok) return json({ ok: false, error: 'boost_failed', detail: inserted.error }, 503);
 
   const until = new Date(Date.now() + BOOST_WINDOW_MS).toISOString();
-  return json({ ok: true, recorded: true, room: ref.key, until, amountPi: BOOST_PI });
+
+  // 결제 원장(pay_events)에도 같은 결제를 남긴다 — 표식 행(hidden)은 노출 로직용, 원장은 결제의 사실.
+  let receiptNo: number | null = null;
+  const boostProduct = productOf('hangang_fan_boost_0_5pi');
+  if (boostProduct) {
+    const settled = await pay_settle({
+      app,
+      product: boostProduct,
+      paymentId,
+      txid: typeof payment.transaction?.txid === 'string' ? payment.transaction.txid : null,
+      uid,
+      username,
+      amountPi: payment.amount,
+      network: payment.network,
+      stage: 'complete',
+      metadata: { room: ref.key, topic: ref.topic, postRowId: inserted.data?.[0]?.id ?? null }
+    });
+    receiptNo = settled.receiptNo;
+  }
+
+  return json({ ok: true, recorded: true, room: ref.key, until, amountPi: BOOST_PI, receiptNo });
 }

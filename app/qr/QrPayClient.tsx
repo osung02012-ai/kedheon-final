@@ -102,13 +102,15 @@ export default function QrPayClient({ token, lang }: { token: string; lang: QrLa
     return {
       product: 'kedheon_qr',
       qrJti: payload.jti,
+      // 서명된 원본 토큰 — 서버가 금액·수취인·만료를 대조한다(G6). 클라이언트가 금액을 바꿔 결제해도 승인되지 않는다.
+      qrToken: token,
       qrKind: payload.kind,
       qrLabel: payload.label,
       qrMode: payload.mode,
       payeeUid: payload.payeeUid,
       payeeUsername: payload.payeeUsername
     };
-  }, [payload]);
+  }, [payload, token]);
 
   const homeLink = (
     <Link

@@ -15,9 +15,9 @@ import { ZONES } from '../lib/zones';
 
 const L: Record<'title' | 'desc' | 'day' | 'ics' | 'icsDone' | 'zone', L10> = {
   title: [
-    '권역별 3일 추천 동선', 'Three days by region', '分区 3 日推荐路线', 'エリア別3日モデルコース',
-    'Tres días por región', 'Ba ngày theo vùng', 'Trois jours par région', 'Três dias por região',
-    'Три дня по регионам', 'Tiga hari per wilayah'
+    '권역별 3일 추천 동선 (무료)', 'Three days by region (free)', '分区 3 日推荐路线（免费）', 'エリア別3日モデルコース（無料）',
+    'Tres días por región (gratis)', 'Ba ngày theo vùng (miễn phí)', 'Trois jours par région (gratuit)', 'Três dias por região (grátis)',
+    'Три дня по регионам (бесплатно)', 'Tiga hari per wilayah (gratis)'
   ],
   desc: [
     '도착·숙소 → 문화 → 음식 순으로 3일을 묶었습니다. 마음에 안 드는 날은 03 서울 가이드의 7대 존에서 바꿔 보세요.',

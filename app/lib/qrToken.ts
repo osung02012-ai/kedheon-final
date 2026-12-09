@@ -145,6 +145,39 @@ function isQrPayload(value: unknown): value is QrPayload {
   return true;
 }
 
+/**
+ * 서명·형식만 확인한다(만료는 보지 않는다).
+ *  - 결제 승인 시점에는 QR 유효기간(5분)이 지났을 수 있다. 결제가 그 QR 이 살아 있던 동안
+ *    만들어졌는지는 `payment.created_at <= payload.exp` 로 따로 판단한다.
+ */
+export function verifyQrTokenSignature(token: string): {
+  valid: boolean;
+  payload: QrPayload | null;
+  reason: QrVerifyResult['reason'];
+} {
+  if (!token || token.length > 4096) return { valid: false, payload: null, reason: 'malformed' };
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return { valid: false, payload: null, reason: 'malformed' };
+
+  const given = Buffer.from(parts[1], 'utf8');
+  const expected = Buffer.from(sign(parts[0], qrSigningSecret()), 'utf8');
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return { valid: false, payload: null, reason: 'bad_signature' };
+  }
+
+  const decoded = fromB64url(parts[0]);
+  if (!decoded) return { valid: false, payload: null, reason: 'malformed' };
+
+  let payload: unknown = null;
+  try {
+    payload = JSON.parse(decoded.toString('utf8'));
+  } catch {
+    return { valid: false, payload: null, reason: 'malformed' };
+  }
+  if (!isQrPayload(payload)) return { valid: false, payload: null, reason: 'invalid_payload' };
+  return { valid: true, payload, reason: null };
+}
+
 /** 토큰을 검증한다 — 형식 → 서명(상수시간 비교) → 만료 → 페이로드 범위. */
 export function verifyQrToken(token: string, now = Date.now()): QrVerifyResult {
   const invalid = (reason: QrVerifyResult['reason']): QrVerifyResult => ({

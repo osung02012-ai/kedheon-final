@@ -17,7 +17,8 @@ import {
   type PassSummary
 } from './passPlan';
 import { sbRpc, sbSelect, supabaseConfigured } from './supabaseAdmin';
-import { paymentsReadyFor } from './piAppContext';
+import { passAppIdOf, paymentsReadyFor } from './piAppContext';
+import type { AppId } from './registry/types';
 
 /** PASS_ENABLED=false 로 두면 배포 상태에서 패스 UI·API가 꺼진다(기본은 켜짐). */
 export function passEnabled(): boolean {
@@ -54,16 +55,20 @@ function isMissingObject(status: number, error: string | null): boolean {
  * touch=true면 pass_touch를 불러 번호 발급·30일 무료 부여까지 수행한다(로그인 경로).
  */
 export async function lookupAccount(
-  app: PassAppId,
+  app: AppId,
   uid: string,
   username: string,
   touch = false
 ): Promise<PassLookup> {
   if (!passEnabled()) return { ok: true, available: false, account: null, error: null, status: 0 };
 
+  // 패스는 3앱(Kedheon·FactFilter·Hangang)에만 적용된다. civil·xaea12·vendor 는 DB 접근 자체를 하지 않는다.
+  const passApp = passAppIdOf(app);
+  if (!passApp) return { ok: true, available: false, account: null, error: null, status: 0 };
+
   if (touch) {
     const rpc = await sbRpc<PassAccountRow | PassAccountRow[]>('pass_touch', {
-      p_app_id: app,
+      p_app_id: passApp,
       p_uid: uid,
       p_username: username || 'pioneer',
       p_network: 'mainnet'
@@ -83,7 +88,7 @@ export async function lookupAccount(
 
   const link = await sbSelect<{ account_id: string; pass_accounts: PassAccountRow | PassAccountRow[] | null }>(
     'pass_app_links',
-    `select=account_id,pass_accounts(${ACCOUNT_COLUMNS})&app_id=eq.${encodeURIComponent(app)}&uid=eq.${encodeURIComponent(uid)}&limit=1`
+    `select=account_id,pass_accounts(${ACCOUNT_COLUMNS})&app_id=eq.${encodeURIComponent(passApp)}&uid=eq.${encodeURIComponent(uid)}&limit=1`
   );
   if (!link.ok) {
     return {
@@ -124,7 +129,7 @@ export async function loadCounter(): Promise<{ ok: boolean; available: boolean; 
 export interface PassStatusPayload {
   enabled: boolean;
   available: boolean;
-  app: PassAppId;
+  app: AppId;
   account: PassAccountRow | null;
   pass: PassSummary | null;
   counter: PassCounterState;
@@ -135,7 +140,7 @@ export interface PassStatusPayload {
 
 /** 화면·API 공통 응답 묶음 */
 export function passPayload(
-  app: PassAppId,
+  app: AppId,
   account: PassAccountRow | null,
   counter: PassCounterState,
   error: string | null = null,

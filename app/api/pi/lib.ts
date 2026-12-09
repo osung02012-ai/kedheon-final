@@ -11,7 +11,7 @@
  */
 
 import { appIdFromRequest, piApiKeyFor } from '../../lib/piAppContext';
-import type { PassAppId } from '../../lib/passPlan';
+import type { AppId } from '../../lib/registry/types';
 
 export const PI_API_BASE = 'https://api.minepi.com/v2';
 
@@ -27,17 +27,17 @@ export interface PiApiResult {
   error?: string;
 }
 
-/** 요청이 들어온 앱(Kedheon·FactFilter·Hangang) */
-export function requestAppId(req: Request): PassAppId {
+/** 요청이 들어온 앱 */
+export function requestAppId(req: Request): AppId {
   return appIdFromRequest(req);
 }
 
 /** 앱의 Pi 서버 키 (값은 절대 응답에 담지 않는다) */
-export function piApiKey(app: PassAppId = 'kedheon'): string {
+export function piApiKey(app: AppId = 'kedheon'): string {
   return piApiKeyFor(app);
 }
 
-export function hasPiApiKey(app: PassAppId = 'kedheon'): boolean {
+export function hasPiApiKey(app: AppId = 'kedheon'): boolean {
   return piApiKey(app).length > 0;
 }
 
@@ -70,7 +70,7 @@ export function isValidTxid(id: unknown): id is string {
 export async function piRequest(
   path: string,
   body: Record<string, unknown> = {},
-  options: { method?: 'GET' | 'POST'; app?: PassAppId } = {}
+  options: { method?: 'GET' | 'POST'; app?: AppId } = {}
 ): Promise<PiApiResult> {
   const method = options.method ?? 'POST';
   const key = piApiKey(options.app ?? 'kedheon');

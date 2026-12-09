@@ -16,6 +16,7 @@ import ZoneSection from './components/ZoneSection';
 import FanRoomSection from './components/FanRoomSection';
 import HangulHelperSection from './components/HangulHelperSection';
 import CourseSection from './components/CourseSection';
+import { PaywallHost } from '../components/Paywall';
 import { usePi } from '../components/PiProvider';
 import {
   LANGS, LANG_TAG, detectLang, readSavedLang, saveLang, tr, ui,
@@ -512,6 +513,9 @@ export default function HangangPage() {
         </p>
         <LegalLinks className="mt-1 mb-2" />
       </main>
+
+      {/* 잠금은 항상 "열 수 있는 문"과 함께 — 저장 4번째·패스 기능에서 1회 팝업 */}
+      <PaywallHost lang={lang} />
 
       {/* ── 하단 고정 푸터 (6개 앱) ──────────────────────────── */}
       <AppDock active="HANGANG" soonMessage={T('alertSoon')} />

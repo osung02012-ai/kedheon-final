@@ -8,7 +8,7 @@
  */
 
 import { piRequest } from '../api/pi/lib';
-import type { PassAppId } from './passPlan';
+import type { AppId } from './registry/types';
 
 export interface PiPaymentStatus {
   developer_approved?: boolean;
@@ -45,7 +45,7 @@ function numberOrNull(value: unknown): number | null {
 }
 
 /** GET /payments/{id} — 앱 키로 원본 결제를 읽는다. */
-export async function fetchPayment(app: PassAppId, paymentId: string): Promise<PaymentLookup> {
+export async function fetchPayment(app: AppId, paymentId: string): Promise<PaymentLookup> {
   const res = await piRequest(`/payments/${paymentId}`, {}, { method: 'GET', app });
   if (!res.ok) {
     return {
@@ -95,14 +95,14 @@ export function amountMatches(paymentAmount: number, expected: number): boolean 
   return Math.abs(paymentAmount - expected) <= 1e-6;
 }
 
-export async function approvePayment(app: PassAppId, paymentId: string) {
+export async function approvePayment(app: AppId, paymentId: string) {
   return piRequest(`/payments/${paymentId}/approve`, {}, { app });
 }
 
-export async function completePayment(app: PassAppId, paymentId: string, txid: string) {
+export async function completePayment(app: AppId, paymentId: string, txid: string) {
   return piRequest(`/payments/${paymentId}/complete`, { txid }, { app });
 }
 
-export async function incompletePayment(app: PassAppId, paymentId: string) {
+export async function incompletePayment(app: AppId, paymentId: string) {
   return piRequest(`/payments/${paymentId}/incomplete`, {}, { app });
 }

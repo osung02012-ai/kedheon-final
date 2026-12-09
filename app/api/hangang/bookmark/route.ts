@@ -2,31 +2,31 @@ import { NextResponse } from 'next/server';
 import { bearerToken, readJson, verifyPiAccessToken } from '../../../lib/piServerAuth';
 import { appIdFromRequest } from '../../../lib/piAppContext';
 import { sbDelete, sbSelect, sbUpsert, supabaseConfigured } from '../../../lib/supabaseAdmin';
-import { lookupAccount, passEnabled } from '../../../lib/passServer';
-import { summarizeAccount, FREE_BOOKMARK_LIMIT } from '../../../lib/passPlan';
+import { entitlementOf, lockedEntitlement, type Entitlement } from '../../../lib/entitlement';
+import { FREE_BOOKMARK_LIMIT } from '../../../lib/passPlan';
 
 /**
- * /api/hangang/bookmark — Hangang 장소·패스 북마크
+ * /api/hangang/bookmark — Hangang 장소 북마크(저장)
  *
- *  GET    : 내가 저장한 spot_id 목록 + 저장 상한 정보
- *  POST   : { spotId } 토글 — 없으면 저장, 있으면 해제. 결과 목록을 그대로 돌려준다.
+ *  GET    : 내가 저장한 spot_id 목록 + 권한(entitlement)
+ *  POST   : { spotId } 토글 — 없으면 저장, 있으면 해제. 결과 목록과 권한을 그대로 돌려준다.
  *  DELETE : ?spotId=... (또는 body { spotId }) 해제
  *  - Pi accessToken으로 확인한 uid만 저장한다. (uid, spot_id) 유니크.
  *  - 무료 사용자는 3곳까지, Kedheon.pi Pass 사용자는 무제한(서버 판정).
  *    이미 3곳을 넘게 저장한 사용자(과거 데이터)는 기존 목록을 그대로 보되 새 저장만 막힌다.
+ *  - 잠금은 403이 아니라 **200 + entitlement(reason:'limit')** 로 돌려준다.
+ *    화면(Paywall)이 그 값 그대로 "저장 3곳을 다 썼어요 · 30일 패스"를 그린다.
  */
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const SPOT_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const CAPABILITY = 'hangang.saves.unlimited';
 
-/** 이 uid가 살아 있는 패스를 가지고 있는가 */
-async function hasActivePass(app: ReturnType<typeof appIdFromRequest>, uid: string, username: string): Promise<boolean> {
-  if (!passEnabled()) return false;
-  const lookup = await lookupAccount(app, uid, username, false);
-  if (!lookup.available) return false;
-  return summarizeAccount(lookup.account).active;
+async function capabilityFor(app: ReturnType<typeof appIdFromRequest>, uid: string, username: string): Promise<Entitlement> {
+  if (!supabaseConfigured()) return lockedEntitlement(CAPABILITY, 'unavailable');
+  return entitlementOf({ app, uid, username, key: CAPABILITY });
 }
 
 interface BookmarkRow {
@@ -56,15 +56,21 @@ export async function GET(req: Request) {
   const verified = await verifyPiAccessToken(token);
   if (!verified.ok) return NextResponse.json({ ok: false, error: verified.error }, { status: verified.status });
 
-  const { uid } = verified.user;
+  const { uid, username } = verified.user;
+  const app = appIdFromRequest(req);
   if (!supabaseConfigured()) {
-    return NextResponse.json({ ok: true, db: 'unconfigured', uid, spotIds: [], limit: FREE_BOOKMARK_LIMIT, unlimited: false });
+    return NextResponse.json({
+      ok: true,
+      db: 'unconfigured',
+      uid,
+      spotIds: [],
+      limit: FREE_BOOKMARK_LIMIT,
+      unlimited: false,
+      entitlement: lockedEntitlement(CAPABILITY, 'unavailable')
+    });
   }
 
-  const [list, unlimited] = await Promise.all([
-    listSpots(uid),
-    hasActivePass(appIdFromRequest(req), uid, verified.user.username)
-  ]);
+  const [list, entitlement] = await Promise.all([listSpots(uid), capabilityFor(app, uid, username)]);
   if (!list.ok) {
     return NextResponse.json({ ok: false, db: 'error', dbStatus: list.status, error: list.error }, { status: 200 });
   }
@@ -73,8 +79,9 @@ export async function GET(req: Request) {
     db: 'ready',
     uid,
     spotIds: list.spotIds,
-    limit: unlimited ? null : FREE_BOOKMARK_LIMIT,
-    unlimited
+    limit: entitlement.limit,
+    unlimited: entitlement.reason === 'pass',
+    entitlement
   });
 }
 
@@ -91,8 +98,18 @@ export async function POST(req: Request) {
   if (!verified.ok) return NextResponse.json({ ok: false, error: verified.error }, { status: verified.status });
 
   const { uid, username } = verified.user;
+  const app = appIdFromRequest(req);
   if (!supabaseConfigured()) {
-    return NextResponse.json({ ok: true, recorded: false, db: 'unconfigured', uid, spotId, added: null, spotIds: [] });
+    return NextResponse.json({
+      ok: true,
+      recorded: false,
+      db: 'unconfigured',
+      uid,
+      spotId,
+      added: null,
+      spotIds: [],
+      entitlement: lockedEntitlement(CAPABILITY, 'unavailable')
+    });
   }
 
   await sbUpsert('pi_users', { uid, username, last_seen_at: new Date().toISOString() }, 'uid');
@@ -112,12 +129,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, db: 'error', dbStatus: removed.status, error: removed.error }, { status: 200 });
     }
   } else {
-    // 무료 상한 검사 — 패스 사용자만 무제한
-    const [current, unlimited] = await Promise.all([
-      listSpots(uid),
-      hasActivePass(appIdFromRequest(req), uid, username)
-    ]);
-    if (!unlimited && current.ok && current.spotIds.length >= FREE_BOOKMARK_LIMIT) {
+    // 무료 상한 검사 — 패스 사용자만 무제한. 잠금은 200 + entitlement 로 알린다.
+    const entitlement = await capabilityFor(app, uid, username);
+    if (!entitlement.allowed) {
+      const current = await listSpots(uid);
       return NextResponse.json({
         ok: true,
         recorded: false,
@@ -126,9 +141,10 @@ export async function POST(req: Request) {
         spotId,
         added: false,
         limited: true,
-        limit: FREE_BOOKMARK_LIMIT,
+        limit: entitlement.limit,
         unlimited: false,
-        spotIds: current.spotIds
+        entitlement,
+        spotIds: current.ok ? current.spotIds : []
       });
     }
     const added = await sbUpsert<BookmarkRow>('hangang_bookmarks', { uid, spot_id: spotId }, 'uid,spot_id');
@@ -137,10 +153,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const [list, unlimited] = await Promise.all([
-    listSpots(uid),
-    hasActivePass(appIdFromRequest(req), uid, username)
-  ]);
+  const [list, entitlement] = await Promise.all([listSpots(uid), capabilityFor(app, uid, username)]);
   return NextResponse.json({
     ok: true,
     recorded: true,
@@ -149,8 +162,9 @@ export async function POST(req: Request) {
     spotId,
     added: !has,
     limited: false,
-    limit: unlimited ? null : FREE_BOOKMARK_LIMIT,
-    unlimited,
+    limit: entitlement.limit,
+    unlimited: entitlement.reason === 'pass',
+    entitlement,
     spotIds: list.ok ? list.spotIds : []
   });
 }

@@ -24,7 +24,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         userAgent: '*',
         allow: '/',
         // API·결제 서버 라우트는 검색 대상이 아니다(문서는 /privacy·/terms 로 안내).
-        disallow: ['/api/'],
+        disallow: ['/api/', '/pass', '/verify'],
       },
     ],
     sitemap: `${origin}/sitemap.xml`,

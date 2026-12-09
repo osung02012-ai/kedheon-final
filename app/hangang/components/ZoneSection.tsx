@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import SectionHead from './SectionHead';
+import SpotSaveButton from './SpotSaveButton';
 import AccRow, { useAccordion } from './Accordion';
 import { ZONES, PICK_ORDER, type PickKey } from '../lib/zones';
 import { tr, ui, type Lang, type L10, type UIKey } from '../lib/i18n';
@@ -86,11 +87,12 @@ export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boo
             title={T(PICK_LABEL_KEY[k])}
             meta={<span className="t-tag text-[#8b95a1]">{zone.picks[k].length}</span>}
           >
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {zone.picks[k].map((o, i) => (
-                <li key={i} className="flex gap-1.5">
-                  <span className="shrink-0 t-tag text-[#8b95a1]">{i + 1}</span>
-                  <span className="t-body text-[#4e5968]">{tr(o.t, lang)}</span>
+                <li key={i} className="flex items-start gap-1.5">
+                  <span className="shrink-0 t-tag text-[#8b95a1] pt-0.5">{i + 1}</span>
+                  <span className="t-body text-[#4e5968] min-w-0 flex-1">{tr(o.t, lang)}</span>
+                  <SpotSaveButton spotId={`hangang:${zone.key}:${k}:${i}`} lang={lang} />
                 </li>
               ))}
             </ul>

@@ -204,8 +204,8 @@ const FAQS: Faq[] = [
     app: 'factfilter',
     q: { ko: '제보할 때 2 Pi는 돌려받나요?', en: 'Is the 2 Pi report stake refunded?' },
     a: {
-      ko: '네. 악성 채널·기자 제보는 2 Pi를 예치하면 KYC 시민 검증이 시작되고, 검증을 통과하면 전액 환급됩니다. 허위·보복 제보를 막기 위한 장치이며, 결제는 Pi Browser 안에서만 진행됩니다.',
-      en: 'Yes. Stake 2 Pi on a report about a malicious channel or reporter and KYC citizen review begins; once the report is verified the stake is refunded in full. It exists to deter false or retaliatory reports, and payment runs inside Pi Browser only.'
+      ko: '네. 악성 채널·기자 제보는 2 Pi를 예치하면 KYC 시민 검증이 시작됩니다. 검증을 통과하면 환급을 신청할 수 있고, 확인 후 지갑으로 지급합니다. 허위·보복 제보를 막기 위한 장치이며, 결제는 Pi Browser 안에서만 진행됩니다.',
+      en: 'Yes. Stake 2 Pi on a report about a malicious channel or reporter and KYC citizen review begins. If the report passes, you can request a refund — it is paid to your wallet after review. It exists to deter false or retaliatory reports, and payment runs inside Pi Browser only.'
     },
     kw: ['제보', '2pi', '에스크로', '환급', '보증금', 'report', 'refund', 'escrow', 'stake'],
     anchor: 'ff-tools'

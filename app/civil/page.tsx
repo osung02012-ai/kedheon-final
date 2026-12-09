@@ -375,6 +375,24 @@ export default function CivilPage() {
 
   const ko = lang === 'KO';
 
+  /**
+   * 이 앱의 Pi 서버 키가 등록돼 있는가 — 없으면 결제 버튼을 열지 않고 "준비 중"으로 정직하게 표시한다(G3).
+   * civil 은 전용 키(PI_API_KEY_CIVIL)가 있어야 승인되며, Kedheon 공용 키로 대신 승인하지 않는다.
+   */
+  const [payReady, setPayReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/pi/approve', { cache: 'no-store' })
+      .then(r => r.json())
+      .then((data: { mode?: string } | null) => {
+        if (alive) setPayReady(data?.mode === 'live');
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // 실행 권한 안내 패널을 현재 언어로
   useEffect(() => {
     setGateLang(ko ? 'KR' : 'EN');
@@ -831,23 +849,48 @@ export default function CivilPage() {
               </h2>
               <p className="text-neutral-500 t-sub mt-0.5">
                 {ko
-                  ? '후원한 파이는 238개국 안건을 위한 KYC 검증·감사에만 쓰이고, 지출 내역은 온체인에 공개됩니다.'
-                  : 'Support funds KYC verification and audits across 238 countries — every spend is published on-chain.'}
+                  ? '후원한 파이는 238개국 안건을 위한 KYC 검증·감사에만 쓰입니다. 지출 내역은 매달 정산 페이지에 공개합니다.'
+                  : 'Support funds KYC verification and audits across 238 countries. Spending is published each month on the settlement page.'}
               </p>
             </div>
             <span className="shrink-0 t-tag bg-neutral-100 rounded-full px-2 py-0.5 text-neutral-600">
               {ko ? 'Pi 결제' : 'Pi payment'}
             </span>
           </div>
-          <PiPayButton
-            amount={1}
-            memo="Civil citizen verification pool"
-            label={ko ? '1 Pi 후원' : 'Support with 1 Pi'}
-            doneLabel={ko ? '후원 완료' : 'Supported'}
-            webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
-            cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
-            failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
-          />
+          {payReady ? (
+            <PiPayButton
+              amount={1}
+              memo="Civil citizen verification pool"
+              metadata={{ product: 'civil_pool_1pi' }}
+              label={ko ? '1 Pi 후원' : 'Support with 1 Pi'}
+              doneLabel={ko ? '후원 완료' : 'Supported'}
+              webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
+              cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
+              failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
+            />
+          ) : (
+            <div className="space-y-1">
+              <button
+                type="button"
+                disabled
+                className="w-full rounded-lg border-2 border-neutral-200 bg-neutral-50 py-2.5 t-tag font-black text-neutral-400 cursor-not-allowed"
+              >
+                <span translate="no" className="notranslate mr-1 text-[#7d4698]">π</span>
+                {ko ? '1 Pi 후원 · 준비 중' : 'Support with 1 Pi · coming soon'}
+              </button>
+              <p className="t-tag text-neutral-500 leading-relaxed">
+                {ko
+                  ? 'Civil 전용 Pi 서버 키가 등록되면 열립니다. 그 전에는 결제가 이루어지지 않습니다.'
+                  : 'Opens once the Civil Pi server key is registered. No payment is taken before that.'}
+              </p>
+            </div>
+          )}
+          <a
+            href="/civil/settlement"
+            className="block t-tag text-neutral-600 underline underline-offset-2 hover:text-black"
+          >
+            {ko ? '월별 정산 내역 보기 →' : 'See monthly settlement →'}
+          </a>
         </div>
 
         {/* 10 malls petition */}
