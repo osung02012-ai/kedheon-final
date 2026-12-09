@@ -1764,6 +1764,8 @@ const CheckCard = ({
     <article
       id={`topic-${check.slug}`}
       className="text-left scroll-mt-24 border-b border-[#e5e8eb]"
+      /* 딥링크·클릭으로 펼칠 때 상단 헤더 + Pi Browser 안내 띠 아래에서 카드가 시작하도록 */
+      style={{ scrollMarginTop: 'calc(6rem + var(--ff-notice-h, 0px))' }}
     >
       {/* ── 목록 행: 이 줄 전체가 '전문 보기' 버튼이다 ── */}
       <button

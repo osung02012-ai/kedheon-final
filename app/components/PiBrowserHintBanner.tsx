@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePi } from './PiProvider';
 
 /**
@@ -36,6 +36,7 @@ export default function PiBrowserHintBanner({
   const [dismissed, setDismissed] = useState(true); // 첫 페인트에는 그리지 않는다(하이드레이션 깜빡임 방지)
   const [top, setTop] = useState(0);
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle');
+  const wrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
@@ -73,6 +74,33 @@ export default function PiBrowserHintBanner({
     }
   }, []);
 
+  /**
+   * 띠가 차지하는 높이를 `--ff-notice-h` 로 알린다.
+   *  · 카드의 scroll-margin-top 이 `헤더 + 띠` 높이로 잡히므로, 딥링크·클릭으로 펼친 카드가 띠에 가리지 않는다.
+   *  · 띠가 없으면 0 으로 돌려놓는다(닫기·Pi Browser 진입 포함).
+   */
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const el = wrapRef.current;
+    if (!el) {
+      root.style.setProperty('--ff-notice-h', '0px');
+      return;
+    }
+    const apply = () => {
+      root.style.setProperty('--ff-notice-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    };
+    apply();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', apply);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', apply);
+      root.style.removeProperty('--ff-notice-h');
+    };
+  });
+
   const copy = useCallback(async () => {
     const url = typeof window !== 'undefined' ? window.location.href : `https://${host}`;
     let ok = false;
@@ -107,9 +135,9 @@ export default function PiBrowserHintBanner({
   if (inPiBrowser || dismissed || status === 'detecting') return null;
 
   return (
-    <div className={`w-full max-w-5xl sticky z-[450] ${className}`} style={{ top }}>
+    <div ref={wrapRef} className={`w-full max-w-5xl sticky z-[450] ${className}`} style={{ top }}>
       <div className="bg-white/95 backdrop-blur-md px-4 pb-1.5 pt-2">
-        <div className="relative rounded-lg border border-[#e5e8eb] bg-[#f8f7f3] pl-3 pr-9 py-2">
+        <div className="relative rounded-lg border border-[#e5e8eb] bg-[#f8f7f3] pl-3 pr-2 py-2">
           <button
             type="button"
             onClick={close}
@@ -119,7 +147,7 @@ export default function PiBrowserHintBanner({
             <span aria-hidden="true" className="text-[13px] leading-none">✕</span>
           </button>
 
-          <p className="text-[length:calc(11px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
+          <p className="pr-7 text-[length:calc(11px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
             {ko ? (
               <>
                 지금은 일반 브라우저입니다.{' '}
@@ -135,7 +163,7 @@ export default function PiBrowserHintBanner({
             )}
           </p>
 
-          <div className="mt-1 flex items-center gap-x-2 gap-y-1 flex-wrap">
+          <div className="mt-1 flex items-center gap-x-2 flex-wrap">
             <p className="min-w-0 text-[length:calc(10px*var(--pi-scale))] leading-[1.45] text-[#8b95a1] break-keep">
               {ko ? 'Pi Browser 앱 → 주소창에 ' : 'Pi Browser app → type '}
               <span
