@@ -852,12 +852,17 @@ console.log('\n[19] 왕좌(명예 등급) — 7단계 정의');
   ok(wins.every((v, i) => i === 0 || v > wins[i - 1]), '누적 승리 조건이 등급마다 엄격히 증가', wins);
   const rates = W.THRONES.map((t) => t.rate);
   ok(rates.every((v, i) => i === 0 || v >= rates[i - 1]), '승률 조건이 내려가지 않는다', rates);
-  eq(W.THRONE_HUMAN_FROM, 5, '5등급부터 사람 대전만 집계');
+  eq(W.THRONE_HUMAN_FROM, 6, '6등급부터 사람 대전만 집계');
   eq(W.THRONE_RECENT, 100, '승률 모수 = 최근 100판');
   eq(W.THRONE_COMEBACK_MULT, 3, '역전승 = 앤티 3배 이하 위기');
-  ok(W.THRONES.slice(4).every((t) => t.human === true), '5~7등급은 사람(온라인) 기록 기준');
-  ok(W.THRONES.slice(0, 4).every((t) => t.human === false), '1~4등급은 연습전 포함');
-  ok(W.THRONES.every((t) => t.human === (t.g >= W.THRONE_HUMAN_FROM)), '등급별 human 플래그가 기준(5등급)과 일치');
+  ok(W.THRONES.slice(5).every((t) => t.human === true), '6~7등급은 사람(온라인) 기록 기준');
+  ok(W.THRONES.slice(0, 5).every((t) => t.human === false), '1~5등급은 연습전 포함');
+  ok(W.THRONES.every((t) => t.human === (t.g >= W.THRONE_HUMAN_FROM)), '등급별 human 플래그가 기준(6등급)과 일치');
+  /* 1~5등급(타짜까지)은 운·실력 조건 없이 누적 실적만 — 승률·연승·아도 성공률·역전승 전부 0 */
+  ok(W.THRONES.slice(0, 5).every((t) => !t.rate && !t.streak && !t.adoRate && !t.comeback), '1~5등급은 승률·연승·아도 성공률·역전승 조건 없음(누적 실적만)');
+  ok(W.THRONES.slice(0, 5).every((t) => !!t.plays || !!t.wins), '1~5등급은 승부·승리 누적 실적을 조건으로 건다');
+  ok(W.THRONES[4].wins === 700 && W.THRONES[4].ado === 25, '5등급 타짜 = 누적 700승 · 아도 25');
+  ok(W.THRONES.slice(5).every((t) => !!t.rate && !!t.streak && !!t.adoRate), '6~7등급은 승률·연승·아도 성공률 조건 유지');
 
   /* 이미지 실물 — 저장소에 WebP 7종이 있고 과하게 무겁지 않다 */
   const dir = path.join(__dirname, '..', 'public', 'thrones');
@@ -897,48 +902,51 @@ console.log('\n[20] 왕좌 — 저장·집계·승격 판정');
   eq(gradeOf({ plays: 10 }), 1, '10판 승부 = 1등급 풋내기');
   eq(gradeOf({ plays: 10, wins: 0 }), 1, '10판 전패여도 1등급(첫 10판 완료)');
 
-  /* 2등급 — 30승 · 승률 40% · 3연승 */
-  const g2 = { plays: 90, wins: 40, streakBest: 3, recent: recentMix(45, 100) };
-  eq(gradeOf(g2), 2, '30승+ · 승률 45% · 3연승 = 2등급 꾼');
-  eq(gradeOf(Object.assign({}, g2, { streakBest: 2 })), 1, '3연승 없으면 2등급 미달');
-  eq(gradeOf(Object.assign({}, g2, { recent: recentMix(35, 100) })), 1, '승률 35% 면 2등급 미달');
-  eq(gradeOf(Object.assign({}, g2, { wins: 29, streakBest: 3 })), 1, '29승이면 2등급 미달');
+  /* 2등급 — 누적 30승 (승률·연승 조건 없음) */
+  const g2 = { plays: 90, wins: 40 };
+  eq(gradeOf(g2), 2, '30승+ = 2등급 꾼');
+  eq(gradeOf(Object.assign({}, g2, { recent: recentMix(10, 100), streakBest: 0 })), 2, '승률 10%·연승 0이어도 누적 40승이면 2등급');
+  eq(gradeOf(Object.assign({}, g2, { wins: 29, streakBest: 9, recent: recentMix(90, 100) })), 1, '29승이면 승률·연승이 높아도 2등급 미달');
 
-  /* 3등급 — (연습전 포함) 100승 · 48% · 5연승 · 아도 3 */
-  const g3 = { plays: 200, wins: 100, streakBest: 5, adoN: 5, adoW: 3, recent: recentMix(48, 100) };
-  eq(gradeOf(g3), 3, '100승+ · 48% · 5연승 · 아도 3 = 3등급 승부사');
-  eq(gradeOf(Object.assign({}, g3, { wins: 99 })), 2, '99승이면 3등급 미달');
+  /* 3등급 — (연습전 포함) 누적 100승 · 아도 3 */
+  const g3 = { plays: 200, wins: 100, adoN: 5, adoW: 3 };
+  eq(gradeOf(g3), 3, '100승+ · 아도 3 = 3등급 승부사');
+  eq(gradeOf(Object.assign({}, g3, { wins: 99, recent: recentMix(99, 100), streakBest: 12 })), 2, '99승이면 승률·연승이 높아도 3등급 미달');
   eq(gradeOf(Object.assign({}, g3, { adoW: 2 })), 2, '아도 성공 2회면 3등급 미달');
-  eq(gradeOf(Object.assign({}, g3, { streakBest: 4 })), 2, '4연승이면 3등급 미달');
-  eq(gradeOf(Object.assign({}, g3, { recent: recentMix(47, 100) })), 2, '승률 47% 면 3등급 미달');
   eq(W.throneCheck(W.throneLoad(fakeStore(g3)), 3).human, false, '3등급은 연습전 포함 집계(human=false)');
 
-  /* 4등급 — 역전승 5회 추가 (여전히 연습전 포함) */
-  const g4 = Object.assign({}, g3, { plays: 600, wins: 300, streakBest: 7, adoN: 14, adoW: 10, comeback: 5, recent: recentMix(53, 100) });
-  eq(gradeOf(g4), 4, '300승·53%·7연승·아도 10·역전승 5 = 4등급 고수');
-  eq(gradeOf(Object.assign({}, g4, { comeback: 4 })), 3, '역전승 4회면 4등급 미달');
+  /* 4등급 — 누적 300승 · 아도 10 (역전승 조건 없음) */
+  const g4 = Object.assign({}, g3, { plays: 600, wins: 300, adoN: 14, adoW: 10, comeback: 0 });
+  eq(gradeOf(g4), 4, '300승 · 아도 10 = 4등급 고수(역전승 0이어도 승급)');
+  eq(gradeOf(Object.assign({}, g4, { adoW: 9 })), 3, '아도 9회면 4등급 미달');
   eq(W.throneCheck(W.throneLoad(fakeStore(g4)), 4).human, false, '4등급은 연습전 포함 집계(human=false)');
   ok(!g4.hPlays && !g4.hWins, '3·4등급 예시 기록에는 사람 대전(hWins)이 0');
 
-  /* AI·솔로 연습전 파밍 상한 = 4등급 — 아무리 쌓아도 5등급 불가 */
+  /* 5등급 — AI·솔로 포함 누적 700승 · 아도 25 (사람 대전 불필요) */
+  const g5 = { plays: 800, wins: 700, adoN: 40, adoW: 25 };
+  eq(gradeOf(g5), 5, '연습전 포함 누적 700승·아도 25 = 5등급 타짜');
+  eq(gradeOf(Object.assign({}, g5, { wins: 699 })), 4, '699승이면 5등급 미달');
+  eq(gradeOf(Object.assign({}, g5, { adoW: 24 })), 4, '아도 24회면 5등급 미달');
+  ok(W.throneCheck(W.throneLoad(fakeStore(g5)), 5).human === false, '5등급은 연습전 포함 집계(human=false)');
+  eq(gradeOf(Object.assign({}, g5, { recent: recentMix(5, 100), streakBest: 0 })), 5, '승률·연승이 낮아도 누적 실적만으로 5등급');
+
+  /* AI·솔로 연습전 파밍 상한 = 5등급(타짜) — 6등급은 사람 대전 기록 없이는 불가 */
   const farmed = { plays: 4000, wins: 3500, streakBest: 40, adoN: 300, adoW: 250, comeback: 50, recent: recentMix(90, 100) };
-  eq(gradeOf(farmed), 4, '연습전 3,500승을 쌓아도 4등급에서 멈춘다');
+  eq(gradeOf(farmed), 5, '연습전 3,500승을 쌓으면 5등급 타짜까지 오른다');
+  eq(gradeOf(Object.assign({}, farmed, { hPlays: 0, hWins: 0, hStreakBest: 0, hAdoN: 0, hAdoW: 0, hComeback: 0, hrecent: [] })), 5, '사람 기록이 비면 연습전 기록이 아무리 많아도 6등급 불가');
 
-  /* 5등급 — 사람 대전 700승 · 57% · 10연승 · 아도 25 · 성공률 50% */
-  const g5 = Object.assign({}, farmed, { hPlays: 900, hWins: 700, hStreakBest: 10, hAdoN: 45, hAdoW: 25, hrecent: recentMix(57, 100) });
-  eq(gradeOf(g5), 5, '사람 700승·57%·10연승·아도 25(56%) = 5등급 타짜');
-  eq(W.throneCheck(W.throneLoad(fakeStore(g5)), 5).human, true, '5등급은 사람 대전만 집계(human=true)');
-  eq(gradeOf(Object.assign({}, g5, { hAdoN: 60, hAdoW: 25 })), 4, '사람 아도 성공률 41% 면 5등급 미달');
-  eq(gradeOf(Object.assign({}, g5, { hWins: 699 })), 4, '사람 699승이면 5등급 미달');
-  eq(gradeOf(Object.assign({}, g5, { hrecent: recentMix(56, 100) })), 4, '사람 승률 56% 면 5등급 미달');
-  /* 5등급부터는 전체 기록(연습전 포함)만으로는 오를 수 없다 */
-  eq(gradeOf(Object.assign({}, g5, { hPlays: 0, hWins: 0, hStreakBest: 0, hAdoN: 0, hAdoW: 0, hComeback: 0, hrecent: [] })), 4, '사람 기록이 비면 연습전 기록이 아무리 많아도 5등급 불가');
-
-  /* 6·7등급 */
+  /* 6등급 — 사람 대전 1,500승 · 60% · 15연승 · 아도 60 · 성공률 55%+ */
   const g6 = Object.assign({}, g5, { hWins: 1500, hPlays: 1800, hStreakBest: 15, hAdoW: 60, hAdoN: 100, hrecent: recentMix(60, 100) });
-  eq(gradeOf(g6), 6, '1,500승·60%·15연승·아도 60·성공률 60% = 6등급 전설');
+  eq(gradeOf(g6), 6, '사람 1,500승·60%·15연승·아도 60(60%) = 6등급 전설');
+  eq(W.throneCheck(W.throneLoad(fakeStore(g6)), 6).human, true, '6등급은 사람 대전만 집계(human=true)');
+  eq(gradeOf(Object.assign({}, g6, { hAdoN: 120, hAdoW: 60 })), 5, '사람 아도 성공률 50% 면 6등급 미달');
+  eq(gradeOf(Object.assign({}, g6, { hWins: 1499 })), 5, '사람 1,499승이면 6등급 미달');
+  eq(gradeOf(Object.assign({}, g6, { hStreakBest: 14 })), 5, '14연승이면 6등급 미달');
+  eq(gradeOf(Object.assign({}, g6, { hrecent: recentMix(59, 100) })), 5, '사람 승률 59% 면 6등급 미달');
+
+  /* 7등급 */
   const g7 = Object.assign({}, g6, { hWins: 3000, hPlays: 3500, hStreakBest: 20, hAdoW: 100, hAdoN: 160, hrecent: recentMix(63, 100) });
-  eq(gradeOf(g7), 7, '3,000승·63%·20연승·아도 100·성공률 62% = 7등급 신');
+  eq(gradeOf(g7), 7, '사람 3,000승·63%·20연승·아도 100·성공률 63% = 7등급 신');
   eq(gradeOf(Object.assign({}, g7, { hrecent: recentMix(62, 100) })), 6, '사람 승률 62% 면 7등급 미달');
 
   /* 승률 모수 — 최근 100판만 */
@@ -963,15 +971,15 @@ console.log('\n[20] 왕좌 — 저장·집계·승격 판정');
   eq(st.hWins, 1, '사람 대전 승리 1');
   eq(st.hPlays, 1, '사람 대전 승부 1');
 
-  /* 최고 왕좌는 영구 보존 — 현재 등급만 내려간다 */
-  const store2 = fakeStore(Object.assign({}, g2, { crownBest: 2 }));
-  eq(W.throneGrade(W.throneLoad(store2)), 2, '2등급 상태에서 시작');
-  let r = W.throneRecord(store2, { play: true, win: true });
-  eq(r.grade, 2, '승리해도 2등급 유지');
+  /* 최고 왕좌는 영구 보존 — 현재 등급만 내려간다(1~5등급 누적은 유지, 6·7등급 사람 승률 조건만 흔들린다) */
+  const store6 = fakeStore(Object.assign({}, g6, { crownBest: 6 }));
+  eq(W.throneGrade(W.throneLoad(store6)), 6, '6등급 상태에서 시작');
+  let r = W.throneRecord(store6, { play: true, win: true, human: true });
+  eq(r.grade, 6, '사람 대전에서 이겨도 6등급 유지');
   eq(r.up, false, '같은 등급이면 승격 아님');
-  const drop = W.throneApply(W.throneSave(store2, Object.assign({}, W.throneLoad(store2), { recent: recentMix(10, 100) })), { play: true, win: false });
-  eq(W.throneGrade(drop), 1, '승률이 40% 아래로 떨어지면 현재 등급은 1등급');
-  eq(drop.crownBest, 2, '그래도 최고 왕좌 2등급은 보존');
+  const drop = W.throneApply(W.throneSave(store6, Object.assign({}, W.throneLoad(store6), { hrecent: recentMix(10, 100) })), { play: true, win: false });
+  eq(W.throneGrade(drop), 5, '사람 승률이 60% 아래로 떨어지면 현재 등급은 5등급');
+  eq(drop.crownBest, 6, '그래도 최고 왕좌 6등급은 보존');
   r = W.throneRecord(fakeStore({ plays: 10, crownBest: 0 }), { play: true, win: true });
   eq(r.up, true, '9→10판으로 1등급 달성 시 승격 신호');
   eq(r.upGrade, 1, '승격 등급 = 1');
@@ -1037,13 +1045,13 @@ console.log('\n[21] 왕좌 — 화면 배선 · 다국어');
   }
   ok(!/아도|ADO/.test(en), '영문 사전에 아도·ADO 없음(MAX 사용)');
   ok(/MAX/.test(en), '영문 아도 표기는 MAX');
-  /* 도감 하단 집계 규칙 문구 — 코드 기준(1~4등급 연습전 포함 · 5등급부터 온라인만)과 일치 */
-  ok(/1~4등급은 솔로·AI 연습전/.test(kr), '한국어 집계 규칙: 1~4등급 연습전 포함');
-  ok(/5등급부터는 온라인 사람 대전/.test(kr), '한국어 집계 규칙: 5등급부터 온라인 사람 대전만');
-  ok(!/2등급까지/.test(kr) && !/3등급부터/.test(kr), '옛 기준(2등급까지·3등급부터) 문구가 남지 않음(KR)');
-  ok(/Ranks 1–4 count solo and AI practice/.test(en), '영문 집계 규칙: 1~4등급 연습전 포함');
-  ok(/from rank 5 only online wins/.test(en), '영문 집계 규칙: 5등급부터 온라인만');
-  ok(!/up to rank 2/.test(en) && !/from rank 3/.test(en), '옛 기준(rank 2·rank 3) 문구가 남지 않음(EN)');
+  /* 도감 하단 집계 규칙 문구 — 코드 기준(1~5등급 연습전 포함 · 6등급부터 온라인만)과 일치 */
+  ok(/1~5등급은 솔로·AI 연습전/.test(kr), '한국어 집계 규칙: 1~5등급 연습전 포함');
+  ok(/6등급부터는 온라인 사람 대전/.test(kr), '한국어 집계 규칙: 6등급부터 온라인 사람 대전만');
+  ok(!/1~4등급은/.test(kr) && !/5등급부터는 온라인/.test(kr), '옛 기준(1~4등급·5등급부터) 문구가 남지 않음(KR)');
+  ok(/Ranks 1–5 count solo and AI practice/.test(en), '영문 집계 규칙: 1~5등급 연습전 포함');
+  ok(/from rank 6 only online wins/i.test(en), '영문 집계 규칙: 6등급부터 온라인만');
+  ok(!/Ranks 1–4 count/.test(en) && !/from rank 5 only online/.test(en), '옛 기준(rank 1–4·rank 5) 문구가 남지 않음(EN)');
   ok(/비환금성|바꿀 수 없습니다/.test(kr) || /명예 등급입니다/.test(kr), '한국어 고지에 비환금성 명시');
   ok(/honor rank|cash out/i.test(en), '영문 고지에 비환금성 명시');
 }
