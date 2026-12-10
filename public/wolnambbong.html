@@ -755,16 +755,18 @@ body{
 .pracbtn:active{transform:scale(.96);background:rgba(230,195,124,.2)}
 .pracnote{font-size:8.5px;line-height:1.4;color:#8fa79b}
 .pracnote b{color:#ffe9b6}
-.pracbar{display:none;align-items:center;gap:6px;flex:0 0 auto;margin:2px 0 4px;padding:5px 8px;border-radius:10px;
+.pracbar{display:none;align-items:center;gap:5px;flex:0 0 auto;margin:1px 0 2px;padding:2px 7px;border-radius:9px;
   border:1px solid rgba(230,195,124,.6);
   background:linear-gradient(180deg,rgba(230,195,124,.24),rgba(8,45,34,.94));
-  font-size:9.5px;font-weight:800;color:#ffeec4;letter-spacing:.1px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  font-size:9px;font-weight:800;color:#ffeec4;letter-spacing:.1px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+/* 좁은 폰 — 부제는 숨기고 한 줄 24px 로 — 연습 모드에서도 패가 작아지지 않게 */
+@media (max-width:400px){.pracbar b i{display:none}.pracbar{padding:1px 6px}}
 .pracbar.on{display:flex}
 .pracbar .pico{font-size:11px;line-height:1}
 .pracbar b{min-width:0;font-size:10px;font-weight:900;color:#fff3d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pracbar b i{font-style:normal;font-weight:700;color:#ddcba2;font-size:8.5px}
-.pracbar .pracout{margin-left:auto;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.32);
-  background:rgba(0,0,0,.3);color:#f6eeda;font-family:inherit;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.pracbar .pracout{margin-left:auto;padding:2px 7px;border-radius:7px;border:1px solid rgba(255,255,255,.32);
+  background:rgba(0,0,0,.3);color:#f6eeda;font-family:inherit;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap}
 .pracbar .pracout:active{transform:scale(.96);background:rgba(0,0,0,.5)}
 /* 연습 배지는 한 줄을 더 쓰므로 카드 크기 계산에서 그만큼 빼 준다(테이블 잘림 방지) */
 #app.prac{--chrome:calc(434px + 27px)}
