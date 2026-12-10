@@ -430,20 +430,26 @@ body{
 @keyframes drip{0%{top:6px;opacity:0;transform:scale(.5)}20%{opacity:1}100%{top:64%;opacity:0;transform:scale(1.15)}}
 @keyframes snotwob{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg)}}
 .potup{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-size:10px;font-weight:900;color:#ffd166;white-space:nowrap;animation:floatup 1.2s ease-out forwards;pointer-events:none}
-/* 토스트 — 2연속 전원 패스 등 */
+/* 토스트 — 2연속 전원 패스 · 쿠폰 적립 등 */
 .toast{
-  /* 알림 띠 — 예전에는 top:158px 이라 게임 화면에서 좌석(플레이어) 패널을 덮었다.
-     이제는 머리(브랜드·도구) 위쪽에만 잠깐 뜬다 — 테이블·카드·베팅 버튼은 가리지 않는다. */
-  position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));z-index:90;
-  transform:translate(-50%,-14px);opacity:0;pointer-events:none;text-align:center;max-width:92vw;
-  display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 16px;border-radius:14px;
+  /* 알림 띠 — 한 줄짜리 금색 알약.
+     ① 2026-12-10: top:158px 이라 게임 화면에서 좌석(플레이어) 패널을 덮었다 → 머리 위로 올렸다.
+     ② 2026-12-11: 그래도 두 줄(높이 54px)이라 상태줄의 `쌓인 머니` 알약(40~68px)을 덮었다.
+        이제 머리줄(5~39px) 안에만 들어가는 한 줄(높이 ≈22px)로 낮춘다 —
+        플레이어 카드·쌓인 머니·테이블 패·베팅 버튼 어느 것도 가리지 않는다.
+     · 긴 부제는 말줄임(…) — 알약 폭은 화면의 92%까지만 늘어난다. */
+  position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));z-index:90;
+  transform:translate(-50%,-10px);opacity:0;pointer-events:none;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+  max-width:92vw;padding:3px 11px;border-radius:999px;
   background:linear-gradient(180deg,rgba(240,200,120,.97),rgba(191,144,54,.97));color:#2a1b06;
-  box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,246,216,.3) inset;
+  box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,216,.3) inset;
   transition:opacity .2s ease,transform .2s ease;
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.toast b{font-size:13px;font-weight:900;letter-spacing:.4px}
-.toast span{font-size:10.5px;font-weight:700;opacity:.82}
+.toast b{font-size:11.5px;font-weight:900;letter-spacing:.2px;line-height:1.25;white-space:nowrap}
+.toast span{font-size:10px;font-weight:700;opacity:.8;line-height:1.25;white-space:nowrap;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
 @keyframes floatup{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-18px) scale(1.05)}}
 /* ---------- 판돈 올리기 버튼 (테이블 우하단 — 깔린 패·쪼기 패와 겹치지 않는 자리) ---------- */
 .raisebtn{
