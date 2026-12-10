@@ -96,7 +96,7 @@ export default function AppDock({ active }: { active: string }) {
   return (
     <footer className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
       <div className="relative">
-        <div ref={rowRef} className="no-scrollbar flex items-center gap-1 md:gap-1.5 overflow-x-auto">
+        <div ref={rowRef} className="no-scrollbar flex items-center gap-[3px] min-[380px]:gap-1 md:gap-1.5 overflow-x-auto">
           {DOCK_ITEMS.map(app => {
             const isActive = app.name === active;
             return (
@@ -111,7 +111,7 @@ export default function AppDock({ active }: { active: string }) {
                   if (isActive) e.preventDefault();
                 }}
                 style={{ fontSize: 'calc(clamp(10.5px, 2.5vw, 11px) * var(--pi-scale))' }}
-                className={`notranslate shrink-0 whitespace-nowrap inline-flex min-h-[34px] items-center justify-center leading-none px-1 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
+                className={`notranslate shrink-0 whitespace-nowrap inline-flex min-h-[34px] items-center justify-center leading-none px-0.5 min-[380px]:px-1 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
                   isActive ? 'bg-black text-white shadow-sm' : 'text-neutral-500 hover:text-black'
                 }`}
               >
