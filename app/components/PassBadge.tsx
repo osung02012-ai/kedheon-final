@@ -60,7 +60,7 @@ export default function PassBadge({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('title')}
-        className={`shrink-0 flex items-center gap-1 rounded-lg px-1.5 py-1 t-tag transition-colors cursor-pointer ${
+        className={`shrink-0 inline-flex items-center gap-1 min-h-[28px] rounded-lg px-2 py-1.5 t-tag transition-colors cursor-pointer ${
           active ? 'bg-black text-white hover:bg-neutral-800' : 'bg-neutral-100 text-black hover:bg-neutral-200'
         } ${className}`}
       >

@@ -61,7 +61,7 @@ export default function AppIdentity({
         <span
           className={`shrink-0 whitespace-nowrap transition-colors ${
             editorial
-              ? 'text-[length:calc(12px*var(--pi-scale))] font-medium text-[#8b95a1] group-hover:text-[#191f28]'
+              ? 'text-[length:calc(12px*var(--pi-scale))] font-medium text-[#6b7684] group-hover:text-[#191f28]'
               : 't-tag text-neutral-400 group-hover:text-[#dc2626]'
           }`}
         >

@@ -1001,7 +1001,7 @@ export default function CivilPage() {
       />
 
       {/* Footer — Kedheon 규격 */}
-      <AppDock active="CIVIL" soonMessage={ko ? ' 서비스 준비 중입니다.' : ' service is coming soon.'} />
+      <AppDock active="CIVIL" />
     </div>
   );
 }

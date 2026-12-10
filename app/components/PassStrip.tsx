@@ -41,7 +41,7 @@ export default function PassStrip({
                 {pass.badge}
               </span>
               <span className="text-[#191f28] font-semibold">D-{pass.daysLeft}</span>
-              <span className="text-[#8b95a1]"> · </span>
+              <span className="text-[#6b7684]"> · </span>
             </>
           ) : (
             <span translate="no" className="notranslate text-[#191f28] mr-1">π</span>
@@ -50,7 +50,7 @@ export default function PassStrip({
         </p>
         <button
           onClick={() => setOpen(true)}
-          className="shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
+          className="tap-target shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
         >
           {t('more')} →
         </button>

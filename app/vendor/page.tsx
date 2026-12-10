@@ -1376,7 +1376,7 @@ export default function VendorPage() {
       />
 
       {/* ── 하단 고정 푸터 (6개 앱) ──────────────────────────── */}
-      <AppDock active="VENDOR" soonMessage={T('alertSoon')} />
+      <AppDock active="VENDOR" />
     </div>
   );
 }

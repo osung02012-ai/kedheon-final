@@ -787,8 +787,41 @@ function BotPanel({ app }: { app: AppKey }) {
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState<Faq | null>(null);
   const [status, setStatus] = useState('');
+  /** M-5 — 아래로 스크롤할 때 런처를 숨겨 카드 제목·출처 링크를 덮지 않게 한다. */
+  const [launcherHidden, setLauncherHidden] = useState(false);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  /*
+   * 스크롤 방향으로 런처를 접는다 (2026-12-10 감사 M-5)
+   *  · 48×48 고정 버튼이 카드 제목·`🔗 연합뉴스` 링크·K-놀이 열 제목을 가려 링크 클릭까지 먹었다.
+   *  · 읽으려고 아래로 내리는 동안에는 숨기고(translate-y + opacity), 위로 올리면 다시 보인다.
+   *  · 패널이 열려 있을 때는 절대 숨기지 않는다(쓰는 중에 사라지면 안 된다).
+   */
+  useEffect(() => {
+    if (open) {
+      setLauncherHidden(false);
+      return;
+    }
+    let lastY = typeof window !== 'undefined' ? window.scrollY : 0;
+    let ticking = false;
+    const apply = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (Math.abs(delta) < 8) return;
+      // 맨 위로 돌아오면 늘 보인다.
+      setLauncherHidden(delta > 0 && y > 160);
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(apply);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [open]);
 
   /* 앱이 정한 언어를 따라간다 — 각 앱은 document.documentElement.lang 를 자기 언어로 맞춘다
      (FactFilter `?lang=en` → 'en'). 런처·패널이 한국어로 남지 않게 그 값을 읽고, 이후 바뀌어도 따라간다. */
@@ -895,7 +928,9 @@ function BotPanel({ app }: { app: AppKey }) {
         aria-expanded={open}
         aria-controls="beom-guide-panel"
         onClick={() => { setStatus(''); setOpen(v => !v); }}
-        className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-3 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-colors active:scale-95 cursor-pointer"
+        className={`fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-3 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
+          launcherHidden ? 'translate-y-2 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
       >
         <span aria-hidden className="text-[18px] leading-none">🐆</span>
         {/* 390px 폰에서는 내용을 가리지 않도록 아이콘만 — 이름은 aria-label이 읽어 준다. */}

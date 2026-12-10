@@ -81,7 +81,7 @@ export default async function CivilSettlementPage() {
     <main className="min-h-screen bg-white text-[#191f28] px-4 py-6">
       <div className="mx-auto w-full max-w-md space-y-4">
         <header className="space-y-1">
-          <p className="t-tag text-[#8b95a1]">
+          <p className="t-tag text-[#6b7684]">
             <Link href="/" className="underline underline-offset-2 hover:text-[#191f28]">Civil</Link> · settlement
           </p>
           <h1 className="t-section-lg text-[#191f28]">시민 검증 풀 정산 공개</h1>
@@ -93,21 +93,21 @@ export default async function CivilSettlementPage() {
 
         <section className="border border-[#e5e8eb] rounded-xl p-4">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="t-tag text-[#8b95a1]">누적 입금</p>
+            <p className="t-tag text-[#6b7684]">누적 입금</p>
             <p translate="no" className="notranslate t-card text-[#191f28] tabular-nums">{data.inPi} π</p>
           </div>
           <div className="flex items-baseline justify-between gap-2 mt-1">
-            <p className="t-tag text-[#8b95a1]">누적 집행</p>
+            <p className="t-tag text-[#6b7684]">누적 집행</p>
             <p translate="no" className="notranslate t-card text-[#191f28] tabular-nums">{data.outPi} π</p>
           </div>
-          <p className="t-tag text-[#8b95a1] mt-1.5">후원 건수 {data.count.toLocaleString()}</p>
+          <p className="t-tag text-[#6b7684] mt-1.5">후원 건수 {data.count.toLocaleString()}</p>
         </section>
 
         <section className="space-y-2">
           <h2 className="t-subhead text-[#191f28]">월별 내역</h2>
           {data.months.length === 0 ? (
             <div className="border border-[#e5e8eb] rounded-xl p-4">
-              <p className="t-sub text-[#8b95a1]">
+              <p className="t-sub text-[#6b7684]">
                 {data.ledger === 'not_ready'
                   ? '결제 원장(pay_events)이 아직 적용되지 않아 집계할 수 없습니다. 적용 후 7일 안에 첫 달이 채워집니다.'
                   : '아직 집계된 후원이 없습니다. 첫 후원이 확인되면 이 달부터 표시됩니다.'}
@@ -119,7 +119,7 @@ export default async function CivilSettlementPage() {
                 <li key={m.month} className="px-3 py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p translate="no" className="notranslate t-sub text-[#191f28] font-mono">{m.month}</p>
-                    <p className="t-tag text-[#8b95a1]">{m.count.toLocaleString()}건</p>
+                    <p className="t-tag text-[#6b7684]">{m.count.toLocaleString()}건</p>
                   </div>
                   <p translate="no" className="notranslate t-tag text-[#4e5968] tabular-nums text-right">
                     +{m.inPi} π{m.outPi > 0 ? ` / −${m.outPi} π` : ''}
@@ -130,7 +130,7 @@ export default async function CivilSettlementPage() {
           )}
         </section>
 
-        <p className="t-tag text-[#8b95a1] leading-relaxed border-t border-[#f2f4f6] pt-3">
+        <p className="t-tag text-[#6b7684] leading-relaxed border-t border-[#f2f4f6] pt-3">
           집행은 검증·감사 실비에 대해서만 이루어지며, 건별 증빙은 이해관계자 요청 시 제공합니다. 결제는 Pi Browser 안에서만
           진행되고 모든 결제는 Pi 원장과 대조해 검증합니다.
         </p>

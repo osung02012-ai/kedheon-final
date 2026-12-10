@@ -40,6 +40,29 @@ const COMMON_EXACT = new Set([
 const STATIC_FILE = /\.[a-z0-9]{2,5}$/i;
 
 /**
+ * 화면 언어를 `?lang=` 으로 바꾸는 앱 — 이 경로·호스트에서만 <html lang> 을 요청 언어로 내려보낸다.
+ *
+ * 왜: 2026-12-10 감사(H-1)에서 `?lang=en` 공유 링크의 서버 HTML 이 `<html lang="ko">` 이고
+ *   본문도 한국어로 내려와, 하이드레이션 전에 한 번 깜빡이고 크롤러·스크린리더가 문서 언어를
+ *   `ko` 로 읽는 문제가 확인됐다. 여기서 요청 헤더(x-kd-lang)로 언어를 실어 보내면
+ *   루트 레이아웃(app/layout.tsx)이 첫 페인트부터 올바른 lang 을 그린다.
+ *
+ * 케데헌 대문(kedheon.com)은 한국어 고정 화면이라 여기에 넣지 않는다(엉뚱한 lang 방지).
+ */
+const LANG_APPS = ['/factfilter', '/hangang'];
+const LANG_HOSTS = new Set(['factfilter.kedheon.com', 'hangang.kedheon.com']);
+
+function requestLang(req: NextRequest, hosts: string[], pathname: string): string | null {
+  const raw = (req.nextUrl.searchParams.get('lang') || '').trim().toLowerCase();
+  if (!raw) return null;
+  const code = raw.split('-')[0];
+  if (!/^[a-z]{2}$/.test(code)) return null;
+  const isLangApp =
+    LANG_HOSTS.has(hosts[0] || '') || LANG_APPS.some(p => pathname === p || pathname.startsWith(`${p}/`));
+  return isLangApp ? code : null;
+}
+
+/**
  * 요청이 실제로 어떤 호스트로 들어왔는지 판별한다.
  *  - 프록시(Vercel·PiNet·Cloudflare 등) 뒤에서는 `x-forwarded-host` 가 진짜 도메인이고
  *    `host` 는 내부 오리진인 경우가 있다. 그래서 x-forwarded-host 를 먼저 본다.
@@ -64,10 +87,17 @@ export function middleware(req: NextRequest) {
   // 미리보기 도메인 등) 아무것도 리라이트하지 않고 그대로 서빙한다. 여기서 절대 막지 않는다.
   const hosts = candidateHosts(req);
   const host = hosts.find(h => HOST_PREFIX[h]);
-  if (!host) return NextResponse.next();
+  const { pathname } = req.nextUrl;
+
+  /* 요청 언어를 헤더로 실어 보낸다 — 루트 <html lang> 이 첫 페인트부터 맞게 그려진다. */
+  const lang = requestLang(req, hosts, pathname);
+  const requestHeaders = new Headers(req.headers);
+  if (lang) requestHeaders.set('x-kd-lang', lang);
+  else requestHeaders.delete('x-kd-lang');
+
+  if (!host) return NextResponse.next({ request: { headers: requestHeaders } });
 
   const prefix = HOST_PREFIX[host];
-  const { pathname } = req.nextUrl;
 
   // 정적 자산, API 라우트, 공통 문서(/privacy·/terms), 이미 앱 경로인 요청, 도메인 검증 파일은 그대로 통과.
   //  - /api/* 는 서브도메인에서도 그대로 살아 있어야 Pi 결제 서버 승인/완료가 동작한다.
@@ -77,12 +107,12 @@ export function middleware(req: NextRequest) {
     STATIC_FILE.test(pathname) ||
     COMMON_EXACT.has(pathname)
   ) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const url = req.nextUrl.clone();
   url.pathname = pathname === '/' ? prefix : `${prefix}${pathname}`;
-  return NextResponse.rewrite(url);
+  return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
 }
 
 export const config = {

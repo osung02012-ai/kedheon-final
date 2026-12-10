@@ -46,7 +46,7 @@ export default function PassCard({ lang }: { lang: PassLang }) {
             <span translate="no" className="notranslate t-card text-[#191f28] truncate tracking-tight">Kedheon.pi Pass</span>
             <span
               translate="no"
-              className={`notranslate t-tag font-mono whitespace-nowrap ${active ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}
+              className={`notranslate t-tag font-mono whitespace-nowrap ${active ? 'text-[#191f28]' : 'text-[#6b7684]'}`}
             >
               {pass.badge || '—'}
             </span>
@@ -69,15 +69,15 @@ export default function PassCard({ lang }: { lang: PassLang }) {
 
         <p className="t-tag text-[#4e5968] mt-1.5">
           {APPS.map((a, i) => (
-            <span key={a.key} translate="no" className={`notranslate ${active ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}>
-              {i > 0 && <span aria-hidden="true" className="text-[#8b95a1]"> · </span>}
+            <span key={a.key} translate="no" className={`notranslate ${active ? 'text-[#191f28]' : 'text-[#6b7684]'}`}>
+              {i > 0 && <span aria-hidden="true" className="text-[#6b7684]"> · </span>}
               {a.label} {active ? '✓' : '·'}
             </span>
           ))}
-          <span className="text-[#8b95a1]"> · {t('humanVerified')}</span>
+          <span className="text-[#6b7684]"> · {t('humanVerified')}</span>
         </p>
 
-        <p translate="no" className="notranslate t-tag text-[#8b95a1] mt-1">×1.5 BEOM · KYC</p>
+        <p translate="no" className="notranslate t-tag text-[#6b7684] mt-1">×1.5 BEOM · KYC</p>
       </div>
 
       <PassSheet open={open} onClose={() => setOpen(false)} lang={lang} app="kedheon" showExport />

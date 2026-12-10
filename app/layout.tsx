@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -71,13 +72,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  /*
+    문서 언어는 서버가 정한다 — 2026-12-10 감사(H-1)
+    · middleware.ts 가 `?lang=` 을 읽어 `x-kd-lang` 헤더로 실어 보낸다(팩트필터·한강).
+    · 그래서 `?lang=en` 공유 링크는 첫 페인트부터 <html lang="en"> 이고,
+      크롤러·번역기·스크린리더가 문서 언어를 잘못 읽지 않는다.
+    · 헤더가 없으면 지금까지처럼 한국어(ko) — 케데헌 대문은 늘 한국어다.
+  */
+  const headerList = await headers();
+  const requestLang = (headerList.get("x-kd-lang") || "ko").trim().toLowerCase();
+  const htmlLang = /^[a-z]{2}$/.test(requestLang) ? requestLang : "ko";
+
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang={htmlLang} suppressHydrationWarning>
       <head>
         {/*
           Pi Browser(안드로이드 WebView) 글자 배율 자동 보정 — 5개 앱 공통

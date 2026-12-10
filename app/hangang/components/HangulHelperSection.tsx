@@ -928,7 +928,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                 spellCheck={false}
                 placeholder={ko ? '이름 · 王伟 · 888' : 'Name · 王伟 · 888'}
                 aria-label={ko ? '한글로 바꿀 이름·한자·숫자' : 'Name, Hanja or number'}
-                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none px-2.5 py-2.5 focus:border-[#191f28]"
+                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#6b7684] outline-none px-2.5 py-2.5 focus:border-[#191f28]"
               />
             </label>
 
@@ -1137,7 +1137,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
                 rows={3}
                 placeholder={ko ? '예: This stage was 대박! 진짜 멋져요 🙌' : 'e.g. This stage was 대박! 진짜 멋져요 🙌'}
                 aria-label={ko ? '한·영 믹스 댓글 입력창' : 'English–Korean comment box'}
-                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#8b95a1] outline-none p-2.5 h-20 resize-y focus:border-[#191f28]"
+                className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#6b7684] outline-none p-2.5 h-20 resize-y focus:border-[#191f28]"
               />
             </label>
 
@@ -1206,7 +1206,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
           className="fixed inset-0 z-[3000] bg-white flex flex-col"
         >
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#e5e8eb]">
-            <span className="t-tag uppercase text-[#8b95a1] truncate">
+            <span className="t-tag uppercase text-[#6b7684] truncate">
               <span translate="no" className="notranslate">Hangang</span> · {ui('bigShow', lang)}
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -1245,7 +1245,7 @@ export default function HangulHelperSection({ lang, nested }: { lang: Lang; nest
             </div>
           </div>
 
-          <p translate="no" className="notranslate text-center t-tag text-[#8b95a1] pb-6">hangang.pi</p>
+          <p translate="no" className="notranslate text-center t-tag text-[#6b7684] pb-6">hangang.pi</p>
         </div>
       )}
     </section>

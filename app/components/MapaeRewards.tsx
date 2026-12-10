@@ -204,12 +204,12 @@ export default function MapaeRewards({
       <section aria-labelledby="rewards-title">
         <div className="flex items-baseline justify-between gap-3 border-b border-[#e5e8eb] pb-2">
           <div className="min-w-0">
-            <p className="t-tag uppercase text-[#8b95a1] font-mono leading-none">{t.eyebrow}</p>
+            <p className="t-tag uppercase text-[#6b7684] font-mono leading-none">{t.eyebrow}</p>
             <h3 id="rewards-title" className="t-card text-[#191f28] mt-1.5 tracking-tight">
               {t.title}
             </h3>
           </div>
-          <span className="shrink-0 t-tag text-[#8b95a1] font-mono">{t.limit}</span>
+          <span className="shrink-0 t-tag text-[#6b7684] font-mono">{t.limit}</span>
         </div>
 
         {/* 출석 +50 BEOM — 핵심 수치와 주요 액션 버튼만 남긴다 */}
@@ -217,7 +217,7 @@ export default function MapaeRewards({
           <div className="min-w-0">
             <p className="t-card text-[#191f28] leading-snug">{t.attendance}</p>
             <p className="t-sub text-[#4e5968] mt-1 leading-[1.55]">{t.attendanceNote}</p>
-            <p className="t-tag text-[#8b95a1] mt-1.5">
+            <p className="t-tag text-[#6b7684] mt-1.5">
               {t.total}{' '}
               <span translate="no" className="notranslate font-mono t-card text-[#191f28] font-bold">
                 {Math.floor(beomTotal).toLocaleString()} BEOM
@@ -258,7 +258,7 @@ export default function MapaeRewards({
             <span className="min-w-0">{t.moreToggle}</span>
             <span
               aria-hidden="true"
-              className="shrink-0 text-[#8b95a1] transition-transform duration-200 group-open:rotate-180"
+              className="shrink-0 text-[#6b7684] transition-transform duration-200 group-open:rotate-180"
             >
               ▾
             </span>
@@ -267,8 +267,8 @@ export default function MapaeRewards({
           <div className="pb-1">
             {/* 패스 등급 · 혜택 */}
             <div>
-              <p className="t-tag uppercase text-[#8b95a1]">{t.passTitle}</p>
-              <p className="t-sub text-[#8b95a1] mt-1 mb-2 leading-[1.55]">{t.passNote}</p>
+              <p className="t-tag uppercase text-[#6b7684]">{t.passTitle}</p>
+              <p className="t-sub text-[#6b7684] mt-1 mb-2 leading-[1.55]">{t.passNote}</p>
               <ul className="flex flex-col divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
                 {t.tiers.map(row => (
                   <li key={row} className="t-sub text-[#4e5968] py-1.5 leading-snug">
@@ -276,7 +276,7 @@ export default function MapaeRewards({
                   </li>
                 ))}
               </ul>
-              <p className="t-tag uppercase text-[#8b95a1] mt-3">{t.benefitTitle}</p>
+              <p className="t-tag uppercase text-[#6b7684] mt-3">{t.benefitTitle}</p>
               <ul className="mt-1 flex flex-col gap-0.5">
                 {[tier('benefitKedheon'), tier('benefitFact'), tier('benefitHangang')].map(row => (
                   <li key={row} className="t-sub text-[#4e5968] leading-snug">
@@ -288,16 +288,16 @@ export default function MapaeRewards({
 
             {/* BEOM 사용처 */}
             <div className="mt-4 border-t border-[#e5e8eb] pt-3">
-              <p className="t-tag uppercase text-[#8b95a1]">{t.beomUseTitle}</p>
+              <p className="t-tag uppercase text-[#6b7684]">{t.beomUseTitle}</p>
               <ul className="mt-1.5 flex flex-col gap-1">
                 {t.beomUse.map(row => (
                   <li key={row} className="t-sub text-[#4e5968] leading-[1.55] flex gap-1.5">
-                    <span className="text-[#8b95a1] shrink-0" aria-hidden="true">·</span>
+                    <span className="text-[#6b7684] shrink-0" aria-hidden="true">·</span>
                     <span><span translate="no" className="notranslate">{row}</span></span>
                   </li>
                 ))}
               </ul>
-              <p className="t-tag text-[#8b95a1] mt-2 leading-[1.5]">{t.beomFootnote}</p>
+              <p className="t-tag text-[#6b7684] mt-2 leading-[1.5]">{t.beomFootnote}</p>
             </div>
           </div>
         </details>
@@ -305,7 +305,7 @@ export default function MapaeRewards({
 
       {/* ── 범 마패 4종 — 모바일 2×2, 640px 이상 4열. 박스 없이 그림과 이름만 ───────────── */}
       <div className="mt-7">
-        <p className="t-tag uppercase text-[#8b95a1] pb-2 border-b border-[#e5e8eb]">{t.mapaeEyebrow}</p>
+        <p className="t-tag uppercase text-[#6b7684] pb-2 border-b border-[#e5e8eb]">{t.mapaeEyebrow}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
           {t.mapae.map((m, i) => (
             <button
@@ -330,10 +330,10 @@ export default function MapaeRewards({
                   {m.en}
                 </p>
                 <p className="t-tag text-[#191f28] leading-tight truncate">{m.short}</p>
-                <p translate="no" className="notranslate t-tag font-mono text-[#8b95a1] leading-none truncate">
+                <p translate="no" className="notranslate t-tag font-mono text-[#6b7684] leading-none truncate">
                   {t.quotaShort(m.quota)}
                 </p>
-                <p className="t-tag text-[#8b95a1] leading-none truncate">{t.zoomHint}</p>
+                <p className="t-tag text-[#6b7684] leading-none truncate">{t.zoomHint}</p>
               </div>
             </button>
           ))}
@@ -342,7 +342,7 @@ export default function MapaeRewards({
 
       {/* ── 코어팀 규정 — 구분선 아래 본문만 ─────────────────── */}
       <div className="mt-6 border-t border-[#e5e8eb] pt-3 text-left">
-        <p className="t-tag uppercase text-[#8b95a1]">{t.ruleTitle}</p>
+        <p className="t-tag uppercase text-[#6b7684]">{t.ruleTitle}</p>
         <p className="t-sub text-[#4e5968] mt-1 leading-[1.65]">{t.ruleBody}</p>
       </div>
 
@@ -404,7 +404,7 @@ export default function MapaeRewards({
             <div className="px-4 py-3.5 sm:px-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="t-tag uppercase text-[#8b95a1] font-mono leading-none">{t.zoomEyebrow}</p>
+                  <p className="t-tag uppercase text-[#6b7684] font-mono leading-none">{t.zoomEyebrow}</p>
                   <p translate="no" className="notranslate t-tag font-mono text-[#4e5968] mt-1.5 leading-none">
                     {active.en} · {active.mat}
                   </p>
@@ -412,17 +412,17 @@ export default function MapaeRewards({
                     {active.ko}
                   </h3>
                 </div>
-                <span translate="no" className="notranslate shrink-0 t-tag font-mono text-[#8b95a1] pt-1">
+                <span translate="no" className="notranslate shrink-0 t-tag font-mono text-[#6b7684] pt-1">
                   {t.zoomCount(zoom)}
                 </span>
               </div>
 
               <div className="mt-3 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] px-3 py-2.5">
-                <p className="t-tag uppercase text-[#8b95a1]">{t.zoomCondTitle}</p>
+                <p className="t-tag uppercase text-[#6b7684]">{t.zoomCondTitle}</p>
                 <p id="mapae-zoom-cond" className="t-sub text-[#4e5968] mt-1 leading-relaxed">
                   {active.cond}
                 </p>
-                <p translate="no" className="notranslate t-tag font-mono text-[#8b95a1] mt-1.5 leading-none">
+                <p translate="no" className="notranslate t-tag font-mono text-[#6b7684] mt-1.5 leading-none">
                   {t.quotaText(active.quota)}
                 </p>
               </div>

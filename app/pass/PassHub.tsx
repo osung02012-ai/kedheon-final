@@ -6,6 +6,7 @@ import { usePi } from '../components/PiProvider';
 import PassSheet from '../components/PassSheet';
 import { passT, type PassLang, type PassTextKey } from '../components/pass-i18n';
 import { setPassToken } from '../components/passStore';
+import { useDialogFocusTrap } from '../components/useDialogFocusTrap';
 import { formatPassDate } from '../lib/passPlan';
 
 /**
@@ -117,6 +118,9 @@ export default function PassHub() {
   const [verify, setVerify] = useState<{ paymentId: string; loading: boolean; data: VerifyResult | null; error: string | null } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const focusKey = useRef<string>('');
+  /** 영수증 시트 포커스 트랩 (2026-12-10 감사 H-2 공통 기준) */
+  const verifyPanelRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(Boolean(verify), verifyPanelRef);
 
   const t = useCallback((key: PassTextKey, vars?: Record<string, string | number>) => passT(lang, key, vars), [lang]);
 
@@ -270,16 +274,16 @@ export default function PassHub() {
               <span translate="no" className="notranslate text-[#7d4698] leading-none">π</span>
               <span translate="no" className="notranslate">Kedheon.pi Pass</span>
             </h1>
-            <p className="t-tag text-[#8b95a1] mt-0.5">{t('hubSubtitle')}</p>
+            <p className="t-tag text-[#6b7684] mt-0.5">{t('hubSubtitle')}</p>
           </div>
-          <Link href="/" className="shrink-0 t-tag text-[#8b95a1] underline underline-offset-2 hover:text-[#191f28]">
+          <Link href="/" className="shrink-0 t-tag text-[#6b7684] underline underline-offset-2 hover:text-[#191f28]">
             ← Kedheon
           </Link>
         </header>
 
         {loading && !hub && (
           <div className="border border-[#e5e8eb] rounded-xl p-4">
-            <p className="t-body text-[#8b95a1]" role="status">…</p>
+            <p className="t-body text-[#6b7684]" role="status">…</p>
           </div>
         )}
 
@@ -294,7 +298,7 @@ export default function PassHub() {
             >
               {t('ctaStart')}
             </button>
-            {!inPiBrowser && <p className="t-tag text-[#8b95a1]">{t('note')}</p>}
+            {!inPiBrowser && <p className="t-tag text-[#6b7684]">{t('note')}</p>}
           </section>
         )}
 
@@ -306,7 +310,7 @@ export default function PassHub() {
                 <p translate="no" className="notranslate t-subhead text-[#191f28] truncate">
                   {hub.account?.badge || 'MEMBER'}
                 </p>
-                <p className="t-tag text-[#8b95a1] mt-0.5">
+                <p className="t-tag text-[#6b7684] mt-0.5">
                   {pass
                     ? active
                       ? t('statusActive', { date: formatPassDate(pass.passExpiresAt), d: pass.daysLeft })
@@ -324,7 +328,7 @@ export default function PassHub() {
             <div className="w-full h-1.5 rounded-full bg-[#f2f4f6] overflow-hidden" aria-hidden>
               <div className="h-full bg-[#dc2626]" style={{ width: `${Math.round((elapsed / 30) * 100)}%` }} />
             </div>
-            <div className="flex items-center justify-between gap-2 t-tag text-[#8b95a1]">
+            <div className="flex items-center justify-between gap-2 t-tag text-[#6b7684]">
               <span>{elapsed}/30</span>
               <span translate="no" className="notranslate">{t('hubTotal', { p: pi(hub.totals.spentPi) })}</span>
             </div>
@@ -336,7 +340,7 @@ export default function PassHub() {
               <span translate="no" className="notranslate mr-1">π</span>
               {t('ctaBuy', { p: price })}
             </button>
-            <p className="t-tag text-[#8b95a1]">
+            <p className="t-tag text-[#6b7684]">
               {hub.counter.remaining > 0
                 ? t('counter', { r: hub.counter.remaining.toLocaleString(), l: hub.counter.limit.toLocaleString() })
                 : t('counterClosed', { e: hub.counter.earlyRemaining.toLocaleString() })}
@@ -354,7 +358,7 @@ export default function PassHub() {
                   <p translate="no" className="notranslate t-body font-bold text-[#191f28] truncate">
                     {appName(appId)}
                   </p>
-                  <span className="shrink-0 t-tag text-[#8b95a1]">
+                  <span className="shrink-0 t-tag text-[#6b7684]">
                     {caps.every(c => c.allowed) ? `✓ ${t('hubUnlocked')}` : ''}
                   </span>
                 </div>
@@ -386,7 +390,7 @@ export default function PassHub() {
                           </span>
                           <span
                             className={`shrink-0 t-tag whitespace-nowrap ${
-                              cap.allowed ? 'text-[#191f28] font-bold' : 'text-[#8b95a1]'
+                              cap.allowed ? 'text-[#191f28] font-bold' : 'text-[#6b7684]'
                             }`}
                           >
                             {status}
@@ -407,13 +411,13 @@ export default function PassHub() {
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="t-subhead text-[#191f28]">{t('hubPayments', { n: hub.payments.items.length })}</h2>
               {hub.payments.ledger === 'fallback' && (
-                <span className="t-tag text-[#8b95a1] text-right">{t('hubLedgerFallback')}</span>
+                <span className="t-tag text-[#6b7684] text-right">{t('hubLedgerFallback')}</span>
               )}
             </div>
 
             {hub.payments.items.length === 0 ? (
               <div className="border border-[#e5e8eb] rounded-xl p-4">
-                <p className="t-sub text-[#8b95a1]">{t('hubEmpty')}</p>
+                <p className="t-sub text-[#6b7684]">{t('hubEmpty')}</p>
               </div>
             ) : (
               <ul className="border border-[#e5e8eb] rounded-xl divide-y divide-[#f2f4f6] overflow-hidden">
@@ -422,7 +426,7 @@ export default function PassHub() {
                     <div className="flex items-start justify-between gap-2">
                       <p className="t-sub text-[#191f28] min-w-0">
                         {item.receiptNo !== null && (
-                          <span translate="no" className="notranslate t-tag text-[#8b95a1] font-mono mr-1">
+                          <span translate="no" className="notranslate t-tag text-[#6b7684] font-mono mr-1">
                             #{String(item.receiptNo).padStart(5, '0')}
                           </span>
                         )}
@@ -434,7 +438,7 @@ export default function PassHub() {
                         {pi(item.amountPi)}π
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 t-tag text-[#8b95a1]">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 t-tag text-[#6b7684]">
                       <span translate="no" className="notranslate">{appName(item.appId)}</span>
                       <span aria-hidden>·</span>
                       <span translate="no" className="notranslate">{shortDate(item.createdAt)}</span>
@@ -492,8 +496,8 @@ export default function PassHub() {
                 ⬇ JSON
               </button>
             </div>
-            {hub.paymentsReady === false && <p className="t-tag text-[#8b95a1] leading-relaxed">{t('notReady')}</p>}
-            <p className="t-tag text-[#8b95a1] leading-relaxed border-t border-[#f2f4f6] pt-2">{t('hubFootnote')}</p>
+            {hub.paymentsReady === false && <p className="t-tag text-[#6b7684] leading-relaxed">{t('notReady')}</p>}
+            <p className="t-tag text-[#6b7684] leading-relaxed border-t border-[#f2f4f6] pt-2">{t('hubFootnote')}</p>
           </section>
         )}
       </div>
@@ -505,7 +509,9 @@ export default function PassHub() {
           onClick={() => setVerify(null)}
         >
           <div
-            className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-[#e5e8eb] p-4 space-y-2 text-left shadow-2xl"
+            ref={verifyPanelRef}
+            tabIndex={-1}
+            className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-[#e5e8eb] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[92dvh] overflow-y-auto space-y-2 text-left shadow-2xl focus:outline-none"
             onClick={e => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -521,8 +527,8 @@ export default function PassHub() {
                 ✕
               </button>
             </div>
-            <p translate="no" className="notranslate t-tag text-[#8b95a1] font-mono break-all">{verify.paymentId}</p>
-            {verify.loading && <p className="t-body text-[#8b95a1]" role="status">…</p>}
+            <p translate="no" className="notranslate t-tag text-[#6b7684] font-mono break-all">{verify.paymentId}</p>
+            {verify.loading && <p className="t-body text-[#6b7684]" role="status">…</p>}
             {verify.error && <p className="t-tag text-[#dc2626]">{verify.error}</p>}
             {verify.data?.checks && (
               <ul className="space-y-1.5">
@@ -543,7 +549,7 @@ export default function PassHub() {
               </ul>
             )}
             {verify.data?.amountPi !== undefined && (
-              <p translate="no" className="notranslate t-tag text-[#8b95a1]">
+              <p translate="no" className="notranslate t-tag text-[#6b7684]">
                 {pi(verify.data.amountPi)}π · {verify.data.network}
                 {verify.data.txidShort ? ` · ${verify.data.txidShort}` : ''}
               </p>

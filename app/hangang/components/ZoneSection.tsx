@@ -55,21 +55,21 @@ export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boo
             onClick={() => setZoneKey(z.key)}
             aria-pressed={zoneKey === z.key}
             className={`notranslate shrink-0 -mb-px py-2 border-b-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
-              zone.key === z.key ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
+              zone.key === z.key ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#6b7684] hover:text-[#191f28]'
             }`}
           >
             <span className={`block t-card ${zone.key === z.key ? 'font-bold' : ''}`}>{z.code}</span>
-            <span className="block t-tag mt-1 text-[#8b95a1]">{tr(z.sub, lang)}</span>
+            <span className="block t-tag mt-1 text-[#6b7684]">{tr(z.sub, lang)}</span>
           </button>
         ))}
       </div>
 
       <div className="mt-3">
-        <p className="t-tag uppercase text-[#8b95a1] mb-1.5">{T('tipsLabel')}</p>
+        <p className="t-tag uppercase text-[#6b7684] mb-1.5">{T('tipsLabel')}</p>
         <ul className="space-y-1">
           {zone.tips.map((tip, i) => (
             <li key={i} className="flex gap-1.5 text-left">
-              <span className="shrink-0 t-tag text-[#8b95a1]">{i + 1}</span>
+              <span className="shrink-0 t-tag text-[#6b7684]">{i + 1}</span>
               <span className="t-body text-[#4e5968]">{tr(tip, lang)}</span>
             </li>
           ))}
@@ -85,18 +85,18 @@ export default function ZoneSection({ lang, nested }: { lang: Lang; nested?: boo
             onToggle={() => toggle(`zone-${k}`)}
             icon={PICK_ICON[k]}
             title={T(PICK_LABEL_KEY[k])}
-            meta={<span className="t-tag text-[#8b95a1]">{zone.picks[k].length}</span>}
+            meta={<span className="t-tag text-[#6b7684]">{zone.picks[k].length}</span>}
           >
             <ul className="space-y-1.5">
               {zone.picks[k].map((o, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="shrink-0 t-tag text-[#8b95a1] pt-0.5">{i + 1}</span>
+                  <span className="shrink-0 t-tag text-[#6b7684] pt-0.5">{i + 1}</span>
                   <span className="t-body text-[#4e5968] min-w-0 flex-1">{tr(o.t, lang)}</span>
                   <SpotSaveButton spotId={`hangang:${zone.key}:${k}:${i}`} lang={lang} />
                 </li>
               ))}
             </ul>
-            <p className="t-tag text-[#8b95a1]">{tr(NOTE, lang)}</p>
+            <p className="t-tag text-[#6b7684]">{tr(NOTE, lang)}</p>
           </AccRow>
         ))}
       </div>

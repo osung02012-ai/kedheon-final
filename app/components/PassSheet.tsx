@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePi } from './PiProvider';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 import { PASS_TEXT, passT, type PassLang } from './pass-i18n';
 import { formatPassDate, PASS_PRODUCT } from '../lib/passPlan';
 import { loadPass, refreshCounter, usePass } from './passStore';
@@ -37,6 +38,10 @@ export default function PassSheet({
   const [msg, setMsg] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** 다이얼로그 접근 이름 + 포커스 트랩 (2026-12-10 감사 H-2) */
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const titleId = useId();
+  useDialogFocusTrap(open, panelRef);
   const t = (key: keyof typeof PASS_TEXT, vars?: Record<string, string | number>) => passT(lang, key, vars);
 
   useEffect(() => setMounted(true), []);
@@ -154,18 +159,21 @@ export default function PassSheet({
       onClick={onClose}
     >
       <div
-        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 md:p-5 space-y-3 text-left shadow-2xl"
+        ref={panelRef}
+        tabIndex={-1}
+        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-5 max-h-[92dvh] overflow-y-auto space-y-3 text-left shadow-2xl focus:outline-none"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="text-black t-card flex items-center gap-1.5">
+            <h3 id={titleId} className="text-black t-card flex items-center gap-1.5">
               <span translate="no" className="notranslate text-[#7d4698] leading-none">π</span>
               <span translate="no" className="notranslate">{t('title')}</span>
             </h3>
-            <p className="text-gray-400 t-tag mt-0.5">{t('subtitle')}</p>
+            <p className="text-neutral-500 t-tag mt-0.5">{t('subtitle')}</p>
           </div>
           <button
             onClick={onClose}
@@ -207,7 +215,7 @@ export default function PassSheet({
             <p translate="no" className="notranslate t-card text-black">
               {tier === 'genesis' || tier === 'pending' ? t('priceFree') : t('price', { p: price })}
             </p>
-            <span className="t-tag text-gray-400">{PASS_PRODUCT.days} days</span>
+            <span className="t-tag text-neutral-500">{PASS_PRODUCT.days} days</span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden">
             <div className="h-full bg-[#DC2626]" style={{ width: `${takenPct}%` }} />
@@ -243,7 +251,7 @@ export default function PassSheet({
             >
               {t('ctaWait')}
             </button>
-            <p className="t-tag text-gray-400 leading-relaxed">{t('notReady')}</p>
+            <p className="t-tag text-neutral-500 leading-relaxed">{t('notReady')}</p>
           </div>
         ) : (
           <div className="space-y-1.5">
@@ -257,7 +265,7 @@ export default function PassSheet({
               <span translate="no" className="notranslate mr-1">π</span>
               {t('ctaBuy', { p: price })}
             </button>
-            {!inPiBrowser && <p className="t-tag text-gray-400">{t('note')}</p>}
+            {!inPiBrowser && <p className="t-tag text-neutral-500">{t('note')}</p>}
           </div>
         )}
 
@@ -273,7 +281,7 @@ export default function PassSheet({
 
         {msg && <p className="t-tag text-[#dc2626] leading-relaxed">{msg}</p>}
 
-        <p className="t-tag text-gray-400 leading-relaxed border-t border-neutral-100 pt-2">{t('note')}</p>
+        <p className="t-tag text-neutral-500 leading-relaxed border-t border-neutral-100 pt-2">{t('note')}</p>
       </div>
     </div>
   );

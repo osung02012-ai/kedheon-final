@@ -210,7 +210,7 @@ export default function HangangApp() {
     [accessToken]
   );
 
-  if (!mounted) return <div className="bg-white min-h-screen" />;
+  if (!mounted) return <div className="bg-white min-h-dvh" />;
 
   /** 03 안에서 고른 소탭 하나만 그린다 */
   const seoulBody = () => {
@@ -295,7 +295,7 @@ export default function HangangApp() {
                   className={`-mb-px min-h-[40px] px-0.5 py-2 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
                     on
                       ? 'border-[#191f28] text-[#191f28] font-bold'
-                      : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
+                      : 'border-transparent text-[#6b7684] hover:text-[#191f28]'
                   }`}
                 >
                   <span className="t-tag">{T(s.key)}</span>
@@ -326,7 +326,7 @@ export default function HangangApp() {
   /* 하단 여백 — 고정 독(약 61px)과 우하단 범 도우미(96~144px)를 모두 넘겨 마지막 푸터·법적 링크가
      독이나 도우미 박스에 걸치지 않게 한다. 아이폰 홈 인디케이터 영역(safe-area)도 더한다. */
   return (
-    <div className={`flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -340,8 +340,8 @@ export default function HangangApp() {
       <AppHeader
         brand={
           <div className="text-left leading-tight font-bold min-w-0">
-            <h1 className="notranslate t-brand text-[#191f28] italic uppercase truncate" translate="no">Hangang</h1>
-            <span className="block text-[#8b95a1] t-tag font-mono uppercase whitespace-nowrap">K-CULTURE PASS</span>
+            <p className="notranslate t-brand text-[#191f28] italic uppercase truncate" translate="no">Hangang</p>
+            <span className="block text-[#6b7684] t-tag font-mono uppercase whitespace-nowrap">K-CULTURE PASS</span>
           </div>
         }
       />
@@ -376,7 +376,7 @@ export default function HangangApp() {
               ].map((s, i) => (
                 <div key={i} className="flex flex-col items-start gap-0">
                   <p translate="no" className="notranslate text-[#191f28] t-card font-bold whitespace-nowrap">{s.v}</p>
-                  <p className="text-[#8b95a1] t-tag mt-0.5 whitespace-nowrap">
+                  <p className="text-[#6b7684] t-tag mt-0.5 whitespace-nowrap">
                     <span className="md:hidden">{s.short}</span>
                     <span className="hidden md:inline">{s.label}</span>
                   </p>
@@ -400,7 +400,7 @@ export default function HangangApp() {
               options={LANGS.map(l => ({ value: l.code, label: `${l.flag} ${l.label}` }))}
             />
           </div>
-          <span translate="no" className="notranslate shrink-0 t-tag text-[#8b95a1] font-mono uppercase">hangang.pi</span>
+          <span translate="no" className="notranslate shrink-0 t-tag text-[#6b7684] font-mono uppercase">hangang.pi</span>
         </div>
 
         <PiReadOnlyBanner variant="editorial" className="mt-1" />
@@ -418,7 +418,7 @@ export default function HangangApp() {
         </aside>
 
         {/* ── 2. 01~06 전체 지도 — 박스 없이 얇은 선 아래 번호·이름만 ── */}
-        <p className="t-tag text-[#8b95a1] text-left mt-4 mb-1.5">{T('mapHint')}</p>
+        <p className="t-tag text-[#6b7684] text-left mt-4 mb-1.5">{T('mapHint')}</p>
         <nav aria-label={T('mapHint')} className="grid grid-cols-3 md:grid-cols-6 border-y border-[#e5e8eb]">
           {MAP.map(m => {
             const on = openId === m.id;
@@ -433,10 +433,10 @@ export default function HangangApp() {
                   on ? 'border-[#191f28]' : 'border-transparent'
                 }`}
               >
-                <span translate="no" className={`notranslate block font-mono font-bold leading-none text-[length:calc(15px*var(--pi-scale))] ${on ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}>
+                <span translate="no" className={`notranslate block font-mono font-bold leading-none text-[length:calc(15px*var(--pi-scale))] ${on ? 'text-[#191f28]' : 'text-[#6b7684]'}`}>
                   {m.id}
                 </span>
-                <span className={`block t-tag mt-1 leading-tight truncate ${on ? 'text-[#191f28] font-semibold' : 'text-[#8b95a1]'}`}>
+                <span className={`block t-tag mt-1 leading-tight truncate ${on ? 'text-[#191f28] font-semibold' : 'text-[#6b7684]'}`}>
                   {T(m.short)}
                 </span>
               </button>
@@ -476,7 +476,7 @@ export default function HangangApp() {
                         {T(m.title)}
                       </span>
                     </span>
-                    <span className={`shrink-0 t-tag whitespace-nowrap ${on ? 'text-[#191f28]' : 'text-[#8b95a1]'}`}>
+                    <span className={`shrink-0 t-tag whitespace-nowrap ${on ? 'text-[#191f28]' : 'text-[#6b7684]'}`}>
                       {on ? T('mapClose') : T('mapOpen')}{' '}
                       <span aria-hidden>{on ? '▴' : '▾'}</span>
                     </span>
@@ -486,7 +486,7 @@ export default function HangangApp() {
 
                   <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5">
                     {tags.map((tg, i) => (
-                      <span key={i} className="t-tag text-[#8b95a1]">
+                      <span key={i} className="t-tag text-[#6b7684]">
                         {i > 0 && <span aria-hidden className="mr-2 text-[#d1d6db]">·</span>}
                         {tg}
                       </span>
@@ -504,7 +504,7 @@ export default function HangangApp() {
           })}
         </div>
 
-        <p className="text-center text-[#8b95a1] t-tag mt-6 mb-2">
+        <p className="text-center text-[#6b7684] t-tag mt-6 mb-2">
           <span translate="no" className="notranslate">Hangang</span> · <span translate="no" className="notranslate">hangang.pi</span> · {T('footerTag')}
         </p>
         <LegalLinks className="mt-1 mb-2" />
@@ -514,7 +514,7 @@ export default function HangangApp() {
       <PaywallHost lang={lang} />
 
       {/* ── 하단 고정 푸터 (6개 앱) ──────────────────────────── */}
-      <AppDock active="HANGANG" soonMessage={T('alertSoon')} />
+      <AppDock active="HANGANG" />
     </div>
   );
 }

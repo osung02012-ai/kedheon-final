@@ -1112,7 +1112,7 @@ export default function KedheonDesignSystemFinal() {
     setPartnerNotice(L.propFailAlert);
   }, [requireAuth, L, accessToken, partner, lang]);
 
-  if (!hasMounted) return <div className="bg-white min-h-screen" />;
+  if (!hasMounted) return <div className="bg-white min-h-dvh" />;
 
   /*
    * 상단 컨트롤 바 — π 패스 시작 · π Pi 연결 · KR · ROOKIE/PIONEER
@@ -1145,7 +1145,7 @@ export default function KedheonDesignSystemFinal() {
           onClick={() => setTab('ROOKIE')}
           aria-pressed={tab === 'ROOKIE'}
           className={`w-full sm:w-auto shrink-0 pb-1.5 pt-1 border-b-2 t-btn transition-colors whitespace-nowrap ${
-            tab === 'ROOKIE' ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
+            tab === 'ROOKIE' ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#6b7684] hover:text-[#191f28]'
           }`}
         >
           {L.rookie}
@@ -1154,7 +1154,7 @@ export default function KedheonDesignSystemFinal() {
           onClick={() => setTab('PIONEER')}
           aria-pressed={tab === 'PIONEER'}
           className={`w-full sm:w-auto shrink-0 pb-1.5 pt-1 border-b-2 t-btn transition-colors whitespace-nowrap ${
-            tab === 'PIONEER' ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
+            tab === 'PIONEER' ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#6b7684] hover:text-[#191f28]'
           }`}
         >
           {L.pioneer}
@@ -1164,7 +1164,7 @@ export default function KedheonDesignSystemFinal() {
   );
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-screen text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -1180,8 +1180,8 @@ export default function KedheonDesignSystemFinal() {
             {/* 상단 헤더는 타이틀 글자만 — 작은 아이콘은 두지 않는다(2026-12-08 주군 지시).
                 앱을 알아보는 얼굴은 바로 아래 대문 대표 이미지(귀여운 범)가 맡는다. */}
             <div className="text-left leading-tight font-bold min-w-0">
-              <h1 className="notranslate t-brand text-[#191f28] italic uppercase" translate="no">Kedheon</h1>
-              <span className="notranslate block text-[#8b95a1] t-tag font-mono uppercase whitespace-nowrap" translate="no">KEDHEON.PI PORTAL</span>
+              <p className="notranslate t-brand text-[#191f28] italic uppercase" translate="no">Kedheon</p>
+              <span className="notranslate block text-[#6b7684] t-tag font-mono uppercase whitespace-nowrap" translate="no">KEDHEON.PI PORTAL</span>
             </div>
           </>
         }
@@ -1213,7 +1213,7 @@ export default function KedheonDesignSystemFinal() {
                   <span
                     translate="no"
                     className={`notranslate shrink-0 w-6 mt-0.5 font-mono font-bold leading-none text-[length:calc(13px*var(--pi-scale))] ${
-                      s.warning ? 'text-[#dc2626]' : 'text-[#8b95a1]'
+                      s.warning ? 'text-[#dc2626]' : 'text-[#6b7684]'
                     }`}
                   >
                     0{i + 1}
@@ -1259,7 +1259,7 @@ export default function KedheonDesignSystemFinal() {
               {copyNotice && <p className="t-sub text-[#191f28]"><SafeText text={copyNotice} /></p>}
             </div>
 
-            <button onClick={() => setTab('PIONEER')} className="w-full t-tag text-[#8b95a1] hover:text-[#191f28] py-3 border-t border-[#e5e8eb] mt-4 transition-colors">
+            <button onClick={() => setTab('PIONEER')} className="w-full t-tag text-[#6b7684] hover:text-[#191f28] py-3 border-t border-[#e5e8eb] mt-4 transition-colors">
               PIONEER →
             </button>
           </div>
@@ -1292,7 +1292,7 @@ export default function KedheonDesignSystemFinal() {
                   />
                   {authenticated ? (
                     <>
-                      <span className="t-tag uppercase text-[#8b95a1]">{H.beom}</span>
+                      <span className="t-tag uppercase text-[#6b7684]">{H.beom}</span>
                       <strong translate="no" className="notranslate t-card text-[#191f28] font-mono leading-none">
                         {Math.floor(beomToken).toLocaleString()}
                       </strong>
@@ -1301,21 +1301,21 @@ export default function KedheonDesignSystemFinal() {
                           {passBadge}
                         </span>
                       ) : (
-                        <span className="t-tag text-[#8b95a1]">{H.noBadge}</span>
+                        <span className="t-tag text-[#6b7684]">{H.noBadge}</span>
                       )}
-                      <span translate="no" className="notranslate t-tag text-[#8b95a1] leading-none">+50 / DAY</span>
+                      <span translate="no" className="notranslate t-tag text-[#6b7684] leading-none">+50 / DAY</span>
                     </>
                   ) : (
-                    <span className="t-sub text-[#8b95a1]"><SafeText text={H.login} /></span>
+                    <span className="t-sub text-[#6b7684]"><SafeText text={H.login} /></span>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => { trackEvent('rookie_banner_click', { lang, from: 'hero_status' }); setTab('ROOKIE'); }}
-                  className="shrink-0 flex items-center gap-1.5 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
+                  className="tap-target inline-flex min-h-[28px] items-center gap-1.5 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
                 >
                   <span><SafeText text={H.guide} /></span>
-                  <span translate="no" className="notranslate t-tag font-mono text-[#8b95a1] leading-none">ROOKIE</span>
+                  <span translate="no" className="notranslate t-tag font-mono text-[#6b7684] leading-none">ROOKIE</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
@@ -1358,7 +1358,7 @@ export default function KedheonDesignSystemFinal() {
                     <span className="t-tag text-[#4e5968] truncate">{qrIssue.label}</span>
                   </div>
                   {/* 만료 카운트다운은 QR 바로 아래 — 스캔하는 사람과 발급한 사람이 같은 화면에서 본다. */}
-                  <span className="t-tag text-[#8b95a1]">
+                  <span className="t-tag text-[#6b7684]">
                     {L.expiresIn}{' '}
                     <span translate="no" role="timer" aria-live="off" className="notranslate font-mono text-[#191f28]">
                       {formatQrClock(qrLeft)}
@@ -1378,7 +1378,7 @@ export default function KedheonDesignSystemFinal() {
                   </div>
                   {qrState.type === 'BUSINESS' && (
                     <div>
-                      <label htmlFor="qr-biz" className="block t-tag uppercase text-[#8b95a1] mb-1">{L.bizPlaceholder}</label>
+                      <label htmlFor="qr-biz" className="block t-tag uppercase text-[#6b7684] mb-1">{L.bizPlaceholder}</label>
                       <input
                         id="qr-biz"
                         value={qrState.biz}
@@ -1386,13 +1386,13 @@ export default function KedheonDesignSystemFinal() {
                         placeholder={L.bizPlaceholder}
                         maxLength={40}
                         autoComplete="organization"
-                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
+                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#6b7684] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
                       />
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label htmlFor="qr-amount" className="block t-tag text-[#8b95a1] mb-1">{L.amountLabel}</label>
+                      <label htmlFor="qr-amount" className="block t-tag text-[#6b7684] mb-1">{L.amountLabel}</label>
                       <input
                         id="qr-amount"
                         type="text"
@@ -1410,12 +1410,12 @@ export default function KedheonDesignSystemFinal() {
                           if (Number.isFinite(n) && n > 0) setQrState(s => ({ ...s, amount: n.toFixed(2) }));
                         }}
                         aria-describedby="qr-amount-hint"
-                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
+                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#6b7684] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
                       />
-                      <span id="qr-amount-hint" className="block t-tag text-[#8b95a1] mt-0.5">0.01 ~ 10000 π</span>
+                      <span id="qr-amount-hint" className="block t-tag text-[#6b7684] mt-0.5">0.01 ~ 10000 π</span>
                     </div>
                     <div>
-                      <label htmlFor="qr-memo" className="block t-tag uppercase text-[#8b95a1] mb-1">{L.memoLabel}</label>
+                      <label htmlFor="qr-memo" className="block t-tag uppercase text-[#6b7684] mb-1">{L.memoLabel}</label>
                       <input
                         id="qr-memo"
                         type="text"
@@ -1424,7 +1424,7 @@ export default function KedheonDesignSystemFinal() {
                         placeholder={L.memoPlaceholder}
                         maxLength={120}
                         autoComplete="off"
-                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#8b95a1] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
+                        className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg t-body text-[#191f28] placeholder-[#6b7684] outline-none transition-colors focus:bg-white focus:border-[#191f28] focus:ring-2 focus:ring-[#191f28]/10 px-2.5 py-2"
                       />
                     </div>
                   </div>
@@ -1446,7 +1446,7 @@ export default function KedheonDesignSystemFinal() {
                       {qrIssue.label}
                       {' · '}
                       <span translate="no" className="notranslate">{qrIssue.amount.toFixed(2)} π</span>
-                      {qrIssue.memo && <span className="block t-sub text-[#8b95a1]">{qrIssue.memo}</span>}
+                      {qrIssue.memo && <span className="block t-sub text-[#6b7684]">{qrIssue.memo}</span>}
                     </p>
                     {qrIssue.mode === 'LIVE' ? (
                       <p className="t-tag text-[#4e5968]">
@@ -1481,10 +1481,10 @@ export default function KedheonDesignSystemFinal() {
 
                 {/* 긴 안내 — 화면을 늘리지 않고 '자세히'를 눌렀을 때만 펼친다 */}
                 <details className="border-t border-[#e5e8eb] pt-2">
-                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden t-tag text-[#8b95a1]">
+                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden t-tag text-[#6b7684]">
                     <SafeText text={H.more} /> <span aria-hidden="true">▾</span>
                   </summary>
-                  <p className="t-sub text-[#8b95a1] mt-1"><SafeText text={L.authNote} /></p>
+                  <p className="t-sub text-[#6b7684] mt-1"><SafeText text={L.authNote} /></p>
                 </details>
               </div>
             </div>
@@ -1505,7 +1505,7 @@ export default function KedheonDesignSystemFinal() {
                       <h3 className="t-card text-[#191f28] uppercase leading-snug tracking-tight"><SafeText text={a.name} /></h3>
                       <p className="t-sub text-[#4e5968] mt-1 leading-[1.55] break-keep"><SafeText text={a.role} /></p>
                     </div>
-                    <span aria-hidden="true" className="shrink-0 t-tag text-[#8b95a1] group-hover:text-[#191f28] group-hover:translate-x-0.5 transition-all">↗</span>
+                    <span aria-hidden="true" className="shrink-0 t-tag text-[#6b7684] group-hover:text-[#191f28] group-hover:translate-x-0.5 transition-all">↗</span>
                   </a>
                 </li>
               ))}
@@ -1541,27 +1541,27 @@ export default function KedheonDesignSystemFinal() {
             <details className="border-t border-[#e5e8eb]">
               <summary className="cursor-pointer select-none list-none py-3 flex items-center justify-between gap-2 text-[#191f28] transition-colors group">
                 <span className="flex items-center gap-2 min-w-0">
-                  <span translate="no" className="notranslate t-tag font-mono text-[#8b95a1] leading-none shrink-0">B2B</span>
+                  <span translate="no" className="notranslate t-tag font-mono text-[#6b7684] leading-none shrink-0">B2B</span>
                   <span className="t-card truncate tracking-tight"><SafeText text={H.partnerToggle} /></span>
                 </span>
-                <span className="shrink-0 t-tag text-[#8b95a1] group-hover:text-[#191f28]"><SafeText text={H.partnerHint} /> ▾</span>
+                <span className="shrink-0 t-tag text-[#6b7684] group-hover:text-[#191f28]"><SafeText text={H.partnerHint} /> ▾</span>
               </summary>
               <div className="pb-2 space-y-3">
                 <p className="text-[#4e5968] t-sub leading-[1.6]"><SafeText text={L.partnerLead} /></p>
                 {partnerTicket && (
                   <div className="border-l-2 border-black pl-3 py-1">
-                    <p className="text-[#8b95a1] t-tag uppercase">{L.ticketLabel}</p>
+                    <p className="text-[#6b7684] t-tag uppercase">{L.ticketLabel}</p>
                     <p translate="no" className="notranslate text-[#191f28] t-card font-mono mt-1">{partnerTicket}</p>
                     <p className="text-[#4e5968] t-sub mt-1"><SafeText text={L.propDoneAlert} /></p>
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 z-10 relative">
-                    <input value={partner.corp} onChange={e => setPartner({ ...partner, corp: e.target.value })} placeholder={L.corpName} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:bg-white focus:border-[#191f28]" />
-                    <input value={partner.manager} onChange={e => setPartner({ ...partner, manager: e.target.value })} placeholder={L.manager} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:bg-white focus:border-[#191f28]" />
-                    <input value={partner.email} onChange={e => setPartner({ ...partner, email: e.target.value })} type="email" inputMode="email" placeholder={L.email} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:bg-white focus:border-[#191f28]" />
-                    <input value={partner.contact} onChange={e => setPartner({ ...partner, contact: e.target.value })} type="tel" inputMode="tel" placeholder={L.contact} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#8b95a1] outline-none focus:bg-white focus:border-[#191f28]" />
+                    <input value={partner.corp} onChange={e => setPartner({ ...partner, corp: e.target.value })} placeholder={L.corpName} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#6b7684] outline-none focus:bg-white focus:border-[#191f28]" />
+                    <input value={partner.manager} onChange={e => setPartner({ ...partner, manager: e.target.value })} placeholder={L.manager} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#6b7684] outline-none focus:bg-white focus:border-[#191f28]" />
+                    <input value={partner.email} onChange={e => setPartner({ ...partner, email: e.target.value })} type="email" inputMode="email" placeholder={L.email} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#6b7684] outline-none focus:bg-white focus:border-[#191f28]" />
+                    <input value={partner.contact} onChange={e => setPartner({ ...partner, contact: e.target.value })} type="tel" inputMode="tel" placeholder={L.contact} className="bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-3 t-body text-[#191f28] placeholder-[#6b7684] outline-none focus:bg-white focus:border-[#191f28]" />
                 </div>
-                <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-4 t-body text-[#191f28] placeholder-[#8b95a1] h-24 outline-none focus:bg-white focus:border-[#191f28] z-10 relative text-left" />
+                <textarea value={partner.msg} onChange={e => setPartner({ ...partner, msg: e.target.value })} placeholder={L.vision} className="w-full bg-[#f4f5f7] border border-[#e5e8eb] rounded-lg p-4 t-body text-[#191f28] placeholder-[#6b7684] h-24 outline-none focus:bg-white focus:border-[#191f28] z-10 relative text-left" />
                 <button onClick={handlePartnerSubmit} disabled={sending} className="w-full bg-[#191f28] text-white py-3.5 rounded-md t-btn hover:bg-[#2b3340] transition-colors uppercase active:scale-[0.99] disabled:opacity-60">{L.submit}{!authenticated && ' 🔒'}</button>
                 <div aria-live="polite" role="status" className="min-h-[18px]">
                   {partnerNotice && (
@@ -1575,7 +1575,7 @@ export default function KedheonDesignSystemFinal() {
         <LegalLinks className="mt-4 mb-2" />
       </main>
 
-      <AppDock active="KEDHEON" soonMessage=" 서비스 연동 준비 중입니다." />
+      <AppDock active="KEDHEON" />
     </div>
   );
 }

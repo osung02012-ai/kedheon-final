@@ -933,7 +933,7 @@ export default function Xaea12Page() {
       )}
 
       {/* ── 하단 고정 푸터 ───────────────────────────────────── */}
-      <AppDock active="XAEA12" soonMessage={T('alertSoon')} />
+      <AppDock active="XAEA12" />
     </div>
   );
 }

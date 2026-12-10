@@ -40,7 +40,7 @@ export default function PiReadOnlyBanner({
     return (
       <div className={`w-full max-w-full flex items-center justify-between gap-2 border-b border-[#e5e8eb] py-2 ${className}`}>
         <p className="min-w-0 flex-1 text-[length:calc(13px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
-          <span aria-hidden="true" className="mr-1 text-[0.9em] text-[#8b95a1]">🔒</span>
+          <span aria-hidden="true" className="mr-1 text-[0.9em] text-[#6b7684]">🔒</span>
           {gate(GATE.banner, gateLang)}
         </p>
         <button

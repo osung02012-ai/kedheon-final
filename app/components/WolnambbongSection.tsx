@@ -485,7 +485,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
         id={`wnb-tab-${id}`}
         onClick={() => setTab(id)}
         className={`min-h-[56px] md:min-h-[44px] px-1 md:px-3 pb-1.5 pt-2 border-b-2 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191f28] ${
-          on ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#8b95a1] hover:text-[#191f28]'
+          on ? 'border-[#191f28] text-[#191f28]' : 'border-transparent text-[#6b7684] hover:text-[#191f28]'
         }`}
       >
         <span aria-hidden translate="no" className="notranslate leading-none text-[length:calc(16px*var(--pi-scale))]">
@@ -506,7 +506,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
       {/* 1단 · 지갑 상태 (게임과 같은 지갑) + 한 줄 정체성 — 박스 없음 */}
       <div className="pb-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="t-tag font-bold text-[#8b95a1]">{L.chipLabel}</span>
+          <span className="t-tag font-bold text-[#6b7684]">{L.chipLabel}</span>
           <strong translate="no" className="notranslate t-card font-mono leading-none text-[#191f28]">
             {mounted ? fmt(chips) : '—'}
           </strong>
@@ -515,7 +515,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               {L.lowBadge}
             </span>
           )}
-          <span className="t-tag text-[#8b95a1]">{L.chipNote}</span>
+          <span className="t-tag text-[#6b7684]">{L.chipNote}</span>
           {low && mounted && (
             <button
               type="button"
@@ -526,7 +526,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             </button>
           )}
         </div>
-        <p className="t-tag text-[#8b95a1] mt-1.5">{L.identity}</p>
+        <p className="t-tag text-[#6b7684] mt-1.5">{L.identity}</p>
       </div>
 
       <div className="border-t border-[#e5e8eb]" aria-hidden="true" />
@@ -564,7 +564,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 className="block w-full h-auto border border-[#e5e8eb] md:w-[52%] md:shrink-0"
               />
               <div className="pt-2.5 md:pt-0 md:flex-1 md:min-w-0">
-                <p className="t-tag font-bold text-[#8b95a1]">{L.playTitle}</p>
+                <p className="t-tag font-bold text-[#6b7684]">{L.playTitle}</p>
                 <p className="t-card text-[#191f28] leading-snug mt-1">{L.playRules}</p>
                 <p className="t-sub-snug text-[#4e5968] leading-[1.55] mt-1">{L.playModes}</p>
               </div>
@@ -596,17 +596,17 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 {mounted ? fmt(chips) : '—'}
               </p>
             </div>
-            <p className="t-sub text-[#8b95a1]">{L.walletNote}</p>
+            <p className="t-sub text-[#6b7684]">{L.walletNote}</p>
             <p className="t-tag text-[#4e5968]">{L.welcomeDone(fmt(WELCOME_CHIPS))}</p>
 
             <div className="pt-1">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="t-card text-[#191f28]">{L.missionTitle}</p>
-                <span translate="no" className="notranslate t-tag text-[#8b95a1]">
+                <span translate="no" className="notranslate t-tag text-[#6b7684]">
                   {L.missionToday(doneCount, FOOTPRINT_DAILY_MAX)}
                 </span>
               </div>
-              <p className="t-sub text-[#8b95a1] mt-0.5">{L.missionDesc}</p>
+              <p className="t-sub text-[#6b7684] mt-0.5">{L.missionDesc}</p>
             </div>
 
             <ul className="divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
@@ -619,13 +619,13 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className={`t-card truncate ${done ? 'text-[#8b95a1]' : 'text-[#191f28]'}`}>{L.missions[id].name}</p>
-                      <p className="t-tag text-[#8b95a1] leading-snug">{L.missions[id].task}</p>
+                      <p className={`t-card truncate ${done ? 'text-[#6b7684]' : 'text-[#191f28]'}`}>{L.missions[id].name}</p>
+                      <p className="t-tag text-[#6b7684] leading-snug">{L.missions[id].task}</p>
                     </div>
                     {done ? (
-                      <span className="shrink-0 t-tag font-bold text-[#8b95a1]">✓ {L.missionDone}</span>
+                      <span className="shrink-0 t-tag font-bold text-[#6b7684]">✓ {L.missionDone}</span>
                     ) : left <= 0 ? (
-                      <span className="shrink-0 t-tag text-[#8b95a1]">—</span>
+                      <span className="shrink-0 t-tag text-[#6b7684]">—</span>
                     ) : (
                       <a
                         href={MISSION_URL[id]}
@@ -634,7 +634,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                         onClick={() => startMission(id)}
                         className={`shrink-0 t-tag font-bold underline decoration-1 underline-offset-[3px] transition-colors ${
                           waiting
-                            ? 'text-[#8b95a1] decoration-[#8b95a1]'
+                            ? 'text-[#6b7684] decoration-[#8b95a1]'
                             : 'text-[#191f28] decoration-[#c9cdd2] hover:text-[#2b3340] hover:decoration-[#191f28]'
                         }`}
                       >
@@ -645,7 +645,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
                 );
               })}
             </ul>
-            {left <= 0 && <p className="t-tag text-[#8b95a1]">{L.missionLeft}</p>}
+            {left <= 0 && <p className="t-tag text-[#6b7684]">{L.missionLeft}</p>}
           </div>
         )}
 
@@ -697,7 +697,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
           )}
         </div>
 
-        <p className="t-tag text-[#8b95a1] border-t border-[#e5e8eb] mt-3 pt-2 leading-relaxed">{L.rule}</p>
+        <p className="t-tag text-[#6b7684] border-t border-[#e5e8eb] mt-3 pt-2 leading-relaxed">{L.rule}</p>
       </div>
 
       {/* 게임 전체 화면 — 같은 오리진 iframe 이라 지갑(localStorage)을 함께 쓴다 */}

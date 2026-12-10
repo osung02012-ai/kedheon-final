@@ -151,12 +151,12 @@ export default function SpotSaveButton({
         className={`t-tag px-2 py-1 rounded-md border transition-colors active:scale-95 ${
           saved
             ? 'border-[#191f28] text-[#191f28] font-bold bg-white'
-            : 'border-[#e5e8eb] text-[#8b95a1] hover:border-[#191f28] hover:text-[#191f28]'
+            : 'border-[#e5e8eb] text-[#6b7684] hover:border-[#191f28] hover:text-[#191f28]'
         }`}
       >
         <span aria-hidden>{saved ? '★' : '☆'}</span> {saved ? tr(L.saved, lang) : tr(L.save, lang)}
       </button>
-      {hint && <span className="t-tag text-[#8b95a1]">{tr(L.limitHint, lang)}</span>}
+      {hint && <span className="t-tag text-[#6b7684]">{tr(L.limitHint, lang)}</span>}
 
       <PassSheet open={sheetOpen} onClose={() => setSheetOpen(false)} lang={lang} app="hangang" />
     </span>

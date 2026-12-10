@@ -72,10 +72,10 @@ export default function AccRow({
         >
           {title}
         </span>
-        {meta && <span className="shrink-0 t-tag text-[#8b95a1] whitespace-nowrap">{meta}</span>}
+        {meta && <span className="shrink-0 t-tag text-[#6b7684] whitespace-nowrap">{meta}</span>}
         <span
           aria-hidden
-          className={`shrink-0 text-[#8b95a1] t-tag transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-[#6b7684] t-tag transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         >
           ▾
         </span>
@@ -100,7 +100,7 @@ export function Requirement({ kind, lang }: { kind: BadgeKind; lang: Lang }) {
   return (
     <div className="flex items-start gap-1.5">
       <AuthBadge kind={kind} lang={lang} className="mt-[1px]" />
-      <p className="t-tag text-[#8b95a1] leading-relaxed min-w-0">{tr(BADGE_DESC[kind], lang)}</p>
+      <p className="t-tag text-[#6b7684] leading-relaxed min-w-0">{tr(BADGE_DESC[kind], lang)}</p>
     </div>
   );
 }

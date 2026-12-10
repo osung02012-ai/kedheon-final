@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { usePi } from './PiProvider';
 import { paywallT, type PaywallTextKey } from './paywall-i18n';
 import { passT, type PassLang } from './pass-i18n';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 import { formatPassDate } from '../lib/passPlan';
 
 /**
@@ -99,6 +100,9 @@ export function PaywallHost({ lang = 'KR' }: { lang?: PassLang }) {
   const state = useSyncExternalStore(subscribe, snapshot, () => null);
   const { openAuthSheet } = usePi();
   const ctaRef = useRef<HTMLButtonElement | null>(null);
+  /** 포커스 트랩 (2026-12-10 감사 H-2 — 열린 뒤 Tab 이 배경으로 나가던 문제) */
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(Boolean(state), panelRef);
 
   const close = useCallback(() => hidePaywall(), []);
 
@@ -142,7 +146,9 @@ export function PaywallHost({ lang = 'KR' }: { lang?: PassLang }) {
       onClick={close}
     >
       <div
-        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-[#e5e8eb] px-4 pt-4 pb-5 space-y-2.5 text-left shadow-2xl"
+        ref={panelRef}
+        tabIndex={-1}
+        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-[#e5e8eb] px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-h-[92dvh] overflow-y-auto space-y-2.5 text-left shadow-2xl focus:outline-none"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -180,7 +186,7 @@ export function PaywallHost({ lang = 'KR' }: { lang?: PassLang }) {
           {isLogin ? passT(lang, 'ctaStart') : paywallT(lang, 'cta')}
         </button>
 
-        <button onClick={close} className="w-full t-tag text-[#8b95a1] py-1 hover:text-[#191f28]">
+        <button onClick={close} className="tap-target w-full t-tag text-neutral-500 py-1 hover:text-[#191f28]">
           {paywallT(lang, 'skip')}
         </button>
 
@@ -193,7 +199,7 @@ export function PaywallHost({ lang = 'KR' }: { lang?: PassLang }) {
           </a>
         )}
 
-        {copy.keep && <p className="t-tag text-[#8b95a1] text-center">{paywallT(lang, 'keep')}</p>}
+        {copy.keep && <p className="t-tag text-[#6b7684] text-center">{paywallT(lang, 'keep')}</p>}
       </div>
     </div>
   );

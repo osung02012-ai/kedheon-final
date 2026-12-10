@@ -3,16 +3,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * 앱 공통 하단 고정 독 — KEDHEON · FACTFILTER · HANGANG · CIVIL · XAEA12 · VENDOR · NEXUS
+ * 앱 공통 하단 고정 독 — KEDHEON · FACTFILTER · HANGANG · CIVIL · XAEA12 · VENDOR
  *
  * 2026-12-07 주군 지시: 3대 앱(케데헌·팩트필터·한강)을 앞에 세운다.
  *
+ * 2026-12-10 감사(M-3·M-4·L-7) 반영:
+ *   - 죽은 항목 `NEXUS`(path '#') 제거 — 페이지가 없어 누르면 "서비스 준비 중" 토스트만 떴다.
+ *     자리가 비면서 남는 폭이 생겨 라벨 사이를 벌리고(gap-1) 글자 하한을 10.5px로 올렸다.
+ *   - `env(safe-area-inset-bottom)` 반영 — iOS 홈 인디케이터(≈34px)가 마지막 라벨을 덮던 문제.
+ *   - 항목을 `<button + location.href>` 대신 `<a href>` 로 — 새 탭·URL 미리보기·스크린리더가
+ *     "링크"로 읽는다. 지금 앱은 `aria-current="page"` 로 표시하고 이동하지 않는다.
+ *
  * Pi Browser(Android WebView)는 시스템 글꼴 배율을 텍스트에 그대로 곱한다(실측 약 1.5배).
- * 예전 구현은 `flex-1 min-w-0` 로 6개를 한 줄에 밀어 넣어, 글자가 커지면 라벨끼리
- * 겹쳐 뭉개졌다(`FACTFILTEHANGANGNEXUS`, 활성 알약 안 `KEDHEO`). 이제는
  *   - 각 항목 `shrink-0 whitespace-nowrap` (절대 찌그러지지 않음)
- *   - 412px 폰 기준 7개가 한 줄에 들어가고, 글자가 커지면 독 안에서 좌우 스와이프
- *   - 넘칠 때만 좌우 가장자리에 페이드를 띄워 '더 있다'를 알린다
+ *   - 글자가 커지면 독 안에서 좌우 스와이프, 넘칠 때만 좌우 가장자리에 페이드를 띄운다
  *   - 활성 항목이 화면 밖에 있으면 마운트 시 가운데로 스크롤한다
  * 규격(테두리 2px 검정·rounded-2xl·흰 바탕)은 종전과 동일하다.
  */
@@ -23,7 +27,6 @@ const DOCK_ITEMS: { name: string; path: string }[] = [
   { name: 'CIVIL', path: '/civil' },
   { name: 'XAEA12', path: '/xaea12' },
   { name: 'VENDOR', path: 'https://vendor.kedheon.com' },
-  { name: 'NEXUS', path: '#' },
 ];
 
 /**
@@ -40,23 +43,9 @@ function appHref(path: string) {
   return onSubdomain ? `https://kedheon.com${path}` : path;
 }
 
-export default function AppDock({
-  active,
-  soonMessage = ' 서비스 준비 중입니다.',
-}: {
-  active: string;
-  soonMessage?: string;
-}) {
+export default function AppDock({ active }: { active: string }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [edge, setEdge] = useState({ left: false, right: false });
-  /** 준비 중 앱 안내 — alert 팝업 대신 독 위 한 줄로 알리고 4초 뒤 지운다. */
-  const [notice, setNotice] = useState('');
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(''), 4000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   const measure = useCallback(() => {
     const el = rowRef.current;
@@ -105,38 +94,29 @@ export default function AppDock({
   }, [measure, revealActive]);
 
   return (
-    <footer className="fixed bottom-3 sm:bottom-4 left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
-      <p
-        role="status"
-        aria-live="polite"
-        className={`t-tag text-center text-neutral-600 px-2 transition-all ${notice ? 'py-1 mb-1 border-b border-neutral-100' : 'py-0 mb-0 border-b-0 border-transparent'}`}
-      >
-        {notice}
-      </p>
+    <footer className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
       <div className="relative">
-        <div ref={rowRef} className="no-scrollbar flex items-center gap-0.5 md:gap-1.5 overflow-x-auto">
+        <div ref={rowRef} className="no-scrollbar flex items-center gap-1 md:gap-1.5 overflow-x-auto">
           {DOCK_ITEMS.map(app => {
             const isActive = app.name === active;
             return (
-              <button
+              <a
                 key={app.name}
-                type="button"
                 translate="no"
+                href={appHref(app.path)}
                 data-active={isActive ? 'true' : undefined}
-                style={{ fontSize: 'calc(clamp(9.5px, 2.5vw, 11px) * var(--pi-scale))' }}
-                onClick={() => {
-                  if (app.path === '#') {
-                    setNotice(app.name + soonMessage);
-                  } else if (!isActive) {
-                    window.location.href = appHref(app.path);
-                  }
+                aria-current={isActive ? 'page' : undefined}
+                onClick={e => {
+                  // 지금 앱은 이동하지 않는다(같은 화면을 다시 받지 않도록).
+                  if (isActive) e.preventDefault();
                 }}
-                className={`notranslate shrink-0 whitespace-nowrap leading-none px-0.5 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
+                style={{ fontSize: 'calc(clamp(10.5px, 2.5vw, 11px) * var(--pi-scale))' }}
+                className={`notranslate shrink-0 whitespace-nowrap inline-flex min-h-[34px] items-center justify-center leading-none px-1 py-2.5 md:flex-1 md:px-2.5 md:py-3 rounded-xl text-center tracking-tight transition-all cursor-pointer hover:scale-105 active:scale-95 ${
                   isActive ? 'bg-black text-white shadow-sm' : 'text-neutral-500 hover:text-black'
                 }`}
               >
                 {app.name}
-              </button>
+              </a>
             );
           })}
         </div>

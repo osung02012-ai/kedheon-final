@@ -13,7 +13,7 @@ import React from 'react';
  */
 export default function LegalLinks({ className = 'mt-4 mb-2' }: { className?: string }) {
   const linkClass =
-    't-tag text-neutral-500 hover:text-[#dc2626] underline underline-offset-2 decoration-neutral-300 hover:decoration-[#dc2626] transition-colors px-1 py-1 text-center sm:whitespace-nowrap';
+    't-tag inline-flex min-h-[24px] items-center text-neutral-500 hover:text-[#dc2626] underline underline-offset-2 decoration-neutral-300 hover:decoration-[#dc2626] transition-colors px-1 py-1 text-center sm:whitespace-nowrap';
   return (
     <div className={`w-full flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-1 gap-y-0.5 ${className}`}>
       <a href="/privacy" className={linkClass}>

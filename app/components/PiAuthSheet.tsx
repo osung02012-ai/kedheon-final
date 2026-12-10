@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GATE, gate, gateActionLine, type GateLang } from './pi-gate-i18n';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 /**
  * PiAuthSheet — 실행 권한(Pi 지갑 인증) 안내 패널
@@ -36,6 +37,10 @@ export default function PiAuthSheet({
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [address, setAddress] = useState('kedheon.com');
+  /** 다이얼로그 접근 이름 + 포커스 트랩 (2026-12-10 감사 H-2) */
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const titleId = useId();
+  useDialogFocusTrap(open, panelRef);
 
   useEffect(() => {
     setMounted(true);
@@ -68,12 +73,15 @@ export default function PiAuthSheet({
     <div
       className="fixed inset-0 z-[3500] bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
     >
       <div
-        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 md:p-5 space-y-3 text-left shadow-2xl font-black"
+        ref={panelRef}
+        tabIndex={-1}
+        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-5 max-h-[92dvh] overflow-y-auto space-y-3 text-left shadow-2xl font-black focus:outline-none"
         onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -85,7 +93,7 @@ export default function PiAuthSheet({
                 π Pi KYC
               </span>
             </div>
-            <h3 className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black mt-1.5">
+            <h3 id={titleId} className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black mt-1.5">
               {gate(GATE.title, lang)}
             </h3>
             {actionLine && (
@@ -109,7 +117,7 @@ export default function PiAuthSheet({
 
         {inPiBrowser ? (
           <>
-            <p className="text-gray-400 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug">
+            <p className="text-neutral-500 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug">
               {gate(GATE.piBrowserHint, lang)}
             </p>
             <button
@@ -133,7 +141,7 @@ export default function PiAuthSheet({
               </code>
               <button
                 onClick={copyLink}
-                className="shrink-0 px-2 py-1 rounded-lg text-[length:calc(11px*var(--pi-scale))] font-black bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                className="tap-target shrink-0 px-2 py-1 rounded-lg text-[length:calc(11px*var(--pi-scale))] font-black bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
               >
                 {copied ? gate(GATE.copied, lang) : gate(GATE.copy, lang)}
               </button>

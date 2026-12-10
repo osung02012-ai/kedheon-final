@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePi } from './PiProvider';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 /**
  * 상단 상태 배지 + Pi 연결 안내 패널
@@ -16,6 +17,10 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [path, setPath] = useState('/');
+  /** 다이얼로그 접근 이름 + 포커스 트랩 (2026-12-10 감사 H-2) */
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const titleId = useId();
+  useDialogFocusTrap(open, panelRef);
 
   useEffect(() => {
     setMounted(true);
@@ -54,17 +59,22 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
       onClick={() => setOpen(false)}
     >
       <div
-        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 md:p-5 space-y-3 text-left shadow-2xl font-black"
+        ref={panelRef}
+        tabIndex={-1}
+        className="bg-white w-full max-w-md rounded-t-3xl md:rounded-2xl border border-neutral-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-5 max-h-[92dvh] overflow-y-auto space-y-3 text-left shadow-2xl font-black focus:outline-none"
         onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black">
+            <h3 id={titleId} className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black">
               {connected
                 ? (en ? 'Pi KYC identity connected' : 'Pi KYC 실명 인증 연결됨')
                 : (en ? 'Connect your Pi account' : 'Pi 계정 연결')}
             </h3>
-            <p className="text-gray-400 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-bold mt-0.5 break-all">
+            <p className="text-neutral-500 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-bold mt-0.5 break-all">
               {connected
                 ? `@${username}`
                 : inPiBrowser
@@ -110,12 +120,12 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
               <code translate="no" className="notranslate text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-mono text-black break-all">kedheon.com{path}</code>
               <button
                 onClick={copyLink}
-                className="shrink-0 px-2 py-1 rounded-lg text-[length:calc(11px*var(--pi-scale))] font-black bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
+                className="tap-target shrink-0 px-2 py-1 rounded-lg text-[length:calc(11px*var(--pi-scale))] font-black bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all"
               >
                 {copied ? (en ? 'copied' : '복사됨') : (en ? 'copy' : '복사')}
               </button>
             </div>
-            <p className="text-[length:calc(10px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] text-gray-400 font-bold leading-relaxed">
+            <p className="text-[length:calc(10px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] text-neutral-500 font-bold leading-relaxed">
               {en
                 ? 'Browsing, statistics and ledgers stay open to everyone. Voting, proposals, reports and payments unlock after Pi KYC verification.'
                 : '둘러보기·통계·원장 열람은 누구나 그대로 가능합니다. 투표·안건 제안·제보·결제는 Pi KYC 인증 후에 실행됩니다.'}
@@ -135,7 +145,7 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
           setOpen(true);
         }}
         aria-label={connected ? `Pi KYC ${username}` : 'Pi connect'}
-        className={`shrink-0 flex items-center gap-1 bg-neutral-100 rounded-lg px-1.5 py-1 t-tag text-black hover:bg-neutral-200 transition-colors cursor-pointer ${className}`}
+        className={`shrink-0 inline-flex items-center gap-1 min-h-[28px] bg-neutral-100 rounded-lg px-2 py-1.5 t-tag text-black hover:bg-neutral-200 transition-colors cursor-pointer ${className}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
         <span className="text-[#7d4698] leading-none">π</span>

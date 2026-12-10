@@ -158,6 +158,17 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
   };
 }
 
-export default function FactFilterPage() {
-  return <FactFilterApp />;
+export default async function FactFilterPage({ searchParams }: FactFilterPageProps) {
+  /*
+    공유 링크의 첫 페인트가 곧 화면 언어다 — 2026-12-10 감사(H-1)
+    · 예전에는 클라이언트가 mount 뒤에 `?lang=` 을 읽어 setLang 해서,
+      서버가 내려준 HTML 은 늘 한국어였고 하이드레이션 때 한 번 깜빡었다.
+    · 이제 서버가 같은 `?lang=` 을 읽어 사실을 초기값으로 내려준다.
+      `?lang=en` → 첫 화면부터 영문, `?lang=ko` → 한국어 고정.
+      파라미터가 없으면 지금까지처럼 브라우저 언어를 본다(langFixed=false).
+  */
+  const params = await searchParams;
+  const raw = String(firstValue(params.lang)).trim().toLowerCase().split('-')[0];
+  const initialLang = raw === 'en' ? 'EN' : raw === 'ko' ? 'KO' : undefined;
+  return <FactFilterApp initialLang={initialLang} langFixed={initialLang !== undefined} />;
 }

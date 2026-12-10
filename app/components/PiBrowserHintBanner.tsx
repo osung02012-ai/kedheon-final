@@ -14,7 +14,10 @@ import { usePi } from './PiProvider';
  * 규칙
  *  - 노출: `inPiBrowser === false` 이고, 이번 방문에서 닫지 않았을 때만. Pi Browser 안에서는 **절대** 뜨지 않는다.
  *  - 닫기(✕): sessionStorage 에만 기록 — 탭을 닫으면 다시 뜬다(영구 숨김 아님).
- *  - sticky: 상단 헤더(nav.sticky) 높이를 재서 그 바로 아래에 붙인다. 스크롤해도 계속 보인다.
+ *  - 위치: **상단 일반 흐름**(sticky 아님). 2026-12-10 감사(H-3)에서 상단 sticky 헤더 45.8px +
+ *    이 띠 84px = 130px(390×844 화면의 15.4%)가 스크롤 내내 본문을 덮어 카드 제목을 가리는 문제가 확인됐다.
+ *    안내는 첫 방문 1회 목적이므로, 지금은 히어로 위에서 한 번 읽히고 스크롤과 함께 사라진다.
+ *    (띠 높이는 계속 재서 `--ff-notice-h` 로 넘긴다 — 딥링크 카드의 scroll-margin 보정에 쓴다.)
  *  - 디자인: 케데헌 기준 1호(무박스 편집) 톤 — 저채도 한지 바탕(#f8f7f3) + 1px 선, 원색 박스·이중부정 없음.
  *  - 복사 버튼은 **지금 주소 그대로**(?topic=…&src=… 포함)를 복사한다. Pi Browser 주소창에 붙이면
  *    같은 카드가 펼쳐진 채로 열리고, 유입 채널(src)도 함께 넘어간다.
@@ -34,7 +37,6 @@ export default function PiBrowserHintBanner({
 }) {
   const { inPiBrowser, status } = usePi();
   const [dismissed, setDismissed] = useState(true); // 첫 페인트에는 그리지 않는다(하이드레이션 깜빡임 방지)
-  const [top, setTop] = useState(0);
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle');
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -44,25 +46,6 @@ export default function PiBrowserHintBanner({
     } catch {
       setDismissed(false);
     }
-  }, []);
-
-  /** 헤더 높이만큼 아래에 붙인다 — 헤더가 두 줄로 접히는 좁은 화면에서도 겹치지 않는다. */
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const header =
-      document.querySelector<HTMLElement>('nav.sticky') || document.querySelector<HTMLElement>('nav');
-    if (!header) return;
-    const apply = () => setTop(Math.round(header.getBoundingClientRect().height));
-    apply();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
-    observer?.observe(header);
-    window.addEventListener('resize', apply);
-    window.addEventListener('orientationchange', apply);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', apply);
-      window.removeEventListener('orientationchange', apply);
-    };
   }, []);
 
   const close = useCallback(() => {
@@ -135,14 +118,14 @@ export default function PiBrowserHintBanner({
   if (inPiBrowser || dismissed || status === 'detecting') return null;
 
   return (
-    <div ref={wrapRef} className={`w-full max-w-5xl sticky z-[450] ${className}`} style={{ top }}>
+    <div ref={wrapRef} className={`w-full max-w-5xl relative z-[400] ${className}`}>
       <div className="bg-white/95 backdrop-blur-md px-4 pb-1.5 pt-2">
         <div className="relative rounded-lg border border-[#e5e8eb] bg-[#f8f7f3] pl-3 pr-2 py-2">
           <button
             type="button"
             onClick={close}
             aria-label={ko ? 'Pi Browser 안내 닫기' : 'Dismiss Pi Browser notice'}
-            className="absolute right-1 top-1 w-7 h-7 flex items-center justify-center rounded-md text-[#8b95a1] hover:text-[#191f28] hover:bg-[#ecebe5] transition-colors cursor-pointer touch-manipulation"
+            className="absolute right-1 top-1 w-7 h-7 flex items-center justify-center rounded-md text-[#6b7684] hover:text-[#191f28] hover:bg-[#ecebe5] transition-colors cursor-pointer touch-manipulation"
           >
             <span aria-hidden="true" className="text-[13px] leading-none">✕</span>
           </button>
@@ -164,7 +147,7 @@ export default function PiBrowserHintBanner({
           </p>
 
           <div className="mt-1 flex items-center gap-x-2 flex-wrap">
-            <p className="min-w-0 text-[length:calc(10px*var(--pi-scale))] leading-[1.45] text-[#8b95a1] break-keep">
+            <p className="min-w-0 text-[length:calc(10px*var(--pi-scale))] leading-[1.45] text-[#6b7684] break-keep">
               {ko ? 'Pi Browser 앱 → 주소창에 ' : 'Pi Browser app → type '}
               <span
                 translate="no"
@@ -176,7 +159,7 @@ export default function PiBrowserHintBanner({
             <button
               type="button"
               onClick={() => void copy()}
-              className="shrink-0 whitespace-nowrap text-[length:calc(10px*var(--pi-scale))] font-semibold text-[#191f28] underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors cursor-pointer touch-manipulation"
+              className="tap-target shrink-0 whitespace-nowrap text-[length:calc(10px*var(--pi-scale))] font-semibold text-[#191f28] underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors cursor-pointer touch-manipulation"
             >
               {copied === 'ok'
                 ? ko ? '복사됨' : 'Copied'
