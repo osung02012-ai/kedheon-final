@@ -804,6 +804,10 @@ function BotPanel({ app }: { app: AppKey }) {
       return;
     }
     let lastY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const startY = lastY;
+    // 공유 링크(?topic=…)로 들어와 이미 카드까지 내려와 있으면 처음부터 접어 둔다 —
+    // 첫 화면부터 카드 제목·‘목록으로’ 글자 위에 얹히지 않게.
+    if (lastY > 200) setLauncherHidden(true);
     let ticking = false;
     const apply = () => {
       ticking = false;
@@ -820,7 +824,14 @@ function BotPanel({ app }: { app: AppKey }) {
       window.requestAnimationFrame(apply);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // 딥링크의 자동 스크롤은 마운트 뒤에 일어난다 — 0.8초 뒤 한 번 더 보고 접는다.
+    const settle = window.setTimeout(() => {
+      if (window.scrollY > startY + 100) setLauncherHidden(true);
+    }, 800);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(settle);
+    };
   }, [open]);
 
   /* 앱이 정한 언어를 따라간다 — 각 앱은 document.documentElement.lang 를 자기 언어로 맞춘다
