@@ -146,7 +146,9 @@ export function readWallet(): Wallet {
     merged.grade !== local.grade ||
     merged.init !== local.init
   ) {
+    /* 이 화면이 더 큰 값(또는 새 값)을 알고 있으면 공유 쿠키도 올린다 — 두 문이 번갈아 열려도 잔고가 뒤처지지 않게 */
     writeWalletLocal(merged);
+    sharedWrite(BANK_COOKIE, JSON.stringify(merged));
   }
   return merged;
 }
