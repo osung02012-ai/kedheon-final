@@ -5350,11 +5350,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       grade: Math.max(w.grade, Math.max(0, Math.min(7, Math.floor(Number(sh.grade) || 0)))),
       init: !!(w.init || sh.init === true)
     };
-    var same = Math.max(0, Math.floor(Number(sh.chips) || 0)) === out.chips && sd === out.seedDay &&
-      Math.max(0, Math.floor(Number(sh.grade) || 0)) === out.grade && (sh.init === true) === out.init;
+    var same = w.chips === out.chips && w.seedDay === out.seedDay &&
+      w.grade === out.grade && w.init === out.init;
     if (!same) {
-      /* 이 문에서 더 큰 값(또는 새 값)을 알고 있으면 공유 쿠키도 같이 올린다 —
-         두 문이 번갈아 열려도 잔고가 뒤처지지 않는다. */
+      /* 이 문(localStorage)이 아직 모르는 값을 쿠키에서 받았거나, 이 문이 더 큰 값을
+         알고 있으면 양쪽을 함께 맞춘다 — 두 문이 번갈아 열려도 잔고가 뒤처지지 않는다. */
       walletWriteLocal(out);
       SHARE.write('wnb_bank', JSON.stringify(out));
     }
