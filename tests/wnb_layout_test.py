@@ -43,20 +43,27 @@ MEASURE = r"""
 
 
 def to_picking(page):
-    """AI 3인전 시작 → 베팅 → 쪼기(picking) 단계."""
+    """AI 3인전 시작 → 베팅 → 쪼기(picking) 단계.
+    사이 없음(2·3 등) 판은 이제 베팅 UI 가 없다 — 그런 판이 나오면 새로 시작해
+    실제로 걸 수 있는 판을 잡는다(규칙 자체는 wnb_rules_test 가 검증한다)."""
     page.goto(URL, wait_until='load')
-    page.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
-    page.reload(wait_until='load')
-    page.click('[data-mode="ai"]')
-    page.click('#startBtn')
-    page.wait_for_timeout(250)
-    # 판돈(최대) 칩 → 걸기 (떡 판이면 업/다운으로 건다)
-    chips = page.query_selector_all('#actions .chip[data-amt]')
+    page.evaluate("() => { try { localStorage.clear(); localStorage.setItem('wnb.bank_v1', JSON.stringify({chips: 50000, seedDay: '', grade: 0, init: true})); } catch (e) {} }")
+    chips = []
+    for _ in range(12):
+        page.reload(wait_until='load')
+        page.click('[data-mode="ai"]')
+        page.click('#startBtn')
+        page.wait_for_timeout(250)
+        chips = page.query_selector_all('#actions .chip[data-amt]')
+        if chips:
+            break
     assert chips, 'betting chips not rendered'
     chips[-1].click()
     page.wait_for_timeout(80)
     if page.query_selector('#upBtn'):
-        page.click('#upBtn')
+        page.click('#upBtn')          # 방향만 고른다(버튼도 음성과 같은 2단계)
+        page.wait_for_timeout(80)
+        page.click('#pairGoBtn')      # 걸기 확정
     else:
         page.click('#betBtn')
     page.wait_for_timeout(450)      # 3번째 패 딜 + 쪼기 안내

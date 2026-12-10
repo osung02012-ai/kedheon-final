@@ -11,8 +11,9 @@ import {
   INVITE_DAILY_MAX,
   LOW_CHIPS,
   MISSION_MIN_AWAY_MS,
-  WELCOME_CHIPS,
+  START_CHIPS,
   ensureDevice,
+  ensureStartChips,
   grantChips,
   inviteUrl,
   kstDay,
@@ -67,8 +68,8 @@ const T = {
     lowCta: '충전하러 가기',
     walletTitle: '지갑 칩',
     walletNote: '게임과 같은 지갑입니다. 판이 끝나면 남은 칩이 지갑으로 돌아옵니다.',
-    welcomeDone: (n: string) => `신규 방문자 무료 칩 ${n} 지급 완료`,
-    welcomeBtn: (n: string) => `무료 칩 ${n} 받기`,
+    welcomeDone: (n: string) => `시작 머니 ${n} 지급 완료`,
+    welcomeBtn: (n: string) => `시작 머니 ${n} 받기`,
     missionTitle: '발자국 충전 미션',
     missionDesc: 'FactFilter · Hangang을 20초 이상 둘러보고 이 화면으로 돌아오면 앱당 10,000 칩을 드립니다.',
     missionToday: (done: number, max: number) => `오늘 ${done} / ${max}회`,
@@ -121,8 +122,8 @@ const T = {
     lowCta: 'Go refill',
     walletTitle: 'Wallet chips',
     walletNote: 'The same wallet the game uses. Chips left over return here after a round.',
-    welcomeDone: (n: string) => `Welcome chips ${n} credited`,
-    welcomeBtn: (n: string) => `Claim ${n} free chips`,
+    welcomeDone: (n: string) => `Starting chips ${n} credited`,
+    welcomeBtn: (n: string) => `Claim starting chips ${n}` ,
     missionTitle: 'Footprint refill',
     missionDesc: 'Browse FactFilter or Hangang for 20 seconds and come back — 10,000 chips per app.',
     missionToday: (done: number, max: number) => `${done} / ${max} today`,
@@ -157,7 +158,7 @@ const T = {
 function noticeText(n: Notice, t: (typeof T)['KR'] | (typeof T)['EN']): string {
   switch (n.k) {
     case 'welcome':
-      return t.welcomeDone(fmt(WELCOME_CHIPS));
+      return t.welcomeDone(fmt(START_CHIPS));
     case 'missionAway':
       return t.missionAway(n.sec);
     case 'missionGranted':
@@ -240,15 +241,19 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
     [commit]
   );
 
-  /* ── 첫 진입: 지갑·루프 복원 + 신규 방문자 웰컴 칩 1회 지급 ───────── */
+  /* ── 첫 진입: 지갑·루프 복원 + 시작 머니 1회 지급(게임과 같은 규칙) ───────── */
   useEffect(() => {
     const dev = ensureDevice();
     setDevice(dev);
-    setChips(chipsNow());
     let b = rollDay(readLoop(), kstDay());
-    if (!b.welcome) {
+    /* ★ 게임 bankInit 과 같은 규칙 — 지갑이 비어 있을 때만 max(보유, 50,000) 을 넣고
+       seedDay 는 건드리지 않는다. 예전에는 본진 20,000 + 게임 시드 50,000 으로
+       단독판(xaea12)과 시작 금액이 달라졌다. */
+    const start = ensureStartChips();
+    setChips(start.chips);
+    if (start.granted && !b.welcome) {
       b = { ...b, welcome: Date.now() };
-      give(WELCOME_CHIPS, b);
+      commit({ ...b, granted: b.granted + start.amount });
       setNotice({ kind: 'ok', k: 'welcome' });
     } else {
       commit(b);
@@ -597,7 +602,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
               </p>
             </div>
             <p className="t-sub text-[#6b7684]">{L.walletNote}</p>
-            <p className="t-tag text-[#4e5968]">{L.welcomeDone(fmt(WELCOME_CHIPS))}</p>
+            <p className="t-tag text-[#4e5968]">{L.welcomeDone(fmt(START_CHIPS))}</p>
 
             <div className="pt-1">
               <div className="flex items-baseline justify-between gap-2">

@@ -584,45 +584,31 @@ console.log('\n[12] 48장 카드 — 동그라미 삭제 · 좌상단 황금색 
   ok(!/r="11\.2"/.test(src), '메달 반지름(11.2) 마크업 삭제');
 }
 
-console.log('\n[13] 연속 숫자(사이 없음) — 패스 강제 해제 · 플레이어가 직접 건다');
+console.log('\n[13] 연속 숫자(사이 없음) — 베팅 차단 · 패스만 가능');
 {
-  /* 2·3 — 사이가 없어 어떤 패도 들어갈 수 없다 */
+  /* 2·3 — 사이가 없어 어떤 패도 들어갈 수 없다. 걸면 100% 패배라 규칙으로 막는다. */
   const s = scene({ a: 2, b: 3, next: 7, pot: 2000 });
   eq(s.noGap, true, '2·3 → noGap 플래그');
   const L = W.betLimits(s);
   ok(L.max >= 500, '베팅 한도는 그대로 계산', L);
   const before = s.players[0].chips, potBefore = s.pot;
   const r = W.placeBet(s, 500);
-  ok(r.ok && r.amount === 500, '연속 숫자에서도 걸기 수락', r);
-  eq(s.phase, 'peek', '베팅하면 phase=peek');
-  const res = W.reveal(s);
-  eq(res.type, 'lose', '사이에 못 들어가 패배');
-  eq(res.delta, -500, '잃은 금액 = 건 금액 1배');
-  eq(s.players[0].chips - before, -500, '칩 -500');
-  eq(s.pot, potBefore + 500, '판돈 +500 (1배 적립, 2배 아님)');
+  ok(r.ok === false && r.err === 'nogap', '연속 숫자에서는 걸기 거부(nogap)', r);
+  eq(s.phase, 'bet', '베팅되지 않고 베팅 단계 유지');
+  eq(s.players[0].chips, before, '칩 변화 없음');
+  eq(s.pot, potBefore, '판돈 변화 없음');
 
-  /* 경계(2 또는 3)가 나오면 ppongLose — 역시 1배 */
-  const e = scene({ a: 2, b: 3, next: 3, pot: 2000 });
-  W.placeBet(e, 1000);
-  const re = W.reveal(e);
-  eq(re.type, 'ppongLose', '연속 숫자의 경계 적중 → ppongLose');
-  eq(re.delta, -1000, '경계 적중도 1배');
-
-  /* 걸지 않고 패스하는 선택도 그대로 */
+  /* 걸지 않고 패스하는 선택은 그대로 */
   const f = scene({ a: 6, b: 7, next: 9, pot: 2000 });
   const fr = W.fold(f);
-  ok(fr.ok === true, '연속 숫자에서 패스도 가능', fr);
+  ok(fr.ok === true, '연속 숫자에서 패스는 가능', fr);
   eq(f.result.delta, 0, '패스는 손익 0');
-
-  /* 한도 밖 금액은 기존처럼 잘라서 */
-  const c = scene({ a: 4, b: 5, next: 9, pot: 2000 });
-  const cr = W.placeBet(c, 999999);
-  ok(cr.ok && cr.amount === W.betLimits(c).max, '한도 초과는 최대치로 잘림', cr);
 
   /* 땡(2·2)은 여전히 업/다운 — 일반 베팅 거부 */
   const p = scene({ a: 2, b: 2, next: 9, pot: 2000 });
   const pr = W.placeBet(p, 500);
   ok(pr.ok === false && pr.err === 'pair', '땡은 여전히 업/다운 선택', pr);
+  ok(p.noGap === true && p.pair === true, '땡은 noGap 이면서 pair — 땡이 먼저 처리된다');
 
   /* AI는 연속 숫자에서 합리적으로 패스 */
   const ai = scene({ a: 4, b: 5, next: 9, pot: 2000 });
@@ -630,10 +616,11 @@ console.log('\n[13] 연속 숫자(사이 없음) — 패스 강제 해제 · 플
   const d = W.aiDecide(ai);
   ok(d.action === 'fold' && d.reason === 'nogap', 'AI는 사이 없음이면 패스', d);
 
-  /* UI에 '패스만 가능' 강제 분기가 없다 · 안내 문구도 바뀐다 */
-  ok(!/if \(S\.noGap && !S\.pair\) \{\s*return '<div class="ctarow">/.test(src), '베팅 UI에 사이 없음 패스 강제 분기 없음');
-  ok(/noGapMsg: '사이 없음 — 걸어도 들어갈 자리 없음'/.test(src), '안내 문구도 강제 패스가 아니라 선택 안내');
-  ok(/id="betBtn"/.test(src) && /id="passBtn"/.test(src), '걸기·패스 버튼이 함께 생성된다');
+  /* 화면도 패스만 보여 준다(걸기 버튼 없음) */
+  ok(/if \(S\.noGap\) \{[\s\S]{0,400}?id="passBtn"/.test(src), '베팅 UI에 사이 없음 패스 전용 분기');
+  ok(/noGapMsg: '사이 없음 — 이 판은 걸 수 없어요'/.test(src), '안내 문구: 걸 수 없음');
+  ok(/voxNoGap: '사이 없음 — 이 판은 걸 수 없어요 \(패스만 가능\)'/.test(src), '음성 안내도 같은 규칙');
+  ok(/id="betBtn"/.test(src) && /id="passBtn"/.test(src), '일반 판에는 걸기·패스 버튼이 함께 생성된다');
 }
 
 console.log('\n[14] 모바일 실기기 카드 크기 — 기준 패 2장 확대');
@@ -1140,6 +1127,8 @@ console.log('\n[24] 등급별 시드·MAX · 선점 원장 · 동률 방어권 (
   g.pot = 20000;
   eq(W.betLimits(g).max, 20000, '팟이 더 작으면 팟까지');
   g.pot = 200000;
+  /* 한도 계산용 — 사이가 있는 일반 판으로 고정(연속 숫자는 이제 베팅이 막힌다) */
+  g.board = [{ month: 2, variant: 0 }, { month: 10, variant: 0 }]; g.noGap = false; g.pair = false;
   const over = W.placeBet(g, 80000);
   ok(over.ok && over.amount === 70000, '등급 MAX를 넘는 베팅은 한도로 캡', over);
 
@@ -1196,6 +1185,7 @@ console.log('\n[25] 하프 베팅액 · 세 칸(최소·하프·올인) 유지')
   var g = W.newGame({ mode: 'solo', ante: 5000, chips: 200000, maxBet: 50000, rng: function () { return 0.5; } });
   g.pot = 281000;
   g.players[0].chips = 80000;
+  g.board = [{ month: 2, variant: 0 }, { month: 10, variant: 0 }]; g.noGap = false; g.pair = false;
   var L = W.betLimits(g);
   eq(L.min, 5000, '앤티 5,000 → 최소 베팅 5,000');
   eq(L.max, 50000, '등급 MAX 50,000 (보유·팟보다 작음)');

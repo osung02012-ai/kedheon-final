@@ -297,23 +297,33 @@ const rec = () => env2.recs[0];
     ['다이', 'pass'], ['포기', 'pass'], ['pass', 'pass'], ['Fold!', 'pass'],
     ['콜', 'call'], ['골', 'call'], ['꼴', 'call'], ['코', 'call'], ['걸', 'call'], ['걸기', 'call'], ['베팅', 'call'], ['Call.', 'call'],
     ['하프', 'half'], ['하푸', 'half'], ['하브', 'half'], ['절반', 'half'], ['반', 'half'], ['Half', 'half'],
-    ['아도', 'ado'], ['아동', 'ado'], ['나도', 'ado'], ['하도', 'ado'], ['아더', 'ado'], ['아두', 'ado'], ['올인', 'ado'],
+    ['아도', 'ado'], ['아동', 'ado'], ['하도', 'ado'], ['아더', 'ado'], ['아두', 'ado'], ['올인', 'ado'],
     ['올 인', 'ado'], ['오린', 'ado'], ['올린', 'ado'], ['오링', 'ado'], ['올인해', 'ado'], ['올인요', 'ado'],
     ['아도해', 'ado'], ['아도요', 'ado'],
     ['전액', 'ado'], ['전부', 'ado'], ['ADO', 'ado'], ['Max', 'ado'], ['all in', 'ado'], ['All-In!', 'ado'],
-    ['업', 'up'], ['어', 'up'], ['위', 'up'], ['앞', 'up'], ['앱', 'up'], ['높아', 'up'], ['Up', 'up'],
-    ['다운', 'down'], ['따운', 'down'], ['다움', 'down'], ['다음', 'down'], ['낮아', 'down'], ['아래', 'down'], ['Down', 'down']
+    ['업', 'up'], ['위', 'up'], ['앞', 'up'], ['앱', 'up'], ['높아', 'up'], ['Up', 'up'],
+    ['다운', 'down'], ['따운', 'down'], ['다움', 'down'], ['낮아', 'down'], ['아래', 'down'], ['Down', 'down'],
+    /* 자연스러운 말투 — 어미(할래요·으로·이요)와 '걸어'류(감사 S5) */
+    ['콜이요', 'call'], ['콜요', 'call'], ['패스할래', 'pass'], ['패스할래요', 'pass'], ['다이할래', 'pass'],
+    ['하프로', 'half'], ['하프만', 'half'], ['반만', 'half'], ['업으로', 'up'], ['위로', 'up'], ['앞으로', 'up'],
+    ['다운으로', 'down'], ['아래로', 'down'], ['걸게', 'call'], ['걸자', 'call'], ['걸어', 'call']
   ];
   let bad = [];
   cases.forEach(([said, want]) => { const p = V.parse(said); if (!p || p.cmd !== want) bad.push([said, want, p && p.cmd]); });
   ok(bad.length === 0, '변형 ' + cases.length + '종이 모두 알맞은 명령으로', bad);
 
+  /* ★ 위험한 오인식 — 이제 '금지어'로 두어 명령이 되지 않는다 */
+  const forbid = [['나도', '아도'], ['다음', '다운'], ['어', '업']];
+  const leaked = forbid.filter(([said]) => V.parse(said)).map(([said, was]) => [said, was, V.parse(said) && V.parse(said).cmd]);
+  ok(leaked.length === 0, '나도·다음·어 같은 오인식은 명령으로 잡지 않는다', leaked);
+
   const noise = ['패스를 할까', '다운로드', '콜라', '업로드', '하프타임', '코인', '나들이', '', '   ', '그냥 해', 'hello there'];
   const wrongs = noise.map(s => [s, V.parse(s)]).filter(([, r]) => r);
   ok(wrongs.length === 0, '문장 속 단어·다른 말은 걸러진다', wrongs);
 
-  ok(V.parse('어… 콜').cmd === 'call', '약한 말(어)과 섞이면 강한 명령(콜)을 고른다');
-  ok(V.parseSeq('어… 콜').map(x => x.cmd).join(',') === 'call', '약한 방향(어)은 콜과 함께면 버린다');
+  ok(V.parse('어… 콜').cmd === 'call', '감탄사(어)가 섞여도 강한 명령(콜)을 고른다');
+  ok(V.parseSeq('어… 콜').map(x => x.cmd).join(',') === 'call', '감탄사는 콜과 함께면 버린다');
+  ok(V.parseSeq('걸어') && V.parseSeq('걸어').map(x => x.cmd).join(',') === 'call', '"걸어"는 콜+업으로 쪼개지 않고 call 하나');
   ok(V.parse('패 스').cmd === 'pass', '띄어 쓴 말도 붙여서 읽는다');
   ok(V.parse('파스').cmd === 'pass', '"파스"(흔한 오인식)도 패스');
   ok(V.parse('배스').cmd === 'pass', '"배스"도 패스');
@@ -677,7 +687,7 @@ console.log('\n[5b] 🔊 TTS 에코 차단');
   V3.voice.call();
   ok(env3.tts.said.length === said0 + 1, 'TTS 발화 시작(speak 호출)', env3.tts.said.map(u => u.text));
   ok(V3.voice.isSpeaking() === true, 'isSpeaking = true (발화 중)');
-  ok(V3.state().muteUntil - Date.now() > 1500, '발화 시작 → 2.2초 에코 구간', V3.state().muteUntil - Date.now());
+  ok(V3.state().muteUntil - Date.now() > 400, '발화 시작 → 에코 안전 구간(0.6초)', V3.state().muteUntil - Date.now());
   const ph0 = V3.phase(), msg0 = M3();
   R3().emit('패스', true);                        /* 마이크가 게임 목소리를 되받은 상황 */
   ok(V3.phase() === ph0 && M3() === msg0, '발화 중 되받은 "패스" → 완전 폐기', [V3.phase(), M3().slice(0, 40)]);
@@ -849,14 +859,18 @@ console.log('\n[5e] 좌석별 음색 · 남/여 음성 배정');
 
   /* ① 고품질 음성이 하나뿐(안드로이드 크롬과 같은 상황) — 음정·속도로 갈린다 */
   voices5([{ lang: 'ko-KR', name: 'Google 한국의' }]);
-  const seatTone = (seat) => { V5.voice.call(seat); const u = lastU(); return { rate: u.rate, pitch: u.pitch, voice: u.voice && u.voice.name }; };
+  const seatTone = (seat) => {
+    V5.voice.call(seat);
+    env5.flush(100);            /* 발화 중이면 60ms 뒤로 미뤄지므로 한 박자 돌린다 */
+    const u = lastU();
+    return { rate: u.rate, pitch: u.pitch, voice: u.voice && u.voice.name };
+  };
   const t0 = seatTone(0), t1 = seatTone(1), t2 = seatTone(2), t3 = seatTone(3), t4 = seatTone(4), t5 = seatTone(5);
   ok(t0.rate === 1.0 && t0.pitch === 1.0, '좌석 0(나) = 정속·원음 1.0/1.0', t0);
   ok(t1.rate === 1.03 && t1.pitch === 1.26, '좌석 1 = 밝은 여자 톤 1.03/1.26', t1);
   ok(t2.rate === 0.94 && t2.pitch === 0.76, '좌석 2 = 굵은 남자 톤 0.94/0.76', t2);
   ok(t3.pitch === 1.15 && t4.pitch === 0.86 && t5.pitch === 1.32, '좌석 3·4·5 = 밝은·중후한·하이톤', [t3.pitch, t4.pitch, t5.pitch]);
-  ok(new Set([t0.pitch, t1.pitch, t2.pitch, t3.pitch, t4.pitch, t5.pitch]).size === 6, '여섯 자리가 모두 다른 음정');
-  ok(t0.voice === 'Google 한국의' && t0.voice === t1.voice, '음성 1개 → 같은 음성을 쓰되 톤으로 갈린다', [t0.voice, t1.voice]);
+  ok(new Set([t0.pitch, t1.pitch, t2.pitch, t3.pitch, t4.pitch, t5.pitch]).size === 6, '여섯 자리가 모두 다른 음정');  ok(t0.voice === 'Google 한국의' && t0.voice === t1.voice, '음성 1개 → 같은 음성을 쓰되 톤으로 갈린다', [t0.voice, t1.voice]);
 
   /* ② 남/여 음성이 함께 있으면 성별에 맞는 음성을 먼저 배정한다 (구형 Heami 는 제외) */
   voices5([
@@ -891,6 +905,7 @@ console.log('\n[5e] 좌석별 음색 · 남/여 음성 배정');
   if (seed5) {
     env5.getEl('#micBtn').onclick();              /* 🎙️ ON — 음성 명령으로 내 몫을 넘긴다 */
     V5.run(V5.parse('패스'));                     /* 내 몫을 말하고 넘긴다 — 이 말은 내 톤 */
+    env5.flush(100);
     ok(lastU().pitch === 1.0, '내 말 = 1.0', lastU().pitch);
     const n5 = said5().length;
     env5.flush(6000);                             /* AI 가 이어서 말한다 */
@@ -930,13 +945,13 @@ console.log('\n[7] 🎙️ 마이크 라벨 · 상시 안내 바 (2026-12-05)');
   const bar = env2.getEl('#voxHint'), btxt = env2.getEl('#voxHintTxt'), app = env2.getEl('#app');
   ok(/<button class="deckbadge voxbadge" id="micBtn"[\s\S]{0,220}?음성명령<\/b>/.test(src), '마이크 버튼 기본 라벨 = 음성명령');
   ok(/voxBadge: '음성명령'/.test(src) && /voxBadge: 'Voice'/.test(src), '한/영 사전 라벨(음성명령 · Voice)');
-  ok(/voxHint: '음성명령: 패스 · 콜 · 하프 · 올인\(아도\)'/.test(src), '일반 판 사전 문구(아도 포함)');
-  ok(/voxHintPair: '음성명령: 업 \/ 다운 → 콜 · 하프 · 올인'/.test(src), '땡 판 사전 문구(업/다운 안내)');
+  ok(/voxHint: '음성명령: 패스 · 콜 · 하프 · 아도'/.test(src), '일반 판 사전 문구(아도 포함)');
+  ok(/voxHintPair: '음성명령: 업 · 다운으로 방향 → 걸기 · 패스'/.test(src), '땡 판 사전 문구(방향 → 걸기)');
 
   freshStart(5);                       /* 게임 화면 + 마이크 ON */
   ok(V.state().on === true, '마이크 ON', V.state().on);
   ok(bar.classList.contains('on'), '게임 화면에서 안내 바가 보인다');
-  ok(btxt.textContent === '음성명령: 패스 · 콜 · 하프 · 올인(아도)', '일반 판 문구 그대로', btxt.textContent);
+  ok(btxt.textContent === '음성명령: 패스 · 콜 · 하프 · 아도', '일반 판 문구 그대로', btxt.textContent);
   ok(bar.getAttribute('aria-hidden') === 'false', '보일 때 aria-hidden=false');
   ok(app.classList.contains('voxon'), '카드 크기 보정 클래스(voxon)');
 
@@ -945,12 +960,12 @@ console.log('\n[7] 🎙️ 마이크 라벨 · 상시 안내 바 (2026-12-05)');
   for (let s = 1; s <= 120; s++) { freshStart(s); if (V.isPair()) { pairSeed = s; break; } }
   ok(pairSeed > 0, '땡 판을 찾았다', pairSeed);
   if (pairSeed) {
-    ok(btxt.textContent === '음성명령: 업 / 다운 → 콜 · 하프 · 올인', '땡 판 문구로 교체', btxt.textContent);
+    ok(btxt.textContent === '음성명령: 업 · 다운으로 방향 → 걸기 · 패스', '땡 판 문구로 교체', btxt.textContent);
 
     env2.getEl('#langBtn').onclick();   /* 영어 */
-    ok(btxt.textContent === 'Say: up / down → call · half · all-in', '영어 땡 판 문구', btxt.textContent);
+    ok(btxt.textContent === 'Say: up / down first, then bet · pass', '영어 땡 판 문구', btxt.textContent);
     env2.getEl('#langBtn').onclick();   /* 한국어 */
-    ok(btxt.textContent === '음성명령: 업 / 다운 → 콜 · 하프 · 올인', '언어를 되돌리면 한국어로', btxt.textContent);
+    ok(btxt.textContent === '음성명령: 업 · 다운으로 방향 → 걸기 · 패스', '언어를 되돌리면 한국어로', btxt.textContent);
   }
 
   /* 마이크를 끄면 흔적 없이 숨는다 */

@@ -43,10 +43,14 @@ body{
 .brand span{font-size:8px;letter-spacing:2.2px;color:var(--gold);margin-top:3px;opacity:.85}
 .tools{display:flex;gap:6px;flex:0 0 auto}
 .tbtn{
-  border:1px solid rgba(230,195,124,.42);background:rgba(255,255,255,.05);color:#f6eeda;
+  position:relative;border:1px solid rgba(230,195,124,.42);background:rgba(255,255,255,.05);color:#f6eeda;
   font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;letter-spacing:.6px;
+  min-width:40px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
   font-family:inherit;cursor:pointer;transition:transform .12s,background .15s;
 }
+/* 손가락 터치 영역 — 보이는 알약은 28px 그대로 두고(360px 머리 줄이 넘치지 않게)
+   위아래로 8px 씩 투명 영역을 더해 실제 누를 수 있는 높이를 44px 로 만든다. */
+.tbtn::after{content:'';position:absolute;left:-2px;right:-2px;top:-8px;bottom:-8px}
 .tbtn:active{transform:scale(.94);background:rgba(255,255,255,.12)}
 .tbtn.back{font-size:10px;padding:6px 8px;letter-spacing:0;text-decoration:none;display:inline-flex;align-items:center;gap:3px;opacity:.82}
 /* 좁은 화면(Pi Browser·360px 대) — 복귀 링크는 ← 기호만, 브랜드 부제는 축소 */
@@ -399,7 +403,9 @@ body{
 .potup{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-size:10px;font-weight:900;color:#ffd166;white-space:nowrap;animation:floatup 1.2s ease-out forwards;pointer-events:none}
 /* 토스트 — 2연속 전원 패스 등 */
 .toast{
-  position:fixed;left:50%;top:calc(158px + env(safe-area-inset-top));z-index:90;
+  /* 알림 띠 — 예전에는 top:158px 이라 게임 화면에서 좌석(플레이어) 패널을 덮었다.
+     이제는 머리(브랜드·도구) 위쪽에만 잠깐 뜬다 — 테이블·카드·베팅 버튼은 가리지 않는다. */
+  position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));z-index:90;
   transform:translate(-50%,-14px);opacity:0;pointer-events:none;text-align:center;max-width:92vw;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 16px;border-radius:14px;
   background:linear-gradient(180deg,rgba(240,200,120,.97),rgba(191,144,54,.97));color:#2a1b06;
@@ -756,7 +762,9 @@ body{
   50%{box-shadow:0 0 0 1px rgba(255,224,150,.6),0 0 16px rgba(230,195,124,.62)}
 }
 /* 말이 들어왔을 때 테이블 위에 잠깐 뜨는 알약 — 흐름 높이를 건드리지 않는다(레이아웃 유지) */
-.voxpop{position:absolute;left:50%;bottom:7px;z-index:6;transform:translateX(-50%);
+.voxpop{/* 음성 피드백 알약 — 예전에는 테이블 안(bottom:7px)이라 ⤒ 판돈 버튼을 덮었다.
+     이제 화면 위쪽(상태바 위)에 고정해 카드·베팅 버튼과 겹치지 않는다. */
+  position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));z-index:88;transform:translateX(-50%);
   display:none;align-items:center;gap:6px;max-width:calc(100% - 14px);padding:6px 10px;border-radius:999px;
   border:1px solid rgba(230,195,124,.55);background:rgba(5,24,18,.92);
   box-shadow:0 6px 16px rgba(0,0,0,.5);font-size:10.5px;font-weight:800;letter-spacing:.2px;
@@ -942,12 +950,6 @@ body{
         <div class="peekhint" id="peekHint" style="display:none"><span class="ar">&#8593;</span><span data-i18n="peekShort">밀어서 쪼기</span></div>
       </div>
       <div class="barkbox" id="barkBox" role="status" aria-live="polite" aria-hidden="true"></div>
-      <div class="voxpop" id="voxPop" role="status" aria-live="polite" aria-hidden="true">
-        <span class="vic" id="voxIco" aria-hidden="true">🎙️</span>
-        <span class="vtxt" id="voxTxt"></span>
-        <button class="voxcancel" id="voxCancel" type="button" data-i18n="voxCancel">취소</button>
-        <span class="vbar" aria-hidden="true"><i id="voxBarFill"></i></span>
-      </div>
     </div>
 
     <div class="msg" id="msg"><div class="l1">—</div><div class="l2"></div></div>
@@ -1098,6 +1100,14 @@ body{
       </div>
     </div>
   </div>
+</div>
+<!-- 🎙️ 음성 피드백 알약 — 테이블 밖(화면 고정)에 두어 카드·버튼을 덮지 않는다.
+     .table 은 container-type:size 라 안에 두면 fixed 위치가 테이블 기준이 된다. -->
+<div class="voxpop" id="voxPop" role="status" aria-live="polite" aria-hidden="true">
+  <span class="vic" id="voxIco" aria-hidden="true">🎙️</span>
+  <span class="vtxt" id="voxTxt"></span>
+  <button class="voxcancel" id="voxCancel" type="button" data-i18n="voxCancel">취소</button>
+  <span class="vbar" aria-hidden="true"><i id="voxBarFill"></i></span>
 </div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
@@ -1469,6 +1479,9 @@ var WNB = (function () {
   function placeBet(s, amount) {
     if (s.phase !== 'bet') return { ok: false, err: 'phase' };
     if (s.pair) return { ok: false, err: 'pair' };   /* 땡은 업/다운을 골라 걸어야 한다 */
+    /* 사이 없음(2·3 등 연속 숫자) — 세 번째 패가 사이에 들어갈 자리가 없어
+       걸으면 100% 패배다. 규칙으로 막고, 화면은 패스만 보여 준다(감사 M4). */
+    if (s.noGap) return { ok: false, err: 'nogap' };
     var L = betLimits(s);
     if (L.max < 1) return { ok: false, err: 'nochips' };
     var amt = Math.floor(Number(amount));
@@ -3196,7 +3209,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       players: '인원', matchType: '대전 형식', ante: '앤티',
       lang: '언어', restart: '처음부터 (모드 선택)', close: '닫기',
       start: '시작하기', heroSub: '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)',
-      rulesText: '두 장 사이(예: 2와 10 사이 3~9)에 세 번째 패가 들어오면 판돈에서 건 만큼 획득. 경계와 같거나 바깥이면 건 만큼 판돈으로. 땡(2·2)이면 업/다운을 골라 걸고, 높은 숫자(업)·낮은 숫자(다운)가 나오면 건 만큼 획득 — 같은 숫자가 나오면 패배. 패스하면 앤티만 잃습니다. 2·3처럼 붙은 숫자는 사이가 없어 걸면 무조건 잃지만, 걸지 패스할지는 직접 고릅니다. 쌓인 머니가 기본 베팅보다 적으면 전원이 기본 베팅을 자동으로 한 번 더 내고, 게임 중 [⤴ 판돈]으로 기본 판돈을 올릴 수 있습니다(온라인 방은 전원 동의). 결과 확인 뒤에는 자동으로 다음 판으로 넘어갑니다.',
+      rulesText: '두 장 사이(예: 2와 10 사이 3~9)에 세 번째 패가 들어오면 판돈에서 건 만큼 획득. 경계와 같거나 바깥이면 건 만큼 판돈으로. 땡(2·2)이면 업/다운으로 방향을 고른 뒤 [걸기]로 걸고, 높은 숫자(업)·낮은 숫자(다운)가 나오면 건 만큼 획득 — 같은 숫자가 나오면 패배. 패스하면 앤티만 잃습니다. 2·3처럼 붙은 숫자는 사이가 없어 걸 수 없습니다(패스만 가능). 쌓인 머니가 기본 베팅보다 적으면 전원이 기본 베팅을 자동으로 한 번 더 내고, 게임 중 [⤴ 판돈]으로 기본 판돈을 올릴 수 있습니다(온라인 방은 전원 동의). 결과 확인 뒤에는 자동으로 다음 판으로 넘어갑니다.',
       pot: '판돈', deck: '덱', pass: '패스', bet: '걸기', quick: '바로 까기',
       potLabel: '쌓인 머니', potShort: 'POT',
       chips: '시작 머니', half: '하프', allin: '올인', quickBet: '퀵',
@@ -3209,8 +3222,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       peekShort: '밀어서 쪼기', peekHint: '카드를 위로 밀어 쪼개 보세요',
       thinking: '생각 중', peeking: '패를 쪼는 중', myPeek: '당신 차례 — 손으로 쪼개세요',
       dealMsg: '패를 나눴습니다', antePaid: '앤티', max: '최대', min: '최소',
-      ado: '아도', adoWin: '아도', noGap: '사이 없음', noGapMsg: '사이 없음 — 걸어도 들어갈 자리 없음',
-      noGapSub: '이어지는 숫자라 세 번째 패가 사이에 들어올 수 없습니다 — 직접 걸거나 패스하세요',
+      ado: '아도', adoWin: '아도', noGap: '사이 없음', noGapMsg: '사이 없음 — 이 판은 걸 수 없어요',
+      noGapSub: '이어지는 숫자라 세 번째 패가 사이에 들어올 수 없습니다 — 패스만 가능합니다',
       passHint: '앤티만 판돈에 남깁니다',
       win: 'WIN', lose: 'LOSE', ppong: '뽕!',
       fold: '패스', push: '무승부', next: '다음', nextHand: '다음 판',
@@ -3297,6 +3310,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       fbQueuedTitle: '기기에 보관했습니다', fbQueuedSub: '연결되면 자동으로 접수됩니다 — 앱을 다시 열어 주세요',
       fbAgain: '하나 더 쓰기',
       seedWallet: '보유 머니', seedToday: '오늘 시드 +{v}', seedDone: '오늘 시드 완료',
+      startMoneyTitle: '시작 머니 지급',
+      startMoneySub: '{v} 로 시작합니다 — 오늘 시드도 따로 받을 수 있어요',
       seedHint: '하루 1회 지급 · 테이블 최대 베팅(MAX) {m} · 보유가 더 크면 그대로',
       seedGain: '오늘 시드 {v}을 받았습니다', seedAlready: '오늘 시드는 이미 받았습니다 — 내일 다시 받을 수 있어요',
       seedEmpty: '보유 머니가 부족합니다 — 오늘 시드를 받아 주세요', seedNoneGrade: '미등급',
@@ -3315,20 +3330,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
       pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
       throneSeed: '시드 {v} · MAX {v}',
-      voxTitle: '음성 명령', voxTitleOn: '음성 명령 꺼짐', voxBadge: '음성명령',
-      voxHint: '음성명령: 패스 · 콜 · 하프 · 올인(아도)',
-      voxHintPair: '음성명령: 업 / 다운 → 콜 · 하프 · 올인',
-      voxOn: '음성 명령 켜짐 — 패스 · 콜 · 하프 · 아도 · 업·다운(땡)',
-      voxOff: '음성 명령을 꿨습니다',
+      voxTitle: '음성 명령', voxTitleOn: '음성 명령 끄기', voxBadge: '음성명령',
+      voxHint: '음성명령: 패스 · 콜 · 하프 · 아도',
+      voxHintPair: '음성명령: 업 · 다운으로 방향 → 걸기 · 패스',
+      voxOn: '음성 명령 켜짐',
+      voxOff: '음성 명령을 꺼습니다',
       voxUnsupported: '이 브라우저는 음성 인식을 지원하지 않아요 — 버튼으로 플레이해 주세요',
       voxDenied: '마이크 권한이 필요해요 — 브라우저 설정에서 허용해 주세요',
       voxAdoHold: '아도를 확정합니다', voxAdoDone: '아도 확정', voxCancel: '취소', voxCanceled: '아도를 취소했습니다',
       voxNeedPair: '땡 판이에요 — 업 또는 다운으로 불러 주세요',
       voxPairNeed: '먼저 업 또는 다운을 불러 주세요',
-      voxPairUp: '업 선택됨 — 콜 · 하프 · 아도로 거세요',
-      voxPairDown: '다운 선택됨 — 콜 · 하프 · 아도로 거세요',
+      voxPairUp: '업 선택됨 — [걸기] 또는 "콜"',
+      voxPairDown: '다운 선택됨 — [걸기] 또는 "콜"',
       voxNoPair: '업·다운은 땡 판에서만 됩니다',
-      voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다'
+      voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다',
+      voxNoGap: '사이 없음 — 이 판은 걸 수 없어요 (패스만 가능)',
+      voxWaitTts: '소리가 끝나면 다시 말해 주세요',
+      voxHeardNo: '들은 말: "{w}" — 명령을 못 알아들었어요',
+      voxNotTurn: '지금은 내 차례가 아니에요',
+      voxNotPhase: '지금은 베팅할 때가 아니에요',
+      voxBusy: '잠시만요 — 판을 정리하는 중이에요',
+      voxUiBlocked: '창을 닫고 다시 말해 주세요',
+      voxDead: '마이크가 응답하지 않아요 — 🎙️를 다시 눌러 주세요',
     },
     en: {
       solo: 'Solo', soloSub: 'Quick practice',
@@ -3345,7 +3368,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       lang: 'Language', restart: 'Back to mode select', close: 'Close',
       start: 'START',
       heroSub: 'A 30-second Korean traditional card game — peel the 3rd card and guess if it lands in between!',
-      rulesText: 'If the third card lands between the two (e.g. 2–10 → 3~9) you win your bet from the pot. Same as either edge or outside, your bet goes in. On a PAIR (2·2) pick UP or DOWN, then a higher (UP) or lower (DOWN) card pays your bet — the same number loses. Passing costs only the ante. On consecutive months (2·3) nothing can land between, so any bet loses — you still choose to bet or pass. When the pot falls below the basic bet, everyone re-antes automatically, and [⤴ Ante] raises the basic bet mid-game (online rooms need everyone to agree). The next hand starts on its own.',
+      rulesText: 'If the third card lands between the two (e.g. 2–10 → 3~9) you win your bet from the pot. Same as either edge or outside, your bet goes in. On a PAIR (2·2) pick UP or DOWN, then tap Bet (or say Call); a higher (UP) or lower (DOWN) card pays your bet — the same number loses. Passing costs only the ante. On consecutive months (2·3) nothing can land between, so betting is blocked (pass only). When the pot falls below the basic bet, everyone re-antes automatically, and [⤴ Ante] raises the basic bet mid-game (online rooms need everyone to agree). The next hand starts on its own.',
       pot: 'POT', deck: 'DECK', pass: 'PASS', bet: 'BET', quick: 'Reveal',
       potLabel: 'POT', potShort: 'POT',
       chips: 'START CHIPS', half: 'HALF', allin: 'ALL IN', quickBet: 'QUICK',
@@ -3358,8 +3381,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       peekShort: 'Push to peek', peekHint: 'Push the card up to squeeze a peek',
       thinking: 'thinking', peeking: 'squeezing', myPeek: 'Your turn — squeeze it yourself',
       dealMsg: 'Cards dealt', min: 'MIN', max: 'MAX', ado: 'MAX', adoWin: 'MAX BET',
-      noGap: 'NO GAP', noGapMsg: 'No gap — nothing can land between',
-      noGapSub: 'Consecutive months: the third card can never land inside — bet or pass as you like',
+      noGap: 'NO GAP', noGapMsg: 'No gap — you cannot bet this hand',
+      noGapSub: 'Consecutive months: the third card can never land inside — pass only',
       passHint: 'Only the ante stays in the pot',
       win: 'WIN', lose: 'LOSE', ppong: 'PPONG!',
       fold: 'PASS', push: 'PUSH', next: 'NEXT', nextHand: 'NEXT HAND',
@@ -3445,6 +3468,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       fbQueuedTitle: 'Saved on this device', fbQueuedSub: 'It will be sent automatically once you are back online — reopen the app',
       fbAgain: 'Send another',
       seedWallet: 'Bankroll', seedToday: 'Today\u2019s seed +{v}', seedDone: 'Seed claimed',
+      startMoneyTitle: 'Starting chips',
+      startMoneySub: 'You start with {v} — today\u2019s seed is still yours to claim',
       seedHint: 'One grant a day · table max bet {m} · a bigger balance is kept',
       seedGain: 'Received today\u2019s seed {v}', seedAlready: 'Today\u2019s seed is already claimed — come back tomorrow',
       seedEmpty: 'Not enough chips — claim today\u2019s seed', seedNoneGrade: 'Unranked',
@@ -3464,19 +3489,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
       throneSeed: 'Seed {v} · MAX {v}',
       voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
-      voxHint: 'Say: pass · call · half · all-in',
-      voxHintPair: 'Say: up / down → call · half · all-in',
-      voxOn: 'Voice on — pass · call · half · MAX · up/down (pair)',
+      voxHint: 'Say: pass · call · half · MAX',
+      voxHintPair: 'Say: up / down first, then bet · pass',
+      voxOn: 'Voice on',
       voxOff: 'Voice commands off',
       voxUnsupported: 'This browser has no speech recognition — please use the buttons',
       voxDenied: 'Microphone permission is needed — allow it in your browser settings',
       voxAdoHold: 'Confirming MAX', voxAdoDone: 'MAX confirmed', voxCancel: 'Cancel', voxCanceled: 'MAX cancelled',
       voxNeedPair: 'This hand is a pair — say up or down',
       voxPairNeed: 'Say Up or Down first',
-      voxPairUp: 'UP selected — say Call, Half, or MAX',
-      voxPairDown: 'DOWN selected — say Call, Half, or MAX',
-      voxNoPair: 'Up and down only work on a pair hand',
-      voxNoChips: 'No chips to bet — you can only pass'
+      voxPairUp: 'UP selected — tap Bet or say Call',
+      voxPairDown: 'DOWN selected — tap Bet or say Call',      voxNoPair: 'Up and down only work on a pair hand',
+      voxNoChips: 'No chips to bet — you can only pass',
+      voxNoGap: 'No gap — you cannot bet this hand (pass only)',
+      voxWaitTts: 'Wait for the voice to finish, then say it again',
+      voxHeardNo: 'Heard: "{w}" — I could not understand that command',
+      voxNotTurn: 'It is not your turn yet',
+      voxNotPhase: 'Not a betting moment right now',
+      voxBusy: 'One moment — settling the hand',
+      voxUiBlocked: 'Close this window and say it again',
+      voxDead: 'The microphone stopped responding — tap 🎙️ again',
     }
   };
   var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false, pairDir: null };
@@ -3701,6 +3733,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     function isOn() { return on; }
     function unlock() { ensure(); }
+    /* TTS 가 말하는 동안 효과음 마스터를 낮춘다(덕킹) — "딱!" 직후의 "콜!" 이
+       묻히던 문제(감사 S6). 말이 끝나면 원래 0.9 로 되돌린다. */
+    function duck(down) {
+      if (!ctx || !master) return;
+      try {
+        var v = !on ? 0.0001 : (down ? 0.28 : 0.9);
+        master.gain.setTargetAtTime(v, ctx.currentTime, 0.03);
+      } catch (e) {}
+    }
 
     /* 7) "딱!" — 깐 패가 바닥을 때리는 타격음 (저역 임팩트 + 중역 때림 + 고역 슬랩) */
     function thud(power) {
@@ -3828,6 +3869,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     return {
       unlock: unlock, dragStart: dragStart, dragMove: dragMove, dragStop: dragStop,
+      duck: duck,
       snap: snap, thud: thud, adoHit: adoHit, tick: tick, win: winSound, lose: loseSound,
       setOn: setOn, isOn: isOn, log: function () { return played.slice(); }
     };
@@ -3843,6 +3885,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      ------------------------------------------------------------ */
   var VOICE = (function () {
     var syn = null, U = null, ready = false, on = true, speaking = false, speakingUntil = 0;
+    /* ★ 지금 말하고 있는 발화 객체를 붙잡아 둔다.
+       지역 변수로만 두면 GC 가 회수해 onend 가 오지 않고, 그러면 speaking 이
+       영원히 true 로 남아 마이크가 죽는다(감사 S2 의 뿌리). */
+    var CUR = null, watchdog = 0, primed = false;
+    var canceledAt = 0, queued = 0, queuedText = '', queuedSeat = 0;
     /* 🔊 TTS 자기 목소리 에코 차단 — 말하는 동안·끝난 직후에 들어온 마이크 결과는 버린다.
        (VOX 가 아직 만들어지기 전에 불러도 안전하게 무시) */
     function echoMute(ms) {
@@ -3850,12 +3897,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     function api() {
       if (ready) return syn;
-      ready = true;
+      /* ★ 성공했을 때만 ready 를 세운다 — Pi Browser 처럼 speechSynthesis 가
+         늦게 준비되는 WebView 에서 한 번 실패하면 세션 내내 무음이 되던 문제. */
       try {
         if (typeof window !== 'undefined' && window && window.speechSynthesis &&
             typeof window.SpeechSynthesisUtterance === 'function') {
           syn = window.speechSynthesis;
           U = window.SpeechSynthesisUtterance;
+          ready = true;
+          try {
+            /* Android Chrome 은 음성 목록을 늦게 채운다 — 목록이 바뀌면 다시 읽어
+               다음 발화부터 좌석별 음성이 제대로 잡히게 한다(감사 S6). */
+            if (syn && !syn.__wnbVoices) {
+              syn.__wnbVoices = 1;
+              var refresh = function () { try { if (syn.getVoices) syn.getVoices(); } catch (e) {} };
+              if (syn.addEventListener) syn.addEventListener('voiceschanged', refresh);
+              else syn.onvoiceschanged = refresh;
+            }
+          } catch (e) {}
         }
       } catch (e) { syn = null; }
       return syn;
@@ -3960,33 +4019,95 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }
       return { voice: pool[at % pool.length], distinct: pool.length > 1 };
     }
+    /* 발화 시간 어림 — 글자 수에 따라 잠금을 잡고, 엔진이 end 를 놓치면 워치독이 푼다.
+       (예전 4초 고정 잠금 대신. "콜!" 한 마디에 4초 마이크가 막히던 문제) */
+    function durOf(text) {
+      var n = String(text == null ? '' : text).length;
+      return Math.min(4000, Math.max(900, 520 + n * 190));
+    }
+    function endSpeech() {
+      speaking = false;
+      speakingUntil = 0;
+      clearInterval(watchdog);
+      watchdog = 0;
+      try { SFX.duck(false); } catch (e) {}
+      echoMute(600);                    /* 끝난 직후 남은 메아리 방지(안전판) */
+      voxResumeAfterSpeech();           /* 반이중 — 다시 듣기 */
+    }
+    /* ★ 지금 당장 한 마디 — 취소 없이 그대로 speak 한다.
+       Chrome 은 cancel() 직후 같은 태스크의 speak() 를 통째로 버리기 때문에,
+       취소가 필요한 경우는 say() 가 60ms 쉬었다가 이 함수를 부른다(감사 S1). */
+    function speakNow(text, at) {
+      var s = api();
+      if (!s || !U || !on) return false;
+      var en = ui.lang === 'en';
+      try { if (s.resume) s.resume(); } catch (e) {}     /* Android: paused 에 걸린 채 남는 경우 */
+      var u;
+      try { u = new U(text); } catch (e) { return false; }
+      CUR = u;
+      u.lang = en ? 'en-US' : 'ko-KR';
+      var tone = toneOf(at);
+      var vsel = pickVoice(s, en, at);
+      var diff = !!(vsel && vsel.distinct);
+      u.rate = (diff && tone.altRate) ? tone.altRate : tone.rate;
+      u.pitch = (diff && tone.altPitch) ? tone.altPitch : tone.pitch;
+      u.volume = 0.9;
+      if (vsel && vsel.voice) u.voice = vsel.voice;   /* 고품질 음성이 없으면 지정하지 않는다(기본 음성) */
+      var ms = durOf(text);
+      var closed = false;
+      function done() {
+        if (closed) return;              /* end·error·워치독이 겹쳐 와도 한 번만 */
+        closed = true;
+        if (CUR === u) CUR = null;
+        endSpeech();
+      }
+      u.onstart = function () { speaking = true; speakingUntil = Date.now() + ms; };
+      u.onend = done;
+      u.onerror = done;
+      speaking = true;
+      speakingUntil = Date.now() + ms;
+      try { SFX.duck(true); } catch (e) {}    /* 효과음이 목소리를 덮지 않게 30% 로 낮춤 */
+      echoMute(600);
+      try { s.speak(u); } catch (e) { done(); return false; }
+      clearInterval(watchdog);
+      watchdog = setInterval(function () {
+        if (!speaking) { clearInterval(watchdog); watchdog = 0; return; }
+        if (Date.now() > speakingUntil) {      /* end 를 놓친 엔진 — 잠금을 풀어 준다 */
+          try { s.cancel(); } catch (e) {}
+          done();
+        }
+      }, 400);
+      return true;
+    }
     function say(kind, seat) {
       var text = sayTextOf(kind);
       var at = seatOf(seat);
       try { if (hook) hook(kind, text, at); } catch (e0) {}
       var s = api();
       if (!s || !on) return;
-      var en = ui.lang === 'en';
+      voxPauseForSpeech();               /* 반이중 — 말하는 동안 마이크는 쉰다 */
       try {
-        echoMute(2200);                     /* 발화 중 + 끝난 직후까지 에코 구간 */
-        s.cancel();
-        var u = new U(text);
-        u.lang = en ? 'en-US' : 'ko-KR';
-        /* 좌석별 음색 — 음성이 갈리면 과장 없이, 같은 음성뿐이면 음정으로 남/여·굵기를 만든다.
-           속도는 0.94~1.04 안 — 더 올리면 받침이 뭉개진다. */
-        var tone = toneOf(at);
-        var vsel = pickVoice(s, en, at);
-        var diff = !!(vsel && vsel.distinct);
-        u.rate = (diff && tone.altRate) ? tone.altRate : tone.rate;
-        u.pitch = (diff && tone.altPitch) ? tone.altPitch : tone.pitch;
-        u.volume = 0.9;
-        u.onend = function () { speaking = false; echoMute(950); };
-        u.onerror = function () { speaking = false; echoMute(950); };
-        if (vsel && vsel.voice) u.voice = vsel.voice;   /* 고품질 음성이 없으면 지정하지 않는다(기본 음성) */
-        speaking = true;
-        speakingUntil = Date.now() + 4000;   /* onend 를 놓치는 브라우저에서도 4초 뒤엔 풀린다 */
-        echoMute(2200);
-        s.speak(u);
+        var busyNow = !!(speaking || s.speaking || s.pending);
+        /* ★ 취소는 '지금 말하는 중'일 때만. 취소 직후 같은 틱의 speak 는 Chrome 이
+           통째로 버리므로, 취소했거나 방금 취소한 경우에는 60ms 뒤로 미룬다. */
+        if (busyNow) {
+          try { s.cancel(); } catch (e) {}
+          speaking = false; speakingUntil = 0; CUR = null;
+          clearInterval(watchdog); watchdog = 0;
+        }
+        if (busyNow || (canceledAt && Date.now() - canceledAt < 60)) {
+          canceledAt = Date.now();
+          /* 같은 박자에 여러 멘트가 겹치면 마지막 하나만 말한다(줄줄이 밀리지 않게) */
+          queuedText = text; queuedSeat = at;
+          if (!queued) {
+            queued = setTimeout(function () {
+              queued = 0;
+              speakNow(queuedText, queuedSeat);
+            }, 60);
+          }
+          return;
+        }
+        speakNow(text, at);
       } catch (e3) { speaking = false; }
     }
     return {
@@ -3994,14 +4115,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       call: function (seat) { say('call', seat); },
       allin: function (seat) { say('allin', seat); },
       action: function (k, seat) { say(k, seat); },
+      speak: function (text, seat) { return speakNow(String(text == null ? '' : text), seatOf(seat)); },
       setHook: function (fn) { hook = fn; },
-      setOn: function (v) { on = !!v; if (!on) { speaking = false; try { api(); if (syn) syn.cancel(); } catch (e) {} } },
+      setOn: function (v) {
+        on = !!v;
+        if (!on) {
+          speaking = false; speakingUntil = 0; CUR = null;
+          clearInterval(watchdog); watchdog = 0;
+          try { SFX.duck(false); } catch (e) {}
+          try { api(); if (syn) syn.cancel(); } catch (e) {}
+        }
+      },
       isOn: function () { return on; },
-      /* 마이크 에코 판정용 — 말하는 중인가(4초 안전창 안에서만 true) */
+      /* 첫 손가락 한 번에 TTS 엔진을 띄운다 — iOS·Pi Browser 에서 첫 "콜!" 이
+         삼켜지는 경우를 막는다(감사 S6). 빈 발화를 넣으면 그 자체가 '말하는 중'으로
+         잡혀 다음 멘트를 60ms 미루므로, 엔진 재우기(resume·getVoices)만 한다. */
+      prime: function () {
+        if (primed) return;
+        var s = api();
+        if (!s || !U) return;
+        primed = true;
+        try { if (s.resume) s.resume(); } catch (e) {}
+        try { if (s.getVoices) s.getVoices(); } catch (e) {}
+      },
+      /* 마이크 에코 판정용 — 말하는 중인가(발화 길이에 맞춘 잠금 안에서만 true) */
       isSpeaking: function () {
         if (speaking && Date.now() > speakingUntil) speaking = false;
         return speaking;
-      }
+      },
+      /* 테스트·진단용 — 지금 발화 객체와 잠금 남은 시간 */
+      current: function () { return { speaking: speaking, left: speakingUntil - Date.now(), has: !!CUR }; }
     };
   })();
 
@@ -4529,6 +4672,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        · 환금성 없음: 좌석·랭킹은 명예 표시일 뿐 돈·코인으로 바꿀 수 없다.
      ------------------------------------------------------------ */
   var DEV_KEY = 'wnb_device_v1', REF_KEY = 'wnb_ref_v1', SEAT_KEY = 'wnb_seats_v1', MONEY_KEY = 'wnb_best_money_v1', PI_KEY = 'wnb_pi_v1';
+
+  /* ------------------------------------------------------------
+     🌐 오리진 공유 — kedheon.com 본진과 xaea12.kedheon.com 단독판은
+       같은 앱의 두 문이다. 그런데 localStorage 는 오리진마다 따로라
+       같은 사람이 문에 따라 다른 기기ID·지갑·전당 기록을 갖고 있었다(감사 M5).
+     · 두 호스트는 같은 상위 도메인(kedheon.com)이므로 **도메인 쿠키** 하나를
+       두 문이 함께 읽고 쓴다. 기기ID 는 하나로, 지갑은 큰 값으로 합친다(잃지 않음).
+     · 쿠키를 못 쓰는 환경(사생활 보호 모드·file://·저장 차단 WebView)에서는
+       예전처럼 오리진별 저장소로만 동작한다 — 기능이 깨지지 않는다.
+     · 연습(🧪) 지갑은 공유하지 않는다(실전 머니와 분리).
+     ------------------------------------------------------------ */
+  var SHARE = (function () {
+    var host = '';
+    try { host = String((typeof location !== 'undefined' && (location.hostname || location.href)) || '').toLowerCase(); } catch (e) {}
+    var h = host.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+    var on = /(^|\.)kedheon\.com$/.test(h);
+    function read(name) {
+      if (!on) return '';
+      try {
+        var all = String(document.cookie || '').split(';'), p = name + '=';
+        for (var i = 0; i < all.length; i++) {
+          var s = all[i].replace(/^\s+/, '');
+          if (s.indexOf(p) === 0) {
+            var v = s.slice(p.length);
+            try { return decodeURIComponent(v); } catch (e) { return v; }
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+    function write(name, val, days) {
+      if (!on) return false;
+      try {
+        var secure = (typeof location !== 'undefined' && location.protocol === 'https:') ? '; Secure' : '';
+        document.cookie = name + '=' + encodeURIComponent(String(val)) +
+          '; domain=kedheon.com; path=/; max-age=' + ((days || 400) * 86400) + '; SameSite=Lax' + secure;
+        return true;
+      } catch (e) { return false; }
+    }
+    return { on: on, host: h, read: read, write: write };
+  })();
   var hall = { open: false, tab: 'top', data: null, timer: 0, pushTimer: 0, nickEdit: false, piEdit: false, nickDraft: null, piDraft: null, nickFocus: false, piFocus: false, seat: null };
 
   function hx(v) {
@@ -4545,11 +4729,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   function deviceId() {
     var v = lsGet(DEV_KEY) || '';
-    if (/^[a-z0-9]{8,40}$/.test(v)) return v;
-    var abc = 'abcdefghijkmnpqrstuvwxyz23456789', out = '', i;
-    for (i = 0; i < 16; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
-    lsSet(DEV_KEY, out);
-    return out;
+    if (!/^[a-z0-9]{8,40}$/.test(v)) v = '';
+    /* 두 문이 같은 기기ID 를 쓴다 — 먼저 정해진 쪽(쿠키)이 정본이고,
+       다른 오리진에 예전 ID 가 있으면 쿠키 값을 따라간다(서버 기록이 하나로 합쳐진다). */
+    var shared = SHARE.read('wnb_dev');
+    if (/^[a-z0-9]{8,40}$/.test(shared)) {
+      if (v !== shared) lsSet(DEV_KEY, shared);
+      return shared;
+    }
+    if (!v) {
+      var abc = 'abcdefghijkmnpqrstuvwxyz23456789', out = '', i;
+      for (i = 0; i < 16; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
+      v = out;
+    }
+    lsSet(DEV_KEY, v);
+    SHARE.write('wnb_dev', v);
+    return v;
   }
   function refId() { var v = lsGet(REF_KEY) || ''; return /^[a-z0-9]{8,40}$/.test(v) ? v : ''; }
   function captureRef() {
@@ -4855,6 +5050,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (pe) pe.onclick = startPiEdit;
   }
 
+  /* 표시 순위 — 서버 순위(동률 방어권 규칙)는 그대로 두고, 화면에는 건너뜀이 없게
+     촘촘한(dense) 순위로 보여 준다. 예전에는 1,2,3,4,4,5,5,7 처럼 보여 '고장난 표'로 읽혔다.
+     같은 순위가 둘 이상이면 T-4 처럼 동점임을 밝힌다(감사 M7). */
+  function denseRanks(top) {
+    var out = [], prev = null, n = 0, count = {}, i;
+    for (i = 0; i < top.length; i++) {
+      var sr = Number(top[i] && top[i].rank);
+      if (!sr) sr = i + 1;
+      if (i === 0 || sr !== prev) { n++; prev = sr; }
+      out.push(n);
+    }
+    for (i = 0; i < out.length; i++) count[out[i]] = (count[out[i]] || 0) + 1;
+    for (i = 0; i < out.length; i++) out[i] = count[out[i]] > 1 ? 'T-' + out[i] : String(out[i]);
+    return out;
+  }
+  if (typeof window !== 'undefined' && window) { try { window.WNB_RANK = { dense: denseRanks }; } catch (e) {} }
+
   function renderHallTop() {
     var el = $('#hallList');
     if (!el) return;
@@ -4864,12 +5076,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         hx(d.available === false ? t('hallNoServer') : t('hallEmpty')) + '</li>';
       return;
     }
+    var ranks = denseRanks(top);
     var out = '';
     for (var i = 0; i < top.length; i++) {
       var r = top[i], g = Number(r.grade) || 0;
       var seq = Number(r.seq) || 0;
       out += '<li class="hrow">' +
-        '<span class="hrk' + (i < 3 ? ' top' : '') + '">' + (Number(r.rank) || (i + 1)) + '</span>' +
+        '<span class="hrk' + (i < 3 ? ' top' : '') + '">' + hx(ranks[i]) + '</span>' +
         '<span class="hrpic"><img src="' + throneImg(g) + '" alt=""></span>' +
         '<span class="hrbody"><b>' + hx(r.nickname || 'Player') +
           (r.pi ? ' <span class="pibadge' + (r.piVerified ? ' v' : '') + '">π</span>' : '') +
@@ -5109,7 +5322,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function maxBetFor(g) { return W.seedFor(g); }
   function gradeName(g) { return g ? g + ' · ' + t('thr' + g) : t('seedNoneGrade'); }
 
-  function walletRead() {
+  function pracOn() { try { return !!(typeof PRAC !== 'undefined' && PRAC && PRAC.on); } catch (e) { return false; } }
+  function walletReadLocal() {
     try {
       var o = JSON.parse(lsGet(BANK_KEY) || 'null');
       if (o && typeof o === 'object' && isFinite(Number(o.chips))) {
@@ -5119,7 +5333,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     } catch (e) {}
     return { chips: 0, seedDay: '', grade: 0, init: false };
   }
-  function walletWrite(o) { lsSet(BANK_KEY, JSON.stringify(o)); return o; }
+  function walletWriteLocal(o) { lsSet(BANK_KEY, JSON.stringify(o)); return o; }
+  /* 동기화된 지갑 (오리진 공유) — 같은 사람의 두 문이 같은 잔액을 본다.
+     여러 창이 동시에 써도 칩이 줄지 않게 **큰 값(max)** 으로만 합친다. */
+  function walletRead() {
+    var w = walletReadLocal();
+    if (pracOn() || !SHARE.on) return w;
+    var sh = null;
+    try { var raw = SHARE.read('wnb_bank'); if (raw) sh = JSON.parse(raw); } catch (e) { sh = null; }
+    if (!sh || typeof sh !== 'object') return w;
+    var today = todayKey();
+    var sd = typeof sh.seedDay === 'string' ? sh.seedDay : '';
+    var out = {
+      chips: Math.max(w.chips, Math.max(0, Math.floor(Number(sh.chips) || 0))),
+      seedDay: (w.seedDay === today || sd === today) ? today : (sd > w.seedDay ? sd : w.seedDay),
+      grade: Math.max(w.grade, Math.max(0, Math.min(7, Math.floor(Number(sh.grade) || 0)))),
+      init: !!(w.init || sh.init === true)
+    };
+    if (out.chips !== w.chips || out.seedDay !== w.seedDay || out.grade !== w.grade || out.init !== w.init) {
+      walletWriteLocal(out);
+    }
+    return out;
+  }
+  function walletWrite(o) {
+    var w = walletWriteLocal(o);
+    if (!pracOn() && SHARE.on) SHARE.write('wnb_bank', JSON.stringify(w));
+    return w;
+  }
   function walletChips() { return walletRead().chips; }
 
   function tableRead() {
@@ -5131,22 +5371,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function tableSave(chips) { lsSet(TABLE_KEY, JSON.stringify({ chips: Math.max(0, Math.floor(Number(chips) || 0)), at: Date.now() })); }
   function tableClear() { lsSet(TABLE_KEY, ''); }
 
-  /* 첫 실행: 기존 보유(최고 보유머니)가 있으면 그대로 살리고, 신규는 내 등급 시드로 시작. */
+  /* 첫 실행: 기존 보유(최고 보유머니)가 있으면 그대로 살리고, 신규는 내 등급 시드로 시작.
+     ★ 첫 방문은 '오늘 시드 완료'가 아니라 **시작 머니 지급**이다(감사 M5).
+       예전에는 seedDay 를 오늘로 찍어, 받은 적 없는 시드가 '완료'로 보였다. */
   function bankInit() {
-    var w = walletRead(), changed = false;
+    var w = walletRead(), changed = false, started = 0;
     if (!w.init) {
       var g = gradeNow();
       /* 연습 공간은 항상 테스트 시드 100,000 에서 출발한다(실전 최고 머니에 끌려가지 않게) */
-      w.chips = PRAC.on ? PRAC.SEED : Math.max(w.chips, bestMoney(), W.seedFor(g));
-      w.seedDay = todayKey();      /* 시작 시드 = 오늘 지급분으로 본다 */
+      w.chips = pracOn() ? PRAC.SEED : Math.max(w.chips, bestMoney(), W.seedFor(g));
+      w.seedDay = '';              /* 오늘 시드는 아직 받지 않았다 — 그대로 청구 가능 */
       w.grade = g;
       w.init = true;
       changed = true;
+      started = w.chips;
     }
     var t = tableRead();
     if (t > 0) { w.chips = Math.max(w.chips, t); tableClear(); changed = true; }
     if (changed) walletWrite(w);
     w.grade = Math.max(w.grade, gradeNow());
+    w.started = started;           /* 방금 시작 머니를 준 경우에만 > 0 (화면 안내용) */
     return w;
   }
 
@@ -5860,14 +6104,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
 
     if (S.pair) {
-      /* 🎙️ 음성으로 방향이 잡힌 상태를 버튼 자체에 남긴다 — 다시 그리면(칩 변경 등) 유지 */
+      /* 🎙️ 땡 판 — 버튼도 음성과 같은 2단계다(감사 M1).
+         ↑ 업 / ↓ 다운은 방향만 고르고, [걸기]로 확정한다.
+         예전에는 버튼이 바로 베팅하고 음성은 두 번 말해야 해서 규칙이 달랐다. */
       var pd = ui.pairDir;
       return chipRow(opts) +
         '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
         '<button class="go up' + (pd === 'up' ? ' is-selected' : '') + '" id="upBtn" aria-pressed="' + (pd === 'up' ? 'true' : 'false') + '">' +
-          (pd === 'up' ? '✓ ' : '↑ ') + t('up') + ' ' + fmt(ui.sel) + '</button>' +
+          (pd === 'up' ? '✓ ' : '↑ ') + t('up') + '</button>' +
         '<button class="go down' + (pd === 'down' ? ' is-selected' : '') + '" id="downBtn" aria-pressed="' + (pd === 'down' ? 'true' : 'false') + '">' +
-          (pd === 'down' ? '✓ ' : '↓ ') + t('down') + ' ' + fmt(ui.sel) + '</button></div>';
+          (pd === 'down' ? '✓ ' : '↓ ') + t('down') + '</button></div>' +
+        (pd ? '<div class="ctarow"><button class="go wide" id="pairGoBtn">' +
+          (pd === 'up' ? '↑ ' : '↓ ') + t('bet') + ' ' + fmt(ui.sel) + '</button></div>' : '');
+    }
+
+    if (S.noGap) {
+      /* 사이 없음 — 걸으면 확정 패배. 베팅 UI 를 아예 주지 않고 패스만 남긴다. */
+      return '<div class="betrow"><button class="chip on" disabled><b>—</b><span>' + t('noGap') + '</span></button></div>' +
+        '<div class="ctarow"><button class="go wide" id="passBtn">' + t('pass') + ' (' + t('passOnly') + ')</button></div>';
     }
 
     return chipRow(opts) + '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
@@ -5912,11 +6166,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     bindPairUI();
   }
 
-  /* 땡 — 업/다운 버튼 (로컬·온라인 공통) */
+  /* 땡 — 업/다운 버튼 (로컬·온라인 공통) · 1단계: 방향 선택만(베팅 없음) */
   function bindPairUI() {
-    var ub = $('#upBtn'), db = $('#downBtn');
-    if (ub) ub.onclick = function () { if (busy) return; pairGo('up'); };
-    if (db) db.onclick = function () { if (busy) return; pairGo('down'); };
+    var ub = $('#upBtn'), db = $('#downBtn'), gb = $('#pairGoBtn');
+    if (ub) ub.onclick = function () { if (busy) return; voxSelectPairDir('up'); };
+    if (db) db.onclick = function () { if (busy) return; voxSelectPairDir('down'); };
+    if (gb) gb.onclick = function () { if (busy) return; if (ui.pairDir) pairGo(ui.pairDir); };
   }
   function pairGo(dir) {
     if (!S || S.phase !== 'bet') return;
@@ -5947,12 +6202,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   var VOX_WORDS = {
     pass: ['패스', '패쓰', '페스', '패수', '패시', '폐스', '파스', '배스', '패스해', '패스요', '패스할게', '패스해야지', '패쓰요',
       '다이', '포기', 'pass', 'fold'],
-    call: ['콜', '골', '꼴', '코', '걸', '걸기', '베팅', 'call'],
+    /* '걸어'는 "건다"는 뜻 — 예전에는 '걸'+'어'로 쪼개져 땡 판에서 방향(업)으로 흘렀다 */
+    call: ['콜', '골', '꼴', '코', '걸', '걸기', '베팅', 'call',
+      '걸어', '걸자', '걸게', '걸래', '걸래요', '걸까', '콜이', '콜이요', '콜요'],
     half: ['하프', '하푸', '하브', '절반', '반', 'half'],
-    ado: ['아도', '아동', '나도', '하도', '아더', '아두', '올인', '오린', '올린', '오링', '올인해', '올인요', '아도해', '아도요',
+    ado: ['아도', '아동', '하도', '아더', '아두', '올인', '오린', '올린', '오링', '올인해', '올인요', '아도해', '아도요',
       '전액', '전부', 'ado', 'max', 'allin'],
-    up: ['업', '어', '위', '앞', '앱', '높아', 'up'],
-    down: ['다운', '따운', '다움', '다음', '낮아', '아래', 'down']
+    up: ['업', '위', '앞', '앱', '높아', 'up'],
+    down: ['다운', '따운', '다움', '낮아', '아래', 'down']
   };
   var VOX_ORDER = ['pass', 'call', 'half', 'ado', 'up', 'down'];
   /* 흔한 감탄사·단음절은 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
@@ -5960,25 +6217,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      단 '업'은 땡 판의 주 명령이라 강하게 둔다("업 콜"을 살리기 위해).
      '파스·배스'는 "패스"의 흔한 오인식이라 약하게 — 단독으로 들리면 패스로 살린다. */
   var VOX_WEAK = {
-    '어': 1, '위': 1, '앞': 1, '앱': 1, '코': 1, '골': 1, '꼴': 1, '걸': 1, '반': 1, '다이': 1,
-    '나도': 1, '하도': 1, '아더': 1, '아두': 1, '다음': 1, '다움': 1,
+    '위': 1, '앞': 1, '앱': 1, '코': 1, '골': 1, '꼴': 1, '걸': 1, '반': 1, '다이': 1,
+    '하도': 1, '아더': 1, '아두': 1, '다움': 1,
     '파스': 1, '배스': 1
   };
-  /* 말 끝에 붙는 다정한 어미 — "패스해"·"아도요" 처럼 붙여 말해도 명령으로 읽는다.
-     '패스를 할까' 같은 의문문은 어미가 달라 여전히 걸러진다. */
-  var VOX_SUFFIX = ['해줘요', '해주세요', '하겠습니다', '할게요', '할게', '해야지', '해야죠', '해요', '해줘', '하지', '하자', '해', '요'];
+  /* 말 끝에 붙는 다정한 어미 — "패스할래요"·"하프로"·"업으로"·"콜이요" 처럼
+     붙여 말해도 명령으로 읽는다. 긴 어미를 먼저 떼야 짧은 '요'가 앞을 먹지 않는다.
+     ('패스를 할까' 같은 의문문은 어미가 달라 여전히 걸러진다) */
+  var VOX_SUFFIX = ['하겠습니다', '해주세요', '해줘요', '할래요', '할게요', '할래', '할게', '할까요', '할까',
+    '해야지', '해야죠', '이에요', '예요', '이요', '해줘', '하지', '하자', '해요', '으로', '해', '요', '로', '만'];
   function voxStripSuffix(w) {
-    var s = w;
-    for (var i = 0; i < VOX_SUFFIX.length; i++) {
-      var suf = VOX_SUFFIX[i];
-      if (s.length > suf.length && s.slice(-suf.length) === suf) {
-        s = s.slice(0, -suf.length);
-        if (VOX_MAP[s]) return s;
-        i = -1;                      /* 또 다른 어미가 붙었을 수 있다(해요 등) */
-        if (s.length <= 1) return null;
+    var s = w, guard = 0;
+    while (s.length > 1 && guard++ < 4) {
+      var cut = null;
+      for (var i = 0; i < VOX_SUFFIX.length; i++) {
+        var suf = VOX_SUFFIX[i];
+        if (s.length > suf.length && s.slice(-suf.length) === suf) { cut = suf; break; }
       }
+      if (!cut) return null;
+      s = s.slice(0, -cut.length);
+      if (VOX_MAP[s]) return s;
     }
-    return null;
+    return VOX_MAP[s] ? s : null;
   }
 
   function voxNorm(s) {
@@ -5997,7 +6257,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   })();
 
   /* 붙여 말한 두 명령("업아도" · "다운하프") — 낱말 전체가 알려진 명령으로 빈틈없이
-     덮일 때만 나눈다. '다운로드'·'업로드'·'하프타임'은 끝이 안 덮여 걸러진다. */
+     덮일 때만 나눈다. '다운로드'·'업로드'·'하프타임'은 끝이 안 덮여 걸러진다.
+     ★ 1음절 조각은 맨 앞의 '업' 하나만 허용한다 — '걸'+'어' 처럼 위험한 낱말이
+       조각나 방향 명령으로 흘러가던 문제(감사 S5)를 막는다. */
   function voxCover(str) {
     if (!str || str.length > 12) return null;
     var out = [], i = 0, guard = 0;
@@ -6005,7 +6267,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var hit = null;
       for (var len = Math.min(4, str.length - i); len >= 1; len--) {
         var w = str.substr(i, len);
-        if (VOX_MAP[w]) { hit = { cmd: VOX_MAP[w], word: w }; break; }
+        if (!VOX_MAP[w]) continue;
+        if (len === 1 && !(i === 0 && w === '업')) continue;
+        if (i > 0 && (VOX_MAP[w] === 'up' || VOX_MAP[w] === 'down')) continue;
+        hit = { cmd: VOX_MAP[w], word: w };
+        break;
       }
       if (!hit) return null;
       out.push(hit);
@@ -6063,7 +6329,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       on: false, supported: !!SR, SR: SR, rec: null, want: false,
       listening: false, denied: false, fails: 0, restart: 0, msgTimer: 0,
       lastFire: { key: '', at: 0 }, cd: null, gen: 0,
-      /* TTS 에코 무시 구간 — VOICE.say() 가 발화 시작/끝에 채운다 */
+      /* TTS 가 말하는 동안의 반이중 정지 상태 — 이때는 결과를 듣지도, 버리지도 않는다 */
+      paused: false,
+      /* TTS 에코 무시 구간 — 발화 시작/끝에 작게 열어 두는 안전판 */
       muteUntil: 0
     };
   })();
@@ -6094,6 +6362,50 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
   }
 
+  /* ---------- 반이중(half-duplex) — TTS 와 마이크는 같은 오디오 장치를 쓴다 ----------
+     말이 시작되면 듣기를 멈추고(abort), 말이 끝나면 다시 켠다.
+     예전에는 시간값(2,200ms 뮤트 + 4초 발화 판정)으로만 추측해 "방금 말했는데 안 되고
+     다시 말하면 됨" 이라는 간헐성이 생겼다(감사 S3). */
+  function voxPauseForSpeech() {
+    try {
+      if (!VOX.on) return;
+      VOX.paused = true;
+      clearTimeout(VOX.restart);
+      if (VOX.rec && VOX.listening) {
+        VOX.listening = false;
+        try { if (VOX.rec.abort) VOX.rec.abort(); else VOX.rec.stop(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  function voxResumeAfterSpeech() {
+    try {
+      if (!VOX.paused) return;
+      VOX.paused = false;
+      if (!VOX.on || !VOX.want || VOX.denied) return;
+      clearTimeout(VOX.restart);
+      VOX.restart = setTimeout(voxStartRec, 120);
+    } catch (e) {}
+  }
+
+  /* 같은 안내를 연달아 띄우지 않는다(인식 중간·최종 결과가 겹쳐 들어온다) */
+  var voxNoteLast = { txt: '', at: 0 };
+  function voxNote(icon, text, ms) {
+    var now = Date.now();
+    if (voxNoteLast.txt === text && now - voxNoteLast.at < 1600) return;
+    voxNoteLast = { txt: text, at: now };
+    voxPop(icon, text, { ms: ms || 1600 });
+  }
+  /* 막힌 이유를 말해 준다 — 조용한 폐기는 "명령을 못 알아듣는다"로 느껴진다(감사 S4) */
+  function voxBlocked(why) {
+    if (why === 'off' || !why) return;
+    var key = why === 'turn' ? 'voxNotTurn'
+      : why === 'phase' ? 'voxNotPhase'
+        : why === 'busy' ? 'voxBusy'
+          : why === 'ui' ? 'voxUiBlocked'
+            : 'voxNotPhase';
+    voxNote('🎙️', t(key), 1800);
+  }
+
   function voxLimits() {
     if (!S) return { min: 0, max: 0, cap: 0 };
     return W.betLimits(S);
@@ -6119,6 +6431,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (sn) return !!sn.pair;
     return !!(S && S.pair);
   }
+  /* 사이 없음 — 두 패가 이어진 숫자(2·3)라 세 번째 패가 사이에 들어갈 자리가 없다.
+     걸면 100% 패배(경계와 같으면 뽕 패배, 밖이면 패배)라 베팅을 막고 패스만 남긴다(감사 M4).
+     땡은 업/다운으로 이길 수 있으니 제외. */
+  function voxNoGap() {
+    if (voxIsPair()) return false;
+    var sn = voxSnap();
+    if (sn) return !!sn.noGap;
+    return !!(S && S.noGap);
+  }
   function voxPot() {
     var sn = voxSnap();
     if (sn && typeof sn.pot === 'number') return sn.pot;
@@ -6139,7 +6460,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     voxPop('🎙️', dir === 'up' ? t('voxPairUp') : t('voxPairDown'), { ms: 2600 });
     return true;
   }
-
   /* 상태 가드 — 막혔으면 이유를 돌려주고 아무것도 하지 않는다 */
   function voxSheetOpen() {
     var ids = ['sheet', 'raiseSheet', 'voteSheet', 'throneSheet', 'blingSheet', 'hallSheet', 'seatSheet', 'fbSheet'];
@@ -6296,7 +6616,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var gate = voxGate();
     if (gate) {
       if (gate !== 'busy' && VOX.cd) voxCdCancel(true);   /* 말이 들어오면 확정 대기를 먼저 물린다 */
-      return false;                                        /* off·ui·busy·turn·phase → 조용히 무시 */
+      voxBlocked(gate);                                    /* 왜 안 되는지 한 줄로 알린다 */
+      return false;
     }
     if (VOX.cd) voxCdCancel(true);
     var cmd = p.cmd, L = voxLimits();
@@ -6306,6 +6627,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       W.fold(S);
       afterFold();
       return true;
+    }
+    /* 사이 없음 — 세 번째 패가 들어갈 자리가 없어 걸으면 확정 패배.
+       패스는 그대로 할 수 있다(안내만 하고 베팅하지 않는다). */
+    if ((cmd === 'call' || cmd === 'half' || cmd === 'ado') && voxNoGap()) {
+      voxPop('🎙️', t('voxNoGap'), { ms: 2400 });
+      return false;
     }
     /* 땡 판 — 업/다운은 방향 선택, 콜/하프/아도는 그 방향으로 베팅 */
     if (cmd === 'up' || cmd === 'down') {
@@ -6347,6 +6674,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   }
   function voxStopRec() {
     VOX.want = false;
+    VOX.paused = false;
     clearTimeout(VOX.restart);
     try { if (VOX.rec) { if (VOX.rec.abort) VOX.rec.abort(); else VOX.rec.stop(); } } catch (e) {}
     VOX.listening = false;
@@ -6362,11 +6690,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     r.onstart = function () { VOX.listening = true; VOX.fails = 0; };
     r.onend = function () {
       VOX.listening = false;
+      if (VOX.paused) return;                        /* TTS 발화 중 정지 — 실패가 아니다 */
       if (!VOX.on || !VOX.want || VOX.denied) return;
       VOX.fails++;
-      if (VOX.fails > 30) return;                    /* 계속 안 되면 조용히 멈춘다 */
       clearTimeout(VOX.restart);
-      VOX.restart = setTimeout(voxStartRec, 350 + Math.min(VOX.fails, 6) * 120);
+      if (VOX.fails > 30) {                          /* 계속 안 되면 멈추되, 이유는 알린다 */
+        if (VOX.fails === 31) voxNote('🎙️', t('voxDead'), 2600);
+        return;
+      }
+      VOX.restart = setTimeout(voxStartRec, 300 + Math.min(VOX.fails, 6) * 130);
     };
     r.onerror = function (ev) {
       var err = ev && ev.error;
@@ -6379,28 +6711,40 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     };
     r.onresult = function (ev) {
       if (!VOX.on || !ev || !ev.results) return;
-      /* 🔊 게임·AI 가 말한 TTS(“콜!”·“패스!”·“올인!”)를 마이크가 되받아 듣는 자기 목소리.
-         발화 중·끝난 직후 에코 구간의 결과는 파싱 전에 통째로 버린다. */
-      if ((VOICE.isSpeaking && VOICE.isSpeaking()) || Date.now() < (VOX.muteUntil || 0)) return;
+      if (VOX.paused) return;                        /* 반이중 — 말하는 동안은 듣지 않는다 */
+      /* 🔊 게임·AI 가 말한 TTS 를 마이크가 되받아 듣는 자기 목소리.
+         발화 중·직후에 틈으로 들어온 결과는 파싱 전에 버린다. */
+      if ((VOICE.isSpeaking && VOICE.isSpeaking()) || Date.now() < (VOX.muteUntil || 0)) {
+        voxNote('🎙️', t('voxWaitTts'), 1400);
+        return;
+      }
       var res = ev.results, from = ev.resultIndex || 0;
       for (var i = from; i < res.length; i++) {
         var alts = res[i];
         if (!alts) continue;
         /* 1순위뿐 아니라 후보 전체를 본다 — 한국어 단음절은 2·3순위에 정답이 흔하다.
            후보 중 가장 많은 명령을 담은 해석을 고른다("업 아도" > "업"). */
-        var best = null, txt = '';
+        var best = null, txt = '', first = '';
         for (var k = 0; k < (alts.length || 1); k++) {
           var alt = alts[k];
           var s = alt && alt.transcript ? alt.transcript : '';
           if (!s) continue;
+          if (!first) first = s;
           var q = voxParse(s);
           if (!q) continue;
           if (!best || q.seq.length > best.seq.length) { best = q; txt = s; }
         }
-        if (!best) continue;
-        /* 내 차례·배팅 단계가 아니면 여기서 버린다 — lastFire 를 오염시켜
-           차례가 돌아온 뒤의 같은 명령을 0.9초 안에 삼키지 않도록. */
-        if (voxGate()) continue;
+        if (!best) {
+          /* 못 알아들었을 때도 '들은 말'을 비춰 준다 — 오인식이 '틀린 명령'으로
+             보이던 문제(감사 S4). 최종 결과만, 같은 문장은 한 번만. */
+          if (alts.isFinal && first) voxNote('🎙️', tf('voxHeardNo', { w: first.slice(0, 16) }), 2000);
+          continue;
+        }
+        VOX.fails = 0;                               /* 알아들었으면 실패 카운트는 0 */
+        /* 내 차례·배팅 단계가 아니면 여기서 버리되, 왜 안 되는지는 알린다.
+           lastFire 를 오염시켜 차례가 돌아온 뒤의 같은 명령을 삼키지 않도록 한다. */
+        var gate = voxGate();
+        if (gate) { voxBlocked(gate); continue; }
         var key = best.seq.map(function (x) { return x.cmd; }).join('>') + '|' + voxNorm(txt);
         var now = Date.now();
         if (VOX.lastFire.key === key && now - VOX.lastFire.at < 900) continue;  /* 중간·최종 중복 */
@@ -6412,7 +6756,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return r;
   }
   function voxStartRec() {
-    if (!VOX.on || !VOX.SR || VOX.denied) return;
+    if (!VOX.on || !VOX.SR || VOX.denied || VOX.paused) return;   /* 말하는 중엔 다시 켜지 않는다 */
     try {
       if (!VOX.rec) VOX.rec = voxBuildRec();
       if (!VOX.rec) return;
@@ -6433,19 +6777,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       return false;
     }
     var was = VOX.on;
-    VOX.on = v;
-    VOX.denied = false;
+    VOX.on = v;    VOX.denied = false;
     VOX.fails = 0;
+    VOX.paused = false;
     VOX.want = v;
     clearTimeout(VOX.restart);
     if (v) {
       voxStartRec();
-      if (!quiet) { toast('🎙️ ' + t('voxOn'), '', 3600); voxPop('🎙️', t('voxOn'), { ms: 2600 }); }
+      /* ★ 켜졌다는 안내는 힌트 바 한 곳에서만 — 토스트와 알약을 겹쳐 띄우면
+         작은 화면(360×640)에서 플레이어 패널·베팅 버튼을 덮는다(감사 M3). */
     } else {
       voxCdCancel(true);
       voxStopRec();
-      if (!quiet) { toast('🎙️ ' + t('voxOff'), '', 1800); voxPopHide(); }
-      else if (was) voxPopHide();
+      if (!quiet) toast('🎙️ ' + t('voxOff'), '', 1800);
+      voxPopHide();
     }
     voxPaint();
     return VOX.on;
@@ -6488,8 +6833,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     renderStatus();
     renderPlayers();
     renderBoard();
-    renderActions();
+    /* 새 턴의 칩 선택을 먼저 최소값으로 확정한다 — 예전에는 renderActions 뒤에 되돌려
+       큰 칩을 골랐던 판에서 "걸기 N" 라벨과 실제 베팅액이 어긋날 수 있었다(감사 L1). */
     ui.sel = W.betLimits(S).min;
+    renderActions();
     var p = S.players[S.turn];
     var info = t('ante') + ' ' + fmt(S.ante) + ' · ' + t('max') + ' ' + fmt(W.betLimits(S).max);
     if (S.reshuffles !== lastReshuffles) { info += ' · ' + t('reshuffle'); lastReshuffles = S.reshuffles; }
@@ -8036,6 +8383,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         else if (e.key === 'ArrowLeft') blingStep(-1);
         else if (e.key === 'ArrowRight') blingStep(1);
       });
+      /* ⌨️ Esc — 열려 있는 시트를 위에서부터 하나씩 닫는다(감사 M10).
+         예전에는 왕좌 확대 시트만 Esc 로 닫혔고 명예의 전당·설정·제보·좌석·판돈
+         시트는 배경 클릭·닫기 버튼만 됐다. 입력칸의 Esc 는 그 칸(편집 취소)에 맡긴다. */
+      document.addEventListener('keydown', function (e) {
+        if (!(e.key === 'Escape' || e.key === 'Esc')) return;
+        var a = document.activeElement;
+        var tag = a ? String(a.tagName || '').toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (a && a.isContentEditable) return;
+        var plan = [
+          ['#blingSheet', closeBling], ['#seatSheet', closeSeat], ['#fbSheet', closeFeedback],
+          ['#hallSheet', closeHall], ['#throneSheet', closeThrone],
+          ['#raiseSheet', null], ['#voteSheet', null], ['#sheet', null]
+        ];
+        for (var i = 0; i < plan.length; i++) {
+          var el = $(plan[i][0]);
+          if (!el || !el.classList || !el.classList.contains('on')) continue;
+          if (plan[i][1]) plan[i][1]();
+          else el.classList.remove('on');
+          return;
+        }
+      });
     }
 
     /* 🏆 명예의 전당 · 왕좌 각인 */
@@ -8098,8 +8467,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       SFX.setOn(!SFX.isOn());
       VOICE.setOn(SFX.isOn());
       var b = $('#sfxBtn');
+      if (!b) return;
       b.textContent = SFX.isOn() ? '🔊' : '🔇';
-      b.title = SFX.isOn() ? '소리 켜짐' : '소리 꺼짐';
+      b.title = SFX.isOn() ? (ui.lang === 'en' ? 'Sound on' : '소리 켜짐') : (ui.lang === 'en' ? 'Sound off' : '소리 꺼짐');
+      b.setAttribute('aria-label', b.title);       /* 화면 읽기·음성 안내에도 상태가 전달되게 */
       if (SFX.isOn()) SFX.tick();
     };
     /* 모바일 브라우저 AudioContext 잠금 해제 — 첫 터치에서 1회 */
@@ -8108,6 +8479,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         SFX.unlock();
         /* 모바일·Pi Browser: 첫 터치에서 TTS 엔진을 깨워 둔다(이후 멘트가 바로 난다) */
         try { if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (e) {}
+        try { VOICE.prime(); } catch (e) {}
       }, { once: true, passive: true });
     }
 
@@ -8150,7 +8522,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   fxInit();
   bind();
   PRAC.on = pracFlagRead();   /* 새로고침해도 연습 상태가 유지된다(실전 값은 별도 공간에 보관) */
-  bankInit();                 /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
+  var bootBank = bankInit();  /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
+  /* 첫 방문 — 받은 적 없는 시드를 '완료'로 보이던 대신, 시작 머니를 분명히 알린다. */
+  try {
+    if (bootBank && bootBank.started > 0 && !PRAC.on) {
+      toast('🎁 ' + t('startMoneyTitle'), tf('startMoneySub', { v: fmt(bootBank.started) }), 3800);
+    }
+  } catch (e) {}
   try { if (W.parseInvite(location.href)) ui.mode = 'online'; } catch (e) {}
   captureRef();
   applyStatic();
