@@ -768,6 +768,9 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
   );
 }
 
+/** 런처를 접어 두는 '맨 위' 구간(px). 첫 화면에서 카드·버튼 위에 얹히지 않게 한다. */
+const TOP_HIDE_PX = 24;
+
 export default function BeomGuideBot() {
   const pathname = usePathname() || '/';
   // 서버 렌더와 어긋나지 않도록 마운트 뒤에만 그린다(호스트는 브라우저에만 있다).
@@ -787,8 +790,14 @@ function BotPanel({ app }: { app: AppKey }) {
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState<Faq | null>(null);
   const [status, setStatus] = useState('');
-  /** M-5 — 아래로 스크롤할 때 런처를 숨겨 카드 제목·출처 링크를 덮지 않게 한다. */
-  const [launcherHidden, setLauncherHidden] = useState(false);
+  /**
+   * M-5 — 아래로 스크롤할 때 런처를 숨겨 카드 제목·출처 링크를 덮지 않게 한다.
+   * 2026-12-11 — 맨 위(첫 화면)에서도 접어 둔다. 48px 런처가 첫 카드 우측 끝을 스치던 문제.
+   *   · 스크롤을 조금이라도 내리면 바로 나타나므로 도우미를 못 찾는 일은 없다.
+   */
+  const [launcherHidden, setLauncherHidden] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.scrollY <= TOP_HIDE_PX
+  );
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -814,8 +823,9 @@ function BotPanel({ app }: { app: AppKey }) {
       const y = window.scrollY;
       const delta = y - lastY;
       if (Math.abs(delta) < 8) return;
-      // 맨 위로 돌아오면 늘 보인다.
-      setLauncherHidden(delta > 0 && y > 160);
+      // 맨 위(첫 카드가 보이는 자리)에서는 접어 둔다 — 카드 우측 끝을 스치지 않게.
+      // 그 아래에서는 아래로 내릴 때 접고, 위로 올리면 다시 보인다.
+      setLauncherHidden(y <= TOP_HIDE_PX ? true : delta > 0 && y > 160);
       lastY = y;
     };
     const onScroll = () => {
@@ -873,7 +883,9 @@ function BotPanel({ app }: { app: AppKey }) {
 
   const close = useCallback(() => {
     setOpen(false);
-    // 포커스는 열었던 버튼으로 돌려준다(키보드 사용자).
+    // 닫힌 자리가 맨 위(첫 화면)면 런처는 다시 접어 둔다 — 카드 위에 얹히지 않게.
+    setLauncherHidden(typeof window !== 'undefined' && window.scrollY <= TOP_HIDE_PX);
+    // 포커스는 열었던 버튼으로 돌려준다(키보드 사용자). 접힌 런처도 Tab·포커스로는 드러난다.
     window.setTimeout(() => launcherRef.current?.focus(), 0);
   }, []);
 
@@ -940,7 +952,9 @@ function BotPanel({ app }: { app: AppKey }) {
         aria-controls="beom-guide-panel"
         onClick={() => { setStatus(''); setOpen(v => !v); }}
         className={`fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-3 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
-          launcherHidden ? 'translate-y-2 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+          launcherHidden
+            ? 'translate-y-2 opacity-0 pointer-events-none focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto'
+            : 'translate-y-0 opacity-100'
         }`}
       >
         <span aria-hidden className="text-[18px] leading-none">🐆</span>
