@@ -31,26 +31,31 @@ body{
 #app{
   position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;
   display:flex;flex-direction:column;
-  padding:calc(7px + env(safe-area-inset-top)) 12px calc(6px + env(safe-area-inset-bottom));
+  /* 하단 여유 — 안드로이드 내비게이션 바가 WebView 아래를 덮는 Pi Browser 에서도
+     [패스]·[걸기] 버튼이 반쯤 가려지지 않게 최소 26px 를 늘 확보한다(2026-12-10). */
+  padding:calc(5px + env(safe-area-inset-top)) 12px calc(6px + max(20px, env(safe-area-inset-bottom, 0px)));
   background:radial-gradient(120% 70% at 50% 0%,#0f3b2e 0%,#082319 55%,#04120e 100%);
   overflow:hidden;
 }
 /* ---------- top bar ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 2px 4px;flex:0 0 auto}
-.brand{display:flex;flex-direction:column;line-height:1;min-width:0}
-.brand b,.brand span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand b{font-size:17px;font-weight:900;letter-spacing:2.5px;color:#f8f1e0}
-.brand span{font-size:8px;letter-spacing:2.2px;color:var(--gold);margin-top:3px;opacity:.85}
-.tools{display:flex;gap:6px;flex:0 0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 1px 2px;flex:0 0 auto}
+/* 브랜드는 절대 줄어들지 않는다(min-width:0 + ellipsis 가 "월." 로 잘리던 원인).
+   좁은 폰에서는 부제를 숨기고 제목만 한 줄로 남긴다. */
+.brand{display:flex;flex-direction:column;line-height:1;flex:0 0 auto;min-width:0}
+.brand b,.brand span{display:block;white-space:nowrap}
+.brand b{font-size:16px;font-weight:900;letter-spacing:1px;color:#f8f1e0}
+.brand span{display:none;font-size:7.5px;letter-spacing:.8px;color:var(--gold);margin-top:2px;opacity:.85}
+@media (min-width:431px){.brand span{display:block}}
+.tools{display:flex;gap:4px;flex:0 1 auto;justify-content:flex-end;min-width:0}
 .tbtn{
   position:relative;border:1px solid rgba(230,195,124,.42);background:rgba(255,255,255,.05);color:#f6eeda;
-  font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;letter-spacing:.6px;
-  min-width:40px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:800;padding:5px 7px;border-radius:999px;letter-spacing:.4px;
+  min-width:32px;min-height:26px;display:inline-flex;align-items:center;justify-content:center;gap:2px;
   font-family:inherit;cursor:pointer;transition:transform .12s,background .15s;
 }
 /* 손가락 터치 영역 — 보이는 알약은 28px 그대로 두고(360px 머리 줄이 넘치지 않게)
    위아래로 8px 씩 투명 영역을 더해 실제 누를 수 있는 높이를 44px 로 만든다. */
-.tbtn::after{content:'';position:absolute;left:-2px;right:-2px;top:-8px;bottom:-8px}
+.tbtn::after{content:'';position:absolute;left:-1px;right:-1px;top:-9px;bottom:-9px}
 .tbtn:active{transform:scale(.94);background:rgba(255,255,255,.12)}
 .tbtn.back{font-size:10px;padding:6px 8px;letter-spacing:0;text-decoration:none;display:inline-flex;align-items:center;gap:3px;opacity:.82}
 /* 좁은 화면(Pi Browser·360px 대) — 복귀 링크는 ← 기호만, 브랜드 부제는 축소 */
@@ -157,37 +162,41 @@ body{
 .lp .me{font-size:9px;color:#8fd6b4;font-weight:700}
 .connbar{position:absolute;left:0;right:0;top:0;padding:5px 8px;font-size:9.5px;text-align:center;background:rgba(120,24,18,.94);color:#fff;z-index:30;display:none;letter-spacing:.2px}
 /* ---------- game ---------- */
-.statusbar{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;padding:0 2px}
-/* 쌓인 머니(POT) — 한눈에 들어오는 금색 배지 */
+/* 상태 한 줄 — 덱·쿠폰·음성 + 쌓인 머니 + 차례.
+   예전에는 쌓인 머니가 45px 짜리 큰 상자로 한 줄을 통째로 차지해 테이블을 눌렀다. */
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:0 0 auto;padding:0 1px;min-height:30px}
+/* 쌓인 머니(POT) — 금색 알약 하나로 슬림하게 */
 .potbar{
-  display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;position:relative;
-  padding:6px 16px 7px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;position:relative;
+  padding:3px 10px 4px;border-radius:999px;white-space:nowrap;
   background:linear-gradient(180deg,rgba(230,195,124,.22),rgba(230,195,124,.05));
   border:1px solid rgba(230,195,124,.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 22px rgba(230,195,124,.10),0 6px 18px rgba(0,0,0,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 18px rgba(230,195,124,.10),0 4px 12px rgba(0,0,0,.32);
 }
 .potbar::before{
   content:"";position:absolute;inset:2px;border-radius:12px;pointer-events:none;
   background:radial-gradient(120% 140% at 50% -30%,rgba(255,238,190,.18),transparent 62%);
 }
-.potcoin{font-size:19px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
-.potlbl{font-size:10px;letter-spacing:2.4px;color:#ffe9bd;font-weight:900;text-transform:uppercase}
+.potcoin{font-size:11px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.potlbl{font-size:8px;letter-spacing:.6px;color:#ffe9bd;font-weight:900;white-space:nowrap;padding-right:2px;border-right:1px solid rgba(230,195,124,.35)}
 .potbar>b{
-  font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1;position:relative;z-index:1;
+  font-size:17px;font-weight:900;letter-spacing:.2px;line-height:1.1;position:relative;z-index:1;white-space:nowrap;flex:0 0 auto;
   background:linear-gradient(180deg,#fff6d8,#eab955 62%,#c8922f);-webkit-background-clip:text;background-clip:text;color:transparent;
   font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
 }
 .potbar.up>b{animation:potpop .7s ease}
 @keyframes potpop{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}
-.meta{display:flex;align-items:center;gap:7px}
-.deckbadge{display:flex;align-items:center;gap:4px;font-size:10px;color:#cfe0d8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:4px 7px;border-radius:8px;font-variant-numeric:tabular-nums}
-.deckbadge i{width:9px;height:13px;border-radius:2px;background:linear-gradient(160deg,#8d1a16,#5d100d);border:1px solid #2c0705;display:inline-block}
-.turnbadge{font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:rgba(230,195,124,.14);border:1px solid rgba(230,195,124,.4);color:#ffeec4;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.players{display:flex;gap:5px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.meta{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}
+.deckbadge{display:flex;align-items:center;gap:3px;font-size:9.5px;color:#cfe0d8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:3px 5px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.deckbadge i{width:8px;height:12px;border-radius:2px;background:linear-gradient(160deg,#8d1a16,#5d100d);border:1px solid #2c0705;display:inline-block}
+.turnbadge{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(230,195,124,.14);border:1px solid rgba(230,195,124,.4);color:#ffeec4;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 0 auto}
+/* 좌우가 좁으면 음성명령은 아이콘만 — 한 줄에 다 들어가게 */
+@media (max-width:410px){.voxbadge b{display:none}}
+.players{display:flex;gap:4px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none;padding:6px 0 1px}
 .players::-webkit-scrollbar{display:none}
 .pl{
-  flex:1 1 0;min-width:50px;display:flex;flex-direction:column;align-items:center;gap:1px;
-  padding:4px 3px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+  flex:1 1 0;min-width:50px;display:flex;flex-direction:column;align-items:center;gap:0;
+  padding:3px 3px;border-radius:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
   transition:.2s;position:relative;
 }
 /* 내 자리 — 상대와 한 번에 구분되는 은은한 금빛 바탕 */
@@ -204,8 +213,8 @@ body{
   50%{box-shadow:0 0 0 1px rgba(255,215,110,.55),0 0 23px rgba(255,203,84,.72)}
 }
 .pl.dead{opacity:.4}
-.pl .av{font-size:13px;line-height:1}
-.pl .nm{font-size:9.5px;color:#e6ddc8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.pl .av{font-size:11px;line-height:1}
+.pl .nm{font-size:8.5px;color:#e6ddc8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 .pl.on .nm{color:#fff5da;font-weight:800}
 /* 보유 머니 — 모바일에서 한눈에 읽히게 키우고 대비를 올린다 */
 .pl .ch{
@@ -218,16 +227,15 @@ body{
 /* 5~6인처럼 좌석이 좁을 때는 한 단계만 줄여 넘침을 막는다 */
 .players.many .pl .ch{font-size:11.5px}
 .players.many .pl.me .ch{font-size:13.5px}
-.pl .tb{
-  font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1;padding:2.5px 6px;border-radius:999px;
+.pl .tb{font-weight:900;position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;
+  font-size:8px;letter-spacing:.2px;line-height:1;padding:1.5px 5px;border-radius:999px;
   background:linear-gradient(180deg,#ffe493,#e9b23f);color:#3b2708;white-space:nowrap;
-  box-shadow:0 1px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55);margin-bottom:1px;
-}
-.pl .tag{position:absolute;top:-6px;right:-2px;font-size:10px}
+  box-shadow:0 1px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+.pl .tag{position:absolute;top:-5px;right:-1px;font-size:8.5px}
 /* ---------- table ---------- */
 .table{
-  flex:1 1 auto;min-height:0;position:relative;border-radius:18px;padding:9px 8px 6px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  flex:1 1 auto;min-height:0;position:relative;border-radius:18px;padding:8px 7px 5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
   /* 테이블 높이를 기준으로 카드 크기를 잡을 수 있게 컨테이너로 만든다(cqh).
      넘칠 때는 아래(safe)로 흘려 위쪽 숫자가 잘리지 않게 한다. */
   container-type:size;justify-content:safe center;
@@ -236,19 +244,31 @@ body{
   box-shadow:inset 0 0 0 1px rgba(230,195,124,.2),inset 0 0 46px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.4);
   overflow:hidden;
 }
+/* ★ 2026-12-10 대개편 — 카드를 화면이 아니라 *테이블에 실제로 남은 공간*에 맞춰 다시 계산한다.
+   · 높이: 기준 패 2장(1.55) + 쪼기 패(1.194) + 간격·꾸밈 44px
+   · 폭 : 카드 2장 + 사이 배지(0.26) + 간격 14px
+   예전에는 27.8vw 상한과 --chrome(434px) 역산이 머리·버튼 높이가 바뀌어도 그대로라
+   테이블 가운데가 빈 채 카드만 손톱만하게 작았다. */
+.table>*{
+  --cardw:min(calc((100cqh - 44px)/2.744),calc((100cqw - 26px)/2.26),196px);
+  --pickw:calc(var(--cardw)*.72);
+}
+/* 깐 패가 사이에 착지할 때는 세 장이 동시에 보인다 — 가운데 패를 좌우로 살짝 물려
+   폭이 변하지 않게 한다(카드가 테이블 밖으로 잘리지 않는다). */
+.board.landed .landwrap{margin:0 calc(var(--cardw)*-.37)}
 .table::before{
   content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;
   background:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 4px);
 }
-.board{display:flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;z-index:1}
+.board{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;z-index:1}
 .slot{width:var(--cardw);aspect-ratio:120/186;height:calc(var(--cardw)*1.55);animation:deal .35s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes deal{from{opacity:0;transform:translateY(-14px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
 .range{
-  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:46px;
-  padding:5px 4px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid rgba(230,195,124,.2);
+  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:calc(var(--cardw)*.26);
+  padding:4px 3px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid rgba(230,195,124,.2);
 }
-.range b{font-size:12px;color:#ffeec4;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.range span{font-size:9px;color:#8fd6b4;font-weight:800}
+.range b{font-size:11px;color:#ffeec4;letter-spacing:.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range span{font-size:8px;color:#8fd6b4;font-weight:800;white-space:nowrap}
 .range.nogap b{color:var(--lose)}
 .range.nogap span{color:var(--lose)}
 /* 깐 패가 두 패 사이 바닥을 딱 때리며 착지 */
@@ -304,6 +324,11 @@ body{
 .stage.gone.shrink{height:0;min-height:0;overflow:hidden;transition:height .3s ease,opacity .2s ease,transform .2s ease}
 .holdhint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:#cfe0d8;letter-spacing:.3px;padding:10px}
 .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:2}
+/* 아직 세 번째 패를 안 깜았을 때 — 빈 초록 자리 대신 “여기에 깔린다”는 점선 자리 */
+.thirdwrap .ph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;
+  color:rgba(255,238,196,.5);font-size:10px;font-weight:800;letter-spacing:.3px;text-align:center;line-height:1.3;padding:0 4px}
+.stage.empty .thirdwrap{border:2px dashed rgba(230,195,124,.3);border-radius:10px;background:rgba(0,0,0,.16);box-shadow:none;filter:none}
+.stage.empty .thirdwrap .ph{display:flex}
 .thirdwrap{
   position:relative;width:calc(var(--pickw)*1.07);aspect-ratio:120/186;height:calc(var(--pickw)*1.6585);touch-action:none;
   transition:transform .25s ease;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));
@@ -332,36 +357,36 @@ body{
 .empty-msg{font-size:10.5px;color:#8fa79b;text-align:center;line-height:1.5}
 /* ---------- message strip ---------- */
 .msg{
-  flex:0 0 auto;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:4px 8px;border-radius:12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06);
+  flex:0 0 auto;min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:3px 8px;border-radius:11px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06);
   text-align:center;overflow:hidden;
 }
-.msg .l1{font-size:12.5px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:6px;justify-content:center}
-.msg .l2{font-size:9.5px;color:#9fb5aa;letter-spacing:.1px}
-.msg.win .l1{color:var(--win);font-size:15px}
-.msg.lose .l1{color:var(--lose);font-size:15px}
-.msg.ppong .l1{color:#ffd166;font-size:15px;animation:shakebig .5s ease}
+.msg .l1{font-size:11.5px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:5px;justify-content:center}
+.msg .l2{font-size:8.5px;color:#9fb5aa;letter-spacing:.1px;line-height:1.25}
+.msg.win .l1{color:var(--win);font-size:14px}
+.msg.lose .l1{color:var(--lose);font-size:14px}
+.msg.ppong .l1{color:#ffd166;font-size:14px;animation:shakebig .5s ease}
 @keyframes shakebig{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .msg.ai .l1{color:#cfe0d8}
 .react{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .react span{font-size:9.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:#dfd8c6}
 /* ---------- actions ---------- */
-.actions{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-height:88px;justify-content:center}
-.betrow{display:flex;gap:5px}
+.actions{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;min-height:76px;justify-content:center}
+.betrow{display:flex;gap:4px}
 .chip{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:11px;
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;border-radius:10px;
   border:1px solid rgba(230,195,124,.25);background:rgba(255,255,255,.05);color:#eee5d1;
   font-family:inherit;cursor:pointer;transition:.14s;
 }
-.chip b{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums}
-.chip span{font-size:8px;color:#9fb5aa;letter-spacing:.3px}
+.chip b{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.chip span{font-size:7.5px;color:#9fb5aa;letter-spacing:.2px;line-height:1.2}
 .chip.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(230,195,124,.3),rgba(230,195,124,.1));box-shadow:0 0 0 1px rgba(230,195,124,.3) inset}
 .chip.on b{color:#fff3d4}
-.ctarow{display:flex;gap:6px}
+.ctarow{display:flex;gap:5px}
 .go{
-  flex:2;padding:11px 8px;border-radius:12px;border:none;cursor:pointer;
-  background:linear-gradient(180deg,#e9c983,#bf9036);color:#2a1b06;font-size:13.5px;font-weight:900;
-  letter-spacing:.8px;font-family:inherit;box-shadow:0 5px 14px rgba(0,0,0,.3);
+  flex:2;padding:9px 8px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(180deg,#e9c983,#bf9036);color:#2a1b06;font-size:13px;font-weight:900;
+  letter-spacing:.6px;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,.3);
 }
 .go:active{transform:scale(.985)}
 .go.up{background:linear-gradient(180deg,#f2d99e,#c99a3f)}
@@ -374,10 +399,14 @@ body{
 .go.up.is-selected{background:linear-gradient(180deg,#ffe9b5,#d9a94b)}
 .go.down.is-selected{background:linear-gradient(180deg,#e3f0fb,#9fbcd4)}
 .go.wide{flex:1}
+/* 땡 판 한 줄 — 패스(1) · 업(1) · 다운(1) · 걸기(1.9). 세 줄로 쌓지 않는다. */
+.pairrow{gap:4px}
+.pairrow .ghost,.pairrow .go{flex:1;padding:8px 3px;font-size:11.5px;letter-spacing:0;white-space:nowrap}
+.pairrow .pairgo{flex:1.9;letter-spacing:-.2px}
 .ghost{
-  flex:1;padding:11px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
-  background:rgba(255,255,255,.05);color:#e8dfc9;font-size:12.5px;font-weight:800;
-  letter-spacing:.5px;font-family:inherit;cursor:pointer;
+  flex:1;padding:9px 8px;border-radius:11px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.05);color:#e8dfc9;font-size:12px;font-weight:800;
+  letter-spacing:.4px;font-family:inherit;cursor:pointer;
 }
 .ghost:active{background:rgba(255,255,255,.12)}
 .mini{
@@ -461,11 +490,9 @@ body{
   .mode b{font-size:10.5px}
   .mode span{font-size:8px}
   .setupbox{padding:8px 10px;gap:6px}
-  .msg{min-height:44px}
-  .actions{min-height:80px}
+  .msg{min-height:34px}
+  .actions{min-height:76px}
   :root{--chrome:414px;--cardw:min(27.8vw,110px,var(--fitw))}
-  .potbar>b{font-size:26px}
-  .potbar{padding:5px 13px 6px}
 }
 @media (max-height:600px){
   .hero-cards{display:none}
@@ -752,7 +779,11 @@ body{
 @media (max-height:600px){#app.prac.voxon{--chrome:calc(414px + 54px)}}
 /* ---------- 🎙️ 음성 조작 (Web Speech API · 외부 API 0원) ---------- */
 /* 상태바의 작은 토글 — 기존 배지와 같은 높이라 레이아웃을 밀지 않는다 */
-.voxbadge{font-family:inherit;cursor:pointer;color:#dfd8c6;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+.voxbadge{font-family:inherit;cursor:pointer;color:#dfd8c6;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);position:relative}
+/* 듣는 중 표시 — 마이크가 실제로 열려 있으면 작은 초록불(발화 중에는 꺼짐) */
+.voxbadge.live::before{content:'';position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:50%;
+  background:#7fe0a0;box-shadow:0 0 6px rgba(127,224,160,.9);animation:lidot 1.4s ease-in-out infinite}
+@keyframes lidot{0%,100%{opacity:.45}50%{opacity:1}}
 .voxbadge b{font-weight:900;font-size:10px;letter-spacing:.2px}
 .voxbadge.on{color:#fff3d4;border-color:rgba(255,224,150,.85);
   background:linear-gradient(180deg,rgba(230,195,124,.32),rgba(230,195,124,.1));animation:micPulse 1.5s ease-in-out infinite}
@@ -762,9 +793,9 @@ body{
   50%{box-shadow:0 0 0 1px rgba(255,224,150,.6),0 0 16px rgba(230,195,124,.62)}
 }
 /* 말이 들어왔을 때 테이블 위에 잠깐 뜨는 알약 — 흐름 높이를 건드리지 않는다(레이아웃 유지) */
-.voxpop{/* 음성 피드백 알약 — 예전에는 테이블 안(bottom:7px)이라 ⤒ 판돈 버튼을 덮었다.
-     이제 화면 위쪽(상태바 위)에 고정해 카드·베팅 버튼과 겹치지 않는다. */
-  position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));z-index:88;transform:translateX(-50%);
+.voxpop{/* 음성 피드백 알약 — 머리줄(브랜드·도구) 위에만 잠깐 뜽다.
+     예전 52px 는 이제 상태줄(쌓인 머니)을 덮어서, 가장 위 띠로 올렸다. */
+  position:fixed;left:50%;top:calc(1px + env(safe-area-inset-top));z-index:88;transform:translateX(-50%);
   display:none;align-items:center;gap:6px;max-width:calc(100% - 14px);padding:6px 10px;border-radius:999px;
   border:1px solid rgba(230,195,124,.55);background:rgba(5,24,18,.92);
   box-shadow:0 6px 16px rgba(0,0,0,.5);font-size:10.5px;font-weight:800;letter-spacing:.2px;
@@ -797,7 +828,7 @@ body{
   .voxbadge.on{animation:none;box-shadow:0 0 0 1px rgba(255,224,150,.5)}
   .voxpop.cd .vbar i{animation:none}
 }
-/* ---------- 🗯️ 액션 멘트 말풍선 — 콜·패스·다이·올인·승리 ---------- */
+/* ---------- 🗯️ 액션 멘트 말풍선 — 콜·패스·하프·아도·올인 ---------- */
 .barkbox{position:absolute;left:50%;top:2px;z-index:7;transform:translateX(-50%);
   display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;
   background:linear-gradient(100deg,#fff3d6,#e8c877);color:#2a1b06;
@@ -923,13 +954,14 @@ body{
         <span class="deckbadge cpnbadge" id="cpnBadge" title="충전 쿠폰">🎟️ <b data-cpn>0</b></span>
         <button class="deckbadge voxbadge" id="micBtn" type="button" aria-pressed="false" aria-label="음성명령" title="음성 명령">🎙️ <b data-i18n="voxBadge">음성명령</b></button>
       </div>
-      <span class="turnbadge" id="turnBadge">P1</span>
-    </div>
 
-    <div class="potbar" id="potBox">
-      <span class="potcoin" aria-hidden="true">🪙</span>
-      <span class="potlbl" id="potLbl" data-i18n="potLabel">쌓인 머니</span>
-      <b id="potVal">0</b>
+      <div class="potbar" id="potBox">
+        <span class="potcoin" aria-hidden="true">🪙</span>
+        <span class="potlbl" id="potLbl" data-i18n="potLabel">쌓인 머니</span>
+        <b id="potVal">0</b>
+      </div>
+
+      <span class="turnbadge" id="turnBadge">P1</span>
     </div>
 
     <div class="players" id="players"></div>
@@ -942,10 +974,11 @@ body{
         <div class="landwrap" id="landWrap"><div class="card landcard" id="landFace"></div><span class="ring"></span></div>
         <div class="card slot" id="cardB"></div>
       </div>
-      <div class="stage">
+      <div class="stage empty">
         <div class="thirdwrap" id="thirdWrap">
           <div class="card thirdface" id="thirdFace"></div>
           <div class="cover" id="thirdCover"></div>
+          <span class="ph" id="thirdPh" aria-hidden="true" data-i18n="thirdPh">세 번째 패</span>
         </div>
         <div class="peekhint" id="peekHint" style="display:none"><span class="ar">&#8593;</span><span data-i18n="peekShort">밀어서 쪼기</span></div>
       </div>
@@ -3211,9 +3244,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       start: '시작하기', heroSub: '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)',
       rulesText: '두 장 사이(예: 2와 10 사이 3~9)에 세 번째 패가 들어오면 판돈에서 건 만큼 획득. 경계와 같거나 바깥이면 건 만큼 판돈으로. 땡(2·2)이면 업/다운으로 방향을 고른 뒤 [걸기]로 걸고, 높은 숫자(업)·낮은 숫자(다운)가 나오면 건 만큼 획득 — 같은 숫자가 나오면 패배. 패스하면 앤티만 잃습니다. 2·3처럼 붙은 숫자는 사이가 없어 걸 수 없습니다(패스만 가능). 쌓인 머니가 기본 베팅보다 적으면 전원이 기본 베팅을 자동으로 한 번 더 내고, 게임 중 [⤴ 판돈]으로 기본 판돈을 올릴 수 있습니다(온라인 방은 전원 동의). 결과 확인 뒤에는 자동으로 다음 판으로 넘어갑니다.',
       pot: '판돈', deck: '덱', pass: '패스', bet: '걸기', quick: '바로 까기',
-      potLabel: '쌓인 머니', potShort: 'POT',
+      potLabel: '쌓인 머니', potShort: 'POT', thirdPh: '세 번째 패',
       chips: '시작 머니', half: '하프', allin: '올인', quickBet: '퀵',
-      pairTag: '땡', pairMsg: '업 / 다운을 골라 거세요', pairSub: '같은 숫자가 나오면 업·다운 모두 패배',
+      pairTag: '땡', pairMsg: '🎯 땡! 업·다운부터 고르세요', pairSub: '같은 숫자가 나오면 업·다운 모두 패배',
       up: '업', down: '다운', upHint: '높은 숫자', downHint: '낮은 숫자',
       pairWin: '적중!', pairLose: '빗나감', tie: '같은 숫자',
       passRefillTitle: '2연속 전원 패스!', passRefillSub: '기본 베팅 추가 적립',
@@ -3332,7 +3365,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       throneSeed: '시드 {v} · MAX {v}',
       voxTitle: '음성 명령', voxTitleOn: '음성 명령 끄기', voxBadge: '음성명령',
       voxHint: '음성명령: 패스 · 콜 · 하프 · 아도',
-      voxHintPair: '음성명령: 업 · 다운으로 방향 → 걸기 · 패스',
+      voxHintPair: '🎯 땡! 업·다운부터 → 콜·하프·아도',
       voxOn: '음성 명령 켜짐',
       voxOff: '음성 명령을 꺼습니다',
       voxUnsupported: '이 브라우저는 음성 인식을 지원하지 않아요 — 버튼으로 플레이해 주세요',
@@ -3340,8 +3373,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxAdoHold: '아도를 확정합니다', voxAdoDone: '아도 확정', voxCancel: '취소', voxCanceled: '아도를 취소했습니다',
       voxNeedPair: '땡 판이에요 — 업 또는 다운으로 불러 주세요',
       voxPairNeed: '먼저 업 또는 다운을 불러 주세요',
-      voxPairUp: '업 선택됨 — [걸기] 또는 "콜"',
-      voxPairDown: '다운 선택됨 — [걸기] 또는 "콜"',
+      voxPairUp: '업 선택됨 — 이제 콜·하프·아도',
+      voxPairDown: '다운 선택됨 — 이제 콜·하프·아도',
+      voxPairAskUp: '업! 이제 얼마 거실래요?',
+      voxPairAskDown: '다운! 이제 얼마 거실래요?',
+      voxPairFirst: '먼저 업·다운부터 골라주세요! {a} 예약해 둘게요',
+      voxPairFirstSay: '먼저 업·다운부터!',
+      voxHeard: '"{w}" 인식 → {act}',
       voxNoPair: '업·다운은 땡 판에서만 됩니다',
       voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다',
       voxNoGap: '사이 없음 — 이 판은 걸 수 없어요 (패스만 가능)',
@@ -3370,9 +3408,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       heroSub: 'A 30-second Korean traditional card game — peel the 3rd card and guess if it lands in between!',
       rulesText: 'If the third card lands between the two (e.g. 2–10 → 3~9) you win your bet from the pot. Same as either edge or outside, your bet goes in. On a PAIR (2·2) pick UP or DOWN, then tap Bet (or say Call); a higher (UP) or lower (DOWN) card pays your bet — the same number loses. Passing costs only the ante. On consecutive months (2·3) nothing can land between, so betting is blocked (pass only). When the pot falls below the basic bet, everyone re-antes automatically, and [⤴ Ante] raises the basic bet mid-game (online rooms need everyone to agree). The next hand starts on its own.',
       pot: 'POT', deck: 'DECK', pass: 'PASS', bet: 'BET', quick: 'Reveal',
-      potLabel: 'POT', potShort: 'POT',
+      potLabel: 'POT', potShort: 'POT', thirdPh: '3rd card',
       chips: 'START CHIPS', half: 'HALF', allin: 'ALL IN', quickBet: 'QUICK',
-      pairTag: 'PAIR', pairMsg: 'pick UP or DOWN', pairSub: 'the same number loses either way',
+      pairTag: 'PAIR', pairMsg: '🎯 Pair! pick UP or DOWN', pairSub: 'the same number loses either way',
       up: 'UP', down: 'DOWN', upHint: 'higher', downHint: 'lower',
       pairWin: 'side hit', pairLose: 'side missed', tie: 'same number',
       passRefillTitle: '2 full passes in a row!', passRefillSub: 'everyone re-antes',
@@ -3490,7 +3528,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       throneSeed: 'Seed {v} · MAX {v}',
       voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
       voxHint: 'Say: pass · call · half · MAX',
-      voxHintPair: 'Say: up / down first, then bet · pass',
+      voxHintPair: '🎯 Pair! Up/Down first → call · half · MAX',
       voxOn: 'Voice on',
       voxOff: 'Voice commands off',
       voxUnsupported: 'This browser has no speech recognition — please use the buttons',
@@ -3498,8 +3536,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxAdoHold: 'Confirming MAX', voxAdoDone: 'MAX confirmed', voxCancel: 'Cancel', voxCanceled: 'MAX cancelled',
       voxNeedPair: 'This hand is a pair — say up or down',
       voxPairNeed: 'Say Up or Down first',
-      voxPairUp: 'UP selected — tap Bet or say Call',
-      voxPairDown: 'DOWN selected — tap Bet or say Call',      voxNoPair: 'Up and down only work on a pair hand',
+      voxPairUp: 'UP picked — now call · half · MAX',
+      voxPairDown: 'DOWN picked — now call · half · MAX',
+      voxPairAskUp: 'Up! How much?',
+      voxPairAskDown: 'Down! How much?',
+      voxPairFirst: 'Up or Down first! {a} reserved',
+      voxPairFirstSay: 'Up or down first!',
+      voxHeard: 'Heard "{w}" → {act}',
+      voxNoPair: 'Up and down only work on a pair hand',
       voxNoChips: 'No chips to bet — you can only pass',
       voxNoGap: 'No gap — you cannot bet this hand (pass only)',
       voxWaitTts: 'Wait for the voice to finish, then say it again',
@@ -3867,10 +3911,90 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       n4.connect(hp4); hp4.connect(g4); g4.connect(bus);
     }
 
+    /* 9) 칩 소리 — 콜·하프·올인: 테이블에 칩을 밀어 넣는 '짤랑' (고역 3연타 + 낮은 '톡') */
+    function chip(power) {
+      var c = ensure(); if (!c || !on) return;
+      mark('chip');
+      var v = (power == null ? 1 : power);
+      var t0 = c.currentTime + 0.002, i;
+      for (i = 0; i < 3; i++) {
+        var tt = t0 + i * 0.042;
+        var f = 2100 + Math.random() * 700;
+        var o = c.createOscillator(); o.type = 'triangle';
+        o.frequency.setValueAtTime(f, tt);
+        o.frequency.exponentialRampToValueAtTime(f * 0.55, tt + 0.05);
+        var g = c.createGain();
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(0.095 * v, tt + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.06);
+        o.connect(g); g.connect(master);
+        o.start(tt); o.stop(tt + 0.07);
+        var n = burst(tt, 0.03);
+        var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+        var ng = c.createGain();
+        ng.gain.setValueAtTime(0.0001, tt);
+        ng.gain.exponentialRampToValueAtTime(0.045 * v, tt + 0.0015);
+        ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.026);
+        n.connect(hp); hp.connect(ng); ng.connect(master);
+      }
+      var s = c.createOscillator(); s.type = 'sine';
+      s.frequency.setValueAtTime(320, t0);
+      s.frequency.exponentialRampToValueAtTime(160, t0 + 0.08);
+      var sg = c.createGain();
+      sg.gain.setValueAtTime(0.0001, t0);
+      sg.gain.exponentialRampToValueAtTime(0.10 * v, t0 + 0.003);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      s.connect(sg); sg.connect(master);
+      s.start(t0); s.stop(t0 + 0.14);
+    }
+
+    /* 10) 패스 — "슥~" : 판을 손바닥으로 밀어내는 바람 소리(고역 → 저역으로 쓸어내림) */
+    function swish() {
+      var c = ensure(); if (!c || !on) return;
+      mark('swish');
+      var t = c.currentTime + 0.002;
+      var n = burst(t, 0.26);
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+      bp.frequency.setValueAtTime(2600, t);
+      bp.frequency.exponentialRampToValueAtTime(520, t + 0.22);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      n.connect(bp); bp.connect(g); g.connect(master);
+    }
+
+    /* 11) 뽕 — 경계에 딱 걸린 순간의 '뽕~' 하강 징글 + 짧은 쉬머 */
+    function ppongJingle() {
+      var c = ensure(); if (!c || !on) return;
+      mark('ppong');
+      var t = c.currentTime + 0.01;
+      var o = c.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(720, t);
+      o.frequency.exponentialRampToValueAtTime(120, t + 0.42);
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(3200, t);
+      lp.frequency.exponentialRampToValueAtTime(700, t + 0.4);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(lp); lp.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.52);
+      var n = burst(t + 0.06, 0.2);
+      var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t + 0.06);
+      ng.gain.exponentialRampToValueAtTime(0.055, t + 0.1);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      n.connect(hp); hp.connect(ng); ng.connect(master);
+    }
+
     return {
       unlock: unlock, dragStart: dragStart, dragMove: dragMove, dragStop: dragStop,
       duck: duck,
       snap: snap, thud: thud, adoHit: adoHit, tick: tick, win: winSound, lose: loseSound,
+      chip: chip, swish: swish, ppong: ppongJingle,
       setOn: setOn, isOn: isOn, log: function () { return played.slice(); }
     };
   })();
@@ -3921,14 +4045,69 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     /* 🗯️ 말풍선 훅 — 소리를 꺼도 멘트는 화면에 뜬다(무음 플레이 지원) */
     var hook = null;
-    /* 승리·패배·뽕 멘트는 두지 않는다 — 결과는 화면 메시지와 효과음으로만 알린다.
-       액션 한 마디는 콜! · 패스! · 다이! · 올인! · 아도! 뿐이다. */
-    function sayTextOf(kind) {
+    /* ★ 대사 사전 — 콜·패스·하프·아도·올인을 사람마다 돌려 말한다.
+       좌석(0=나, 1=타짜 고양이, 2=신중한 부엉이)의 성격을 읽어 고른다.
+       ★ 패스는 언제나 '패스'다. '다이'는 화면·발화 어디에도 쓰지 않는다
+         (2026-12-10 주군: "패스했는데 다이라고 표현을 해… 기분 나빠").
+       한 줄은 10자 안팎 — TTS 가 길면 그만큼 마이크가 막힌다. */
+    var BANTER = {
+      me: {
+        call: ['콜! 갑니다!', '콜!', '좋아, 콜!', '콜 갑니다!', '음, 콜!'],
+        big: ['큰 거 갑니다!', '판 크게 간다!', '크게 갈게요!'],
+        pass: ['패스!', '이번 판 패스~', '패스할게요', '흥, 패스!', '패스! 다음 판에'],
+        half: ['하프!', '하프로 가죠!', '하프 갑니다!'],
+        ado: ['아도! 쓸어간다!', '아도!', '아도! 전부 겁니다!'],
+        allin: ['올인!', '전부 겁니다!', '올인 갑니다!']
+      },
+      cat: {
+        call: ['콜! 냥~', '콜이다 냥', '콜콜~ 냥'],
+        big: ['큰 거 간다 냥!', '판 키운다 냥!'],
+        pass: ['패스~ 냥', '이번엔 넘긴다 냥', '패스다 냥!'],
+        half: ['하프 냥!', '하프로 가자 냥'],
+        ado: ['아도! 냥아치!', '아도다 냥!'],
+        allin: ['올인! 냥~', '전부 건다 냥!']
+      },
+      owl: {
+        call: ['음, 콜.', '콜이오.', '생각했소, 콜.'],
+        big: ['크게 가겠소.', '판을 키우지.'],
+        pass: ['패스하겠소.', '이번 판은 넘기오.', '패스.'],
+        half: ['하프.', '하프로 가겠소.'],
+        ado: ['아도! 부엉!', '아도로 가겠소!'],
+        allin: ['올인.', '전부 걸겠소.']
+      }
+    };
+    /* 영어판 — 같은 뜻을 짧게 */
+    var BANTER_EN = {
+      call: ['Call!', "I'm in!", 'Call it!', 'Okay, call!'],
+      big: ['Big bet!', 'Raising it!'],
+      pass: ['Pass!', 'Pass it', 'I pass', 'Passing'],
+      half: ['Half!', 'Half bet!'],
+      ado: ['MAX!', 'MAX bet!', 'All of it!'],
+      allin: ['All in!', 'All of it!', 'Everything!']
+    };
+    /* 좌석 → 성격. AI 아바타(🐱 타짜 고양이 · 🦉 신중한 부엉이)로 갈린다. */
+    function personaOf(seat) {
+      try {
+        var i = Math.max(0, Math.floor(Number(seat) || 0));
+        var p = (typeof S !== 'undefined' && S && S.players) ? S.players[i] : null;
+        var av = p && p.avatar ? String(p.avatar) : '';
+        if (av.indexOf('\ud83d\udc31') >= 0) return 'cat';
+        if (av.indexOf('\ud83e\udd89') >= 0) return 'owl';
+      } catch (e) {}
+      return 'me';
+    }
+    var lastLine = {};
+    function sayTextOf(kind, seat) {
       var en = ui.lang === 'en';
-      return kind === 'pass' ? (en ? 'Pass!' : (Math.random() < 0.3 ? '다이!' : '패스!'))
-        : kind === 'allin' ? (en ? 'All in!' : '올인!')
-          : kind === 'ado' ? (en ? 'Push!' : '아도!')
-            : (en ? 'Call!' : '콜!');
+      var persona = personaOf(seat);
+      var pool = en ? BANTER_EN[kind] : (BANTER[persona] && BANTER[persona][kind]);
+      if (!pool || !pool.length) pool = en ? BANTER_EN.call : BANTER.me.call;
+      /* 같은 말이 연달아 나오지 않게 — 직전 대사만 피해 고른다 */
+      var key = persona + '|' + kind + '|' + (en ? 'en' : 'ko');
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && pick === lastLine[key]) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+      lastLine[key] = pick;
+      return pick;
     }
     /* 고품질 한국어/영어 음성 이름 조각 — 위쪽일수록 우선한다.
        (Windows 구형 SAPI 'Heami' 같은 기계음이 먼저 잡히면 발음이 뭉개진다) */
@@ -4079,10 +4258,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }, 400);
       return true;
     }
-    function say(kind, seat) {
-      var text = sayTextOf(kind);
+    function say(kind, seat, custom) {
       var at = seatOf(seat);
+      var text = custom ? String(custom) : sayTextOf(kind, at);
       try { if (hook) hook(kind, text, at); } catch (e0) {}
+      /* 찰진 손맛 — 액션마다 다른 효과음. 🔊 토글과 별개로 VOICE 끄고도 들린다.
+         'say'(단계 안내)는 소리 없이 말만 한다. */
+      try {
+        if (kind === 'pass') SFX.swish();
+        else if (kind === 'ado' || kind === 'allin') SFX.chip(1.35);
+        else if (kind === 'call' || kind === 'big' || kind === 'half') SFX.chip(kind === 'big' ? 1 : 0.8);
+      } catch (e4) {}
       var s = api();
       if (!s || !on) return;
       voxPauseForSpeech();               /* 반이중 — 말하는 동안 마이크는 쉰다 */
@@ -4115,6 +4301,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       call: function (seat) { say('call', seat); },
       allin: function (seat) { say('allin', seat); },
       action: function (k, seat) { say(k, seat); },
+      /* 지정한 한 마디 — 땡 판 단계 안내처럼 대사를 직접 넘길 때 */
+      notify: function (text, seat) { say('say', seat, text); },
+      /* 진단·테스트용 — 액션별 대사 사전 */
+      banter: function () { return { me: BANTER.me, cat: BANTER.cat, owl: BANTER.owl, en: BANTER_EN }; },
       speak: function (text, seat) { return speakNow(String(text == null ? '' : text), seatOf(seat)); },
       setHook: function (fn) { hook = fn; },
       setOn: function (v) {
@@ -4259,7 +4449,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
   /* ------------------------------------------------------------
-     🗯️ 액션 멘트 말풍선 — 콜! · 패스! · 다이! · 올인! · 아도!
+     🗯️ 액션 멘트 말풍선 — 콜! · 패스! · 하프! · 아도! · 올인!
        · 말한 사람(내 차례면 나, 결과면 깐 사람) 아바타 + 한 마디.
        · 같은 사람의 목소리와 짝을 맞춰 좌석(seat)을 그대로 넘긴다.
        · 소리(🔊/🔇)와 별개로 항상 뜬다 — 무음으로도 판이 심심하지 않게.
@@ -4276,12 +4466,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     } catch (e) {}
     return 0;
   }
-  /* 베팅 한 마디 — 칩을 전부 거는 '진짜 올인'만 '올인!'로 부른다(판돈 한도에 닿은 것과 구분) */
+  /* 베팅 한 마디 — 칩을 전부 거는 '진짜 올인'만 '올인!'로 부른다(판돈 한도에 닿은 것과 구분).
+     큰 베팅(앤티 3배 또는 판돈 절반 이상)은 '큰 거 갑니다!' 같은 다른 한 마디. */
   function barkKind(amount, seat) {
     try {
       var p = S && S.players && S.players[seat == null ? 0 : seat];
       var chips = p ? Math.max(0, Math.floor(Number(p.chips) || 0)) : 0;
-      if (chips > 0 && Number(amount) >= chips) return 'allin';
+      var amt = Number(amount) || 0;
+      if (chips > 0 && amt >= chips) return 'allin';
+      var ante = (S && S.ante) ? Number(S.ante) : 0;
+      var pot = (S && S.pot) ? Number(S.pot) : 0;
+      if (ante > 0 && amt > ante && amt >= Math.max(ante * 3, pot * 0.5)) return 'big';
     } catch (e) {}
     return 'call';
   }
@@ -6020,6 +6215,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     w.classList.remove('pop', 'peeked', 'shake');
     w.style.transform = '';
     $('#peekHint').style.display = 'none';
+    /* 아직 안 깜았으면 점선 자리로 표시 — 텅 빈 초록 여백이 남지 않게 */
+    var st = document.querySelector('.stage');
+    if (st) st.classList.add('empty');
   }
 
   /* ------------------------------------------------------------
@@ -6116,16 +6314,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (S.pair) {
       /* 🎙️ 땡 판 — 버튼도 음성과 같은 2단계다(감사 M1).
          ↑ 업 / ↓ 다운은 방향만 고르고, [걸기]로 확정한다.
-         예전에는 버튼이 바로 베팅하고 음성은 두 번 말해야 해서 규칙이 달랐다. */
+         · 세 가지를 한 줄에 둔다 — 세 줄로 쌓으면 액션 바가 117px 로 불어나
+           테이블(패)이 그만큼 작아진다(2026-12-10 화면 비율 개편).
+         · 방향을 고른 뒤에만 [걸기]가 그 줄 오른쪽에 나타난다. */
       var pd = ui.pairDir;
       return chipRow(opts) +
-        '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
+        '<div class="ctarow pairrow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
         '<button class="go up' + (pd === 'up' ? ' is-selected' : '') + '" id="upBtn" aria-pressed="' + (pd === 'up' ? 'true' : 'false') + '">' +
           (pd === 'up' ? '✓ ' : '↑ ') + t('up') + '</button>' +
         '<button class="go down' + (pd === 'down' ? ' is-selected' : '') + '" id="downBtn" aria-pressed="' + (pd === 'down' ? 'true' : 'false') + '">' +
-          (pd === 'down' ? '✓ ' : '↓ ') + t('down') + '</button></div>' +
-        (pd ? '<div class="ctarow"><button class="go wide" id="pairGoBtn">' +
-          (pd === 'up' ? '↑ ' : '↓ ') + t('bet') + ' ' + fmt(ui.sel) + '</button></div>' : '');
+          (pd === 'down' ? '✓ ' : '↓ ') + t('down') + '</button>' +
+        (pd ? '<button class="go pairgo" id="pairGoBtn">' +
+          (pd === 'up' ? '↑ ' : '↓ ') + t('bet') + ' ' + fmt(ui.sel) + '</button>' : '') +
+        '</div>';
     }
 
     if (S.noGap) {
@@ -6211,6 +6412,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      ------------------------------------------------------------ */
   var VOX_WORDS = {
     pass: ['패스', '패쓰', '페스', '패수', '패시', '폐스', '파스', '배스', '패스해', '패스요', '패스할게', '패스해야지', '패쓰요',
+      /* ★ 입력 동의어 전용 — 예전 이름으로 말해도 패스로 알아듣기만 한다.
+         화면·말풍선·TTS 어디에도 이 낱말은 쓰지 않는다(2026-12-10 주군). */
       '다이', '포기', 'pass', 'fold'],
     /* '걸어'는 "건다"는 뜻 — 예전에는 '걸'+'어'로 쪼개져 땡 판에서 방향(업)으로 흘렀다 */
     call: ['콜', '골', '꼴', '코', '걸', '걸기', '베팅', 'call',
@@ -6222,6 +6425,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     down: ['다운', '따운', '다움', '낮아', '아래', 'down']
   };
   var VOX_ORDER = ['pass', 'call', 'half', 'ado', 'up', 'down'];
+  /* 🎯 땡 판 전용 변형어 — 엄/다운/아도는 1~2음절이라 오인식이 잦다(2026-12-10 주군:
+     "땡이 나왔을 때 음성 인식을 잘 못해"). 땡 판일 때만 이 낱말들을 더 받아준다.
+     일반 판의 60문장 오인식 방지 테스트는 그대로 — 문맥 분기를 지킨다. */
+  var VOX_WORDS_PAIR = {
+    up: ['어', '압', '엎', '위로', '하이', '큰거', '큰', '높은거', '높은'],
+    down: ['다온', '다은', '아래로', '로우', '낮은거', '낮은', '작은거', '작은'],
+    ado: ['맥스', '풀', '몰빵']
+  };
   /* 흔한 감탄사·단음절은 다른 말에 섞여도 걸러지지 않게 '약한' 낱말로 둔다 —
      강한 명령이 함께 들렸으면 약한 쪽은 버린다(예: "어… 콜" → 콜).
      단 '업'은 땡 판의 주 명령이라 강하게 둔다("업 콜"을 살리기 위해).
@@ -6236,7 +6447,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
      ('패스를 할까' 같은 의문문은 어미가 달라 여전히 걸러진다) */
   var VOX_SUFFIX = ['하겠습니다', '해주세요', '해줘요', '할래요', '할게요', '할래', '할게', '할까요', '할까',
     '해야지', '해야죠', '이에요', '예요', '이요', '해줘', '하지', '하자', '해요', '으로', '해', '요', '로', '만'];
-  function voxStripSuffix(w) {
+  function voxStripSuffix(w, map) {
+    map = map || VOX_MAP;
     var s = w, guard = 0;
     while (s.length > 1 && guard++ < 4) {
       var cut = null;
@@ -6246,9 +6458,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }
       if (!cut) return null;
       s = s.slice(0, -cut.length);
-      if (VOX_MAP[s]) return s;
+      if (map[s]) return s;
     }
-    return VOX_MAP[s] ? s : null;
+    return map[s] ? s : null;
   }
 
   function voxNorm(s) {
@@ -6265,22 +6477,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     return m;
   })();
+  /* 땡 판용 확장 사전 — 기본 사전을 그대로 두고 변형어만 더한다 */
+  var VOX_MAP_PAIR = (function () {
+    var m = {}, key;
+    for (key in VOX_MAP) if (Object.prototype.hasOwnProperty.call(VOX_MAP, key)) m[key] = VOX_MAP[key];
+    for (var i = 0; i < VOX_ORDER.length; i++) {
+      var k = VOX_ORDER[i], list = VOX_WORDS_PAIR[k] || [];
+      for (var j = 0; j < list.length; j++) {
+        var n = voxNorm(list[j]);
+        if (n && !m[n]) m[n] = k;
+      }
+    }
+    return m;
+  })();
+  function voxMapOf(pair) { return pair ? VOX_MAP_PAIR : VOX_MAP; }
 
   /* 붙여 말한 두 명령("업아도" · "다운하프") — 낱말 전체가 알려진 명령으로 빈틈없이
      덮일 때만 나눈다. '다운로드'·'업로드'·'하프타임'은 끝이 안 덮여 걸러진다.
      ★ 1음절 조각은 맨 앞의 '업' 하나만 허용한다 — '걸'+'어' 처럼 위험한 낱말이
        조각나 방향 명령으로 흘러가던 문제(감사 S5)를 막는다. */
-  function voxCover(str) {
+  function voxCover(str, map) {
+    map = map || VOX_MAP;
     if (!str || str.length > 12) return null;
     var out = [], i = 0, guard = 0;
     while (i < str.length && guard++ < 8) {
       var hit = null;
       for (var len = Math.min(4, str.length - i); len >= 1; len--) {
         var w = str.substr(i, len);
-        if (!VOX_MAP[w]) continue;
-        if (len === 1 && !(i === 0 && w === '업')) continue;
-        if (i > 0 && (VOX_MAP[w] === 'up' || VOX_MAP[w] === 'down')) continue;
-        hit = { cmd: VOX_MAP[w], word: w };
+        if (!map[w]) continue;
+        if (len === 1 && !(i === 0 && (w === '업' || w === '어'))) continue;
+        if (i > 0 && (map[w] === 'up' || map[w] === 'down')) continue;
+        hit = { cmd: map[w], word: w };
         break;
       }
       if (!hit) return null;
@@ -6293,23 +6520,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   /* 말 → 명령 목록. 통째로 일치하거나 낱말 하나가 정확히 일치할 때만 인정한다.
      ('패스를 할까' · '다운로드' · '콜라' 처럼 문장 속에 섞인 말은 걸러진다)
      "업 아도"처럼 방향+베팅을 한 문장으로 말하면 순서 그대로 두 개를 돌려준다. */
-  function voxParseSeq(text) {
+  function voxParseSeq(text, pair) {
+    var map = voxMapOf(pair);
     var raw = String(text == null ? '' : text);
     var whole = voxNorm(raw);
     if (!whole) return null;
-    if (VOX_MAP[whole]) return [{ cmd: VOX_MAP[whole], word: whole }];
-    var ws = voxStripSuffix(whole);
-    if (ws) return [{ cmd: VOX_MAP[ws], word: ws }];
+    if (map[whole]) return [{ cmd: map[whole], word: whole }];
+    var ws = voxStripSuffix(whole, map);
+    if (ws) return [{ cmd: map[ws], word: ws }];
     var parts = raw.toLowerCase().split(/[^0-9a-z가-힣]+/);
     var seq = [];
     for (var i = 0; i < parts.length; i++) {
       var w = parts[i];
       if (!w) continue;
-      if (VOX_MAP[w]) { seq.push({ cmd: VOX_MAP[w], word: w }); continue; }
-      var cov = voxCover(w);
+      if (map[w]) { seq.push({ cmd: map[w], word: w }); continue; }
+      var cov = voxCover(w, map);
       if (cov) { seq = seq.concat(cov); continue; }
-      var st = voxStripSuffix(w);
-      if (st) seq.push({ cmd: VOX_MAP[st], word: st });
+      var st = voxStripSuffix(w, map);
+      if (st) seq.push({ cmd: map[st], word: st });
     }
     if (!seq.length) return null;
     var strong = [];
@@ -6322,8 +6550,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return out.length ? out : null;
   }
 
-  function voxParse(text) {
-    var seq = voxParseSeq(text);
+  function voxParse(text, pair) {
+    var seq = voxParseSeq(text, pair);
     if (!seq) return null;
     return { cmd: seq[0].cmd, word: seq[0].word, seq: seq, raw: String(text == null ? '' : text) };
   }
@@ -6339,6 +6567,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       on: false, supported: !!SR, SR: SR, rec: null, want: false,
       listening: false, denied: false, fails: 0, restart: 0, msgTimer: 0,
       lastFire: { key: '', at: 0 }, cd: null, gen: 0,
+      /* 땡 판 — 방향보다 금액을 먼저 말했을 때 예약해 두는 자리("아도" → 업/다운 대기) */
+      hold: null,
       /* TTS 가 말하는 동안의 반이중 정지 상태 — 이때는 결과를 듣지도, 버리지도 않는다 */
       paused: false,
       /* TTS 에코 무시 구간 — 발화 시작/끝에 작게 열어 두는 안전판 */
@@ -6346,6 +6576,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     };
   })();
 
+  /* 듣는 중 초록불 — 마이크가 열려 있는 동안만 */
+  function voxLive(on) {
+    var b = $('#micBtn');
+    if (b && b.classList) b.classList.toggle('live', !!on && !!VOX.on);
+  }
   function voxPopHide() {
     var p = $('#voxPop');
     if (!p) return;
@@ -6416,6 +6651,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     voxNote('🎙️', t(key), 1800);
   }
 
+  /* ✅ 인식 확인 — "내가 한 말이 먹혔다"를 즉시 보여 준다.
+     예전에는 말이 실행돼도 화면에 흔적이 없어 허공에 혼잣말하는 느낌이었다(2026-12-10 주군). */
+  /* 금액의 이름표는 베팅 칩과 같은 규칙(betOpts)에서 가져온다 — 화면과 말이 다른 이름을 쓰지 않게 */
+  function voxLabelFor(amount, L) {
+    try {
+      var opts = betOpts(L, voxPot());
+      for (var i = 0; i < opts.length; i++) if (opts[i].v === amount) return opts[i].l;
+    } catch (e) {}
+    return fmt(amount);
+  }
+  function voxActionLabel(p) {
+    if (!p) return '';
+    var c = p.cmd, L = voxLimits();
+    if (c === 'pass') return t('pass');
+    if (c === 'up') return t('up');
+    if (c === 'down') return t('down');
+    var amt = c === 'ado' ? L.max
+      : (c === 'half' ? W.halfBetAmount(voxPot(), L) : voxSelAmount(L));
+    return voxLabelFor(amt, L) + ' ' + fmt(amt);
+  }
+  function voxHeard(p, raw) {
+    try {
+      var w = String(raw || (p && p.word) || '').slice(0, 14);
+      voxPop('✅', tf('voxHeard', { w: w, act: voxActionLabel(p) }), { ms: 1500 });
+      vibrate(8);
+    } catch (e) {}
+  }
+
   function voxLimits() {
     if (!S) return { min: 0, max: 0, cap: 0 };
     return W.betLimits(S);
@@ -6461,13 +6724,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return b.length ? pairLabel(b[0].month) : '';
   }
 
-  /* 땡 판 1단계 — 방향만 고른다(베팅하지 않는다). 버튼에 선택 표시를 남긴다. */
-  function voxSelectPairDir(dir) {
+  /* 땡 판 1단계 — 방향만 고른다(베팅하지 않는다). 버튼에 선택 표시를 남긴다.
+     · 버튼으로 골라도, 음성으로 골라도 같은 자리를 지난다.
+     · quiet = 금액을 미리 말해 둔 경우(바로 걸 것) — 물어보지 않는다. */
+  function voxSelectPairDir(dir, quiet) {
     dir = dir === 'down' ? 'down' : 'up';
     ui.pairDir = dir;
     renderActions();
     vibrate(10);
-    voxPop('🎙️', dir === 'up' ? t('voxPairUp') : t('voxPairDown'), { ms: 2600 });
+    try { SFX.tick(); } catch (e) {}
+    voxPop('🎯', dir === 'up' ? t('voxPairUp') : t('voxPairDown'), { ms: 2600 });
+    if (!quiet) {
+      try { VOICE.notify(dir === 'up' ? t('voxPairAskUp') : t('voxPairAskDown'), mySeat()); } catch (e) {}
+    }
     return true;
   }
   /* 상태 가드 — 막혔으면 이유를 돌려주고 아무것도 하지 않는다 */
@@ -6602,10 +6871,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     return true;
   }
 
-  /* 한 문장에 방향+베팅("업 아도") — 앞에서 고른 방향으로 뒤의 베팅을 건다 */
+  /* 한 문장에 방향+베팅("업 아도") — 정석(업/다운 → 금액) 순서로 돌린다.
+     "아도 업" 처럼 거꾸로 말해도 방향을 앞으로 올려 바로 건다. */
   function voxRunSeq(p) {
     if (!p) return false;
-    var seq = (p.seq && p.seq.length) ? p.seq : [{ cmd: p.cmd, word: p.word }];
+    var seq = ((p.seq && p.seq.length) ? p.seq : [{ cmd: p.cmd, word: p.word }]).slice();
+    if (voxIsPair()) {
+      var dirAt = -1;
+      for (var d = 0; d < seq.length; d++) if (seq[d].cmd === 'up' || seq[d].cmd === 'down') { dirAt = d; break; }
+      if (dirAt > 0) seq.unshift(seq.splice(dirAt, 1)[0]);
+    }
     var any = false;
     for (var i = 0; i < seq.length; i++) {
       if (voxGate()) break;               /* 베팅이 걸려 단계가 넘어갔으면 뒤는 하지 않는다 */
@@ -6644,10 +6919,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxPop('🎙️', t('voxNoGap'), { ms: 2400 });
       return false;
     }
-    /* 땡 판 — 업/다운은 방향 선택, 콜/하프/아도는 그 방향으로 베팅 */
+    /* 땡 판 — 정석은 '업/다운 먼저 → 금액'.
+       ① 방향을 말하면 바로 선택 + 효과음 + "업! 이제 얼마 거실래요?"
+       ② 방향을 안 고르고 금액을 먼저 말하면 금액을 예약해 두고 "업·다운 먼저!"
+       ③ 그 뒤 방향을 말하면 예약한 금액으로 곧바로 건다(먹통으로 보이지 않게). */
     if (cmd === 'up' || cmd === 'down') {
       if (!voxIsPair()) { voxPop('🎙️', t('voxNoPair'), { ms: 2000 }); return false; }
-      return voxSelectPairDir(cmd);
+      var held = VOX.hold;
+      VOX.hold = null;
+      voxSelectPairDir(cmd, !!held);
+      if (held) voxPlacePair(held.amt, cmd);
+      return true;
+    }
+    if (voxIsPair() && (cmd === 'call' || cmd === 'half' || cmd === 'ado')) {
+      var dirNow = ui.pairDir;
+      if (!dirNow) {
+        var LL = voxLimits();
+        var want = cmd === 'ado' ? LL.max
+          : (cmd === 'half' ? W.halfBetAmount(voxPot(), LL) : voxSelAmount(LL));
+        VOX.hold = { cmd: cmd, amt: want };
+        voxPop('🎯', tf('voxPairFirst', { a: voxLabelFor(want, LL) + ' ' + fmt(want) }), { ms: 2400 });
+        vibrate(12);
+        try { VOICE.notify(t('voxPairFirstSay'), mySeat()); } catch (e) {}
+        return false;
+      }
     }
     if (cmd === 'ado') return voxArmAdo();
     if (voxIsPair()) {
@@ -6688,6 +6983,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     clearTimeout(VOX.restart);
     try { if (VOX.rec) { if (VOX.rec.abort) VOX.rec.abort(); else VOX.rec.stop(); } } catch (e) {}
     VOX.listening = false;
+    voxLive(false);
   }
   function voxBuildRec() {
     if (!VOX.SR) return null;
@@ -6697,9 +6993,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     r.continuous = true;
     r.interimResults = true;
     r.maxAlternatives = 3;
-    r.onstart = function () { VOX.listening = true; VOX.fails = 0; };
+    r.onstart = function () { VOX.listening = true; VOX.fails = 0; voxLive(true); };
     r.onend = function () {
       VOX.listening = false;
+      voxLive(false);
       if (VOX.paused) return;                        /* TTS 발화 중 정지 — 실패가 아니다 */
       if (!VOX.on || !VOX.want || VOX.denied) return;
       VOX.fails++;
@@ -6740,7 +7037,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           var s = alt && alt.transcript ? alt.transcript : '';
           if (!s) continue;
           if (!first) first = s;
-          var q = voxParse(s);
+          var q = voxParse(s, voxIsPair());
           if (!q) continue;
           if (!best || q.seq.length > best.seq.length) { best = q; txt = s; }
         }
@@ -6759,6 +7056,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         var now = Date.now();
         if (VOX.lastFire.key === key && now - VOX.lastFire.at < 900) continue;  /* 중간·최종 중복 */
         VOX.lastFire = { key: key, at: now };
+        voxHeard(best, txt);                        /* ✅ "콜!" → 2,000 처럼 인식 결과를 바로 보여 준다 */
         voxRun(best);
         break;
       }
@@ -6826,6 +7124,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         state: function () { return VOX; }, words: VOX_WORDS, norm: voxNorm,
         cancelAdo: voxCdCancel, armAdo: voxArmAdo,
         pairDir: function () { return ui.pairDir; }, isPair: voxIsPair, pot: voxPot, voice: VOICE,
+        hold: function () { return VOX.hold; },
+        banter: function () { return VOICE.banter(); },
         limits: function () { return voxLimits(); }, phase: function () { return S ? (S.over ? 'over' : S.phase) : ''; }
       };
     } catch (e) {}
@@ -6837,6 +7137,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function paintTurn() {
     voxCdCancel(true);
     ui.pairDir = null;          /* 턴이 바뀌면 땡 방향 선택도 새로 */
+    VOX.hold = null;            /* 예약해 둔 금액도 함」 넘긴다 */
     busy = false;
     clearTimeout(aiTimer);
     resetThird();
@@ -6867,6 +7168,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   function showThird(human) {
     $('#thirdFace').innerHTML = W.faceSVG(S.third);
+    var stg = document.querySelector('.stage');
+    if (stg) stg.classList.remove('empty');
     var cover = $('#thirdCover');
     cover.className = 'cover';
     cover.innerHTML = W.backSVG();
@@ -7112,7 +7415,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (res.turn === 0) noteThrone(res, 0, ui.mode);      /* 👑 내 판 → 왕좌 기록 */
     var win = (res.type === 'win' || res.type === 'pairWin');
     var adoWin = win && !!res.ado;
-    /* 아도 승리는 일반 착지 "탁" 대신 한 체급 큰 "딱!!" — 음소거면 SFX가 스스로 침묵한다 */
+    /* 아도 승리는 일반 착지 "탁" 대신 한 체급 큰 "딱!!" — 음소거면 SFX가 스스로 침묵한다.
+       뽕(경계에 딱 걸림)은 그 앞에 한숨 같은 하강 징글을 건다(음소거면 침묵). */
+    if (res.type === 'ppong' || res.type === 'ppongLose') SFX.ppong();
     if (adoWin) SFX.adoHit(); else SFX.snap(isAi ? 0.72 : 1);
     /* 깐 패가 두 패 사이 바닥을 딱 때리고 착지 — 결과 확인 시간(2.2초) 동안 그대로 둔다 */
     landThird(thirdCard, true, adoWin);
@@ -7853,7 +8158,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         cover.innerHTML = '';
         wrap.classList.remove('shake');
         wrap.classList.add('pop');
-        /* 아도 승리 = 한 체급 큰 "딱!!" / 일반 = "띡!!" */
+        /* 아도 승리 = 한 체급 큰 "딱!!" / 일반 = "띡!!" — 뽕은 그 앞에 하강 징글 */
+        if (res.type === 'ppong' || res.type === 'ppongLose') SFX.ppong();
         if (adoWin) SFX.adoHit(); else SFX.snap(1);
       }
       if (!isFold && S && S.third) landThird(S.third, true, adoWin);

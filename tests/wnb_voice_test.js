@@ -513,19 +513,22 @@ const voxTxt = () => String(env2.getEl('#voxTxt').textContent);
 const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 {
-  /* ① 방향 없이 콜 → 거부, 베팅 없음 */
+  /* ① 방향 없이 콜 → 실행 안 됨(금액만 예약) */
   const s = pairHand();
   ok(!!s, '땡 판을 찾았다', s);
   const before = actionsHtml();
   ok(V.run(V.parse('콜')) === false, '방향 없이 콜 → 실행 안 됨');
   ok(V.phase() === 'bet', '베팅되지 않았다');
   ok(V.pairDir() === null, '방향도 잡히지 않았다');
-  ok(/먼저 업 또는 다운/.test(voxTxt()), '먼저 방향을 부르라고 안내', voxTxt());
+  ok(/먼저 업·다운/.test(voxTxt()), '먼저 방향을 부르라고 안내', voxTxt());
+  ok(!!V.state().hold && V.state().hold.cmd === 'call', '금액은 예약해 둔다(먹통 방지)', V.state().hold);
   ok(actionsHtml() === before, '화면은 그대로');
+  V.state().hold = null;                 /* 예약을 지우고 '방향만' 흐름을 이어 본다 */
 
   /* 약한 감탄사가 방향으로 오인되지 않는다 */
   ok(V.run(V.parse('어… 콜')) === false, '"어… 콜"은 업 선택이 아니다');
   ok(V.pairDir() === null, '어 → 업 으로 잡히지 않음');
+  V.state().hold = null;
 
   /* ② 업 → 방향만 선택 (베팅 없음) */
   ok(V.run(V.parse('업')) === true, '업 명령 접수');
@@ -623,7 +626,7 @@ const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const s = pairHand();
   ok(!!s, '땡 판(6)', s);
   ok(V.run(V.parse('하프')) === false, '방향 없이 하프 → 거부');
-  ok(/먼저 업 또는 다운/.test(voxTxt()), '하프에도 방향 안내');
+  ok(/먼저 업·다운/.test(voxTxt()), '하프에도 방향 안내');
   ok(V.run(V.parse('아도')) === false, '방향 없이 아도 → 거부');
   ok(V.state().cd === null, '아도 확정 대기도 열리지 않는다');
   ok(V.phase() === 'bet', '베팅 없음');
@@ -946,7 +949,7 @@ console.log('\n[7] 🎙️ 마이크 라벨 · 상시 안내 바 (2026-12-05)');
   ok(/<button class="deckbadge voxbadge" id="micBtn"[\s\S]{0,220}?음성명령<\/b>/.test(src), '마이크 버튼 기본 라벨 = 음성명령');
   ok(/voxBadge: '음성명령'/.test(src) && /voxBadge: 'Voice'/.test(src), '한/영 사전 라벨(음성명령 · Voice)');
   ok(/voxHint: '음성명령: 패스 · 콜 · 하프 · 아도'/.test(src), '일반 판 사전 문구(아도 포함)');
-  ok(/voxHintPair: '음성명령: 업 · 다운으로 방향 → 걸기 · 패스'/.test(src), '땡 판 사전 문구(방향 → 걸기)');
+  ok(/voxHintPair: '🎯 땡! 업·다운부터 → 콜·하프·아도'/.test(src), '땡 판 사전 문구(방향 → 금액)');
 
   freshStart(5);                       /* 게임 화면 + 마이크 ON */
   ok(V.state().on === true, '마이크 ON', V.state().on);
@@ -960,12 +963,12 @@ console.log('\n[7] 🎙️ 마이크 라벨 · 상시 안내 바 (2026-12-05)');
   for (let s = 1; s <= 120; s++) { freshStart(s); if (V.isPair()) { pairSeed = s; break; } }
   ok(pairSeed > 0, '땡 판을 찾았다', pairSeed);
   if (pairSeed) {
-    ok(btxt.textContent === '음성명령: 업 · 다운으로 방향 → 걸기 · 패스', '땡 판 문구로 교체', btxt.textContent);
+    ok(btxt.textContent === '🎯 땡! 업·다운부터 → 콜·하프·아도', '땡 판 문구로 교체', btxt.textContent);
 
     env2.getEl('#langBtn').onclick();   /* 영어 */
-    ok(btxt.textContent === 'Say: up / down first, then bet · pass', '영어 땡 판 문구', btxt.textContent);
+    ok(btxt.textContent === '🎯 Pair! Up/Down first → call · half · MAX', '영어 땡 판 문구', btxt.textContent);
     env2.getEl('#langBtn').onclick();   /* 한국어 */
-    ok(btxt.textContent === '음성명령: 업 · 다운으로 방향 → 걸기 · 패스', '언어를 되돌리면 한국어로', btxt.textContent);
+    ok(btxt.textContent === '🎯 땡! 업·다운부터 → 콜·하프·아도', '언어를 되돌리면 한국어로', btxt.textContent);
   }
 
   /* 마이크를 끄면 흔적 없이 숨는다 */
