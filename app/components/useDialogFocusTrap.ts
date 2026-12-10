@@ -23,7 +23,8 @@ import { useEffect, type RefObject } from 'react';
  *  - 열릴 때: 패널 안 첫 조작 요소(없으면 패널 자체)로 포커스 이동 — 스크린리더가 대화상자 안에서 시작한다.
  *  - Tab / Shift+Tab: 패널 안에서만 순환한다(배경 이탈 차단).
  *  - 닫힐 때: 열기 전 포커스(트리거 버튼)로 되돌린다 — 키보드 사용자가 길을 잃지 않는다.
- *  - Esc 는 각 시트가 이미 처리하므로 건드리지 않는다.
+ *  - Esc 는 시트마다 다른 처리(일부는 window 리스너, 일부는 없음)라, 없던 시트에만
+ *    `onEscape` 를 넘겨 같은 키로 닫히게 맞춰 준다.
  */
 
 const FOCUSABLE = [
@@ -40,7 +41,11 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',');
 
-export function useDialogFocusTrap(open: boolean, panelRef: RefObject<HTMLElement | null>) {
+export function useDialogFocusTrap(
+  open: boolean,
+  panelRef: RefObject<HTMLElement | null>,
+  onEscape?: () => void
+) {
   useEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
@@ -90,13 +95,19 @@ export function useDialogFocusTrap(open: boolean, panelRef: RefObject<HTMLElemen
     };
 
     panel.addEventListener('keydown', onKeyDown);
+    // Esc 로 닫기 — onEscape 를 넘긴 시트만(이미 자체 처리하는 PassSheet·Paywall 은 넘기지 않는다).
+    const onKeyDownGlobal = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && onEscape) onEscape();
+    };
+    if (onEscape) document.addEventListener('keydown', onKeyDownGlobal);
     return () => {
       if (raf !== null) cancelAnimationFrame(raf);
       panel.removeEventListener('keydown', onKeyDown);
+      if (onEscape) document.removeEventListener('keydown', onKeyDownGlobal);
       // 닫히면 열기 전 자리로 되돌린다(트리거가 아직 화면에 있을 때만).
       if (previous && previous.isConnected && typeof previous.focus === 'function') {
         previous.focus({ preventScroll: true });
       }
     };
-  }, [open, panelRef]);
+  }, [open, panelRef, onEscape]);
 }

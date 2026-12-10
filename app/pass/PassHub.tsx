@@ -120,7 +120,8 @@ export default function PassHub() {
   const focusKey = useRef<string>('');
   /** 영수증 시트 포커스 트랩 (2026-12-10 감사 H-2 공통 기준) */
   const verifyPanelRef = useRef<HTMLDivElement | null>(null);
-  useDialogFocusTrap(Boolean(verify), verifyPanelRef);
+  const closeVerify = useCallback(() => setVerify(null), []);
+  useDialogFocusTrap(Boolean(verify), verifyPanelRef, closeVerify);
 
   const t = useCallback((key: PassTextKey, vars?: Record<string, string | number>) => passT(lang, key, vars), [lang]);
 

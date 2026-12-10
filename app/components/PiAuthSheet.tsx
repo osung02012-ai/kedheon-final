@@ -40,7 +40,7 @@ export default function PiAuthSheet({
   /** 다이얼로그 접근 이름 + 포커스 트랩 (2026-12-10 감사 H-2) */
   const panelRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
-  useDialogFocusTrap(open, panelRef);
+  useDialogFocusTrap(open, panelRef, onClose);
 
   useEffect(() => {
     setMounted(true);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePi } from './PiProvider';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
@@ -20,7 +20,8 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
   /** 다이얼로그 접근 이름 + 포커스 트랩 (2026-12-10 감사 H-2) */
   const panelRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
-  useDialogFocusTrap(open, panelRef);
+  const closeSheet = useCallback(() => setOpen(false), []);
+  useDialogFocusTrap(open, panelRef, closeSheet);
 
   useEffect(() => {
     setMounted(true);
