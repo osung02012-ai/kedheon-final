@@ -771,6 +771,17 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
 /** 런처를 접어 두는 '맨 위' 구간(px). 첫 화면에서 카드·버튼 위에 얹히지 않게 한다. */
 const TOP_HIDE_PX = 24;
 
+/** 화면이 실제로 스크롤되는지 — 스크롤이 없는 짧은 화면에서는 접지 않는다(도우미를 잃지 않게). */
+function pageScrolls(): boolean {
+  if (typeof window === 'undefined') return false;
+  return document.documentElement.scrollHeight > window.innerHeight + 40;
+}
+
+/** 지금이 '맨 위 첫 화면'인지. */
+function atTop(): boolean {
+  return typeof window !== 'undefined' && window.scrollY <= TOP_HIDE_PX;
+}
+
 export default function BeomGuideBot() {
   const pathname = usePathname() || '/';
   // 서버 렌더와 어긋나지 않도록 마운트 뒤에만 그린다(호스트는 브라우저에만 있다).
@@ -795,9 +806,7 @@ function BotPanel({ app }: { app: AppKey }) {
    * 2026-12-11 — 맨 위(첫 화면)에서도 접어 둔다. 48px 런처가 첫 카드 우측 끝을 스치던 문제.
    *   · 스크롤을 조금이라도 내리면 바로 나타나므로 도우미를 못 찾는 일은 없다.
    */
-  const [launcherHidden, setLauncherHidden] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.scrollY <= TOP_HIDE_PX
-  );
+  const [launcherHidden, setLauncherHidden] = useState<boolean>(() => atTop() && pageScrolls());
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -825,7 +834,7 @@ function BotPanel({ app }: { app: AppKey }) {
       if (Math.abs(delta) < 8) return;
       // 맨 위(첫 카드가 보이는 자리)에서는 접어 둔다 — 카드 우측 끝을 스치지 않게.
       // 그 아래에서는 아래로 내릴 때 접고, 위로 올리면 다시 보인다.
-      setLauncherHidden(y <= TOP_HIDE_PX ? true : delta > 0 && y > 160);
+      setLauncherHidden(y <= TOP_HIDE_PX && pageScrolls() ? true : delta > 0 && y > 160);
       lastY = y;
     };
     const onScroll = () => {
@@ -884,7 +893,7 @@ function BotPanel({ app }: { app: AppKey }) {
   const close = useCallback(() => {
     setOpen(false);
     // 닫힌 자리가 맨 위(첫 화면)면 런처는 다시 접어 둔다 — 카드 위에 얹히지 않게.
-    setLauncherHidden(typeof window !== 'undefined' && window.scrollY <= TOP_HIDE_PX);
+    setLauncherHidden(atTop() && pageScrolls());
     // 포커스는 열었던 버튼으로 돌려준다(키보드 사용자). 접힌 런처도 Tab·포커스로는 드러난다.
     window.setTimeout(() => launcherRef.current?.focus(), 0);
   }, []);
