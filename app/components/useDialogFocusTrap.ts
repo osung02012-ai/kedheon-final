@@ -57,7 +57,13 @@ export function useDialogFocusTrap(open: boolean, panelRef: RefObject<HTMLElemen
         return rect.width > 0 || rect.height > 0 || el === document.activeElement;
       });
 
-    const first = panel.querySelector<HTMLElement>('[data-dialog-autofocus]') || focusables()[0] || panel;
+    /*
+      첫 포커스는 패널 자체(aria-labelledby 가 제목을 읽어 준다).
+      · 첫 조작 요소(닫기 ✕)로 보내면 터치 기기에서 그 버튼에 포커스 테두리가 남아
+        화면이 지저분해진다. 패널은 focus:outline-none 이라 테두리 없이 대화상자 이름만 읽힌다.
+      · 특정 버튼부터 시작하고 싶은 시트는 `[data-dialog-autofocus]` 를 달면 그쪽으로 간다.
+    */
+    const first = panel.querySelector<HTMLElement>('[data-dialog-autofocus]') || panel;
     const raf =
       typeof requestAnimationFrame !== 'undefined'
         ? requestAnimationFrame(() => first.focus({ preventScroll: true }))
