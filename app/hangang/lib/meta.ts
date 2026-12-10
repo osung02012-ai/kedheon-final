@@ -5,8 +5,8 @@
  *    (영문으로 쓴 X 답글의 링크 카드만 국문으로 뜨던 문제)
  *  · 앱 본문(HangangApp)이 'use client' 라 metadata 를 스스로 낼 수 없어서, 서버 진입점
  *    (page.tsx)이 generateMetadata 로 이 표를 돌려준다. 국문 기본값은 layout.tsx 도 같은 표를 쓴다.
- *  · 국문·영문은 카드에 맞춰 직접 쓴 문장, 나머지 8개 언어는 앱 안에서 이미 쓰는 문장
- *    (UI.heroTitle · heroDesc · heroTag1 · heroTag2)을 그대로 가져온다 — 화면과 카드가
+ *  · 국문·영문은 카드에 맞춰 직접 쓴 문장, 나머지 8개 언어는 앱 첫 화면에서 이미 쓰는 문장
+ *    (UI.appIdentity · appSummary · heroTag1 · heroTag2)을 그대로 가져온다 — 화면과 카드가
  *    서로 다른 말을 하지 않게.
  *  · 대외 명칭은 `Kedheon.pi` (내부 은어 금지).
  * ------------------------------------------------------------------ */
@@ -49,10 +49,10 @@ const EN: Copy = {
     'Hotels, culture, food and real transit info for 7 regions — Seoul, Yongin, Busan, Gyeongju, Jeju, Jeonju and the DMZ — free in 10 languages. Concert booking, palaces, a safety net and a Hangul helper.'
 };
 
-/** 나머지 언어 — 앱 안의 10개 언어 문장을 그대로 쓴다(새로 지어낸 문장 없음). */
+/** 나머지 언어 — 앱 첫 화면의 문장(정체성 한 줄·요약·태그)을 그대로 쓴다(새로 지어낸 문장 없음). */
 function localized(lang: Lang): Copy {
-  const title = `Hangang · ${ui('heroTitle', lang)}`;
-  const description = `${ui('heroDesc', lang)} ${ui('heroTag1', lang)} · ${ui('heroTag2', lang)}`;
+  const title = `Hangang · ${ui('appIdentity', lang)}`;
+  const description = `${ui('appSummary', lang)} · ${ui('heroTag1', lang)} · ${ui('heroTag2', lang)}`;
   return { title, description, ogTitle: title, ogDescription: description };
 }
 
