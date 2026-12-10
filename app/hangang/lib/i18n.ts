@@ -35,6 +35,16 @@ export const LANGS: { code: Lang; flag: string; label: string }[] = [
   { code: 'ID', flag: '🇮🇩', label: 'ID' }
 ];
 
+/**
+ * `?lang=` 으로 들어오는 URL 언어 코드 → 앱 언어.
+ * 앱 본문(HangangApp)과 서버 메타데이터(app/hangang/page.tsx)가 같은 표를 쓴다 —
+ * 한쪽만 늘어나면 `?lang=es` 링크는 스페인어 화면인데 카드는 국문으로 뜨는 식으로 어긋난다.
+ */
+export const LANG_PARAM: Record<string, Lang> = {
+  ko: 'KR', kr: 'KR', en: 'EN', zh: 'CN', cn: 'CN', ja: 'JP', jp: 'JP',
+  es: 'ES', vi: 'VN', vn: 'VN', fr: 'FR', pt: 'PT', ru: 'RU', id: 'ID'
+};
+
 /** 사용자가 직접 고른 언어 — localStorage 키. `?lang=` 공유 링크가 있으면 그쪽이 먼저다. */
 export const LANG_STORE_KEY = 'hangang:lang';
 
