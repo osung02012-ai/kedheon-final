@@ -146,9 +146,12 @@ export function readWallet(): Wallet {
     merged.grade !== local.grade ||
     merged.init !== local.init
   ) {
-    /* 이 화면이 아직 모르는 값(쿠키)을 받았거나 더 큰 값을 알고 있으면 양쪽을 맞춘다 */
-    writeWalletLocal(merged);
-    sharedWrite(BANK_COOKIE, JSON.stringify(merged));
+    /* 판이 돌아가는 중(테이블에 머니)에는 되쓰지 않는다 — 지갑 0 + 테이블 전액 상태에서
+       쿠키를 읽어 지갑을 다시 채우면 같은 머니가 두 곳에 생긴다. */
+    if (readTableChips() <= 0) {
+      writeWalletLocal(merged);
+      sharedWrite(BANK_COOKIE, JSON.stringify(merged));
+    }
   }
   return merged;
 }

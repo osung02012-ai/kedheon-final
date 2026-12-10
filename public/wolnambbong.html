@@ -5352,7 +5352,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     };
     var same = w.chips === out.chips && w.seedDay === out.seedDay &&
       w.grade === out.grade && w.init === out.init;
-    if (!same) {
+    /* ★ 판이 돌아가는 중(테이블에 머니가 있음)에는 되쓰지 않는다 — 지갑은 0 이고
+       테이블이 전액을 들고 있는데, 다른 창의 쿠키를 읽어 지갑을 다시 채우면
+       같은 머니가 두 곳에 생긴다. 정산(bankSettle)이 끝난 뒤에만 맞춘다. */
+    var inPlay = false;
+    try { inPlay = tableRead() > 0; } catch (e) {}
+    if (!same && !inPlay) {
       /* 이 문(localStorage)이 아직 모르는 값을 쿠키에서 받았거나, 이 문이 더 큰 값을
          알고 있으면 양쪽을 함께 맞춘다 — 두 문이 번갈아 열려도 잔고가 뒤처지지 않는다. */
       walletWriteLocal(out);
