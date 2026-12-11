@@ -438,15 +438,15 @@ body{
         이제 머리줄(5~39px) 안에만 들어가는 한 줄(높이 ≈22px)로 낮춘다 —
         플레이어 카드·쌓인 머니·테이블 패·베팅 버튼 어느 것도 가리지 않는다.
      · 긴 부제는 말줄임(…) — 알약 폭은 화면의 92%까지만 늘어난다. */
-  position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));z-index:90;
-  transform:translate(-50%,-10px);opacity:0;pointer-events:none;
+  position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:90;
+  transform:translate(-50%,0);opacity:0;pointer-events:none;
   display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
   max-width:92vw;padding:3px 11px;border-radius:999px;
   background:linear-gradient(180deg,rgba(240,200,120,.97),rgba(191,144,54,.97));color:#2a1b06;
   box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,216,.3) inset;
-  transition:opacity .2s ease,transform .2s ease;
+  transition:opacity .2s ease;
 }
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1}
 .toast b{font-size:11.5px;font-weight:900;letter-spacing:.2px;line-height:1.25;white-space:nowrap}
 .toast span{font-size:10px;font-weight:700;opacity:.8;line-height:1.25;white-space:nowrap;
   min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -836,19 +836,17 @@ body{
   .voxbadge.on{animation:none;box-shadow:0 0 0 1px rgba(255,224,150,.5)}
   .voxpop.cd .vbar i{animation:none}
 }
-/* ---------- 🗯️ 액션 멘트 말풍선 — 콜·패스·하프·아도·올인 ---------- */
-.barkbox{position:absolute;left:50%;top:2px;z-index:7;transform:translateX(-50%);
+/* ---------- 🗯️ 액션 멘트 말풍선 — 콜·패스·하프·아도·올인 (화투패를 가리지 않도록 테이블 좌하단) ---------- */
+.barkbox{position:absolute;left:9px;bottom:7px;z-index:7;
   display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;
   background:linear-gradient(100deg,#fff3d6,#e8c877);color:#2a1b06;
-  font-size:13px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
+  font-size:12px;font-weight:900;letter-spacing:.3px;white-space:nowrap;
   box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,248,222,.5) inset;
-  opacity:0;pointer-events:none;transform-origin:50% 100%;
+  opacity:0;pointer-events:none;transform-origin:0 100%;
   transition:opacity .14s ease}
 .barkbox.on{opacity:1;animation:barkPop .22s cubic-bezier(.2,.9,.3,1.6) both}
-.barkbox .bav{font-size:13px;line-height:1}
-.barkbox:after{content:'';position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
-  border:5px solid transparent;border-bottom-color:#fff3d6}
-@keyframes barkPop{from{transform:translate(-50%,-5px) scale(.72)}to{transform:translate(-50%,0) scale(1)}}
+.barkbox .bav{font-size:12.5px;line-height:1}
+@keyframes barkPop{from{transform:translateY(4px) scale(.84)}to{transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.barkbox.on{animation:none}}
 </style>
 </head>
@@ -3260,6 +3258,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       passRefillTitle: '2연속 전원 패스!', passRefillSub: '기본 베팅 추가 적립',
       passOnce: '전원 패스 1회 — 한 번 더면 앤티 재적립',
       holdHint: '세 장을 확인하세요',
+      passNext: '패스 — 다음 차례로 넘어갑니다',
+      revealing: '세 번째 패 확인 중…',
       peekShort: '밀어서 쪼기', peekHint: '카드를 위로 밀어 쪼개 보세요',
       thinking: '생각 중', peeking: '패를 쪼는 중', myPeek: '당신 차례 — 손으로 쪼개세요',
       dealMsg: '패를 나눴습니다', antePaid: '앤티', max: '최대', min: '최소',
@@ -3424,6 +3424,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       passRefillTitle: '2 full passes in a row!', passRefillSub: 'everyone re-antes',
       passOnce: 'One full pass — one more and everyone re-antes',
       holdHint: 'Check all three cards',
+      passNext: 'Passed — moving to next turn',
+      revealing: 'Revealing 3rd card…',
       peekShort: 'Push to peek', peekHint: 'Push the card up to squeeze a peek',
       thinking: 'thinking', peeking: 'squeezing', myPeek: 'Your turn — squeeze it yourself',
       dealMsg: 'Cards dealt', min: 'MIN', max: 'MAX', ado: 'MAX', adoWin: 'MAX BET',
@@ -4065,23 +4067,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         pass: ['패스!', '이번 판 패스~', '패스할게요', '흥, 패스!', '패스! 다음 판에'],
         half: ['하프!', '하프로 가죠!', '하프 갑니다!'],
         ado: ['아도! 쓸어간다!', '아도!', '아도! 전부 겁니다!'],
-        allin: ['올인!', '전부 겁니다!', '올인 갑니다!']
+        allin: ['올인!', '전부 갑니다!', '올인 갑니다!']
       },
       cat: {
-        call: ['콜! 냥~', '콜이다 냥', '콜콜~ 냥'],
-        big: ['큰 거 간다 냥!', '판 키운다 냥!'],
-        pass: ['패스~ 냥', '이번엔 넘긴다 냥', '패스다 냥!'],
-        half: ['하프 냥!', '하프로 가자 냥'],
-        ado: ['아도! 냥아치!', '아도다 냥!'],
-        allin: ['올인! 냥~', '전부 건다 냥!']
+        call: ['콜입니다!', '콜!', '갑니다!'],
+        big: ['크게 갈게요.', '판 키웁니다.'],
+        pass: ['패스할게요.', '이번엔 넘깁니다.', '패스!'],
+        half: ['하프요!', '하프 갑니다!'],
+        ado: ['아도 갑니다!', '아도!'],
+        allin: ['올인이요!', '전부 겁니다!']
       },
       owl: {
-        call: ['음, 콜.', '콜이오.', '생각했소, 콜.'],
-        big: ['크게 가겠소.', '판을 키우지.'],
-        pass: ['패스하겠소.', '이번 판은 넘기오.', '패스.'],
-        half: ['하프.', '하프로 가겠소.'],
-        ado: ['아도! 부엉!', '아도로 가겠소!'],
-        allin: ['올인.', '전부 걸겠소.']
+        call: ['콜이요.', '콜.', '갑니다.'],
+        big: ['판 키웁니다.', '크게 갑니다.'],
+        pass: ['이번 판 패스.', '패스합니다.', '패스.'],
+        half: ['하프 갑니다.', '하프.'],
+        ado: ['아도.', '아도 갑니다.'],
+        allin: ['올인합니다.', '전부 겁니다.']
       }
     };
     /* 영어판 — 같은 뜻을 짧게 */
@@ -4237,7 +4239,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var vsel = pickVoice(s, en, at);
       var diff = !!(vsel && vsel.distinct);
       u.rate = (diff && tone.altRate) ? tone.altRate : tone.rate;
-      u.pitch = (diff && tone.altPitch) ? tone.altPitch : tone.pitch;
+      var rawPitch = (diff && tone.altPitch) ? tone.altPitch : tone.pitch;
+      /* 단일 음성 폴백 시 과도한 피치 변조(1.26/0.76)가 기계음처럼 들리지 않게 제한 */
+      u.pitch = diff ? rawPitch : Math.max(0.93, Math.min(1.07, rawPitch));
       u.volume = 0.9;
       if (vsel && vsel.voice) u.voice = vsel.voice;   /* 고품질 음성이 없으면 지정하지 않는다(기본 음성) */
       var ms = durOf(text);
@@ -4266,6 +4270,57 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }, 400);
       return true;
     }
+    var curAudio = null, clipCache = {};
+    var CLIP_KINDS = { call: 1, big: 1, pass: 1, half: 1, ado: 1, allin: 1 };
+    function stopClip() {
+      if (curAudio) {
+        try { curAudio.pause(); curAudio.currentTime = 0; } catch (e) {}
+        curAudio = null;
+      }
+    }
+    function playClip(kind, at, fallbackText) {
+      if (ui.lang === 'en' || typeof Audio !== 'function' || !CLIP_KINDS[kind]) return false;
+      var persona = personaOf(at);
+      var src = '/audio/wnb/' + persona + '_' + kind + '.mp3?v=1212';
+      try {
+        stopClip();
+        var a = clipCache[src] ? clipCache[src].cloneNode(true) : new Audio(src);
+        clipCache[src] = clipCache[src] || a;
+        curAudio = a;
+        a.volume = 0.95;
+        var closed = false;
+        function done() {
+          if (closed) return;
+          closed = true;
+          if (curAudio === a) curAudio = null;
+          endSpeech();
+        }
+        a.onended = done;
+        a.onerror = function () {
+          done();
+          if (fallbackText) speakNow(fallbackText, at);
+        };
+        speaking = true;
+        speakingUntil = Date.now() + 2400;
+        try { SFX.duck(true); } catch (e) {}
+        echoMute(600);
+        clearInterval(watchdog);
+        watchdog = setInterval(function () {
+          if (!speaking) { clearInterval(watchdog); watchdog = 0; return; }
+          if (Date.now() > speakingUntil) { stopClip(); done(); }
+        }, 400);
+        var p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            done();
+            if (fallbackText) speakNow(fallbackText, at);
+          });
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
     function say(kind, seat, custom) {
       var at = seatOf(seat);
       var text = custom ? String(custom) : sayTextOf(kind, at);
@@ -4277,9 +4332,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         else if (kind === 'ado' || kind === 'allin') SFX.chip(1.35);
         else if (kind === 'call' || kind === 'big' || kind === 'half') SFX.chip(kind === 'big' ? 1 : 0.8);
       } catch (e4) {}
-      var s = api();
-      if (!s || !on) return;
+      if (!on) return;
       voxPauseForSpeech();               /* 반이중 — 말하는 동안 마이크는 쉰다 */
+      if (!custom && playClip(kind, at, text)) return;
+      var s = api();
+      if (!s) return;
       try {
         var busyNow = !!(speaking || s.speaking || s.pending);
         /* ★ 취소는 '지금 말하는 중'일 때만. 취소 직후 같은 틱의 speak 는 Chrome 이
@@ -4318,6 +4375,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       setOn: function (v) {
         on = !!v;
         if (!on) {
+          stopClip();
           speaking = false; speakingUntil = 0; CUR = null;
           clearInterval(watchdog); watchdog = 0;
           try { SFX.duck(false); } catch (e) {}
@@ -4450,9 +4508,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var el = $('#toast');
     if (!el) return;
     el.innerHTML = '<b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '');
+    var gm = $('#game'), msgEl = $('#msg');
+    if (gm && gm.classList.contains('on') && msgEl) {
+      var r = msgEl.getBoundingClientRect();
+      if (r.height > 0) {
+        el.style.top = (r.top + r.height / 2) + 'px';
+        el.style.bottom = 'auto';
+        el.style.transform = 'translate(-50%,-50%)';
+        msgEl.style.opacity = '0';
+      }
+    } else {
+      el.style.top = '';
+      el.style.bottom = '';
+      el.style.transform = '';
+      if (msgEl) msgEl.style.opacity = '';
+    }
     el.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('on'); }, ms || 3400);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('on');
+      if (msgEl) msgEl.style.opacity = '';
+    }, ms || 3400);
   }
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
@@ -6255,8 +6331,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     if (S.phase === 'bet') {
       if (W.isAiTurn(S)) {
-        A.innerHTML = '<div class="thinking">' + (S.players[S.turn].avatar) + ' ' + pName(S.players[S.turn]) +
-          ' <span class="dots"><i></i><i></i><i></i></span> ' + t('thinking') + '</div>';
+        A.innerHTML = S.noGap
+          ? '<div class="thinking">⚠️ ' + t('noGap') + ' — ' + t('fold') + '</div>'
+          : '<div class="thinking">' + (S.players[S.turn].avatar) + ' ' + pName(S.players[S.turn]) +
+            ' <span class="dots"><i></i><i></i><i></i></span> ' + t('thinking') + '</div>';
         return;
       }
       A.innerHTML = buildBetUI();
@@ -6280,7 +6358,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     if (S.phase === 'result') {
       /* '다음' 버튼 없음 — 착지 연출을 2초 남짓 보여준 뒤 자동으로 다음 판 */
-      A.innerHTML = '<div class="holdhint">🃏 ' + t('holdHint') + '</div>' +
+      var isFold = S.result && S.result.type === 'fold';
+      A.innerHTML = '<div class="holdhint">' + (isFold ? '🙅 ' + t('passNext') : '🃏 ' + t('holdHint')) + '</div>' +
         '<div class="nexthint">' + t('pot') + ' ' + fmt(S.pot) + ' · ' + t('deck') + ' ' + S.deck.length + '</div>';
       return;
     }
@@ -7164,14 +7243,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         (W.isAiTurn(S) ? p.avatar + ' ' + pName(p) + ' · ' : '🀄 ') + pairLabel(S.board[0].month) + ' — ' + t('pairMsg'),
         t('pairSub') + ' · ' + info);
     } else if (S.noGap) {
-      /* 사이 없음 — 예전에는 '패스만 가능'으로 막았지만, 이제 플레이어가 직접 걸 수 있다 */
-      renderMsg('', '⚠️ ' + t('noGapMsg'), t('noGapSub') + ' · ' + info);
+      if (W.isAiTurn(S)) {
+        renderMsg('ai', '⚠️ ' + p.avatar + ' ' + pName(p) + ' — ' + t('noGap'), t('pass') + ' · ' + info);
+      } else {
+        renderMsg('', '⚠️ ' + t('noGapMsg'), t('noGapSub') + ' · ' + info);
+      }
     } else if (W.isAiTurn(S)) {
       renderMsg('ai', p.avatar + ' ' + pName(p) + ' ' + t('turn'), info);
     } else {
       renderMsg('', (ui.lang === 'en' ? (p.ai ? p.avatar : '👆') : (p.i === 0 && ui.mode !== 'pass' ? '👆 ' : '')) + pName(p) + ' · ' + t('turn'), info);
     }
-    if (W.isAiTurn(S)) aiTimer = setTimeout(aiStep, 620);
+    if (W.isAiTurn(S)) aiTimer = setTimeout(aiStep, S.noGap ? 280 : 620);
   }
 
   function showThird(human) {
@@ -7440,6 +7522,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     renderStatus();
     renderPlayers();
+    renderMsg('', '🃏 ' + t('revealing'), '');
     renderActions();
 
     setTimeout(function () {
@@ -7914,7 +7997,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }
       if (sn.phase === 'result') {
         /* 방장이 자동으로 넘긴다 — 아무도 버튼을 누르지 않는다 */
-        A.innerHTML = '<div class="holdhint">🃏 ' + t('holdHint') + '</div>' +
+        var isFoldOn = sn.result && sn.result.type === 'fold';
+        A.innerHTML = '<div class="holdhint">' + (isFoldOn ? '🙅 ' + t('passNext') : '🃏 ' + t('holdHint')) + '</div>' +
           '<div class="nexthint">' + t('pot') + ' ' + fmt(sn.pot) + '</div>';
       }
     }
