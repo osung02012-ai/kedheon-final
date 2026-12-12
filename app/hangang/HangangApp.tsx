@@ -346,7 +346,12 @@ export default function HangangApp() {
         }
       />
 
-      <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl px-4 py-3">
+      {/* 오른쪽 여백(pr-14) — 2026-12-12: Hangang 의 🐆 범 도우미는 오른쪽 가장자리에 붙은
+          36px 소형 버튼으로 뜬다(BeomGuideBot compact). 본문이 그 자리로 흘러들지 않도록
+          오른쪽에만 안전 여백을 둔다 — 독(하단 고정)이 좌우 여백을 쓰지 않는 것과 같은 이유다.
+          xl(1280px) 이상에서는 본문 상자(max-w-5xl)가 가운데로 들어가 버튼과 겹치지 않으므로
+          여백을 원래 값(1rem)으로 되들린다. */}
+      <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl pl-4 pr-14 xl:pr-4 py-3">
 
         {/* ── 1. 정체성 (케데헌 기준 1호 — 무박스 편집 레이아웃) ─── */}
         <AppIdentity

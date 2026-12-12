@@ -132,6 +132,11 @@ body{
 .legallinks a:hover,.legallinks a:active{color:#ffeec4;text-decoration-color:#d1a54a}
 .legallinks .lldot{color:#5d6f66}
 .legallinks .llnote{color:#7d8f86;font-size:9px;white-space:nowrap}
+/* 로비 하단 3대 앱 크로스 링크 — 법적 링크 바로 위 한 줄(고정 바 아님). 게임 화면(#scr-game)에는 없다. */
+.appxlinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 2px;padding:9px 4px 0;font-size:10px;line-height:1.5}
+.appxlinks a{color:#a9bcb2;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(230,195,124,.35);padding:3px 4px;letter-spacing:.5px}
+.appxlinks a:hover,.appxlinks a:active{color:#ffeec4;text-decoration-color:#d1a54a}
+.appxlinks .lldot{color:#5d6f66}
 /* ---------- online room ---------- */
 .onlinebox{display:flex;flex-direction:column;gap:7px;border-top:1px dashed rgba(230,195,124,.18);padding-top:8px;margin-top:2px}
 .orow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#dfd8c6}
@@ -961,6 +966,13 @@ body{
     <button class="start" id="startBtn">시작하기</button>
     <p class="rules" id="rules"></p>
     <button class="fbopen" id="fbOpen" type="button">💬 <b data-i18n="fbOpen">오류·개선 제보</b></button>
+    <nav class="appxlinks" id="appCrossLinks" aria-label="3대 앱 — Kedheon · FactFilter · Hangang">
+      <a href="https://kedheon.com">KEDHEON</a>
+      <span class="lldot" aria-hidden="true">·</span>
+      <a href="https://factfilter.kedheon.com">FACTFILTER</a>
+      <span class="lldot" aria-hidden="true">·</span>
+      <a href="https://hangang.kedheon.com">HANGANG</a>
+    </nav>
     <nav class="legallinks" id="legalLinks" aria-label="개인정보 처리방침 · 이용약관">
       <a href="/privacy" data-i18n="legalPrivacy">개인정보 처리방침</a>
       <span class="lldot" aria-hidden="true">·</span>
@@ -3376,14 +3388,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: '오늘 시드 {v}을 받았습니다', seedAlready: '오늘 시드는 이미 받았습니다 — 내일 다시 받을 수 있어요',
       seedEmpty: '보유 머니가 부족합니다 — 오늘 시드를 받아 주세요', seedNoneGrade: '미등급',
       seedLow: '시드가 앤티보다 적습니다', seedOffline: '서버 연결이 없어 기기 기준으로 지급했습니다',
-      rnLoginPrompt: 'Pi 로그인하면 보너스 칩({v})과 명예 좌석을 드립니다',
+      rnLoginPrompt: 'Pi 로그인하면 최초 1회 보너스 칩({v})과 명예 좌석을 드립니다',
       rnLoginBtn: 'π 로그인', rnLoginNeedPi: 'Pi Browser에서 열면 π 계정으로 바로 로그인할 수 있습니다',
       rnAttendance: '오늘의 출석 보너스를 받으세요', rnRevive: '칩이 부족합니다. 오늘의 부활 칩을 받으세요',
       rnClaimed: '내일 다시 오시면 또 드립니다',
       rnClaimBtn: '출석 +{v}', rnReviveBtn: '부활 +{v}', rnDoneBtn: '오늘 완료',
       rnGain: '오늘의 보너스 +{v} 칩을 받았습니다', rnGainRevive: '부활 칩 +{v}을 받았습니다',
       rnLoginBonusTitle: '🎁 Pi 로그인 보너스', rnLoginBonus: 'Pi 로그인 보너스 +{v} 칩을 받았습니다',
-      rnLoginAlready: 'Pi 로그인 보너스는 이미 받았습니다 — 계정당 1회입니다',
+      rnLoginAlready: 'Pi 로그인 보너스는 계정당 최초 1회뿐입니다 — 이미 받았습니다',
       rnAttendanceTitle: '🎁 오늘의 출석 보너스', rnReviveTitle: '🫶 오늘의 부활 칩',
       rnWait: '보너스 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요',
       rnPiRequired: 'Pi 로그인 후 받을 수 있습니다',
@@ -3555,14 +3567,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: 'Received today\u2019s seed {v}', seedAlready: 'Today\u2019s seed is already claimed — come back tomorrow',
       seedEmpty: 'Not enough chips — claim today\u2019s seed', seedNoneGrade: 'Unranked',
       seedLow: 'The seed is below the ante', seedOffline: 'Offline — granted from this device only',
-      rnLoginPrompt: 'Sign in with Pi to get bonus chips ({v}) and an honor seat',
+      rnLoginPrompt: 'Sign in with Pi for a one-time bonus of {v} chips and an honor seat',
       rnLoginBtn: 'π Sign in', rnLoginNeedPi: 'Open this in Pi Browser to sign in with your Pi account',
       rnAttendance: 'Claim today\u2019s attendance bonus', rnRevive: 'Out of chips — claim today\u2019s revive chips',
       rnClaimed: 'Come back tomorrow for more',
       rnClaimBtn: 'Attendance +{v}', rnReviveBtn: 'Revive +{v}', rnDoneBtn: 'Claimed today',
       rnGain: 'Received today\u2019s bonus +{v} chips', rnGainRevive: 'Revive chips +{v} received',
       rnLoginBonusTitle: '🎁 Pi sign-in bonus', rnLoginBonus: 'Pi sign-in bonus +{v} chips',
-      rnLoginAlready: 'The Pi sign-in bonus was already granted — once per account',
+      rnLoginAlready: 'The Pi sign-in bonus is granted once per account only — you already have it',
       rnAttendanceTitle: '🎁 Today\u2019s attendance bonus', rnReviveTitle: '🫶 Today\u2019s revive chips',
       rnWait: 'Could not reach the bonus server — please try again shortly',
       rnPiRequired: 'Sign in with Pi to claim',
@@ -4565,7 +4577,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         msgEl.style.opacity = '0';
       }
     } else {
-      el.style.top = '';
+      /* 로비(설정 화면) — 첫 화면에서는 머리줄 바로 아래 빈 자리에 띄운다.
+         2026-12-12: 첫 로드의 '시작 머니 지급' 안내가 10px 자리에 떠서
+         머리줄 버튼(XAEA12·왕좌·쿠폰·소리·언어·설정)을 3.8초 가렸다.
+         · 이미 스크롤해서 머리줄이 화면을 떠난 경우는 예전 자리(10px) 그대로 —
+           카드 한가운데를 덮지 않게 한다. */
+      var hd = document.querySelector('header.top');
+      var hb = hd && window.scrollY <= 4 ? hd.getBoundingClientRect().bottom : 0;
+      el.style.top = (hb > 0 ? Math.round(hb + 4) + 'px' : '');
       el.style.bottom = '';
       el.style.transform = '';
       if (msgEl) msgEl.style.opacity = '';

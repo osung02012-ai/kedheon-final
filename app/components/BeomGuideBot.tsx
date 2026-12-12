@@ -905,6 +905,18 @@ function BotPanel({ app }: { app: AppKey }) {
   const meta = APP_META[app];
   const chips = useMemo(() => FAQS.filter(f => f.app === app), [app]);
 
+  /*
+   * Hangang 전용 '작은 한쪽' 런처 — 2026-12-12 주군 결정("한쪽이 작게")
+   *  · Hangang 은 본문이 카드 없이 01~06 지도·긴 문장으로 이어져, 48px 런처가
+   *    읽는 줄의 오른쪽 끝을 덮었다(360·390·540 폭 전 구간).
+   *  · 그래서 Hangang 에서만 36px 아이콘 버튼을 오른쪽 가장자리에 붙이고,
+   *    겹침은 HangangApp 본문의 오른쪽 안전 여백(pr-14)이 맡는다.
+   *  · 읽는 중에도 늘 보이게 한다(접지 않음) — 대신 본문을 가리지 않는 자리에만 둔다.
+   *  · 보이는 원은 36px 이지만 누를 수 있는 상자(버튼)는 44px — 테두리만 숨긴다.
+   */
+  const compact = app === 'hangang';
+  const launcherOff = !compact && launcherHidden;
+
   const results = useMemo(() => {
     const q = query.trim();
     if (!q) return [];
@@ -982,19 +994,35 @@ function BotPanel({ app }: { app: AppKey }) {
         ref={launcherRef}
         type="button"
         data-beom-guide="launcher"
+        data-compact={compact ? '1' : undefined}
         aria-label={`${t.open} — ${meta.name}`}
         aria-expanded={open}
         aria-controls="beom-guide-panel"
+        title={compact ? `${t.open} — ${meta.name}` : undefined}
         onClick={() => { setStatus(''); setOpen(v => !v); }}
-        className={`fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-2.5 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
-          launcherHidden
-            ? 'translate-y-2 opacity-0 pointer-events-none focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto'
-            : 'translate-y-0 opacity-100'
-        }`}
+        className={compact
+          ? `group fixed right-1 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex h-11 w-11 items-center justify-center cursor-pointer transition-opacity ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`
+          : `fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-2.5 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
+            launcherOff
+              ? 'translate-y-2 opacity-0 pointer-events-none focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto'
+              : 'translate-y-0 opacity-100'
+          }`}
       >
-        <span aria-hidden className="text-[17px] sm:text-[18px] leading-none">🐆</span>
-        {/* 390px 폰에서는 내용을 가리지 않도록 아이콘만 — 이름은 aria-label이 읽어 준다. */}
-        <span className="t-btn whitespace-nowrap hidden min-[420px]:inline">{t.title}</span>
+        {compact ? (
+          /* 보이는 원은 36px, 실제 터치 상자(버튼)는 44px — 누를 수 있는 자리를 줄이지 않는다. */
+          <span
+            aria-hidden
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black text-white border border-black/70 shadow-[0_3px_10px_rgba(16,24,40,0.22)] text-[15px] leading-none transition-colors group-hover:bg-[#dc2626] group-hover:border-[#dc2626] group-active:scale-95"
+          >
+            🐆
+          </span>
+        ) : (
+          <>
+            <span aria-hidden className="text-[17px] sm:text-[18px] leading-none">🐆</span>
+            {/* 390px 폰에서는 내용을 가리지 않도록 아이콘만 — 이름은 aria-label이 읽어 준다. */}
+            <span className="t-btn whitespace-nowrap hidden min-[420px]:inline">{t.title}</span>
+          </>
+        )}
       </button>
 
       {open && (
