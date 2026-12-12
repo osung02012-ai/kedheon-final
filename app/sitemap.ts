@@ -63,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   //    canonical 이 factfilter.kedheon.com 이라 본도메인 속성에서는 대체 페이지로 잡힌다(2026-12-10 H-4).
   return [
     entry(MAIN_ORIGIN, 1.0),
+    entry(`${MAIN_ORIGIN}/about`, 0.9, 'weekly'),
     entry(`${MAIN_ORIGIN}/civil`, 0.9),
     entry(`${MAIN_ORIGIN}/hangang`, 0.9),
     entry(`${MAIN_ORIGIN}/xaea12`, 0.9),

@@ -27,7 +27,7 @@ const HOST_PREFIX: Record<string, string> = {
  *  - /validation-key, /robots.txt, /sitemap.xml : 도메인·검색 검증 파일
  * 이 경로들은 서브도메인에서 앱 접두어(/civil 등)를 붙이면 404가 되므로 절대 리라이트하지 않는다.
  */
-const COMMON_PREFIXES = ['/_next', '/api', '/privacy', '/terms', '/pass', '/verify'];
+const COMMON_PREFIXES = ['/_next', '/api', '/privacy', '/terms', '/pass', '/verify', '/about'];
 const COMMON_EXACT = new Set([
   '/validation-key.txt',
   '/robots.txt',
@@ -48,9 +48,15 @@ const STATIC_FILE = /\.[a-z0-9]{2,5}$/i;
  *   루트 레이아웃(app/layout.tsx)이 첫 페인트부터 올바른 lang 을 그린다.
  *
  * 케데헌 대문(kedheon.com)은 한국어 고정 화면이라 여기에 넣지 않는다(엉뚱한 lang 방지).
+ *
+ * 2026-12-13 브랜드 1단계 — 대문(`/`)과 소개(`/about`)도 언어를 받는다.
+ *   대문·소개는 **영어가 기본**이므로, 언어 파라미터가 없어도 `en` 을 실어 보낸다(EN_DEFAULT_PATHS).
  */
-const LANG_APPS = ['/factfilter', '/hangang'];
+const LANG_APPS = ['/about', '/factfilter', '/hangang'];
 const LANG_HOSTS = new Set(['factfilter.kedheon.com', 'hangang.kedheon.com']);
+
+/** 언어 파라미터가 없으면 영어로 그리는 경로 — 본도메인 대문·소개 페이지. */
+const EN_DEFAULT_PATHS = new Set(['/', '/about']);
 
 function requestLang(req: NextRequest, hosts: string[], pathname: string): string | null {
   const raw = (req.nextUrl.searchParams.get('lang') || '').trim().toLowerCase();
@@ -58,7 +64,9 @@ function requestLang(req: NextRequest, hosts: string[], pathname: string): strin
   const code = raw.split('-')[0];
   if (!/^[a-z]{2}$/.test(code)) return null;
   const isLangApp =
-    LANG_HOSTS.has(hosts[0] || '') || LANG_APPS.some(p => pathname === p || pathname.startsWith(`${p}/`));
+    LANG_HOSTS.has(hosts[0] || '') ||
+    pathname === '/' ||
+    LANG_APPS.some(p => pathname === p || pathname.startsWith(`${p}/`));
   return isLangApp ? code : null;
 }
 
@@ -89,8 +97,9 @@ export function middleware(req: NextRequest) {
   const host = hosts.find(h => HOST_PREFIX[h]);
   const { pathname } = req.nextUrl;
 
-  /* 요청 언어를 헤더로 실어 보낸다 — 루트 <html lang> 이 첫 페인트부터 맞게 그려진다. */
-  const lang = requestLang(req, hosts, pathname);
+  /* 요청 언어를 헤더로 실어 보낸다 — 루트 <html lang> 이 첫 페인트부터 맞게 그려진다.
+     대문(`/`)·소개(`/about`)는 파라미터가 없어도 영어가 기본이다(앱 서브도메인은 해당 없음). */
+  const lang = requestLang(req, hosts, pathname) ?? (!host && EN_DEFAULT_PATHS.has(pathname) ? 'en' : null);
   const requestHeaders = new Headers(req.headers);
   if (lang) requestHeaders.set('x-kd-lang', lang);
   else requestHeaders.delete('x-kd-lang');

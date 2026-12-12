@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08251c" />
+<title>이 게임의 이름에 대하여 · About this game's name — 월남뽕</title>
+<meta name="robots" content="index,follow" />
+<meta name="description" content="월남뽕이라는 이름에 대하여 — 1960년대 베트남전쟁 시절 화투로 태어난 놀이의 유래와 기억. The story behind the name Wolnambbong, a hwatu card game born in the 1960s." />
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root{
+    --gold:#e6c37c; --gold-d:#a8842f; --cream:#fdf7e8;
+    --ink:#f6eeda; --muted:#9fb5aa;
+    --felt1:#14614a; --felt2:#0a3a2c; --felt3:#06251b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:#04110d;color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;
+    overflow-x:hidden;
+  }
+  .wrap{
+    width:100%;max-width:430px;min-height:100%;
+    padding:calc(10px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 70% at 50% 0%,#0f3b2e 0%,#082319 55%,#04120e 100%);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  /* 상단 — 게임으로 돌아가기 + 언어 */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .back{
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid rgba(230,195,124,.42);background:rgba(255,255,255,.05);color:#f6eeda;
+    font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.2px;
+    padding:8px 12px;border-radius:999px;text-decoration:none;min-height:36px;
+  }
+  .back:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+  .lang{
+    border:1px solid rgba(230,195,124,.42);background:rgba(255,255,255,.05);color:#ffeec4;
+    font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:.4px;
+    padding:8px 13px;border-radius:999px;cursor:pointer;min-height:36px;
+  }
+  .lang:active{transform:scale(.97)}
+  /* 제목 */
+  .head{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+  .kicker{font-size:9.5px;font-weight:800;letter-spacing:2.4px;color:var(--gold);opacity:.9}
+  h1{font-size:22px;line-height:1.4;font-weight:900;letter-spacing:.2px;color:#fbf4e2}
+  .title-en{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.2px}
+  .rule{height:1px;background:linear-gradient(90deg,rgba(230,195,124,.55),rgba(230,195,124,0))}
+  /* 본문 — 무박스: 여백과 줄 간격으로만 읽힌다 */
+  article{display:flex;flex-direction:column;gap:14px}
+  article p{font-size:14px;line-height:1.9;color:#e7e0cf;letter-spacing:.1px;word-break:keep-all;overflow-wrap:break-word}
+  article p.note{
+    font-size:12.5px;line-height:1.8;color:#b7c6bd;
+    padding-top:12px;border-top:1px solid rgba(230,195,124,.18);
+  }
+  [hidden]{display:none !important}
+  /* 하단 — 게임으로 */
+  .foot{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+  .gotogame{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:14px;border-radius:14px;text-decoration:none;
+    background:linear-gradient(180deg,#e9c983,#c19234);color:#2a1b06;
+    font-size:14px;font-weight:900;letter-spacing:.6px;
+    box-shadow:0 6px 18px rgba(230,195,124,.2);
+  }
+  .gotogame:active{transform:scale(.985)}
+  .footlinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font-size:10px;color:#7d8f86}
+  .footlinks a{color:#a9bcb2;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(230,195,124,.35);padding:3px 2px}
+  .footlinks a:active{color:#ffeec4}
+  @media (max-width:380px){
+    .wrap{padding-left:16px;padding-right:16px}
+    h1{font-size:20px}
+    article p{font-size:13.5px;line-height:1.85}
+  }
+  @media (min-width:500px){
+    .wrap{padding-left:22px;padding-right:22px}
+    article p{font-size:14.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/wolnambbong.html"><span aria-hidden="true">&#8592;</span> <span id="backLbl">월남뽕</span></a>
+    <button class="lang" id="langBtn" type="button" aria-label="Language / 언어">EN</button>
+  </div>
+
+  <div class="head">
+    <p class="kicker">WOLNAMBONG · K-HWATU BETWEEN</p>
+    <h1 id="title">이 게임의 이름에 대하여</h1>
+  </div>
+  <div class="rule" aria-hidden="true"></div>
+
+  <article id="ko" lang="ko">
+    <p>월남뽕은 1960년대 베트남전쟁 시절에 태어난 놀이입니다. 낯선 땅에 파병된 젊은 한국 병사들이, 서양 카드게임 레드 독(Red Dog)을 화투로 바꾸어 쉬는 시간에 즐기던 게임이었습니다.</p>
+    <p>그러나 그 전쟁은 누구에게도 온전한 승리가 아니었습니다. 베트남은 끝내 나라를 하나로 합쳤지만, 그 과정에서 수백만 명이 목숨을 잃었고 상처는 지금도 남아 있습니다. 한국 병사들 역시 적지 않은 이들이 돌아오지 못했거나, 몸과 마음의 상처를 안고 돌아왔습니다.</p>
+    <p>그 시절을 산 사람들 중 누구도 처음부터 잘못된 사람은 없었습니다. 각자 자기 나라와 가족을 지키려 했을 뿐입니다. 그러나 모두가 잘못하기도 했습니다. 서로를 향해 총을 겨누었고, 그 결과는 수많은 무고한 사람들의 죽음이었습니다. 그리고 누구도 그 흐름에서 벗어날 수 없었습니다. 시대가, 정치가, 강대국의 이해관계가 젊은이들을 그 땅으로 실어 보냈습니다.</p>
+    <p>그래서 역사는 바로 알아야 합니다. 누가 이겼는지를 따지는 것이 아니라, 왜 그런 일이 벌어졌고 무엇을 잃었는지를 아는 것. 그래야 같은 아픔이 반복되지 않습니다.</p>
+    <p>그 전쟁은 모두에게 깊은 상처였습니다. 단순한 게임 하나로 소비하고 싶지 않았고, 이 이름 뒤에 어떤 상처와 역사가 있는지 꼭 알리고 싶었습니다. 역사는 기억해야 합니다.</p>
+    <p>우리는 이 이름을 가볍게 쓰지 않으려 합니다. 이 게임이 그 시절의 아픔을 기억하는 작은 계기가 되고, 이제는 한국과 베트남, 그리고 전 세계 사람들이 함께 즐기는 놀이가 되기를 바랍니다.</p>
+    <p class="note">칩은 현금화·양도할 수 없습니다. 이 게임은 오락을 위한 것입니다.</p>
+  </article>
+
+  <article id="en" lang="en" hidden>
+    <p>Wolnambbong was born during the Vietnam War in the 1960s. Young Korean soldiers, far from home, adapted the Western card game Red Dog to Korean hwatu flower cards and played it in their brief moments of rest.</p>
+    <p>That war was not a complete victory for anyone. Vietnam eventually reunified its country, but millions of lives were lost, and the wounds remain today. Many Korean soldiers also never came home, or returned carrying wounds of body and mind.</p>
+    <p>None of the people who lived through that time began as villains. Each believed they were protecting their country and their family. Yet everyone also did wrong. Guns were pointed at one another, and countless innocent people died. And no one could escape that current. The era, politics, and the interests of great powers carried young people to that land.</p>
+    <p>That is why history must be known truthfully — not to argue over who won, but to understand why it happened and what was lost. Only then can the same pain be kept from repeating.</p>
+    <p>That war left deep wounds on everyone. We did not want this to be treated merely as a game — we wanted to share what wounds and history lie behind its name. History must be remembered.</p>
+    <p>We do not use this name lightly. We hope this game can be a small occasion to remember the pain of that time — and that it may now become a game enjoyed together by people in Korea, Vietnam, and around the world.</p>
+    <p class="note">Chips cannot be cashed out or transferred. This game is for entertainment.</p>
+  </article>
+
+  <div class="foot">
+    <a class="gotogame" id="gotoGame" href="/wolnambbong.html">월남뽕 플레이하기</a>
+    <nav class="footlinks" aria-label="월남뽕 · 정책">
+      <a href="/wolnambbong.html" id="lobbyLbl">월남뽕 로비</a>
+      <a href="/privacy" id="privacyLbl">개인정보 처리방침</a>
+      <a href="/terms" id="termsLbl">이용약관</a>
+    </nav>
+  </div>
+</div>
+
+<script>
+/* 언어 — 글로벌 유입은 영어 기본. ?lang=ko 이거나 브라우저 언어가 한국어면 한국어. */
+(function () {
+  'use strict';
+  var K = 'ko', E = 'en';
+  var TXT = {
+    ko: { back: '월남뽕', title: '이 게임의 이름에 대하여', titleEn: false, lang: 'EN',
+          goto: '월남뽕 플레이하기', lobby: '월남뽕 로비', privacy: '개인정보 처리방침', terms: '이용약관',
+          htmlLang: 'ko' },
+    en: { back: 'Wolnambbong', title: "About this game's name", titleEn: false, lang: '한국어',
+          goto: 'Play Wolnambbong', lobby: 'Wolnambbong lobby', privacy: 'Privacy Policy', terms: 'Terms of Use',
+          htmlLang: 'en' }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = E;
+
+  function params() {
+    try { return new URLSearchParams(location.search || ''); } catch (e) { return null; }
+  }
+  function pick() {
+    var q = params();
+    var want = q ? String(q.get('lang') || '').toLowerCase() : '';
+    if (want === 'ko' || want === 'kr') return K;
+    if (want === 'en') return E;
+    var nav = '';
+    try { nav = String(navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase(); } catch (e) {}
+    return nav.indexOf('ko') === 0 ? K : E;
+  }
+  function paint(lang, keepUrl) {
+    cur = lang;
+    var d = TXT[lang];
+    document.documentElement.lang = d.htmlLang;
+    $('ko').hidden = (lang !== K);
+    $('en').hidden = (lang !== E);
+    $('title').textContent = d.title;
+    $('backLbl').textContent = d.back;
+    $('langBtn').textContent = d.lang;
+    $('gotoGame').textContent = d.goto;
+    $('lobbyLbl').textContent = d.lobby;
+    $('privacyLbl').textContent = d.privacy;
+    $('termsLbl').textContent = d.terms;
+    document.title = d.title + (lang === E ? ' — Wolnambbong' : ' — 월남뽕');
+    /* 주소는 사용자가 언어를 바꿀 때만 남긴다 — 첫 방문 URL 은 깨끗하게 */
+    if (keepUrl) {
+      try {
+        var url = location.pathname + '?lang=' + lang + (location.hash || '');
+        if (history && history.replaceState) history.replaceState(null, '', url);
+      } catch (e) {}
+    }
+  }
+  $('langBtn').onclick = function () { paint(cur === E ? K : E, true); };
+  paint(pick(), false);
+})();
+</script>
+</body>
+</html>

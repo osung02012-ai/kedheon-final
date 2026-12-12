@@ -16,6 +16,7 @@ import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
 import WolnambbongSection from './components/WolnambbongSection';
 import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
+import { homeLangFromParam, HOME_LANG_TAG } from './lib/homeLang';
 
 /**
  * Kedheon 메인 앱 (kedheon.com) — KEDHEON.PI PORTAL
@@ -84,13 +85,19 @@ const HERO: Record<'KR' | 'EN', {
   beom: string; login: string; noBadge: string; guide: string; core: string;
   rewardsTitle: string; rewardsDesc: string;
   partnerToggle: string; partnerHint: string; skip: string;
+  /** 2026-12-13 브랜드 1단계 — 첫 화면 맨 위 포지셔닝 한 줄(발음 안내 포함) */
+  promise: string; poweredBy: string; about: string;
+  /** 01 앞문 — Hangang(K-컬처·서울 경험) */
+  hangang: { title: string; desc: string; chips: string; cta: string };
+  /** 02 Pi 로그인·결제 — 스마트 보안 QR · Kedheon.pi Pass */
+  pi: { title: string; desc: string; passLine: string; passCta: string };
 }> = {
   KR: {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['지갑은 보안 QR로 지키고,', '6개 파이 앱을 하나로'],
     sub: '하나의 π KYC 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
-    identity: '웹2·웹3를 잇는 보안 QR · 패스 허브',
-    summary: '지갑 주소 없이 QR 결제 · 6개 앱을 한 계정으로',
+    identity: '한국이 먼저, Pi가 다음',
+    summary: '한강이 문을 열고, 팩트필터가 사실을 확인하고, 월남뽕이 재미를 맡습니다 — 하나의 π 계정으로 이어집니다.',
     more: '자세히',
     beom: '내 BEOM',
     login: 'π KYC 로그인하면 내 BEOM과 배지가 표시됩니다',
@@ -101,14 +108,29 @@ const HERO: Record<'KR' | 'EN', {
     rewardsDesc: '출석·패스 혜택·BEOM 사용처를 한 카드에 담았습니다. 활동을 증명하는 마패 4단계(선착순 3,141 · 3,141 · 1,000 · 314명)도 함께.',
     partnerToggle: 'B2B 제안서 작성 · 접수번호 발급',
     partnerHint: '눌러서 펼치기',
-    skip: '본문으로 바로 건너뛰기'
+    skip: '본문으로 바로 건너뛰기',
+    promise: '케데헌(kedheon), 한국 문화를 만나는 입구 — 그리고 Pi로 이어지는 길',
+    poweredBy: 'powered by Pi',
+    about: 'About Kedheon',
+    hangang: {
+      title: '한강(Hangang) — K-컬처와 서울 경험',
+      desc: '입구 — 입국·공항 첫 3시간부터 카드 없이 움직이는 교통, 숙소, 공연 예매, 관광객 맛집 지도, 응급 안전망까지 10개국어로 정리했습니다.',
+      chips: '입국 · 교통 · 숙소 · 공연 · 맛집 · 안전',
+      cta: '한강 열기'
+    },
+    pi: {
+      title: 'Pi 로그인·결제 — 스마트 보안 QR · Kedheon.pi Pass',
+      desc: '지갑 주소를 드러내지 않는 일회용 QR을 발급하고, Kedheon·FactFilter·Hangang을 하나의 Kedheon.pi Pass로 씁니다.',
+      passLine: 'Kedheon.pi Pass (30일) — Kedheon · FactFilter · Hangang 한 장으로',
+      passCta: '패스 보기'
+    }
   },
   EN: {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['Guard your wallet with a secure QR,', 'six Pi apps as one'],
     sub: 'One π KYC account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
-    identity: 'The secure-QR & pass hub linking Web2 and Web3',
-    summary: 'QR payments with no wallet address · six apps, one account',
+    identity: 'Korea first, Pi next',
+    summary: 'Hangang opens the door, FactFilter checks the facts, Wolnambbong keeps it playful — one π account carries across all of it.',
     more: 'More',
     beom: 'MY BEOM',
     login: 'Sign in with π KYC to see your BEOM and badge',
@@ -119,7 +141,23 @@ const HERO: Record<'KR' | 'EN', {
     rewardsDesc: 'Attendance, pass benefits and where BEOM is used in one card — plus four tiers of mapae that prove activity (first 3,141 · 3,141 · 1,000 · 314).',
     partnerToggle: 'Submit a B2B proposal · get a receipt number',
     partnerHint: 'Tap to expand',
-    skip: 'Skip to main content'
+    skip: 'Skip to main content',
+    /* 해외 유입용 입구 — 영어가 기본이다. 발음 안내 `(케데헌)` 을 문장 안에 고정한다. */
+    promise: 'Kedheon (케데헌) — your gateway to Korean culture, powered by Pi.',
+    poweredBy: 'powered by Pi',
+    about: 'About Kedheon',
+    hangang: {
+      title: 'Hangang — K-culture and the Seoul experience',
+      desc: 'The front door: your first three hours at the airport, transit without a card, stays, concert tickets, a traveller-only food map and a safety net — in ten languages.',
+      chips: 'Arrival · Transit · Stay · Tickets · Food · Safety',
+      cta: 'Open Hangang'
+    },
+    pi: {
+      title: 'Pi sign-in & payment — secure QR · Kedheon.pi Pass',
+      desc: 'Issue a one-time QR that never exposes a wallet address, and carry one Kedheon.pi Pass across Kedheon · FactFilter · Hangang.',
+      passLine: 'Kedheon.pi Pass (30 days) — one pass for Kedheon · FactFilter · Hangang',
+      passCta: 'Open pass'
+    }
   }
 };
 
@@ -147,8 +185,11 @@ const HUB_LINKS = {
   vendor: 'https://vendor.kedheon.com'
 } as const;
 
-/** 연계 앱 노출 순서 — FactFilter · Hangang · XAEA12 · Civil · Vendor (브리프 지정) */
-const HUB_ORDER: readonly string[] = [HUB_LINKS.factfilter, HUB_LINKS.hangang, HUB_LINKS.xaea12, HUB_LINKS.civil, HUB_LINKS.vendor];
+/**
+ * 연계 앱 노출 순서 — 2026-12-13 브랜드 1단계: 앞문 Hangang 을 맨 앞에 두고
+ * FactFilter(신뢰) → XAEA12 → Civil → Vendor 로 잇는다.
+ */
+const HUB_ORDER: readonly string[] = [HUB_LINKS.hangang, HUB_LINKS.factfilter, HUB_LINKS.xaea12, HUB_LINKS.civil, HUB_LINKS.vendor];
 
 const DICT: Record<Lang, Dictionary> = {
   KR: {
@@ -841,10 +882,14 @@ async function beomFetch(action: 'GET' | 'POST', token: string, body?: Record<st
   return { ok: res.ok, data };
 }
 
-export default function KedheonDesignSystemFinal() {
+export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?: Lang } = {}) {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const [hasMounted, setHasMounted] = useState(false);
-  const [lang, setLang] = useState<Lang>('KR');
+  /**
+   * 2026-12-13 브랜드 1단계(주군 승인) — 기본 언어는 **영어(EN)**.
+   *  `?lang=ko` 공유 링크는 서버(app/page.tsx)가 initialLang 으로 넘겨 첫 페인트부터 국문이다.
+   */
+  const [lang, setLang] = useState<Lang>(initialLang ?? 'EN');
   const [tab, setTab] = useState<'ROOKIE' | 'PIONEER'>('PIONEER');
   /** 보유 BEOM — 서버 원장(/api/beom)의 합계만 쓴다. 미로그인은 0. */
   const [beomToken, setBeomToken] = useState(0);
@@ -883,10 +928,20 @@ export default function KedheonDesignSystemFinal() {
   const passSnap = usePass();
   const passBadge = passSnap.pass?.badge || '';
 
-  useEffect(() => { setHasMounted(true); }, []);
+  useEffect(() => {
+    /* `?lang=` 공유 링크 — 서버가 넘긴 initialLang 과 같은 표(app/lib/homeLang.ts)로 다시 읽는다.
+       뒤로가기·클라이언트 이동처럼 서버 prop 이 갱신되지 않는 경우에도 언어가 어긋나지 않게. */
+    try {
+      const next = homeLangFromParam(new URLSearchParams(window.location.search).get('lang'));
+      if (next) setLang(prev => (prev === next ? prev : next));
+    } catch {
+      /* URL 을 읽지 못하면 서버가 준 언어 그대로 */
+    }
+    setHasMounted(true);
+  }, []);
 
   useEffect(() => {
-    document.documentElement.lang = LANG_TAG[lang] || 'ko';
+    document.documentElement.lang = HOME_LANG_TAG[lang] || LANG_TAG[lang] || 'en';
   }, [lang]);
 
   // 실행 권한 안내 패널도 같은 언어로 (10개국어)
@@ -1115,32 +1170,57 @@ export default function KedheonDesignSystemFinal() {
   if (!hasMounted) return <div className="bg-white min-h-dvh" />;
 
   /*
-   * 상단 컨트롤 바 — π 패스 시작 · π Pi 연결 · KR · ROOKIE/PIONEER
-   * ─ 2026-12-07 주군 지시("타이틀 위에 있는걸 아래로"): sticky 헤더는 브랜드 줄만 남기고,
-   *   이 바는 **대표 타이틀 카드(AppIdentity) 아래**로 내린다.
-   * ─ 2026-12-08 무박스 기준 1호: 알약 단추를 **밑줄 탭**으로 바꾼다. 박스 없이
-   *   얇은 1px 가로 구분선 위에서 고른 쪽만 빨간 밑줄로 표시하고, 나머지는 회색 글자로 둔다.
-   *   좌우 폭은 그대로 쓰고 터치 높이는 유지한다(모바일 2칸 1:1).
+   * 상단 약속 줄 — 2026-12-13 브랜드 1단계.
+   *   · 첫 화면 맨 위에 포지셔닝 한 줄과 발음 안내(`Kedheon (케데헌)` / `케데헌(kedheon)`)를 고정한다.
+   *   · 바로 아래 줄에 **Pi Sign-In 상태(PiBadge) · Kedheon.pi Pass(PassBadge) · powered by Pi · 언어 전환**을
+   *     함께 둔다 — Hangang 을 01 로 앞세워도 Pi 유틸리티 정체성이 첫 화면 위쪽에서 바로 보이게(심사 안전장치).
+   *   · 오른쪽 끝 `About Kedheon` 이 독립 브랜드 소개(/about)로 들어가는 입구다.
+   */
+  const brandPromise = (
+    <div className="w-full border-b border-[#e5e8eb] bg-white">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-2 pt-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <p className="min-w-0 flex-1 text-left text-[length:calc(14px*var(--pi-scale))] font-medium leading-[1.5] text-[#191f28] break-keep">
+            <SafeText text={H.promise} />
+          </p>
+          <a
+            href="/about"
+            className="tap-target shrink-0 inline-flex min-h-[24px] items-center gap-1 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
+          >
+            <SafeText text={H.about} />
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <PiBadge en={lang !== 'KR'} />
+            <PassBadge lang={lang} app="kedheon" />
+            <span className="t-tag text-[#6b7684] whitespace-nowrap"><SafeText text={H.poweredBy} /></span>
+          </div>
+          <LangSelect
+            value={lang}
+            onChange={v => setLang(v as Lang)}
+            options={[
+              { value: 'EN', label: '🇺🇸 EN' }, { value: 'KR', label: '🇰🇷 KR' },
+              { value: 'CN', label: '🇨🇳 CN' }, { value: 'JP', label: '🇯🇵 JP' },
+              { value: 'ES', label: '🇪🇸 ES' }, { value: 'VN', label: '🇻🇳 VN' },
+              { value: 'FR', label: '🇫🇷 FR' }, { value: 'PT', label: '🇵🇹 PT' },
+              { value: 'RU', label: '🇷🇺 RU' }, { value: 'ID', label: '🇮🇩 ID' }
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  /*
+   * 탭 줄 — ROOKIE / PIONEER (밑줄 탭).
+   *   2026-12-07 주군 지시("타이틀 위에 있는걸 아래로")대로 이 줄은 대표 타이틀 아래에 둔다.
+   *   파이 배지·패스 배지·언어 선택은 2026-12-13 브랜드 1단계에서 위 약속 줄로 올렸다.
    */
   const controls = (
-    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#e5e8eb] pb-1.5">
-      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-        <PassBadge lang={lang} app="kedheon" />
-        <PiBadge en={lang !== 'KR'} />
-        <LangSelect
-          value={lang}
-          onChange={v => setLang(v as Lang)}
-          options={[
-            { value: 'KR', label: '🇰🇷 KR' }, { value: 'EN', label: '🇺🇸 EN' },
-            { value: 'CN', label: '🇨🇳 CN' }, { value: 'JP', label: '🇯🇵 JP' },
-            { value: 'ES', label: '🇪🇸 ES' }, { value: 'VN', label: '🇻🇳 VN' },
-            { value: 'FR', label: '🇫🇷 FR' }, { value: 'PT', label: '🇵🇹 PT' },
-            { value: 'RU', label: '🇷🇺 RU' }, { value: 'ID', label: '🇮🇩 ID' }
-          ]}
-        />
-      </div>
-      {/* 두 탭 — 밑줄 탭. 좁은 화면에서는 1:1로 한 줄을 다 쓰고, 넓은 화면에서는 인라인. */}
-      <div className="grid grid-cols-2 gap-4 w-full shrink-0 sm:flex sm:w-auto sm:items-center sm:gap-5">
+    <div className="mt-1 border-b border-[#e5e8eb] pb-1.5">
+      <div className="grid grid-cols-2 gap-4 w-full shrink-0 sm:flex sm:items-center sm:gap-5">
         <button
           onClick={() => setTab('ROOKIE')}
           aria-pressed={tab === 'ROOKIE'}
@@ -1186,6 +1266,9 @@ export default function KedheonDesignSystemFinal() {
           </>
         }
       />
+
+      {/* 첫 화면 맨 위 — 포지셔닝 한 줄 + 발음 안내 + Pi Sign-In · Pass · 언어 · About */}
+      {brandPromise}
 
       <main id="main" className="w-full max-w-5xl px-4 py-3">
         {tab === 'ROOKIE' ? (
@@ -1329,8 +1412,46 @@ export default function KedheonDesignSystemFinal() {
               <PiReadOnlyBanner variant="editorial" />
             </div>
 
-            {/* ── 01 스마트 보안 QR · 패스 — 본업이 가장 먼저 (접지 않음) ── */}
-            <SectionHeader variant="editorial" no="01" id="qr" title={L.auth} desc={L.authDesc} />
+            {/* ── 01 Hangang — 이름이 끌어온 기대와 직접 맞닿는 앞문 (2026-12-13 브랜드 1단계) ── */}
+            <SectionHeader variant="editorial" no="01" id="hangang" title={H.hangang.title} desc={H.hangang.desc} />
+            {/* 겉박스 없는 한 줄 입구 — 한지 H 아이콘 + 범위 키워드 + '열기' */}
+            <a
+              href={HUB_LINKS.hangang}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('hub_click', { app: 'Hangang', lang, from: 'front_door' })}
+              className="group flex items-center gap-3 border-t border-[#e5e8eb] py-3"
+            >
+              <img
+                src="/hangang-icon.png"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-lg border border-[#e5e8eb] object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="t-sub text-[#4e5968] leading-[1.55] break-keep"><SafeText text={H.hangang.chips} /></p>
+                <p className="mt-1 inline-flex items-center gap-1 t-tag font-semibold text-[#191f28] group-hover:text-[#4e5968] transition-colors">
+                  <SafeText text={H.hangang.cta} />
+                  <span aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform">↗</span>
+                </p>
+              </div>
+            </a>
+
+            {/* ── 02 Pi 로그인·결제 — 스마트 보안 QR · Kedheon.pi Pass (심사 안전장치) ── */}
+            <SectionHeader variant="editorial" no="02" id="qr" title={H.pi.title} desc={H.pi.desc} />
+            {/* 패스 한 줄 — 로그인 전에도 'Pi 로그인·결제' 정체성이 보인다 */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#e5e8eb] pt-2.5 pb-1">
+              <p className="min-w-0 t-sub text-[#4e5968] leading-[1.55] break-keep"><SafeText text={H.pi.passLine} /></p>
+              <a
+                href="/pass"
+                className="tap-target shrink-0 inline-flex min-h-[24px] items-center gap-1 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
+              >
+                <SafeText text={H.pi.passCta} />
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
             {/* 겉박스 없음 — 지면 위에 QR(도해 썸네일)과 입력칸만 놓는다. 입력칸·버튼은 프레임 유지. */}
             <div
               className={`text-left flex flex-col md:flex-row items-start ${
@@ -1371,9 +1492,9 @@ export default function KedheonDesignSystemFinal() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2.5">
                     <p className="text-[#191f28] t-tag uppercase border-l-2 border-[#191f28] pl-2 shrink-0">{L.walletType}</p>
-                    <div className="flex flex-1 gap-1.5 min-w-0" role="group" aria-label={L.walletType}>
-                      <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md border t-tag transition-all ${qrState.type === 'PERSONAL' ? 'bg-[#191f28] text-white border-[#191f28]' : 'bg-white text-[#4e5968] border-[#e5e8eb] hover:border-[#8b95a1]'}`}>{L.personal}</button>
-                      <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md border t-tag transition-all ${qrState.type === 'BUSINESS' ? 'bg-[#191f28] text-white border-[#191f28]' : 'bg-white text-[#4e5968] border-[#e5e8eb] hover:border-[#8b95a1]'}`}>{L.corporate}</button>
+                    <div className="flex flex-1 gap-1.5 min-w-0 sm:max-w-sm" role="group" aria-label={L.walletType}>
+                      <button type="button" aria-pressed={qrState.type === 'PERSONAL'} onClick={() => setQrState({ ...qrState, type: 'PERSONAL' })} className={`flex-1 py-1.5 rounded-md border t-tag whitespace-nowrap transition-all ${qrState.type === 'PERSONAL' ? 'bg-[#191f28] text-white border-[#191f28]' : 'bg-white text-[#4e5968] border-[#e5e8eb] hover:border-[#8b95a1]'}`}>{L.personal}</button>
+                      <button type="button" aria-pressed={qrState.type === 'BUSINESS'} onClick={() => setQrState({ ...qrState, type: 'BUSINESS' })} className={`flex-1 py-1.5 rounded-md border t-tag whitespace-nowrap transition-all ${qrState.type === 'BUSINESS' ? 'bg-[#191f28] text-white border-[#191f28]' : 'bg-white text-[#4e5968] border-[#e5e8eb] hover:border-[#8b95a1]'}`}>{L.corporate}</button>
                     </div>
                   </div>
                   {qrState.type === 'BUSINESS' && (
@@ -1489,8 +1610,11 @@ export default function KedheonDesignSystemFinal() {
               </div>
             </div>
 
-            {/* ── 02 Kedheon.pi 연계 앱 (Kedheon 포함 6대) — 박스 없는 열린 목록 ─── */}
-            <SectionHeader variant="editorial" no="02" id="hub" title={L.hubTitle} desc={L.hubDesc} />
+            {/* 내 패스 상태·갱신 — QR 과 같은 02 안에서 나란히 (로그인·패스가 있을 때만 그려진다) */}
+            <PassCard lang={lang} />
+
+            {/* ── 03 Kedheon.pi 연계 앱 (Kedheon 포함 6대) — 박스 없는 열린 목록 ─── */}
+            <SectionHeader variant="editorial" no="03" id="hub" title={L.hubTitle} desc={L.hubDesc} />
             <ul className="divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
               {[...L.apps].sort((a, b) => HUB_ORDER.indexOf(a.url) - HUB_ORDER.indexOf(b.url)).map(a => (
                 <li key={a.url}>
@@ -1511,8 +1635,8 @@ export default function KedheonDesignSystemFinal() {
               ))}
             </ul>
 
-            {/* ── 03 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
-            <SectionHeader variant="editorial" no="03" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            {/* ── 04 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
+            <SectionHeader variant="editorial" no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
             <MapaeRewards
               lang={lang}
               beomTotal={beomToken}
@@ -1522,21 +1646,19 @@ export default function KedheonDesignSystemFinal() {
               onClaim={handleFinanceConversion}
               claimLabel={L.convertBtn}
             />
-            {/* 내 패스 상태·갱신 — 보상 카드 바로 아래 */}
-            <PassCard lang={lang} />
 
-            {/* ── 04 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
+            {/* ── 05 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
             <SectionHeader
               variant="editorial"
-              no="04"
+              no="05"
               id="wolna-head"
               title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
               desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
             />
             <WolnambbongSection lang={lang} />
 
-            {/* ── 05 파트너십 · 생태계 ── */}
-            <SectionHeader variant="editorial" no="05" title={L.partnership} desc={L.partnershipDesc} />
+            {/* ── 06 파트너십 · 생태계 ── */}
+            <SectionHeader variant="editorial" no="06" title={L.partnership} desc={L.partnershipDesc} />
             {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 (겉박스 없음) */}
             <details className="border-t border-[#e5e8eb]">
               <summary className="cursor-pointer select-none list-none py-3 flex items-center justify-between gap-2 text-[#191f28] transition-colors group">
@@ -1572,7 +1694,16 @@ export default function KedheonDesignSystemFinal() {
             </details>
           </div>
         )}
-        <LegalLinks className="mt-4 mb-2" />
+        {/* 독립 브랜드 소개 — 법적 문서 바로 위에 같은 규격으로 */}
+        <div className="mt-4 flex justify-center">
+          <a
+            href="/about"
+            className="t-tag inline-flex min-h-[24px] items-center text-neutral-500 hover:text-[#191f28] underline underline-offset-2 decoration-neutral-300 transition-colors px-1 py-1"
+          >
+            <SafeText text={H.about} />
+          </a>
+        </div>
+        <LegalLinks className="mt-1 mb-2" />
       </main>
 
       <AppDock active="KEDHEON" />

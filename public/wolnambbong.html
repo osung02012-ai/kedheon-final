@@ -121,11 +121,28 @@ body{
 }
 .names input:focus{outline:none;border-color:var(--gold)}
 .start{
-  margin-top:2px;padding:14px;border-radius:14px;border:none;cursor:pointer;
+  margin-top:2px;padding:12px 14px;border-radius:14px;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
   background:linear-gradient(180deg,#e9c983,#c19234);color:#2a1b06;font-size:15px;font-weight:900;
   letter-spacing:2px;font-family:inherit;box-shadow:0 6px 18px rgba(230,195,124,.22);
 }
 .start:active{transform:scale(.985)}
+.start .st-main{font-size:16px;font-weight:900;letter-spacing:2px;line-height:1.2}
+.start .st-sub{font-size:10px;font-weight:800;letter-spacing:0;opacity:.72;line-height:1.3}
+/* 첫 화면 — 주 행동은 '시작하기' 하나, 규칙은 바로 위 3줄, 세부 설정은 접이식(2026-12-13, P1-1) */
+.rules3{list-style:none;display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.rules3 li{display:flex;align-items:center;gap:7px;font-size:11px;line-height:1.35;color:#d9e4dc}
+.rules3 li b{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:900;color:#2a1b06;background:linear-gradient(180deg,#e9c983,#c19234)}
+.rules3 li span{min-width:0}
+details.setupmore{border:1px solid rgba(230,195,124,.2);border-radius:13px;background:rgba(0,0,0,.2);overflow:hidden;flex:0 0 auto}
+details.setupmore>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;font-size:11px;font-weight:800;color:#e8dfc9;letter-spacing:.2px;cursor:pointer;list-style:none;min-height:38px}
+details.setupmore>summary::-webkit-details-marker{display:none}
+details.setupmore>summary i{font-style:normal;font-size:10px;color:var(--gold);transition:transform .2s}
+details.setupmore[open]>summary i{transform:rotate(180deg)}
+details.setupmore .morebody{display:flex;flex-direction:column;gap:7px;padding:0 9px 9px}
+details.setupmore .morebody .rules{margin-top:3px;text-align:left}
 .rules{font-size:9.5px;line-height:1.55;color:#8fa79b;text-align:center;padding:0 4px}
 .legallinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 2px;padding:10px 4px 2px;font-size:10px;line-height:1.5}
 .legallinks a{color:#a9bcb2;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(230,195,124,.35);padding:3px 4px}
@@ -137,6 +154,15 @@ body{
 .appxlinks a{color:#a9bcb2;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(230,195,124,.35);padding:3px 4px;letter-spacing:.5px}
 .appxlinks a:hover,.appxlinks a:active{color:#ffeec4;text-decoration-color:#d1a54a}
 .appxlinks .lldot{color:#5d6f66}
+/* 게임 유래(이 게임의 이름에 대하여) — 법적 링크보다 한 단계 크게, 로비 맨 아래에만 */
+.aboutlink{display:flex;justify-content:center;padding:10px 4px 0;flex:0 0 auto}
+.aboutlink a{
+  font-size:11.5px;font-weight:800;letter-spacing:.1px;color:#ffeec4;text-decoration:none;
+  padding:6px 12px;border-radius:999px;border:1px solid rgba(230,195,124,.28);
+  background:rgba(230,195,124,.07);line-height:1.3;
+}
+.aboutlink a:active{background:rgba(230,195,124,.16)}
+.aboutlink a i{font-style:normal;font-size:10px;color:var(--gold);margin-left:4px;opacity:.9}
 /* ---------- online room ---------- */
 .onlinebox{display:flex;flex-direction:column;gap:7px;border-top:1px dashed rgba(230,195,124,.18);padding-top:8px;margin-top:2px}
 .orow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#dfd8c6}
@@ -434,28 +460,53 @@ body{
 .snotfx .drop:nth-child(4){left:48%;animation-delay:.45s}
 @keyframes drip{0%{top:6px;opacity:0;transform:scale(.5)}20%{opacity:1}100%{top:64%;opacity:0;transform:scale(1.15)}}
 @keyframes snotwob{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg)}}
-.potup{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-size:10px;font-weight:900;color:#ffd166;white-space:nowrap;animation:floatup 1.2s ease-out forwards;pointer-events:none}
+/* ---------- 하단 플래시 레인 — '판돈 UP' · '왕좌 승격' 같은 순간 알림 전용 ----------
+   2026-12-13: 예전에는 쌓인 머니 알약 위로 떠올라(top:-2px) 머리줄의 왕좌·쿠폰·소리·설정
+   버튼 뒤로 글자가 깔렸다. 이제 화면 맨 아래(#app 하단 여백 + 안전 영역)의 빈 레인에만
+   뜬다 — 머리줄 버튼·좌석 패널·테이블 패·베팅 버튼 어느 것도 덮지 않는다. */
+.flashlane{
+  position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:70;pointer-events:none;
+  display:flex;flex-direction:column-reverse;align-items:center;gap:3px;
+  max-width:calc(100% - 16px);
+}
+.flashlane>*{pointer-events:none}
+.potup{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 12px;border-radius:999px;border:1px solid rgba(230,195,124,.62);
+  background:linear-gradient(180deg,rgba(28,20,5,.96),rgba(8,26,19,.96));
+  color:#ffe9b6;font-size:10px;font-weight:900;letter-spacing:.2px;line-height:1.2;
+  white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 1px rgba(255,238,190,.12) inset;
+  animation:flashIn 1.4s ease-out forwards;
+}
+@keyframes flashIn{
+  0%{opacity:0;transform:translateY(7px)}
+  16%{opacity:1;transform:translateY(0)}
+  84%{opacity:1;transform:translateY(0)}
+  100%{opacity:0;transform:translateY(-3px)}
+}
 /* 토스트 — 2연속 전원 패스 · 쿠폰 적립 등 */
 .toast{
-  /* 알림 띠 — 한 줄짜리 금색 알약.
+  /* 알림 띠 — 금색 알약. 위치는 JS(placeToast)가 정하고 화면 안으로 clamp 한다.
      ① 2026-12-10: top:158px 이라 게임 화면에서 좌석(플레이어) 패널을 덮었다 → 머리 위로 올렸다.
-     ② 2026-12-11: 그래도 두 줄(높이 54px)이라 상태줄의 `쌓인 머니` 알약(40~68px)을 덮었다.
-        이제 머리줄(5~39px) 안에만 들어가는 한 줄(높이 ≈22px)로 낮춘다 —
-        플레이어 카드·쌓인 머니·테이블 패·베팅 버튼 어느 것도 가리지 않는다.
-     · 긴 부제는 말줄임(…) — 알약 폭은 화면의 92%까지만 늘어난다. */
+     ② 2026-12-11: 두 줄(높이 54px)이라 상태줄의 `쌓인 머니` 알약을 덮었다 → 한 줄로 낮췄다.
+     ③ 2026-12-13: 540×1170 등 긴 화면에서 '왕좌 승격!'·'보유 쿠폰 없음' 토스트가 화면 밖으로
+        잘려 보였다 → 위·아래 안전 영역을 지키는 clamp 를 넣고, 긴 문구는 줄바꿈을 허용한다
+        (말줄임으로 잘라 읽지 못하는 일이 없게). 폭은 화면 −24px 까지. */
   position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:90;
   transform:translate(-50%,0);opacity:0;pointer-events:none;
-  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
-  max-width:92vw;padding:3px 11px;border-radius:999px;
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;
+  width:max-content;max-width:min(92vw,420px);padding:3px 11px;border-radius:999px;
   background:linear-gradient(180deg,rgba(240,200,120,.97),rgba(191,144,54,.97));color:#2a1b06;
   box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,216,.3) inset;
-  transition:opacity .2s ease;
+  transition:opacity .2s ease;text-align:center;
 }
 .toast.on{opacity:1}
-.toast b{font-size:11.5px;font-weight:900;letter-spacing:.2px;line-height:1.25;white-space:nowrap}
-.toast span{font-size:10px;font-weight:700;opacity:.8;line-height:1.25;white-space:nowrap;
-  min-width:0;overflow:hidden;text-overflow:ellipsis}
-@keyframes floatup{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-18px) scale(1.05)}}
+.toast b{font-size:11.5px;font-weight:900;letter-spacing:.2px;line-height:1.25;
+  white-space:normal;overflow-wrap:break-word;word-break:keep-all}
+.toast span{font-size:10px;font-weight:700;opacity:.8;line-height:1.25;
+  min-width:0;white-space:normal;overflow-wrap:break-word;word-break:keep-all}
 /* ---------- 판돈 올리기 버튼 (테이블 우하단 — 깔린 패·쪼기 패와 겹치지 않는 자리) ---------- */
 .raisebtn{
   position:absolute;bottom:6px;right:8px;z-index:5;display:inline-flex;align-items:center;gap:3px;
@@ -538,6 +589,16 @@ body{
 .tbtn.thr{gap:3px;padding:6px 8px}
 .tbtn.thr b{font-size:11px;font-variant-numeric:tabular-nums;color:#ffe9b6}
 .tbtn.thr.god{border-color:rgba(255,224,150,.9);box-shadow:0 0 13px rgba(230,195,124,.55)}
+/* 왕좌 승격 직후 머리줄 배지 반짝 — 작은 배지로만 알린다(P1-3) */
+.tbtn.thr.promoted{
+  border-color:#ffe9b6;color:#2a1b06;
+  background:linear-gradient(180deg,#ffe9b6,#e0b866);
+  animation:thrBadgePulse 1.3s ease-in-out 2;
+}
+@keyframes thrBadgePulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,224,150,.35),0 0 8px rgba(230,195,124,.35)}
+  50%{box-shadow:0 0 0 2px rgba(255,236,190,.85),0 0 20px rgba(255,214,120,.85)}
+}
 .thronebar{
   display:flex;align-items:center;gap:9px;width:100%;margin-top:6px;padding:6px 9px;border-radius:14px;
   border:1px solid rgba(230,195,124,.32);background:linear-gradient(180deg,rgba(230,195,124,.13),rgba(0,0,0,.24));
@@ -653,16 +714,20 @@ body{
   .blinghalo,.blingimg::after,.blingspark i{animation:none;opacity:.6}
 }
 .thrup{
-  position:fixed;left:50%;top:calc(9px + env(safe-area-inset-top));transform:translate(-50%,-160%);
-  z-index:96;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:15px;pointer-events:none;
-  background:linear-gradient(100deg,#f7e2ae,#d1a54a 55%,#f2d795);color:#2a1b06;opacity:0;
-  box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,248,222,.5) inset;
-  transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s;
+  /* 왕좌 승격 — 게임을 끊지 않는 작은 배지 한 줄. 머리줄 버튼을 덮던 top:9px 고정을
+     버리고 '판돈 UP'과 같은 하단 플래시 레인에 들어간다(2026-12-13, P1-3).
+     22px 안짜리로 만들어 레인(하단 여백)만 차지하게 한다 — 베팅 버튼을 덮지 않는다. */
+  display:none;align-items:center;gap:5px;padding:2px 10px 2px 3px;border-radius:999px;
+  pointer-events:none;max-width:100%;overflow:hidden;white-space:nowrap;
+  background:linear-gradient(100deg,#f7e2ae,#d1a54a 55%,#f2d795);color:#2a1b06;
+  border:1px solid rgba(255,248,222,.7);
+  box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 1px rgba(255,248,222,.4) inset;
 }
-.thrup.on{transform:translate(-50%,0);opacity:1}
-.thrup img{width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid rgba(74,50,8,.35)}
-.thrup b{display:block;font-size:12px;font-weight:900;letter-spacing:.3px}
-.thrup span{display:block;font-size:10px;font-weight:800;opacity:.75}
+.thrup.on{display:flex;animation:badgeIn .28s ease-out both}
+@keyframes badgeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.thrup img{width:16px;height:16px;border-radius:5px;object-fit:cover;border:1px solid rgba(74,50,8,.35);flex:0 0 auto}
+.thrup b{display:inline;font-size:10.5px;font-weight:900;letter-spacing:.2px}
+.thrup span{display:inline;font-size:9.5px;font-weight:800;opacity:.75;margin-left:3px}
 /* ---------- 🏆 명예의 전당 · 왕좌 좌석(선착순 고유 번호) ---------- */
 .hallbar{display:flex;align-items:center;gap:9px;width:100%;margin-top:7px;padding:8px 11px;border-radius:14px;
   border:1px solid rgba(230,195,124,.34);background:linear-gradient(100deg,rgba(230,195,124,.15),rgba(255,255,255,.03));
@@ -898,24 +963,29 @@ body{
       <p class="sub" id="heroSub">금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)</p>
     </div>
 
-    <button class="thronebar" id="setupThr">
-      <img id="setupThrImg" alt="" src="/thrones/throne-1-rookie.webp" />
-      <span class="tbtext"><b id="setupThrName">—</b><i id="setupThrSub"></i></span>
-      <span class="tbgo" aria-hidden="true">›</span>
+    <!-- 규칙 3줄 — 시작 버튼 바로 위, 스크롤 없이 보이게(P1-1) -->
+    <ul class="rules3" id="rules3">
+      <li><b aria-hidden="true">1</b><span data-i18n="rule3a">두 장 사이 숫자 맞히기</span></li>
+      <li><b aria-hidden="true">2</b><span data-i18n="rule3b">사이가 없으면 패스</span></li>
+      <li><b aria-hidden="true">3</b><span data-i18n="rule3c">판돈은 다음 판으로 누적</span></li>
+    </ul>
+
+    <!-- 주 행동은 '시작하기' 하나 — 지금 설정된 모드·앤티를 버튼 안에 같이 보여 준다 -->
+    <button class="start" id="startBtn">
+      <span class="st-main" id="startMain">시작하기</span>
+      <span class="st-sub" id="startSub">AI 3인 판 · 앤티 1,000</span>
     </button>
 
-    <button class="hallbar" id="setupHall" aria-label="명예의 전당">
-      <span class="hbico" aria-hidden="true">🏆</span>
-      <span class="hbtext"><b id="hallBarTitle">명예의 전당 · TOP 10</b><i id="hallBarSub">불러오는 중…</i></span>
-      <span class="tbgo" aria-hidden="true">›</span>
-    </button>
-
-    <div class="modes">
-      <button class="mode on" data-mode="solo"><b data-i18n="solo">혼자 하기</b><span data-i18n="soloSub">빠른 연습 1인</span></button>
-      <button class="mode" data-mode="ai"><b data-i18n="aiBattle">AI 배틀</b><span data-i18n="aiSub">2·3·4인전</span></button>
-      <button class="mode" data-mode="pass"><b data-i18n="passPlay">오프라인 모임</b><span data-i18n="passSub">2~6인</span></button>
-      <button class="mode" data-mode="online"><b data-i18n="online">🌐 온라인 방</b><span data-i18n="onlineSub">2~6인 · 코드</span></button>
-    </div>
+    <!-- 세부 설정(모드·인원·앤티·시드·연습·쿠폰)은 접이식 안으로(P1-1) -->
+    <details class="setupmore" id="setupMore">
+      <summary id="setupMoreSum"><span data-i18n="setupMore">모드 · 인원 · 앤티 · 쿠폰</span><i aria-hidden="true">▾</i></summary>
+      <div class="morebody">
+        <div class="modes">
+          <button class="mode on" data-mode="ai"><b data-i18n="aiBattle">AI 배틀</b><span data-i18n="aiSub">2·3·4인전</span></button>
+          <button class="mode" data-mode="solo"><b data-i18n="solo">혼자 하기</b><span data-i18n="soloSub">빠른 연습 1인</span></button>
+          <button class="mode" data-mode="pass"><b data-i18n="passPlay">오프라인 모임</b><span data-i18n="passSub">2~6인</span></button>
+          <button class="mode" data-mode="online"><b data-i18n="online">🌐 온라인 방</b><span data-i18n="onlineSub">2~6인 · 코드</span></button>
+        </div>
 
     <div class="setupbox">
       <div class="row" id="countRow">
@@ -963,8 +1033,22 @@ body{
       <p class="cpnhint" id="cpnHint">게임 최종 우승 시 1장 적립 · 다음 게임·위기 때 +10,000 충전</p>
     </div>
 
-    <button class="start" id="startBtn">시작하기</button>
-    <p class="rules" id="rules"></p>
+        <p class="rules" id="rules"></p>
+      </div>
+    </details>
+
+    <button class="thronebar" id="setupThr">
+      <img id="setupThrImg" alt="" src="/thrones/throne-1-rookie.webp" />
+      <span class="tbtext"><b id="setupThrName">—</b><i id="setupThrSub"></i></span>
+      <span class="tbgo" aria-hidden="true">›</span>
+    </button>
+
+    <button class="hallbar" id="setupHall" aria-label="명예의 전당">
+      <span class="hbico" aria-hidden="true">🏆</span>
+      <span class="hbtext"><b id="hallBarTitle">명예의 전당 · TOP 10</b><i id="hallBarSub">불러오는 중…</i></span>
+      <span class="tbgo" aria-hidden="true">›</span>
+    </button>
+
     <button class="fbopen" id="fbOpen" type="button">💬 <b data-i18n="fbOpen">오류·개선 제보</b></button>
     <nav class="appxlinks" id="appCrossLinks" aria-label="3대 앱 — Kedheon · FactFilter · Hangang">
       <a href="https://kedheon.com">KEDHEON</a>
@@ -972,6 +1056,9 @@ body{
       <a href="https://factfilter.kedheon.com">FACTFILTER</a>
       <span class="lldot" aria-hidden="true">·</span>
       <a href="https://hangang.kedheon.com">HANGANG</a>
+    </nav>
+    <nav class="aboutlink" aria-label="게임 유래">
+      <a href="/wolnambbong-about.html" id="aboutLink"><span data-i18n="aboutLink">이 게임의 이름에 대하여</span><i aria-hidden="true">›</i></a>
     </nav>
     <nav class="legallinks" id="legalLinks" aria-label="개인정보 처리방침 · 이용약관">
       <a href="/privacy" data-i18n="legalPrivacy">개인정보 처리방침</a>
@@ -1082,7 +1169,6 @@ body{
       <button class="ghost" id="thrClose2">닫기</button>
     </div>
   </div>
-  <div class="thrup" id="thrUp"></div>
 
   <!-- 👑 왕좌 확대 쇼케이스 — 카드를 누르면 블링블링 확대 -->
   <div class="sheet bling" id="blingSheet" role="dialog" aria-modal="true" aria-label="왕좌 확대">
@@ -1180,6 +1266,8 @@ body{
   <span class="vbar" aria-hidden="true"><i id="voxBarFill"></i></span>
 </div>
 <canvas id="fx"></canvas>
+<!-- 하단 플래시 레인 — '판돈 UP'·'왕좌 승격'은 여기에만 뜬다(머리줄 버튼과 분리) -->
+<div class="flashlane" id="flashLane" aria-live="polite"><div class="thrup" id="thrUp"></div></div>
 <div class="toast" id="toast"></div>
 <noscript><p style="color:#fff;padding:20px">이 게임은 JavaScript가 필요합니다.</p></noscript>
 
@@ -3278,7 +3366,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       invitedHint: '닉네임을 확인하고 [입장]을 누르세요',
       players: '인원', matchType: '대전 형식', ante: '앤티',
       lang: '언어', restart: '처음부터 (모드 선택)', close: '닫기',
-      start: '시작하기', heroSub: '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)',
+      start: '시작하기', rule3a: '두 장 사이 숫자 맞히기', rule3b: '사이가 없으면 패스', rule3c: '판돈은 다음 판으로 누적',
+      setupMore: '모드 · 인원 · 앤티 · 쿠폰', startSubN: '{n}인 판', onlineRoomShort: '온라인 방',
+      seatDeferHint: '판 끝나면 각인',
+      aboutLink: '이 게임의 이름에 대하여', heroSub: '금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 (두 패 사이를 맞히는 룰)',
       rulesText: '두 장 사이(예: 2와 10 사이 3~9)에 세 번째 패가 들어오면 판돈에서 건 만큼 획득. 경계와 같거나 바깥이면 건 만큼 판돈으로. 땡(2·2)이면 업/다운으로 방향을 고른 뒤 [걸기]로 걸고, 높은 숫자(업)·낮은 숫자(다운)가 나오면 건 만큼 획득 — 같은 숫자가 나오면 패배. 패스하면 앤티만 잃습니다. 2·3처럼 붙은 숫자는 사이가 없어 걸 수 없습니다(패스만 가능). 쌓인 머니가 기본 베팅보다 적으면 전원이 기본 베팅을 자동으로 한 번 더 내고, 게임 중 [⤴ 판돈]으로 기본 판돈을 올릴 수 있습니다(온라인 방은 전원 동의). 결과 확인 뒤에는 자동으로 다음 판으로 넘어갑니다.',
       pot: '판돈', deck: '덱', pass: '패스', bet: '걸기', quick: '바로 까기',
       potLabel: '쌓인 머니', potShort: 'POT', thirdPh: '세 번째 패',
@@ -3457,7 +3548,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       invitedHint: 'check your nickname, then press Join',
       players: 'Players', matchType: 'Match', ante: 'Ante',
       lang: 'Language', restart: 'Back to mode select', close: 'Close',
-      start: 'START',
+      start: 'START', rule3a: 'Guess a number between the two cards', rule3b: 'No gap — pass', rule3c: 'The pot carries into the next hand',
+      setupMore: 'Mode · players · ante · coupons', startSubN: '{n} players', onlineRoomShort: 'Online room',
+      seatDeferHint: 'engrave after this game',
+      aboutLink: "About this game's name",
       heroSub: 'A 30-second Korean traditional card game — peel the 3rd card and guess if it lands in between!',
       rulesText: 'If the third card lands between the two (e.g. 2–10 → 3~9) you win your bet from the pot. Same as either edge or outside, your bet goes in. On a PAIR (2·2) pick UP or DOWN, then tap Bet (or say Call); a higher (UP) or lower (DOWN) card pays your bet — the same number loses. Passing costs only the ante. On consecutive months (2·3) nothing can land between, so betting is blocked (pass only). When the pot falls below the basic bet, everyone re-antes automatically, and [⤴ Ante] raises the basic bet mid-game (online rooms need everyone to agree). The next hand starts on its own.',
       pot: 'POT', deck: 'DECK', pass: 'PASS', bet: 'BET', quick: 'Reveal',
@@ -3624,7 +3718,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxDead: 'The microphone stopped responding — tap 🎙️ again',
     }
   };
-  var ui = { lang: 'kr', mode: 'solo', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false, pairDir: null };
+  var ui = { lang: 'kr', mode: 'ai', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false, pairDir: null };
   var S = null, revealed = false, busy = false, aiTimer = null;
   var HOLD_MS = 2100, FOLD_MS = 1500, resultHoldUntil = 0, holdTimer = null, toastTimer = null, landId = '';
   var nextTimer = null;   /* 결과 확인 뒤 자동 진행 타이머 */
@@ -4556,39 +4650,48 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     box.classList.remove('up');
     void box.offsetWidth;
     box.classList.add('up');
+    /* 배너는 쌓인 머니 알약이 아니라 화면 맨 아래 플래시 레인에 띄운다 —
+       예전에는 알약 위로 떠올라 머리줄의 왕좌·쿠폰·소리·설정 버튼 뒤에 글자가 깔렸다. */
+    var lane = $('#flashLane') || box;
     var tag = document.createElement('span');
     tag.className = 'potup';
     tag.textContent = '🔥 ' + t('potUp');
-    box.appendChild(tag);
+    lane.appendChild(tag);
     setTimeout(function () { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 1400);
   }
-  /* 토스트 — 2연속 전원 패스 등 판 전체에 알리는 배너 */
+  /* 토스트 — 2연속 전원 패스 등 판 전체에 알리는 배너
+     위치: 게임 화면에서는 상태 문구(msg) 자리, 로비에서는 머리줄 바로 아래.
+     화면 위·아래 안전 영역을 지키도록 clamp 한다(긴 화면·안전 영역에서 잘리지 않게). */
+  function placeToast(el) {
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 640;
+    var hdr = document.querySelector('header.top');
+    var hb = hdr ? hdr.getBoundingClientRect().bottom : 0;
+    var scr = document.querySelector('.screen.on');
+    var msgEl = $('#msg');
+    var centerY = 0;
+    if (scr && scr.id === 'scr-game' && msgEl) {
+      var r = msgEl.getBoundingClientRect();
+      if (r.height > 0) centerY = r.top + r.height / 2;
+    }
+    /* 높이 측정 — 화면 밖에 두고 잰 뒤 제자리로 */
+    el.style.transform = 'translate(-50%,0)';
+    el.style.top = '-9999px';
+    var th = el.offsetHeight || 24;
+    var top = centerY > 0 ? (centerY - th / 2) : (hb > 0 ? hb + 4 : 12);   /* 머리줄 바로 아래 43px — 기존 첫 화면 동작 유지 */
+    /* 머리줄 버튼을 가리지 않고(위), 화면 아래로 잘리지 않게(아래) 가둔다 */
+    top = Math.max(hb + 4, Math.min(vh - 10 - th, top));
+    el.style.top = Math.round(top) + 'px';
+  }
   function toast(title, sub, ms) {
     var el = $('#toast');
     if (!el) return;
     el.innerHTML = '<b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '');
-    var gm = $('#game'), msgEl = $('#msg');
-    if (gm && gm.classList.contains('on') && msgEl) {
-      var r = msgEl.getBoundingClientRect();
-      if (r.height > 0) {
-        el.style.top = (r.top + r.height / 2) + 'px';
-        el.style.bottom = 'auto';
-        el.style.transform = 'translate(-50%,-50%)';
-        msgEl.style.opacity = '0';
-      }
-    } else {
-      /* 로비(설정 화면) — 첫 화면에서는 머리줄 바로 아래 빈 자리에 띄운다.
-         2026-12-12: 첫 로드의 '시작 머니 지급' 안내가 10px 자리에 떠서
-         머리줄 버튼(XAEA12·왕좌·쿠폰·소리·언어·설정)을 3.8초 가렸다.
-         · 이미 스크롤해서 머리줄이 화면을 떠난 경우는 예전 자리(10px) 그대로 —
-           카드 한가운데를 덮지 않게 한다. */
-      var hd = document.querySelector('header.top');
-      var hb = hd && window.scrollY <= 4 ? hd.getBoundingClientRect().bottom : 0;
-      el.style.top = (hb > 0 ? Math.round(hb + 4) + 'px' : '');
-      el.style.bottom = '';
-      el.style.transform = '';
-      if (msgEl) msgEl.style.opacity = '';
-    }
+    var msgEl = $('#msg');
+    var scr = document.querySelector('.screen.on');
+    var inGame = !!(scr && scr.id === 'scr-game' && msgEl);
+    placeToast(el);
+    if (inGame) msgEl.style.opacity = '0';
+    else if (msgEl) msgEl.style.opacity = '';
     el.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
@@ -4973,18 +5076,69 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var row = W.throneRow(g);
     var el = $('#thrUp');
     if (el && row) {
-      el.innerHTML = '<img src="' + throneImg(g) + '" alt=""><div><b>' + t('crownUp') + '</b><span>' +
-        g + ' · ' + t('thr' + g) + '</span></div>';
+      /* 한 줄 배지 — 게임 흐름을 끊지 않는다(모달은 판이 끝나고 로비로 돌아올 때). */
+      el.innerHTML = '<img src="' + throneImg(g) + '" alt=""><b>👑 ' + t('crownUp') + '</b><span>' +
+        g + ' · ' + t('thr' + g) + '</span>';
       el.classList.remove('on');
       void el.offsetWidth;
       el.classList.add('on');
       clearTimeout(thrUpTimer);
       thrUpTimer = setTimeout(function () { el.classList.remove('on'); }, g >= 5 ? 3000 : 2000);
     }
+    /* 머리줄의 왕좌 배지도 잠깐 반짝 — 모달 없이도 승격을 알아차리게 */
+    try {
+      var tb = $('#throneBtn');
+      if (tb) {
+        tb.classList.remove('promoted');
+        void tb.offsetWidth;
+        tb.classList.add('promoted');
+        setTimeout(function () { tb.classList.remove('promoted'); }, 2600);
+      }
+    } catch (e) {}
     vibrate(g >= 5 ? [26, 44, 26, 44, 150] : [18, 40, 80]);
     if (g >= 5) confetti();
   }
 
+  /* 왕좌 각인은 게임을 끊지 않는다 — 판 도중에 새 좌석 번호가 나오면 작은 배지로만
+     알리고, 모달은 로비(#scr-setup)로 돌아오는 순간 띄운다(2026-12-13, P1-3). */
+  var pendingSeat = null;
+  function seatBadge(info) {
+    var lane = $('#flashLane');
+    if (!lane || !info || !info.seat) return;
+    var tag = document.createElement('span');
+    tag.className = 'potup';
+    tag.textContent = '👑 ' + t('seatTitle') + ' ' + W.seatNo(info.seat) + ' · ' + t('seatDeferHint');
+    lane.appendChild(tag);
+    setTimeout(function () { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 3200);
+  }
+  function handleSeatGrant(info) {
+    if (!info || !info.seat) return;
+    if (S && !S.over && document.querySelector('#scr-game.on')) {
+      pendingSeat = info;            /* 게임 중 — 작은 배지만, 각인 모달은 로비 복귀 때 */
+      seatBadge(info);
+    } else {
+      openSeat(info);
+    }
+  }
+  /* 테스트용 최소 핸들 — 실제 승격·좌석 흐름을 서버 없이 확인한다(UI에는 영향 없음) */
+  if (typeof window !== 'undefined' && window) {
+    try {
+      window.WNB_UI = {
+        celebrate: throneCelebrate,
+        grantSeat: handleSeatGrant,
+        pendingSeat: function () { return pendingSeat; },
+        paused: function () { return gamePaused; },
+        openSettings: function () { refreshCoupons(); document.getElementById('sheet').classList.add('on'); },
+        closeSettings: function () { document.getElementById('sheet').classList.remove('on'); }
+      };
+    } catch (e) {}
+  }
+  function flushPendingSeat() {
+    if (!pendingSeat) return;
+    var info = pendingSeat;
+    pendingSeat = null;
+    try { openSeat(info); } catch (e) {}
+  }
   /* 판 결과 한 건을 내 왕좌 기록에 남긴다 — 오프라인 친구방(pass)은 비공식이라 제외 */
   function noteThrone(res, seat, mode) {
     if (!res || !S || mode === 'pass') return null;
@@ -5004,7 +5158,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         paintHallBar();
         if (thrSheetOpen) renderThroneSheet();
         if (hall.open) renderHall();
-        if (last && last.granted && last.seat) openSeat(last);
+        if (last && last.granted && last.seat) handleSeatGrant(last);
       });
     }
     return r;
@@ -6316,6 +6470,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var lb = $('#scr-lobby');
     if (lb) lb.classList.toggle('on', which === 'lobby');
     if (which !== lastScreen) { lastScreen = which; voxScreen(which); }
+    /* 로비로 돌아온 순간 — 게임 중에 미뤄 둔 '왕좌 각인'을 이때 띄운다(P1-3) */
+    if (which === 'setup') flushPendingSeat();
     voxHintPaint();
   }
 
@@ -6331,8 +6487,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#heroOfficial').textContent = ui.lang === 'en' ? '(WOLNAMBONG)' : 'K-HWATU BETWEEN';
     $('#brandTitle').textContent = ui.lang === 'en' ? 'K-HWATU BETWEEN' : '월남뽕';
     $('#brandSub').textContent = ui.lang === 'en' ? 'WOLNAMBONG · 48 HANAFUDA' : 'K-HWATU BETWEEN · 48 HANAFUDA';
-    $('#startBtn').textContent = t('start');
+    $('#startMain').textContent = t('start');
+    paintStartSub();
     $('#rules').textContent = t('rulesText');
+    /* 게임 유래 링크 — 지금 읽고 있는 언어로 바로 열리게(?lang=) */
+    var ab = $('#aboutLink');
+    if (ab) ab.setAttribute('href', '/wolnambbong-about.html?lang=' + (ui.lang === 'en' ? 'en' : 'ko'));
     var rnc = $('#rnNoCash'); if (rnc) rnc.textContent = t('rnNoCash');   /* 언어 변경 시 비환금성 안내도 함께 */
     var rnm = $('#rnMsg'); if (rnm) rnm.textContent = '';                  /* 언어가 바뀌면 지난 안내는 지운다 */
     $('#sheetTitle').textContent = ui.lang === 'en' ? 'Settings' : '설정';
@@ -6346,6 +6506,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var arh = $('#aiRecHint'); if (arh) arh.style.display = ui.mode === 'ai' ? '' : 'none';
     var ob = $('#onlineBox'); if (ob) ob.style.display = ui.mode === 'online' ? '' : 'none';
     var sbt = $('#startBtn'); if (sbt) sbt.style.display = ui.mode === 'online' ? 'none' : '';
+    /* 온라인 방은 방 만들기·코드 입력이 세부 설정 안에 있다 — 고르면 자동으로 펼친다 */
+    var more = $('#setupMore');
+    if (more && ui.mode === 'online') more.open = true;
     var cb = $('#createBtn'); if (cb) cb.textContent = t('createRoom');
     var jb = $('#joinBtn'); if (jb) jb.textContent = t('joinRoom');
     var lvb = $('#leaveBtn'); if (lvb) lvb.textContent = t('leave');
@@ -6370,6 +6533,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     voxHintPaint();          /* 언어를 바꾸면 안내 바 문구도 같이 바뀐다 */
     if (thrSheetOpen) renderThroneSheet();
     if (S) { renderPlayers(); renderActions(); renderMsg(lastMsg.cls, lastMsg.l1, lastMsg.l2); }
+  }
+
+  /* 시작 버튼 아래 한 줄 — 지금 설정된 모드·인원·앤티를 그대로 보여 준다(P1-1) */
+  function paintStartSub() {
+    var el = $('#startSub');
+    if (!el) return;
+    var label = ui.mode === 'online' ? t('onlineRoomShort')
+      : (ui.mode === 'ai' ? t('aiBattle') : (ui.mode === 'pass' ? t('passPlay') : t('solo')));
+    var parts = [label];
+    if (ui.mode === 'ai' || ui.mode === 'pass') parts.push(tf('startSubN', { n: fmt(ui.mode === 'ai' ? ui.aiCount : ui.count) }));
+    if (ui.mode !== 'online') parts.push(t('ante') + ' ' + fmt(ui.ante));
+    el.textContent = parts.join(' · ');
   }
 
   /* 세그먼트 버튼 — rec 에 값을 주면 그 버튼에 '추천' 배지가 붙는다 */
@@ -7530,6 +7705,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   }
 
   function aiStep() {
+    if (gamePaused) return;            /* 설정 모달 중에는 AI도 멈춘다(P0-3) */
     if (!S || S.over || S.phase !== 'bet' || !W.isAiTurn(S)) return;
     var d = W.aiDecide(S);
     if (d.action === 'fold') {
@@ -7598,10 +7774,50 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function scheduleAdvance(ms) {
     clearTimeout(nextTimer);
     nextTimer = setTimeout(function () {
+      if (gamePaused) return;          /* 설정 모달이 떠 있으면 넘기지 않는다 */
       if (!S || S.over) return;
       if (ON.isOn()) { if (ON.isHost()) ON.hostNext(); return; }
       if (S.phase === 'result') nextTurn();
     }, ms);
+  }
+
+  /* ------------------------------------------------------------
+     ⏸️ 모달이 떠 있는 동안은 판을 멈춘다 (2026-12-13, P0-3)
+       · 설정(⚙)·왕좌·전당·판돈·제보 시트가 열려 있는데 AI가 뒤에서 판을 계속 굴리면
+         닫았을 때 이미 차례가 지나가고 판돈도 바뀌어 있다.
+       · 시트는 모두 class 'on' 으로 열리고 닫히므로, body의 class 변화 하나로 감시한다.
+       · 멈출 때 AI·자동 진행 타이머를 지우고, 닫히면 지금 단계에 맞는 타이머만 다시 건다.
+     ------------------------------------------------------------ */
+  var gamePaused = false;
+  function overlayOpen() {
+    try { return !!document.querySelector('.sheet.on, .votesheet.on'); } catch (e) { return false; }
+  }
+  function resumeGame() {
+    if (!S || S.over) return;
+    var scr = document.querySelector('.screen.on');
+    if (!scr || scr.id !== 'scr-game') return;
+    if (S.phase === 'result') { scheduleAdvance(700); return; }
+    if (S.phase === 'bet' && W.isAiTurn(S) && !busy) { aiTimer = setTimeout(aiStep, 450); return; }
+    if (S.phase === 'peek' && W.isAiTurn(S) && !revealed && !busy) {
+      aiTimer = setTimeout(function () { doReveal(true); }, 450);
+    }
+  }
+  function syncGamePause() {
+    var block = overlayOpen();
+    if (block === gamePaused) return;
+    gamePaused = block;
+    if (block) {
+      clearTimeout(aiTimer); clearTimeout(nextTimer);
+    } else {
+      resumeGame();
+    }
+  }
+  function watchGamePause() {
+    try {
+      if (typeof MutationObserver === 'undefined' || !document.body) return;
+      new MutationObserver(syncGamePause).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+      syncGamePause();
+    } catch (e) {}
   }
 
   /* ------------------------------------------------------------
@@ -8997,6 +9213,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#plus').onclick = function () { ui.count = Math.min(6, ui.count + 1); applyStatic(); };
     $('#startBtn').onclick = startGame;
 
+    /* ← 뒤로가기 — 게임 중이면 로비(#scr-setup)로, 로비에서는 허브(XAEA12)로.
+       2026-12-13(P0-4): 게임 중 ← 한 번에 허브로 나가 버리던 것을 화면 단계로 나눈다.
+       · 본진 임베드(?embed=1)는 본진 스크립트가 닫기를 맡으므로 손대지 않는다. */
+    var backLink = document.querySelector('header.top a.back');
+    if (backLink) {
+      backLink.onclick = function (e) {
+        try {
+          if (/[?&]embed=1/.test(location.search || '')) return;
+          var on = document.querySelector('.screen.on');
+          var id = on ? on.id : '';
+          if (id === 'scr-game') { e.preventDefault(); backToSetup(); return; }
+          if (id === 'scr-lobby') { e.preventDefault(); ON.leave(true); return; }
+        } catch (err) {}
+      };
+    }
+
     /* 🧪 연습 모드 — 시드 영역의 진입 버튼과 상단 배지의 종료 버튼 */
     var prb = $('#pracBtn');
     if (prb) prb.onclick = function () { pracEnter(); };
@@ -9191,6 +9423,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
   fxInit();
   bind();
+  watchGamePause();
   PRAC.on = pracFlagRead();   /* 새로고침해도 연습 상태가 유지된다(실전 값은 별도 공간에 보관) */
   var bootBank = bankInit();  /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
   /* 첫 방문 — 받은 적 없는 시드를 '완료'로 보이던 대신, 시작 머니를 분명히 알린다. */
