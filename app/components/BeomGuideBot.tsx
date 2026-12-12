@@ -853,6 +853,32 @@ function BotPanel({ app }: { app: AppKey }) {
     };
   }, [open]);
 
+  /*
+   * 첫 화면 접기 — 레이아웃이 늦게 잡히는 화면에서 처음 상태가 '펼짐'으로 남던 문제(2026-12-12 P2-2)
+   *  · 마운트 시점에는 이미지·아코디언 때문에 scrollHeight 를 못 재는 경우가 있다. 그러면
+   *    pageScrolls() 가 false 라 런처가 그대로 떠서, Hangang 첫 화면의 `01부터 06까지` 지도 안내
+   *    글자와 우하단 카드를 48px 버튼이 덮었다(360×640·390×844).
+   *  · 첫 페인트 뒤 로딩이 끝난 시점에도 한 번 더 재고, 창 크기가 바뀌어도 다시 본다.
+   *  · 한 번도 스크롤하지 않은 첫 화면에서만 접는다 — 읽는 중에 도우미를 잃지 않게 한다.
+   */
+  useEffect(() => {
+    if (open) return;
+    const recheck = () => {
+      if (atTop() && pageScrolls()) setLauncherHidden(true);
+    };
+    recheck();
+    const t1 = window.setTimeout(recheck, 400);
+    const t2 = window.setTimeout(recheck, 1200);
+    window.addEventListener('load', recheck);
+    window.addEventListener('resize', recheck);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener('load', recheck);
+      window.removeEventListener('resize', recheck);
+    };
+  }, [open]);
+
   /* 앱이 정한 언어를 따라간다 — 각 앱은 document.documentElement.lang 를 자기 언어로 맞춘다
      (FactFilter `?lang=en` → 'en'). 런처·패널이 한국어로 남지 않게 그 값을 읽고, 이후 바뀌어도 따라간다. */
   useEffect(() => {
@@ -960,13 +986,13 @@ function BotPanel({ app }: { app: AppKey }) {
         aria-expanded={open}
         aria-controls="beom-guide-panel"
         onClick={() => { setStatus(''); setOpen(v => !v); }}
-        className={`fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-3 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
+        className={`fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-2.5 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
           launcherHidden
             ? 'translate-y-2 opacity-0 pointer-events-none focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto'
             : 'translate-y-0 opacity-100'
         }`}
       >
-        <span aria-hidden className="text-[18px] leading-none">🐆</span>
+        <span aria-hidden className="text-[17px] sm:text-[18px] leading-none">🐆</span>
         {/* 390px 폰에서는 내용을 가리지 않도록 아이콘만 — 이름은 aria-label이 읽어 준다. */}
         <span className="t-btn whitespace-nowrap hidden min-[420px]:inline">{t.title}</span>
       </button>

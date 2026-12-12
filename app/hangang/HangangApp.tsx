@@ -367,21 +367,27 @@ export default function HangangApp() {
             />
           }
           footer={
-            <div className="grid grid-cols-4 items-center gap-x-2 md:max-w-3xl">
-              {[
-                { v: '0%', label: T('statFee'), short: T('statFeeS') },
-                { v: '7', label: T('statZones'), short: T('statZonesS') },
-                { v: '1330', label: T('statHotline'), short: T('statHotlineS') },
-                { v: `🐾 ${beom}`, label: T('statBeom'), short: T('statBeomS') }
-              ].map((s, i) => (
-                <div key={i} className="flex flex-col items-start gap-0">
-                  <p translate="no" className="notranslate text-[#191f28] t-card font-bold whitespace-nowrap">{s.v}</p>
-                  <p className="text-[#6b7684] t-tag mt-0.5 whitespace-nowrap">
-                    <span className="md:hidden">{s.short}</span>
-                    <span className="hidden md:inline">{s.label}</span>
-                  </p>
-                </div>
-              ))}
+            <div>
+              <div className="grid grid-cols-4 items-center gap-x-2 md:max-w-3xl">
+                {[
+                  { v: T('statFeeValue'), label: T('statFee'), short: T('statFeeS') },
+                  { v: '7', label: T('statZones'), short: T('statZonesS') },
+                  { v: '1330', label: T('statHotline'), short: T('statHotlineS') },
+                  { v: `🐾 ${beom}`, label: T('statBeom'), short: T('statBeomS') }
+                ].map((s, i) => (
+                  <div key={i} className="flex flex-col items-start gap-0">
+                    <p translate="no" className="notranslate text-[#191f28] t-card font-bold whitespace-nowrap">{s.v}</p>
+                    <p className="text-[#6b7684] t-tag mt-0.5 whitespace-nowrap">
+                      <span className="md:hidden">{s.short}</span>
+                      <span className="hidden md:inline">{s.label}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {/* 지표 아래 한 줄 — 무료 범위와 별도 비용을 같이 적는다(2026-12-12 P1-1) */}
+              <p className="mt-1.5 t-tag text-[#8b95a1] leading-[1.55] max-w-[62ch] text-left break-keep">
+                {T('statFeeNote')}
+              </p>
             </div>
           }
         />

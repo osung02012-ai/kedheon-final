@@ -1813,7 +1813,10 @@ const copyTextToClipboard = async (text: string): Promise<boolean> => {
  * 팩트체크 카드 1장 — 목록/상세 2단 구조.
  *  · 접힌 상태(목록): 배지(날짜·카테고리·판정) + 제목 + 결론 1~2줄 + 좋아요 수·열기 안내만.
  *    기사 전문은 첫 화면에 펼치지 않는다 — 한 화면에 여러 건이 한눈에 보여야 한다.
- *  · 펼친 상태(상세): 결론 → 루머 원문 → ①②③④ 팩트 근거 → 출처 링크 → 동의 투표 → 공유 링크 복사.
+ *  · 펼친 상태(상세): 결론 → (인증 시) 루머 원문 → ①②③④ 팩트 근거 → 1차 출처 링크 → 동의 투표 → 공유 링크 복사.
+ *  · 2026-12-12(P0-2): 비인증 방문자에게도 판정 결과·판정 이유 요약(lead)·1차 출처 링크·검증일을
+ *    공개한다. 전문(루머 원문·팩트 근거)·동의 투표는 Pi KYC 인증 뒤에 잠근다 — 출처는 원래 공개 정보라
+ *    원문을 확인한 사람이 전문·투표를 위해 로그인하는 흐름이 자연스럽다.
  *  · latest: 목록 맨 위(가장 최근) 카드에만 '최신' 배지를 붙인다.
  */
 const CheckCard = ({
@@ -1836,7 +1839,7 @@ const CheckCard = ({
   latest?: boolean;
   expanded?: boolean;
   onToggle: () => void;
-  /** Pi KYC 인증 여부 — false 면 펼친 카드의 전문·출처를 잠근다(요약 lead 까지만 공개). */
+  /** Pi KYC 인증 여부 — false 면 펼친 카드의 전문(루머·팩트 근거)·동의 투표를 잠근다(요약·출처는 공개). */
   authenticated?: boolean;
   /** 잠금 패널의 'Pi로 인증' — 기존 requireAuth 흐름을 연다. */
   onVerify?: () => void;
@@ -1906,7 +1909,11 @@ const CheckCard = ({
             <span className="truncate">{ko ? '1인 1표' : 'one vote per Pioneer'}</span>
           </span>
           <span className="t-tag font-semibold text-[#191f28] whitespace-nowrap">
-            {expanded ? (ko ? '접기 ▴' : 'Close ▴') : (ko ? '전문 보기 ▾' : 'Read full ▾')}
+            {expanded
+              ? (ko ? '접기 ▴' : 'Close ▴')
+              : authenticated
+                ? (ko ? '전문 보기 ▾' : 'Read full ▾')
+                : (ko ? '요약·출처 보기 ▾' : 'Summary & sources ▾')}
           </span>
         </span>
       </button>
@@ -1915,7 +1922,8 @@ const CheckCard = ({
       {expanded && (
         <div id={`topic-body-${check.slug}`} className="border-t border-[#e5e8eb] py-3.5 md:py-4 space-y-3">
           {/* 결론 — 펼친 본문 맨 위. 상자 대신 위 라벨 + 본문.
-              미인증이면 요약(lead)까지만 — 전문 결론(sub)·근거·출처는 잠근다(2026-12-09 주군 결정). */}
+              미인증이면 판정 이유 요약(lead)까지 — 전문 결론(sub)·근거는 잠근다(2026-12-09 주군 결정).
+              2026-12-12 P0-2: 출처·검증일은 인증 여부와 상관없이 아래에서 함께 보여 준다. */}
           <div className="space-y-1">
             <p className="t-tag font-bold text-[#191f28]">{ko ? '결론' : 'Verdict'}</p>
             <p className="t-body text-[#191f28]">
@@ -1923,7 +1931,7 @@ const CheckCard = ({
             </p>
           </div>
 
-          {authenticated ? (
+          {authenticated && (
             <>
           {/* 루머 — '루머' 하나로만 표기(이중부정 없음) */}
           <div className="space-y-1.5 pt-2.5 border-t border-[#e5e8eb]">
@@ -1951,9 +1959,12 @@ const CheckCard = ({
               </div>
             ))}
           </div>
+            </>
+          )}
 
-          {/* 출처 — 1차 원문 링크 */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {/* 출처 — 1차 원문 링크. 비인증 방문자에게도 공개한다(2026-12-12 P0-2: 판정 결과·요약·출처는 공개,
+              전문(루머·팩트 근거)·투표만 Pi KYC 인증 뒤에 잠근다). */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e5e8eb] pt-2.5">
             <span className="t-tag text-[#6b7684]">{ko ? '출처' : 'Sources'}</span>
             {check.sources.map(s => (
               <a
@@ -1967,16 +1978,21 @@ const CheckCard = ({
               </a>
             ))}
           </div>
-            </>
-          ) : (
-            /* 미인증 — 본문(facts·rumors 상세)과 출처 목록을 그리지 않고 잠금 패널로 대체한다. */
+
+          {/* 작성·검증 일시 — 카드에 적힌 검증 날짜 그대로 */}
+          <p translate="no" className="notranslate t-tag text-[#6b7684] tabular-nums">
+            {ko ? `검증일 ${check.date}` : `Checked ${check.date}`}
+          </p>
+
+          {!authenticated && (
+            /* 미인증 — 본문(루머 원문·팩트 근거)과 투표는 그리지 않고 잠금 패널로 대체한다. */
             <div className="rounded-lg border border-[#e5e8eb] bg-[#f8f7f3] px-3.5 py-3">
               <p className="t-card text-[#191f28] flex items-start gap-2">
                 <span aria-hidden="true" className="shrink-0 text-[13px] leading-[1.5] text-[#6b7684]">
                   🔒
                 </span>
                 <span className="min-w-0 break-keep">
-                  {ko ? '전문은 Pi 인증 후 열람할 수 있습니다.' : 'The full card opens after Pi verification.'}
+                  {ko ? '판정 근거와 루머 원문, 동의 투표는 Pi 인증 후 열람할 수 있습니다.' : 'The evidence, the original rumour text and endorsement votes open after Pi verification.'}
                 </span>
               </p>
               <p className="t-sub text-[#4e5968] mt-1 break-keep">
@@ -2011,7 +2027,7 @@ const CheckCard = ({
                 }`}
               >
                 <span aria-hidden="true" className="leading-none text-[15px]">👍</span>
-                <span className="whitespace-nowrap">{liked ? (ko ? '동의 완료' : 'Agreed') : ko ? '동의' : 'Agree'}</span>
+                <span className="whitespace-nowrap">{liked ? (ko ? '동의 완료' : 'Agreed') : ko ? '동의' : 'Agree'}{!authenticated && ' 🔒'}</span>
                 <span translate="no" className="notranslate tabular-nums">{likeCount.toLocaleString('en-US')}</span>
               </button>
             )}
@@ -2065,7 +2081,7 @@ const LatestFactCheck = ({
   ko: boolean;
   openSlug?: string | null;
   onToggle: (slug: string) => void;
-  /** Pi KYC 인증 여부 — 미인증이면 펼친 카드의 전문을 잠근다. */
+  /** Pi KYC 인증 여부 — 미인증이면 펼친 카드의 전문(루머·팩트 근거)을 잠근다. */
   authenticated?: boolean;
   onVerify?: () => void;
   likeProps?: (slug: string) => LikeProps;
@@ -2078,7 +2094,9 @@ const LatestFactCheck = ({
         <span translate="no" className="notranslate t-tag text-[#6b7684] font-normal">{LATEST_CHECKS.length}</span>
       </h2>
       <span className="t-tag text-[#6b7684]">
-        {ko ? '제목을 누르면 전문이 열립니다' : 'Tap a headline to open the full check'}
+        {authenticated
+          ? (ko ? '제목을 누르면 전문이 열립니다' : 'Tap a headline to open the full check')
+          : (ko ? '누르면 요약·출처가 열립니다 · 전문은 인증 후' : 'Tap for summary & sources · full check after sign-in')}
       </span>
     </div>
     {LATEST_CHECKS.map((c, i) => (
@@ -3300,8 +3318,8 @@ export default function FactFilterPage({
           }
           detail={
             ko
-              ? `허위·왜곡 보도를 일삼는 채널과 언론사를 블록체인 원장에 영구 기록합니다. 전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있으며, 100% 실명 KYC 시민의 검증으로 언론의 공신력을 바로 세웁니다. 외압으로도 지울 수 없습니다.`
-              : `Channels and outlets that spread disinformation are recorded permanently on an immutable ledger. Open the ledger of any of the ${COUNTRIES.length} countries to review and report, verified by 100% real-name Pi KYC citizens. No outside pressure can delete a record.`
+              ? `허위·왜곡 보도를 일삼는 채널과 언론사의 검증 기록은 서버 원장(Supabase)에 보관하며, 화면을 닫아도 서버에 그대로 남습니다. 원문 증거는 내용을 저장하지 않고 SHA-256 지문만 봉인합니다. 전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있고, 판정은 Pi KYC 인증을 마친 참여자의 동의로 모읍니다.`
+              : `Verification records on channels and outlets that spread disinformation are kept in our server ledger (Supabase) and remain on the server after the screen is closed. Original evidence is not stored — only its SHA-256 fingerprint is sealed. Open the ledger of any of the ${COUNTRIES.length} countries to review and report, and verdicts are gathered from consent by Pi KYC-verified participants.`
           }
           detailLabel={ko ? '자세히' : 'More'}
           symbol={

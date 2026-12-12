@@ -256,8 +256,25 @@ export const UI = {
     '서버 원장 저장', 'server ledger', '服务器账本', 'サーバー台帳', 'registro del servidor', 'máy chủ lưu trữ', 'registre serveur', 'registro do servidor', 'серверный реестр', 'catatan server'
   ],
   statFee: [
-    '직거래 수수료 0%', '0% direct-deal fee', '直连手续费 0%', '手数料 0%',
-    'comisión 0%', 'phí 0%', 'commission 0 %', 'taxa 0%', 'комиссия 0%', 'biaya 0%'
+    '가이드 이용', 'to use the guide', '指南使用', 'ガイド利用',
+    'uso de la guía', 'dùng cẩm nang', 'usage du guide', 'uso do guia', 'пользование гидом', 'pakai panduan'
+  ],
+  statFeeValue: [
+    '무료', 'FREE', '免费', '無料', 'gratis', 'MIỄN PHÍ', 'GRATUIT', 'GRÁTIS', 'БЕСПЛ.', 'GRATIS'
+  ],
+  /* 지표 바로 아래 한 줄 — '0%'만 보고 환전·결제까지 무료로 오해하지 않도록 실제 구조를 적는다.
+     (2026-12-12 P1-1: Hangang 가이드 이용은 무료, 환전·결제·유심 요금은 각 사업자 기준) */
+  statFeeNote: [
+    'Hangang 가이드 이용은 무료입니다. 환전·결제·유심 요금은 각 사업자·카드사 기준으로 별도입니다.',
+    'Using the Hangang guide is free. Exchange, payment and SIM charges follow each provider or card issuer.',
+    '使用 Hangang 指南免费。换钱、支付、手机卡费用按各服务商·发卡机构标准另计。',
+    'Hangang ガイドの利用は無料です。両替・決済・SIM の手数料は各事業者・カード会社の基準で別途かかります。',
+    'Usar la guía Hangang es gratis. El cambio, los pagos y la SIM siguen las tarifas de cada proveedor o emisor.',
+    'Dùng cẩm nang Hangang miễn phí. Phí đổi tiền, thanh toán và SIM theo quy định của từng nhà cung cấp hoặc ngân hàng phát hành thẻ.',
+    'L’usage du guide Hangang est gratuit. Le change, les paiements et la SIM suivent les tarifs de chaque prestataire ou émetteur de carte.',
+    'Usar o guia Hangang é grátis. Câmbio, pagamentos e chip seguem as tarifas de cada fornecedor ou emissor do cartão.',
+    'Гид Hangang бесплатен. Комиссии за обмен, оплату и SIM зависят от провайдера или банка-эмитента.',
+    'Panduan Hangang gratis. Biaya tukar uang, pembayaran, dan SIM mengikuti ketentuan tiap penyedia atau penerbit kartu.'
   ],
   statZones: [
     '전국 7개 권역', '7 regions', '全国 7 大圈', '全国7エリア',
@@ -273,8 +290,8 @@ export const UI = {
   ],
   // 모바일 1줄 통계 스트립용 짧은 라벨 (좁은 폰에서 4칸이 한 줄에 들어가도록)
   statFeeS: [
-    '수수료', 'fee', '手续费', '手数料',
-    'comisión', 'phí', 'commission', 'taxa', 'комиссия', 'biaya'
+    '이용', 'to use', '免费', '無料',
+    'gratis', 'miễn phí', 'gratuit', 'grátis', 'бесплатно', 'gratis'
   ],
   statZonesS: [
     '권역', 'regions', '大圈', 'エリア',
@@ -469,7 +486,7 @@ export const UI = {
     'Выберите этап выше — здесь откроется только он.',
     'Pilih satu tahap di atas — hanya panduannya yang terbuka di sini.'
   ],
-  statFeeLabel: ['수수료 0%', '0% fee', '手续费 0%', '手数料 0%', 'comisión 0%', 'phí 0%', 'frais 0 %', 'taxa 0%', 'комиссия 0%', 'biaya 0%'],
+  statFeeLabel: ['앱 이용 무료', 'free to use', '免费使用', '利用無料', 'uso gratis', 'miễn phí', 'gratuit', 'grátis', 'бесплатно', 'gratis'],
   /* ── 01~06 전체 지도 (2026-12-07) ─────────────────────────
    * 4탭 허브를 없애고 첫 화면에 01부터 06까지 지도처럼 늘어놓는다.
    * 제목·설명·태그·짧은 칩 이름을 10개 언어로 모두 채운다. */
@@ -524,16 +541,16 @@ export const UI = {
     'Roteiro grátis de 3 dias', 'Бесплатный маршрут на 3 дня', 'Rute Seoul 3 hari gratis'
   ],
   mapDesc01: [
-    '공항에 내리면 여기부터. 유심·eSIM 개통, 수수료 0% 환전, 입국 체크리스트를 그 자리에서 끝내세요.',
-    'Start here when you land: SIM or eSIM, 0% fee money exchange and the arrival checklist, done on the spot.',
-    '落地就从这里开始：开通 SIM·eSIM、0% 手续费换钱、入境清单，当场办完。',
-    '空港に着いたらここから。SIM・eSIM 開通、手数料0%の両替、入国チェックリストをその場で。',
-    'Al aterrizar, empieza aquí: SIM o eSIM, cambio sin comisión y la lista de llegada, en el momento.',
-    'Bắt đầu ngay khi xuống sân bay: kích hoạt SIM/eSIM, đổi tiền phí 0% và danh sách nhập cảnh.',
-    'Dès l’atterrissage : SIM ou eSIM, change sans commission et la checklist d’arrivée, sur place.',
-    'Ao aterrissar, comece aqui: chip ou eSIM, câmbio sem taxa e a lista de chegada, na hora.',
-    'Сразу после прилёта: SIM или eSIM, обмен без комиссии и список для въезда — на месте.',
-    'Begitu mendarat, mulai di sini: SIM/eSIM, tukar uang tanpa biaya, dan checklist kedatangan.'
+    '공항에 내리면 여기부터. 유심·eSIM 개통, 환전 안내(수수료는 환전소·카드사 기준), 입국 체크리스트를 그 자리에서 끝내세요.',
+    'Start here when you land: SIM or eSIM, money-exchange tips (fees follow the exchange or card issuer) and the arrival checklist, done on the spot.',
+    '落地就从这里开始：开通 SIM·eSIM、换钱指南（手续费按兑换点·发卡机构标准）、入境清单，当场办完。',
+    '空港に着いたらここから。SIM・eSIM 開通、両替の案内（手数料は両替所・カード会社の基準）、入国チェックリストをその場で。',
+    'Al aterrizar, empieza aquí: SIM o eSIM, guía de cambio (las comisiones dependen de la casa de cambio o del emisor) y la lista de llegada, en el momento.',
+    'Bắt đầu ngay khi xuống sân bay: kích hoạt SIM/eSIM, hướng dẫn đổi tiền (phí theo điểm đổi hoặc ngân hàng phát hành thẻ) và danh sách nhập cảnh.',
+    'Dès l’atterrissage : SIM ou eSIM, conseils de change (frais selon le bureau ou l’émetteur de carte) et la checklist d’arrivée, sur place.',
+    'Ao aterrissar, comece aqui: chip ou eSIM, dicas de câmbio (taxas conforme a casa de câmbio ou o emissor do cartão) e a lista de chegada, na hora.',
+    'Сразу после прилёта: SIM или eSIM, советы по обмену (комиссию задаёт обменник или банк-эмитент) и список для въезда — на месте.',
+    'Begitu mendarat, mulai di sini: SIM/eSIM, panduan tukar uang (biaya mengikuti tempat penukaran atau penerbit kartu), dan checklist kedatangan.'
   ],
   mapDesc02: [
     '공항철도·티머니·기후동행카드로 서울까지, 숙소까지 — 이동 동선을 순서대로 확인하고 바로 타세요.',
@@ -596,9 +613,9 @@ export const UI = {
     'Rute hari 1–3 untuk pertama kali ke Seoul — ikuti titik utama per jam. Gratis.'
   ],
   mapTags01: [
-    '유심·eSIM · 0% 환전 · 입국 체크', 'SIM·eSIM · 0% exchange · arrival check', 'SIM·eSIM · 0% 换钱 · 入境清单', 'SIM・eSIM · 両替0% · 入国チェック',
-    'SIM·eSIM · cambio 0% · llegada', 'SIM·eSIM · đổi 0% · nhập cảnh', 'SIM·eSIM · change 0 % · arrivée',
-    'chip·eSIM · câmbio 0% · chegada', 'SIM·eSIM · обмен 0% · прилёт', 'SIM·eSIM · tukar 0% · kedatangan'
+    '유심·eSIM · 환전 안내 · 입국 체크', 'SIM·eSIM · exchange tips · arrival check', 'SIM·eSIM · 换钱指南 · 入境清单', 'SIM・eSIM · 両替案内 · 入国チェック',
+    'SIM·eSIM · cambio guiado · llegada', 'SIM·eSIM · đổi tiền · nhập cảnh', 'SIM·eSIM · conseils change · arrivée',
+    'chip·eSIM · câmbio · chegada', 'SIM·eSIM · обмен · прилёт', 'SIM·eSIM · tukar uang · kedatangan'
   ],
   mapTags02: [
     '공항철도 · 티머니 · 기후동행카드', 'airport rail · T-money · Climate Card', '机场铁路 · T-money · 气候同行卡', '空港鉄道 · T-money · 気候同行カード',
