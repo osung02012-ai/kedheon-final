@@ -1,27 +1,35 @@
 import { NextResponse } from 'next/server';
 import { rateLimit } from '../../../lib/rateLimit';
-import { sbRpc, supabaseConfigured } from '../../../lib/supabaseAdmin';
+import { sbRpc } from '../../../lib/supabaseAdmin';
+import { bearerToken, verifyPiAccessToken } from '../../../lib/piServerAuth';
+import {
+  handleBonusClaim,
+  handleBonusState,
+  retentionConfig,
+  type VerifyResult
+} from '../../../lib/wolnambbongRetention';
+import { supabaseRetentionStore } from '../../../lib/wolnambbongRetentionStore';
 
 /**
- * /api/wolnambbong/seed — 등급별 1일 1회 시드 · 테이블 MAX 한도
+ * /api/wolnambbong/seed — 오늘의 보너스 상태 조회 · 수령 (Pi 로그인 전용)
  *
- *  GET  ?device=<기기ID>
- *    → { ok, available, grade, seed, max, claimedToday, amount, at }
- *      grade  : 서버에 기록된 내 최고 왕좌 등급(0 = 미등급)
- *      seed   : 내 등급의 하루 시드 = 그 등급의 테이블 MAX 한도
- *      7(신) 150,000 · 6(전설) 125,000 · 5(타짜) 100,000 · 4(고수) 85,000
- *      3(승부사) 70,000 · 2(꾼) 60,000 · 1(풋내기)·미등급 50,000
+ *  GET  ?device=<기기ID>&chips=<보유 칩>&ante=<최소 앤티>
+ *    → { ok, available, piRequired, pi, piVerified, copy, amounts, login, daily, bonusTotal, day }
+ *      copy : 화면 문구 키 — 'login'(미인증) · 'revive'(칩<앤티) · 'attendance' · 'claimed'(오늘 받음)
+ *      (chips·ante 는 **문구 선택용**일 뿐, 지급 판정에는 쓰지 않는다)
  *
- *  POST { device } — 오늘의 시드 1회 지급
- *    → { ok, granted, amount, max, grade, at }
- *    · 하루 한 번만. 두 번째부터는 granted:false 로 오늘 지급분을 그대로 돌려준다
- *      (wnb_seed_grants 의 (device_id, day) 기본키가 최종 방어 — 서버 인스턴스가 여러 개여도 정확).
- *    · 지급은 '받은 기록'만 남긴다. 실제 보유 칩은 브라우저가 max(보유, 시드)로만 올린다
- *      (기존 보유금이 더 크면 깎지 않는다).
- *    · 파산 복구도 이 하루 1회 안에서만 — 무제한 리필은 없다. 우승으로 얻는 쿠폰은 별도.
+ *  POST { device, kind?: 'daily'|'login', accessToken?, chips?, ante? }
+ *    · 기본 kind='daily'. 익명 요청은 401(또는 403) `pi_required` — 지급하지 않는다.
+ *    · 신원은 서버가 정한다: accessToken → Pi Platform API(/v2/me) 확인, 없으면 이미 인증된
+ *      기기 연결(wnb_players.pi_verified). 둘 다 아니면 지급 없음.
+ *    · 같은 날 두 번째 요청은 200 + grant.granted=false + already_claimed (지급은 1회뿐).
+ *    · 최초 로그인 보너스는 계정(정규화 @)당 1회 — 기기·캐시를 바꿔도 다시 나가지 않는다.
  *
+ *  - 판정·원장은 DB(wnb_retention_claim)가 최종 방어한다(계정 락 + grant_key UNIQUE).
+ *  - DB 미연결·마이그레이션 전에는 available:false 로 끝난다. **기기 기준 대체 지급은 없다**
+ *    (예전처럼 로컬로 지급하던 폴백을 없앴다 — 보너스는 Pi 로그인 전용이 원칙).
  *  - service_role 키는 서버에서만 쓰고 응답·로그로 내보내지 않는다.
- *  - 함수가 없으면(마이그레이션 전) available:false 로 끝나고 화면은 로컬 규칙으로 동작한다.
+ *  - 환금성 없음: 보너스 칩도 무료 활동 점수다. 환전·출금·양도할 수 없다.
  */
 
 export const runtime = 'nodejs';
@@ -33,35 +41,36 @@ function json(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status, headers: NO_STORE });
 }
 
-function cleanDevice(v: unknown): string | null {
-  const s = String(v ?? '').trim().toLowerCase();
-  return /^[a-z0-9]{8,40}$/.test(s) ? s : null;
+/** 확인된 @ 을 기기와 연결한다 — 다음 요청은 토큰 없이도 같은 계정으로 인정된다. */
+async function linkIdentity(device: string, username: string): Promise<void> {
+  try {
+    await sbRpc('wnb_pi_link', { p_device: device, p_username: username, p_verified: true });
+  } catch {
+    /* 연결은 보조 — 실패해도 이번 지급은 확인된 토큰으로 진행된다 */
+  }
 }
 
-function isMissingObject(status: number, error: string | null): boolean {
-  if (status === 404) return true;
-  const m = (error || '').toLowerCase();
-  return (
-    m.includes('could not find the function') ||
-    m.includes('does not exist') ||
-    m.includes('schema cache') ||
-    m.includes('pgrst202') ||
-    m.includes('pgrst205')
-  );
-}
+const deps = {
+  store: supabaseRetentionStore,
+  verifyToken: async (token: string): Promise<VerifyResult> => {
+    const r = await verifyPiAccessToken(token);
+    return r.ok ? { ok: true, username: r.user.username } : { ok: false, status: r.status, error: r.error };
+  },
+  linkIdentity
+};
 
 export async function GET(req: Request) {
-  const device = cleanDevice(new URL(req.url).searchParams.get('device'));
-  if (!device) return json({ ok: false, available: true, error: 'bad_device' }, 400);
-  if (!supabaseConfigured()) return json({ ok: true, available: false, error: 'db_unconfigured' });
-
-  const r = await sbRpc<Record<string, unknown>>('wnb_seed_state', { p_device: device });
-  if (!r.ok) {
-    return json({ ok: false, available: !isMissingObject(r.status, r.error), error: r.error });
-  }
-  const d = (r.data || {}) as Record<string, unknown>;
-  if (d.ok === false) return json({ ok: false, available: true, error: String(d.error || 'bad_device') }, 400);
-  return json({ ok: true, available: true, ...d });
+  const url = new URL(req.url);
+  const result = await handleBonusState(
+    {
+      device: url.searchParams.get('device'),
+      chips: url.searchParams.get('chips'),
+      ante: url.searchParams.get('ante'),
+      config: retentionConfig(process.env)
+    },
+    { store: supabaseRetentionStore }
+  );
+  return json(result.body, result.status);
 }
 
 export async function POST(req: Request) {
@@ -74,15 +83,21 @@ export async function POST(req: Request) {
   } catch {
     return json({ ok: false, error: 'bad_json' }, 400);
   }
-  const device = cleanDevice(body.device);
-  if (!device) return json({ ok: false, error: 'bad_device' }, 400);
-  if (!supabaseConfigured()) return json({ ok: false, available: false, error: 'db_unconfigured' });
 
-  const r = await sbRpc<Record<string, unknown>>('wnb_seed_claim', { p_device: device });
-  if (!r.ok) {
-    return json({ ok: false, available: !isMissingObject(r.status, r.error), error: r.error }, 503);
-  }
-  const d = (r.data || {}) as Record<string, unknown>;
-  if (d.ok === false) return json({ ok: false, available: true, error: String(d.error || 'rejected') }, 400);
-  return json({ ok: true, available: true, ...d });
+  const token = typeof body.accessToken === 'string' && body.accessToken.trim()
+    ? body.accessToken.trim()
+    : bearerToken(req);
+
+  const result = await handleBonusClaim(
+    {
+      device: body.device,
+      kind: body.kind,
+      token,
+      chips: body.chips,
+      ante: body.ante,
+      config: retentionConfig(process.env)
+    },
+    deps
+  );
+  return json(result.body, result.status);
 }

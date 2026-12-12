@@ -68,6 +68,9 @@ const T = {
     lowCta: '충전하러 가기',
     walletTitle: '지갑 칩',
     walletNote: '게임과 같은 지갑입니다. 판이 끝나면 남은 칩이 지갑으로 돌아옵니다.',
+    bonusTitle: 'Pi 로그인 보너스 · 일일 출석 칩',
+    bonusDesc: 'Pi 로그인하면 보너스 칩(25,000)과 명예 좌석을 드립니다. 일일 출석·부활 칩(15,000)은 로그인한 계정에 하루 1회 드립니다.',
+    noCash: '칩은 현금화·양도할 수 없습니다',
     welcomeDone: (n: string) => `시작 머니 ${n} 지급 완료`,
     welcomeBtn: (n: string) => `시작 머니 ${n} 받기`,
     missionTitle: '발자국 충전 미션',
@@ -122,6 +125,9 @@ const T = {
     lowCta: 'Go refill',
     walletTitle: 'Wallet chips',
     walletNote: 'The same wallet the game uses. Chips left over return here after a round.',
+    bonusTitle: 'Pi sign-in bonus · daily chips',
+    bonusDesc: 'Sign in with Pi to get bonus chips (25,000) and an honor seat. Daily attendance / revive chips (15,000) go to a signed-in account once a day.',
+    noCash: 'Chips cannot be cashed out or transferred.',
     welcomeDone: (n: string) => `Starting chips ${n} credited`,
     welcomeBtn: (n: string) => `Claim starting chips ${n}` ,
     missionTitle: 'Footprint refill',
@@ -603,6 +609,12 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
             </div>
             <p className="t-sub text-[#6b7684]">{L.walletNote}</p>
             <p className="t-tag text-[#4e5968]">{L.welcomeDone(fmt(START_CHIPS))}</p>
+
+            <div className="border-t border-[#e5e8eb] pt-2">
+              <p className="t-card text-[#191f28]">{L.bonusTitle}</p>
+              <p className="t-sub text-[#4e5968] mt-0.5 leading-[1.55]">{L.bonusDesc}</p>
+              <p className="t-tag text-[#6b7684] mt-1">{L.noCash}</p>
+            </div>
 
             <div className="pt-1">
               <div className="flex items-baseline justify-between gap-2">

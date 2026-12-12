@@ -748,11 +748,23 @@ body{
 .seedrow .seednum{display:flex;align-items:baseline;gap:3px;margin-left:auto;font-size:9px;color:#9fb5aa;white-space:nowrap}
 .seedrow .seednum b{font-size:15px;font-weight:900;color:#ffe9b6;font-variant-numeric:tabular-nums}
 .seedrow .seednum i{font-style:normal;font-size:9px;color:#9fb5aa}
-.seedrow .seedclaim{padding:6px 9px;border-radius:9px;border:1px solid rgba(230,195,124,.55);
-  background:linear-gradient(180deg,#e6c37c,#c99f4b);color:#2a1b06;font-size:10px;font-weight:900;
+.seedrow .seedclaim{padding:8px 10px;border-radius:9px;border:1px solid rgba(230,195,124,.55);
+  min-height:36px;background:linear-gradient(180deg,#e6c37c,#c99f4b);color:#2a1b06;font-size:10.5px;font-weight:900;
   font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:0}
 .seedrow .seedclaim:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16)}
 .seedhint{font-size:8.5px;line-height:1.45;color:#8fa79b;text-align:center;padding:0 2px}
+.seedhint:empty{display:none}
+/* ---------- 🎁 보너스(Pi 로그인 전용) — 시드 줄 아래 한 칸, 같은 테두리 톤 ---------- */
+.rnbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 9px;border-radius:12px;
+  border:1px solid rgba(230,195,124,.22);background:rgba(255,245,220,.035)}
+.rnnote{flex:1 1 140px;min-width:0;margin:0;font-size:10.5px;line-height:1.45;color:#ffeec4;font-weight:800}
+.rnbtn{flex:0 0 auto;min-height:36px;padding:8px 12px;border-radius:9px;border:1px solid rgba(230,195,124,.55);
+  background:linear-gradient(180deg,#e6c37c,#c99f4b);color:#2a1b06;font-family:inherit;font-size:10.5px;
+  font-weight:900;cursor:pointer;white-space:nowrap;letter-spacing:0}
+.rnbtn:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16);cursor:default}
+.rnnocash{flex:1 1 100%;margin:0;font-size:8.5px;line-height:1.4;color:#8fa79b}
+.rnmsg{flex:1 1 100%;margin:0;font-size:9.5px;line-height:1.45;color:#ffe9b6;font-weight:800}
+.rnmsg:empty{display:none}
 /* ---------- 🧪 연습 모드 (테스트 시드 · 실전과 완전 분리) ---------- */
 .pracrow{display:flex;align-items:center;gap:7px;justify-content:center}
 .pracbtn{padding:5px 10px;border-radius:999px;border:1px dashed rgba(230,195,124,.7);
@@ -928,6 +940,13 @@ body{
         <button class="seedclaim" id="seedClaim" type="button">오늘 시드 +50,000</button>
       </div>
       <p class="seedhint" id="seedHint"></p>
+      <div class="rnbox" id="rnBox" style="display:none">
+        <p class="rnnote" id="rnNote"></p>
+        <button class="rnbtn" id="rnLogin" type="button" style="display:none">π 로그인</button>
+        <button class="rnbtn" id="rnClaim" type="button" style="display:none">출석 +15,000</button>
+        <p class="rnmsg" id="rnMsg" role="status" aria-live="polite"></p>
+        <p class="rnnocash" id="rnNoCash">칩은 현금화·양도할 수 없습니다</p>
+      </div>
       <div class="pracrow" id="pracRow">
         <button class="pracbtn" id="pracBtn" type="button">🧪 연습 모드</button>
         <span class="pracnote" id="pracNote" data-i18n="pracNote">실전 머니·쿠폰·랭킹과 분리해 마음껏 테스트</span>
@@ -3357,6 +3376,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: '오늘 시드 {v}을 받았습니다', seedAlready: '오늘 시드는 이미 받았습니다 — 내일 다시 받을 수 있어요',
       seedEmpty: '보유 머니가 부족합니다 — 오늘 시드를 받아 주세요', seedNoneGrade: '미등급',
       seedLow: '시드가 앤티보다 적습니다', seedOffline: '서버 연결이 없어 기기 기준으로 지급했습니다',
+      rnLoginPrompt: 'Pi 로그인하면 보너스 칩({v})과 명예 좌석을 드립니다',
+      rnLoginBtn: 'π 로그인', rnLoginNeedPi: 'Pi Browser에서 열면 π 계정으로 바로 로그인할 수 있습니다',
+      rnAttendance: '오늘의 출석 보너스를 받으세요', rnRevive: '칩이 부족합니다. 오늘의 부활 칩을 받으세요',
+      rnClaimed: '내일 다시 오시면 또 드립니다',
+      rnClaimBtn: '출석 +{v}', rnReviveBtn: '부활 +{v}', rnDoneBtn: '오늘 완료',
+      rnGain: '오늘의 보너스 +{v} 칩을 받았습니다', rnGainRevive: '부활 칩 +{v}을 받았습니다',
+      rnLoginBonusTitle: '🎁 Pi 로그인 보너스', rnLoginBonus: 'Pi 로그인 보너스 +{v} 칩을 받았습니다',
+      rnLoginAlready: 'Pi 로그인 보너스는 이미 받았습니다 — 계정당 1회입니다',
+      rnAttendanceTitle: '🎁 오늘의 출석 보너스', rnReviveTitle: '🫶 오늘의 부활 칩',
+      rnWait: '보너스 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요',
+      rnPiRequired: 'Pi 로그인 후 받을 수 있습니다',
+      rnNoCash: '칩은 현금화·양도할 수 없습니다',
+      rnSeedHint: 'Pi 로그인 전용 · 한국 시간 하루 1회 · 계정(π) 기준',
+      rnSeedHintGuest: '보너스는 Pi 로그인 후 받을 수 있습니다 · 연습 모드(🧪)는 그대로 무료',
       pracEnter: '🧪 연습 모드', pracBadge: '연습 모드 <i>(랭킹·실전 머니 미반영)</i>', pracExit: '연습 모드 종료',
       pracNote: '실전 머니·쿠폰·랭킹과 분리해 마음껏 테스트', pracNoteOn: '연습 중 · 테스트 시드로 무제한 플레이',
       pracChipGrade: '🧪 연습 칩', pracChipLbl: '연습 칩',
@@ -3522,6 +3555,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       seedGain: 'Received today\u2019s seed {v}', seedAlready: 'Today\u2019s seed is already claimed — come back tomorrow',
       seedEmpty: 'Not enough chips — claim today\u2019s seed', seedNoneGrade: 'Unranked',
       seedLow: 'The seed is below the ante', seedOffline: 'Offline — granted from this device only',
+      rnLoginPrompt: 'Sign in with Pi to get bonus chips ({v}) and an honor seat',
+      rnLoginBtn: 'π Sign in', rnLoginNeedPi: 'Open this in Pi Browser to sign in with your Pi account',
+      rnAttendance: 'Claim today\u2019s attendance bonus', rnRevive: 'Out of chips — claim today\u2019s revive chips',
+      rnClaimed: 'Come back tomorrow for more',
+      rnClaimBtn: 'Attendance +{v}', rnReviveBtn: 'Revive +{v}', rnDoneBtn: 'Claimed today',
+      rnGain: 'Received today\u2019s bonus +{v} chips', rnGainRevive: 'Revive chips +{v} received',
+      rnLoginBonusTitle: '🎁 Pi sign-in bonus', rnLoginBonus: 'Pi sign-in bonus +{v} chips',
+      rnLoginAlready: 'The Pi sign-in bonus was already granted — once per account',
+      rnAttendanceTitle: '🎁 Today\u2019s attendance bonus', rnReviveTitle: '🫶 Today\u2019s revive chips',
+      rnWait: 'Could not reach the bonus server — please try again shortly',
+      rnPiRequired: 'Sign in with Pi to claim',
+      rnNoCash: 'Chips cannot be cashed out or transferred',
+      rnSeedHint: 'Pi sign-in only · once a day (KST) · once per account',
+      rnSeedHintGuest: 'Bonuses need a Pi sign-in · practice mode (🧪) stays free',
       pracEnter: '🧪 Practice mode', pracBadge: 'Practice mode <i>(no ranking · no real money)</i>', pracExit: 'Exit practice',
       pracNote: 'Test freely — separate from real money, coupons and ranking', pracNoteOn: 'Practice on · unlimited test seed',
       pracChipGrade: '🧪 Practice chips', pracChipLbl: 'practice chips',
@@ -5522,10 +5569,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         return;
       }
       lsSet(PI_KEY, name);
+      if (verified) PI_TOKEN = token || PI_TOKEN;   /* 확인된 토큰 — 다음 지급 요청에 함께 보낸다 */
       hall.piEdit = false;
       hall.piDraft = null;
       boardGet(function () { renderHall(); paintHallBar(); });
       toast('π', (j.merged ? t('hallPiMerged') : t('hallPiSaved')), j.merged ? 2800 : 1800);
+      /* π 실인증이 확인되면 최초 로그인 보너스 상태를 서버에 묻는다(이미 받았으면 지급 없음) */
+      if (verified) { RN.verified = true; RN.pi = name; refreshSeedState(); }
     });
   }
   function piAuth() {
@@ -5694,20 +5744,212 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     tableClear();
   }
 
+  /* ------------------------------------------------------------
+     🎁 보너스 원장(리텐션) — Pi 로그인 전용 · 서버 권위
+       · 익명(기기)에게는 보너스를 주지 않는다. 최초 로그인 1회(계정 기준)와
+         일일 출석/부활(KST 하루 1회)만 있고, 판정·중복 방지는 서버(DB)가 한다.
+       · 화면은 서버가 내려준 상태(copy)로 문장만 고른다 — 클라이언트 시간·로컬 값으로
+         지급하지 않는다. 서버가 답하지 않으면 "잠시 후" 안내만 하고 지급하지 않는다.
+       · 지급은 지갑에 **한 번만** 더한다: 요청 전에 pending 을 적고, 응답이 오면 반영하며 지운다.
+         화면이 닫혀 못 넣은 경우 다음 접속에 그 한 건만 반영한다(기기·새로고침 안전).
+       · 칩은 현금화·양도할 수 없다.
+     ------------------------------------------------------------ */
+  var RN_KEY = 'wnb.rn.v1';
+  var RN = {
+    ready: false,        /* 서버 상태를 받았는가 */
+    verified: false,     /* π 실인증 계정인가 */
+    pi: '',
+    claimed: false,      /* 오늘 일일 보너스를 받았는가 */
+    asking: false,       /* 지금 수령 요청 중(중복 클릭 방지) */
+    loginAsked: false,   /* 이번 화면에서 최초 보너스를 이미 청구했는가 */
+    AMT: { login: 25000, daily: 15000 }   /* 서버 설정값이 오면 대체된다 */
+  };
+  var PI_TOKEN = '';     /* 이번 화면에서 확인된 π accessToken — 있으면 지급 요청에 같이 보낸다 */
+
+  function rnLoad() {
+    try { var o = JSON.parse(lsGet(RN_KEY) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function rnSave(o) {
+    try {
+      lsSet(RN_KEY, JSON.stringify({
+        applied: Math.max(0, Math.floor(Number(o && o.applied) || 0)),
+        pending: (o && o.pending && typeof o.pending === 'object') ? o.pending : null
+      }));
+    } catch (e) {}
+  }
+  /* 문구 판단에 쓰는 지금 칩·앤티 — 판이 돌아가는 중이면 그 자리의 칩이 기준 */
+  function rnChips() {
+    if (S && !ON.isOn() && !PRAC.on && S.players && S.players[0]) return Math.max(0, Math.floor(Number(S.players[0].chips) || 0));
+    return walletChips();
+  }
+  function rnAnte() {
+    var a = Math.floor(Number((S && S.ante) || ui.ante));
+    return (isFinite(a) && a > 0) ? a : 1000;
+  }
+  /* 지금 보여 줄 문장 키 — 서버 copy 와 같은 규칙(미인증 → login, 받음 → claimed, 칩<앤티 → revive) */
+  function rnVerifiedNow() { return RN.ready ? !!RN.verified : !!piUser(); }
+  function rnCopy() {
+    if (!rnVerifiedNow()) return 'login';
+    if (RN.claimed) return 'claimed';
+    return rnChips() < rnAnte() ? 'revive' : 'attendance';
+  }
+  /* 보너스 하나를 지갑에 한 번만 더한다 — 같은 지급을 두 번 더하지 않는다.
+     · pending: POST 직전에 적어 두는 '지급 예정' 표시. 서버가 granted 했는데 화면이
+       닫혀 반영을 못한 경우, 다음 접속에서 그 한 건만 정확히 반영한다(중복 없음).
+     · 기기·저장소를 비우면 지갑과 함께 pending 도 사라진다 — 과거 보너스를 다시 받지 않는다. */
+  function rnApplyGrant(kind, day, amount) {
+    amount = Math.max(0, Math.floor(Number(amount) || 0));
+    var st = rnLoad();
+    st.applied = Math.max(0, Math.floor(Number(st.applied) || 0)) + amount;
+    st.pending = null;
+    rnSave(st);
+    if (!amount) return 0;
+    var w = walletRead();
+    w.chips = Math.max(0, Math.floor(Number(w.chips) || 0)) + amount;
+    w.init = true;
+    walletWrite(w);
+    return amount;
+  }
+  /* 서버 상태를 받은 김에, 지난번에 화면이 닫혀 못 넣은 지급이 있으면 한 번만 반영한다 */
+  function rnRecoverPending(j) {
+    var st = rnLoad();
+    var p = st.pending;
+    if (!p || !j) return 0;
+    var done = p.kind === 'login' ? !!(j.login && j.login.claimed)
+      : !!(j.daily && j.daily.claimed && (!p.day || j.daily.day === p.day));
+    if (done) return rnApplyGrant(p.kind, p.day, p.amount);
+    st.pending = null;
+    rnSave(st);
+    return 0;
+  }
+  function rnMarkPending(kind, day, amount) {
+    var st = rnLoad();
+    st.pending = { kind: kind, day: day || '', amount: Math.max(0, Math.floor(Number(amount) || 0)), at: Date.now() };
+    rnSave(st);
+  }
+  function rnClearPending() {
+    var st = rnLoad();
+    if (!st.pending) return;
+    st.pending = null;
+    rnSave(st);
+  }
+  /* 서버 상태를 화면 상태로 옮긴다(지갑 반영은 하지 않는다 — 지급 처리에서 따로) */
+  function rnSetState(j) {
+    if (!j || !j.ok) return false;
+    RN.ready = j.available !== false;
+    RN.verified = j.piVerified === true;
+    RN.pi = String(j.pi || '');
+    RN.claimed = !!(j.daily && j.daily.claimed);
+    try {
+      var a = j.amounts || {};
+      if (Number(a.login) > 0) RN.AMT.login = Math.floor(Number(a.login));
+      if (Number(a.daily) > 0) RN.AMT.daily = Math.floor(Number(a.daily));
+    } catch (e) {}
+    return true;
+  }
+  /* 보너스 요청 공통 — 서버 권위. 네트워크·마이그레이션 실패 시 대체 지급 없음 */
+  function rnPost(kind, cb) {
+    if (PRAC.on) { if (cb) cb(null); return; }
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'offline' }); return; }
+    var body = { device: deviceId(), kind: kind, chips: rnChips(), ante: rnAnte() };
+    if (PI_TOKEN) body.accessToken = PI_TOKEN;
+    fetch('/api/wolnambbong/seed', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { if (cb) cb(j || {}); })
+      .catch(function () { if (cb) cb({ ok: false, error: 'offline' }); });
+  }
+  /* 보너스 결과는 화면 안 한 줄(#rnMsg)로만 알린다 — 상단 토스트는 헤더 버튼·보유 칩 숫자를
+     덮을 수 있어(고정 레인) 보너스 흐름에서는 쓰지 않는다. */
+  function rnMsg(text) {
+    var el = $('#rnMsg');
+    if (el) el.textContent = text || '';
+  }
+  /* 최초 π 로그인 보너스 — 계정당 1회(서버 판정). 이미 받았으면 조용히 넘어간다 */
+  function rnClaimLogin() {
+    if (RN.loginAsked || PRAC.on) return;
+    RN.loginAsked = true;
+    rnMarkPending('login', todayKey(), RN.AMT.login);
+    rnPost('login', function (j) {
+      if (j && j.ok && j.available) {
+        rnSetState(j);
+        var gr = j.grant || {};
+        if (gr.granted) {
+          rnApplyGrant('login', todayKey(), Number(gr.amount) || RN.AMT.login);
+          rnMsg(tf('rnLoginBonus', { v: fmt(Number(gr.amount) || RN.AMT.login) }));
+        } else {
+          rnClearPending();
+        }
+      } else {
+        rnClearPending();        /* 서버가 답하지 않았거나 거절 — 지급 없음 */
+      }
+      renderSeed();
+    });
+  }
+  /* 일일 출석·부활 칩 — 버튼 한 번, 서버가 하루 1회만 지급 */
+  function rnClaimDaily() {
+    if (RN.asking) return;
+    var lowBefore = rnChips() < rnAnte();
+    RN.asking = true;
+    rnMsg('');
+    rnMarkPending('daily', todayKey(), RN.AMT.daily);
+    renderSeed();
+    rnPost('daily', function (j) {
+      RN.asking = false;
+      if (j && j.ok && j.available) {
+        rnSetState(j);
+        var gr = j.grant || {};
+        var w = walletRead(); w.seedDay = todayKey(); walletWrite(w);
+        if (gr.granted) {
+          rnApplyGrant('daily', todayKey(), Number(gr.amount) || RN.AMT.daily);
+          rnMsg(tf(lowBefore ? 'rnGainRevive' : 'rnGain', { v: fmt(Number(gr.amount) || RN.AMT.daily) }));
+        } else {
+          rnClearPending();
+          rnMsg(gr.reason === 'already_claimed' ? t('rnClaimed') : t('rnWait'));
+        }
+        renderSeed(); return;
+      }
+      rnClearPending();
+      if (j && j.error === 'pi_required') {
+        RN.verified = false; renderSeed();
+        rnMsg(t('rnPiRequired'));
+        return;
+      }
+      renderSeed();
+      rnMsg(t('rnWait'));   /* 서버 미연결 — 대체 지급 없음 */
+    });
+  }
+  /* π 로그인 안내 버튼 — Pi Browser면 바로 인증, 아니면 명예의 전당 π 칸을 열어 준다 */
+  function rnLoginClick() {
+    rnMsg('');
+    if (piAuth()) return;
+    rnMsg(t('rnLoginNeedPi'));
+    try {
+      openHall();
+      hall.tab = 'top';
+      hall.piEdit = true;
+      hall.piFocus = true;
+      renderHall();
+    } catch (e) {}
+  }
+
   function renderSeed() {
     var w = walletRead(), g = gradeNow(), seed = W.seedFor(g);
     var gEl = $('#seedGrade'), vEl = $('#seedVal'), lb = $('#seedWalletLbl');
     var b = $('#seedClaim'), h = $('#seedHint'), tb = $('#seedRow');
+    var box = $('#rnBox'), note = $('#rnNote'), loginBtn = $('#rnLogin'), claim = $('#rnClaim');
     if (PRAC.on) {
       /* 연습: 등급 대신 연습 칩, '오늘 시드' 자리는 무제한 테스트 시드가 된다 */
       if (gEl) gEl.textContent = t('pracChipGrade');
       if (vEl) vEl.textContent = fmt(w.chips);
       if (lb) lb.textContent = t('pracChipLbl');
       if (b) {
+        b.style.display = '';
         b.disabled = false;
         b.textContent = tf('pracFill', { v: fmt(PRAC.SEED) });
         b.title = tf('pracFillTitle', { v: fmt(PRAC.SEED) });
       }
+      if (box) box.style.display = 'none';
       if (h) h.textContent = t('pracHint');
       if (tb) tb.setAttribute('data-grade', 'p');
       return;
@@ -5715,14 +5957,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (gEl) gEl.textContent = gradeName(g);
     if (vEl) vEl.textContent = fmt(w.chips);
     if (lb) lb.textContent = t('seedWallet');
-    var claimed = w.seedDay === todayKey();
-    if (b) {
-      b.disabled = claimed;
-      b.textContent = claimed ? t('seedDone') : tf('seedToday', { v: fmt(seed) });
-      b.title = claimed ? t('seedAlready') : t('seedToday');
-    }
-    if (h) h.textContent = tf('seedHint', { m: fmt(maxBetFor(g)) });
     if (tb) tb.setAttribute('data-grade', String(g));
+    if (b) { b.style.display = 'none'; b.disabled = true; }   /* 실전 수령은 보너스 줄의 버튼 하나로 */
+
+    /* 🎁 보너스 줄 — 문장은 서버 상태(미인증 / 출석 / 부활 / 수령 완료)로만 고른다
+       (서버 답이 오기 전에는 기억된 π 이름으로 낙관적으로 그린다 — 지급은 서버가 판정) */
+    var verified = rnVerifiedNow();
+    var copy = rnCopy();
+    if (box) box.style.display = '';
+    if (note) {
+      note.textContent = copy === 'login' ? tf('rnLoginPrompt', { v: fmt(RN.AMT.login) })
+        : t(copy === 'revive' ? 'rnRevive' : copy === 'attendance' ? 'rnAttendance' : 'rnClaimed');
+    }
+    if (loginBtn) {
+      loginBtn.style.display = verified ? 'none' : '';
+      loginBtn.disabled = false;
+      loginBtn.textContent = t('rnLoginBtn');
+      loginBtn.title = t('rnLoginNeedPi');
+    }
+    if (claim) {
+      claim.style.display = verified ? '' : 'none';
+      claim.disabled = (verified && RN.claimed) || RN.asking;
+      claim.textContent = (verified && RN.claimed) ? t('rnDoneBtn')
+        : tf(copy === 'revive' ? 'rnReviveBtn' : 'rnClaimBtn', { v: fmt(RN.AMT.daily) });
+      claim.title = (verified && RN.claimed) ? t('rnClaimed') : tf(copy === 'revive' ? 'rnRevive' : 'rnAttendance');
+    }
+    if (h) h.textContent = verified ? (t('rnSeedHint') + ' · MAX ' + fmt(maxBetFor(g))) : '';
   }
 
   /* ---------------- 🧪 연습 모드 — 배지·진입·종료·테스트 시드 ---------------- */
@@ -5810,54 +6070,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (!quiet) toast('🧪 ' + t('pracOff'), tf('pracOffSub', { v: fmt(walletChips()) }), 3400);
   }
 
-  /* 서버의 오늘 지급 여부를 반영(다른 기기에서 이미 받았으면 여기서도 완료로). */
+  /* 서버의 보너스 상태를 반영한다(다른 기기에서 이미 받았으면 여기서도 수령 완료로). */
   function refreshSeedState() {
-    if (PRAC.on) return;                 /* 연습 중에는 서버 시드 상태를 건드리지 않는다 */
-    if (typeof fetch !== 'function') return;
-    fetch('/api/wolnambbong/seed?device=' + encodeURIComponent(deviceId()), { cache: 'no-store' })
+    if (PRAC.on) return;                 /* 연습 중에는 서버 지급 상태를 건드리지 않는다 */
+    if (typeof fetch !== 'function') { RN.ready = false; renderSeed(); return; }
+    fetch('/api/wolnambbong/seed?device=' + encodeURIComponent(deviceId())
+      + '&chips=' + encodeURIComponent(String(rnChips()))
+      + '&ante=' + encodeURIComponent(String(rnAnte())), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j || !j.ok || !j.available) return;
-        var w = walletRead(), g = Math.max(gradeNow(), Number(j.grade) || 0);
-        var changed = false;
-        if (j.claimedToday && w.seedDay !== todayKey()) { w.seedDay = todayKey(); changed = true; }
-        if (g > w.grade) { w.grade = g; changed = true; }
-        if (changed) walletWrite(w);
+        if (!j || !j.ok || !j.available) { RN.ready = false; renderSeed(); return; }
+        rnSetState(j);
+        rnRecoverPending(j);      /* 지난번에 못 넣은 지급이 있으면 한 번만 반영 */
+        var w = walletRead();
+        if (j.daily && j.daily.claimed && w.seedDay !== todayKey()) { w.seedDay = todayKey(); walletWrite(w); }
         renderSeed();
+        /* π 실인증인데 최초 보너스를 아직 받지 않았으면 지금 청구한다(서버가 계정당 1회만 인정) */
+        if (RN.verified && j.login && j.login.claimed === false) rnClaimLogin();
       })
-      .catch(function () {});
-  }
-
-  function grantSeed(amt, offline) {
-    var w = walletRead();
-    w.chips = Math.max(w.chips, Math.floor(Number(amt) || 0));   /* 보유가 더 크면 깎지 않는다 */
-    w.seedDay = todayKey();
-    w.grade = Math.max(w.grade, gradeNow());
-    walletWrite(w);
-    renderSeed();
-    toast('🌱 ' + t('seedWallet'), offline ? t('seedOffline') : tf('seedGain', { v: fmt(amt) }), 2800);
+      .catch(function () { RN.ready = false; renderSeed(); });
   }
 
   function claimSeed() {
-    if (PRAC.on) { pracRefill(); return; }   /* 연습: 서버 청구 없이 테스트 시드만 */
-    var btn = $('#seedClaim');
-    if (btn) btn.disabled = true;
-    var g = gradeNow(), local = W.seedFor(g);
-    if (typeof fetch !== 'function') { grantSeed(local, true); return; }
-    fetch('/api/wolnambbong/seed', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device: deviceId() })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok && j.granted) { grantSeed(Number(j.amount) || local, false); return; }
-      if (j && j.ok && j.granted === false) {
-        var w = walletRead(); w.seedDay = todayKey(); walletWrite(w);
-        renderSeed();
-        toast('🌱 ' + t('seedWallet'), t('seedAlready'), 2600);
-        return;
-      }
-      /* 서버 미연결·마이그레이션 전 — 기기 규칙으로 지급하고 오프라인임을 알린다. */
-      grantSeed(local, true);
-    }).catch(function () { grantSeed(local, true); });
+    if (PRAC.on) { pracRefill(); return; }               /* 연습: 서버 청구 없이 테스트 시드만 */
+    if (!rnVerifiedNow()) { rnLoginClick(); return; }    /* 익명 — 지급 대신 π 로그인 안내 */
+    rnClaimDaily();
   }
 
   /* ------------------------------------------------------------
@@ -6077,6 +6314,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#brandSub').textContent = ui.lang === 'en' ? 'WOLNAMBONG · 48 HANAFUDA' : 'K-HWATU BETWEEN · 48 HANAFUDA';
     $('#startBtn').textContent = t('start');
     $('#rules').textContent = t('rulesText');
+    var rnc = $('#rnNoCash'); if (rnc) rnc.textContent = t('rnNoCash');   /* 언어 변경 시 비환금성 안내도 함께 */
+    var rnm = $('#rnMsg'); if (rnm) rnm.textContent = '';                  /* 언어가 바뀌면 지난 안내는 지운다 */
     $('#sheetTitle').textContent = ui.lang === 'en' ? 'Settings' : '설정';
     $('#langBtn').textContent = ui.lang === 'en' ? 'KR' : 'EN';
     $('#langBtn2').textContent = ui.lang === 'en' ? 'KR' : 'EN';
@@ -8834,9 +9073,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var slt = $('#seatLater');
     if (slt) slt.onclick = function () { hall.seat = null; closeSeat(); };
 
-    /* 🌱 등급별 시드 — 하루 1회 지급 */
+    /* 🎁 보너스 — Pi 로그인 전용 · 하루 1회 (익명은 로그인 안내) */
     var scb = $('#seedClaim');
     if (scb) scb.onclick = claimSeed;
+    var rcb = $('#rnClaim');
+    if (rcb) rcb.onclick = claimSeed;
+    var rlb = $('#rnLogin');
+    if (rlb) rlb.onclick = rnLoginClick;
 
     /* 💬 오류·개선 제보 */
     var fbo = $('#fbOpen');
