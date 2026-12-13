@@ -4208,45 +4208,63 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     /* 🗯️ 말풍선 훅 — 소리를 꺼도 멘트는 화면에 뜬다(무음 플레이 지원) */
     var hook = null;
-    /* ★ 대사 사전 — 콜·패스·하프·아도·올인을 사람마다 돌려 말한다.
-       좌석(0=나, 1=타짜 고양이, 2=신중한 부엉이)의 성격을 읽어 고른다.
+    /* ★ 대사 사전 — 액션은 이름 한마디로만 말한다(콜·패스·하프·아도·올인).
+       좌석(0=나, 1=타짜 고양이, 2=신중한 부엉이)과 상관없이 같은 한마디를 쓴다.
        ★ 패스는 언제나 '패스'다. '다이'는 화면·발화 어디에도 쓰지 않는다
          (2026-12-10 주군: "패스했는데 다이라고 표현을 해… 기분 나빠").
        한 줄은 10자 안팎 — TTS 가 길면 그만큼 마이크가 막힌다. */
+    /* ★ 2026-12-13 주군: "콜, 패스, 아도, 하프, 이런 식으로만."
+       좌석·언어와 상관없이 액션마다 한마디만 쓴다(돌려 말하지 않는다). */
+    var ACTIONS = {
+      call: '콜!',
+      big: '콜!',
+      pass: '패스!',
+      half: '하프!',
+      ado: '아도!',
+      allin: '올인!'
+    };
+    var ACTIONS_EN = {
+      call: 'Call!',
+      big: 'Call!',
+      pass: 'Pass!',
+      half: 'Half!',
+      ado: 'MAX!',
+      allin: 'All in!'
+    };
     var BANTER = {
       me: {
-        call: ['콜! 갑니다!', '콜!', '좋아, 콜!', '콜 갑니다!', '음, 콜!'],
-        big: ['큰 거 갑니다!', '판 크게 간다!', '크게 갈게요!'],
-        pass: ['패스!', '이번 판 패스~', '패스할게요', '흥, 패스!', '패스! 다음 판에'],
-        half: ['하프!', '하프로 가죠!', '하프 갑니다!'],
-        ado: ['아도! 쓸어간다!', '아도!', '아도! 전부 겁니다!'],
-        allin: ['올인!', '전부 갑니다!', '올인 갑니다!']
+        call: [ACTIONS.call],
+        big: [ACTIONS.big],
+        pass: [ACTIONS.pass],
+        half: [ACTIONS.half],
+        ado: [ACTIONS.ado],
+        allin: [ACTIONS.allin]
       },
       cat: {
-        call: ['콜입니다!', '콜!', '갑니다!'],
-        big: ['크게 갈게요.', '판 키웁니다.'],
-        pass: ['패스할게요.', '이번엔 넘깁니다.', '패스!'],
-        half: ['하프요!', '하프 갑니다!'],
-        ado: ['아도 갑니다!', '아도!'],
-        allin: ['올인이요!', '전부 겁니다!']
+        call: [ACTIONS.call],
+        big: [ACTIONS.big],
+        pass: [ACTIONS.pass],
+        half: [ACTIONS.half],
+        ado: [ACTIONS.ado],
+        allin: [ACTIONS.allin]
       },
       owl: {
-        call: ['콜이요.', '콜.', '갑니다.'],
-        big: ['판 키웁니다.', '크게 갑니다.'],
-        pass: ['이번 판 패스.', '패스합니다.', '패스.'],
-        half: ['하프 갑니다.', '하프.'],
-        ado: ['아도.', '아도 갑니다.'],
-        allin: ['올인합니다.', '전부 겁니다.']
+        call: [ACTIONS.call],
+        big: [ACTIONS.big],
+        pass: [ACTIONS.pass],
+        half: [ACTIONS.half],
+        ado: [ACTIONS.ado],
+        allin: [ACTIONS.allin]
       }
     };
-    /* 영어판 — 같은 뜻을 짧게 */
+    /* 영어판 — 같은 뜻을 한마디로 */
     var BANTER_EN = {
-      call: ['Call!', "I'm in!", 'Call it!', 'Okay, call!'],
-      big: ['Big bet!', 'Raising it!'],
-      pass: ['Pass!', 'Pass it', 'I pass', 'Passing'],
-      half: ['Half!', 'Half bet!'],
-      ado: ['MAX!', 'MAX bet!', 'All of it!'],
-      allin: ['All in!', 'All of it!', 'Everything!']
+      call: [ACTIONS_EN.call],
+      big: [ACTIONS_EN.big],
+      pass: [ACTIONS_EN.pass],
+      half: [ACTIONS_EN.half],
+      ado: [ACTIONS_EN.ado],
+      allin: [ACTIONS_EN.allin]
     };
     /* 좌석 → 성격. AI 아바타(🐱 타짜 고양이 · 🦉 신중한 부엉이)로 갈린다. */
     function personaOf(seat) {
