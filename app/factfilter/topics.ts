@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'pi-surge-enterprise-2026',
+    date: '2026.12.14',
+    titleKo: '$PI +20% 급등 배경: 기업 유틸리티 vs 미확인 루머',
+    titleEn: 'Why $PI Surged +20%: Enterprise Utility vs. Unconfirmed Rumors',
+    descKo:
+      '$PI가 24시간 만에 20% 넘게 올랐습니다. OKX 현물 $0.0648, 거래대금 423만 달러, 온체인 수수료 하루 약 9만 PI는 사실입니다. 다만 원인을 Pi DataLab으로 단정하거나 어떤 기업이 샀다는 명단은 아직 공개되지 않았습니다.',
+    descEn:
+      '$PI rose more than 20% in 24 hours. The $0.0648 print on OKX, the $4.23M turnover and about 90,000 PI of daily on-chain fees are real; a causal link to Pi DataLab and a list of enterprise buyers are not published anywhere.',
+  },
+  {
     slug: 'quantum-21sec-2026',
     date: '2026.12.09',
     titleKo: '구글 양자 AI “비트코인 키 21초 복구” 논문 팩트체크 — 수치는 사실, 오늘 뚫린 키는 없다',

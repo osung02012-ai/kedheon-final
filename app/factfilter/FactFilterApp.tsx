@@ -1643,8 +1643,127 @@ const PI_NODE_RELAY_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-14 — $PI +20% 급등: 기업 유틸리티 vs 미확인 루머 (최상단)
+ *  · 주군 12-14 승인으로 이 카드에 한해 거래소 시세를 싣는다. 단 '조회 시점의 기록'으로만 적고
+ *    목표가·전망은 쓰지 않는다(앱 공통 원칙은 그대로 — 시세 전망 없음).
+ *  · 시세: OKX 현물 PI-USDT ticker 2026-12-13 18:38 UTC(=12-14 03:38 KST)
+ *    last 0.06479 / open24h 0.05392 → +20.2% / high 0.06544 / low 0.05225
+ *    volCcy24h 4,226,902 USDT(약 423만 달러) / vol24h 72,093,987 PI
+ *  · 온체인 수수료: Pi 메인넷 Horizon 원장 fee_pool 증가분(수수료가 그대로 쌓이는 카운터).
+ *    ledger 30,250,760(2026-12-13 18:38 UTC) 24시간 증가 89,970 PI / 직전 7일 하루 평균 45,139 PI(315,971÷7)
+ *    / 12-08 구간 41,345 PI — 한 주 전 수준이 4만 PI대였다.
+ *  · DataLab: 공식 블로그 2026-12-10 'Pi DataLab Beta Launch'(minepi.com/blog/pi-datalab-beta/).
+ *    기업은 datalab.minepi.com 에서 프로젝트 제출·심사, 파이오니어는 Pi Browser 앱에서 과제 수행,
+ *    보상은 법정화폐가 아니라 Pi 또는 Pi 발행 토큰, 수령에 메인넷 지갑 필요. 초기 베타엔 과제 0건.
+ *  · PiVerify: Pi2Day 2026-06-28 공개, 외부 사업자용 KYC·AML 서비스, 요금은 Pi 결제.
+ *    건당 가격·유료 사용량·외부 고객 수는 미공개(crypto.news 2026-12-11 지적).
+ *  · 미확인: 인과 단정('DataLab으로 3시간 만에 폭등')과 특정 기업 매수·계약 명단.
+ *    X 원글 저자들(@okere_eberechi 17:55Z·@Pi_OM_2025 18:32Z)이 스스로 추측·질문으로 한정.
+ *  · UI 규칙: 이중부정 금지, '루머'·'✅ 팩트' 표기만, 결론 우선, 미확정은 미확정으로 적는다.
+ */
+const PI_SURGE_ENTERPRISE_CHECK: CheckBlock = {
+  slug: 'pi-surge-enterprise-2026',
+  country: 'GLOBAL',
+  date: '2026.12.14',
+  title: '$PI +20% 급등 배경: 기업 유틸리티 vs 미확인 루머',
+  titleEn: 'Why $PI Surged +20%: Enterprise Utility vs. Unconfirmed Rumors',
+  sub: '결론부터: 급등과 거래대금, 온체인 사용량 증가는 확인되는 사실입니다. 2026-12-14 03:38 KST 기준 OKX 현물 PI-USDT는 $0.06479로 24시간 전($0.05392)보다 20.2% 올랐고(24시간 고점 $0.06544, 거래대금 약 423만 달러), 그 앞 24시간 동안 파이 메인넷이 거둔 수수료는 약 9만 PI로 직전 한 주 하루 평균(약 4.5만 PI)의 두 배였습니다. 12월 10일 Pi DataLab 베타가 기업 프로젝트 접수를 열었고, 기업이 Pi로 요금을 내는 PiVerify도 실재합니다. 다만 “DataLab 때문에 3시간 만에 폭등했다”는 인과 단정과 특정 기업의 매수·계약 명단은 어디에도 공개되지 않았습니다. 그 둘은 미확인입니다.',
+  subEn: 'Bottom line: the price move, the turnover and the rise in on-chain activity are real. At 03:38 KST on 14 December 2026 (18:38 UTC on 13 December) OKX spot PI-USDT last traded at $0.06479 — up 20.2% from $0.05392 a day earlier, inside a 24-hour range of $0.05225 to $0.06544 with about $4.23 million of turnover. Over the 24 hours before that, Pi Mainnet collected roughly 90,000 PI in fees, about twice the ~45,000 PI daily average of the previous week. The Pi DataLab beta opened client project submissions on 10 December, and PiVerify really does let businesses pay Pi for identity checks. What has not been published anywhere is a causal link — “DataLab made it spike within three hours” — or a list of named enterprises buying or signing.',
+  lead: 'OKX 현물 $0.0648(+20.2%)와 온체인 수수료 두 배는 사실입니다. 그 원인을 DataLab으로 단정하거나 어떤 기업이 샀다는 명단은 아직 공개되지 않았습니다.',
+  leadEn: 'The +20.2% move to $0.0648 on OKX and on-chain fees near 90,000 PI a day are real. Neither a causal link to DataLab nor a list of enterprise buyers has been published.',
+  rumors: [
+    '“Pi DataLab 베타가 나오자 3시간 만에 $PI가 폭등했다 — 원인은 기업들의 신규 매수다”',
+    '“기업들이 DataLab 과제 지급용 Pi를 거래소에서 사들이고 있고, 대기업 몇 곳이 이미 계약했다”'
+  ],
+  rumorsEn: [
+    '“$PI exploded within three hours of the DataLab beta — enterprises are the new buyers.”',
+    '“Companies are buying Pi on exchanges to fund DataLab payouts, and a few large enterprises have already signed.”'
+  ],
+  facts: [
+    {
+      tag: '사실 — 24시간 +20.2%, 거래대금 423만 달러',
+      tagEn: 'Fact — +20.2% in 24 hours on $4.23M turnover',
+      text: '2026-12-14 03:38 KST(2026-12-13 18:38 UTC) 조회 기준, OKX 현물 PI-USDT의 마지막 체결가는 $0.06479였습니다. 24시간 전 시가 $0.05392와 비교하면 +20.2%이고, 24시간 고점 $0.06544·저점 $0.05225를 오갔습니다. 24시간 거래대금은 4,226,902 USDT(약 423만 달러), 거래량은 7,209만 PI입니다. 이 값은 조회 시점의 기록이며 이후에도 계속 바뀝니다 — 목표가나 전망이 아니라 한 시점의 사실입니다.',
+      textEn: 'At 03:38 KST on 14 December 2026 (18:38 UTC on 13 December) the last trade on OKX spot PI-USDT was $0.06479. Against the 24-hour open of $0.05392 that is +20.2%, inside a 24-hour range of $0.05225 to $0.06544. Turnover over the day was 4,226,902 USDT (about $4.23 million) on 72.1 million PI. These are the values at the time of the check and they keep moving; they are a record of one moment, not a target or a forecast.'
+    },
+    {
+      tag: '사실 — 온체인 수수료 하루 약 9만 PI',
+      tagEn: 'Fact — mainnet fees of about 90,000 PI a day',
+      text: '파이 메인넷 원장의 수수료 풀(fee_pool) 증가분으로 계산하면, 2026-12-13 18:38 UTC에 끝난 24시간 동안 거둔 수수료는 89,970 PI입니다. 직전 7일의 하루 평균은 약 4.5만 PI(315,971 PI ÷ 7), 12월 8일 구간은 41,345 PI였습니다. 즉 최근 하루 네트워크 사용량이 한 주 전의 두 배 수준으로 올라온 것은 온체인 기록으로 확인됩니다. 다만 이 수수료에는 실패한 트랜잭션이 낸 몫도 들어가고, 기업이 Pi를 샀다는 뜻은 아닙니다 — 사용량의 지표입니다.',
+      textEn: 'Measured as the growth of the fee pool on Pi Mainnet ledgers, the fees collected in the 24 hours ending 18:38 UTC on 13 December totalled 89,970 PI. The daily average over the preceding seven days was about 45,000 PI (315,971 PI over seven days), and the 8 December window was 41,345 PI. On-chain records therefore do confirm that network usage over the last day ran at roughly twice the level of a week earlier. Those fees also include what failed transactions paid, and they do not mean that enterprises bought Pi — they measure usage.'
+    },
+    {
+      tag: '사실 — Pi DataLab 베타, 기업 접수 시작(12-10)',
+      tagEn: 'Fact — Pi DataLab beta opens to business clients (10 Dec)',
+      text: 'Pi Network는 2026년 12월 10일 공식 블로그로 Pi DataLab 베타 공개를 알렸습니다. 기업·AI 개발자·기관은 datalab.minepi.com에서 과제를 만들어 제출하고 심사를 받으며, 파이오니어는 Pi Browser의 DataLab 앱에서 조건에 맞는 과제를 골라 수행하고 보상을 받습니다. 보상은 법정화폐가 아니라 Pi 또는 Pi에서 발행된 토큰으로 지급되는 구조이고, Pi를 받으려면 메인넷 지갑이 있어야 합니다. 베타 시작 시점에는 수행할 과제가 아직 없었고 프로젝트는 승인 순서대로 열립니다. 참고로 파이의 KYC 인프라는 그 전까지 100만 명이 넘는 검증자가 수행한 5억 2,600만 건 이상의 검증 과제를 처리해 왔습니다.',
+      textEn: 'Pi Network announced the Pi DataLab beta on its official blog on 10 December 2026. Businesses, AI developers and other organisations create and submit projects at datalab.minepi.com for review and approval; Pioneers browse tasks in the DataLab app inside Pi Browser, pick the ones they qualify for and are paid for eligible contributions. Compensation is designed to be paid in tokens — Pi or tokens launched on Pi — rather than fiat, and receiving Pi needs a Mainnet wallet. There were no tasks at the initial beta launch, and projects open as they are approved. For context, Pi’s KYC infrastructure had already coordinated more than 526 million validation tasks carried out by over a million human validators.'
+    },
+    {
+      tag: '사실 — PiVerify, 기업이 Pi로 내는 KYC',
+      tagEn: 'Fact — PiVerify sells identity checks for Pi',
+      text: 'PiVerify는 2026년 6월 28일 Pi2Day에서 공개된 외부 기업용 신원인증 서비스로, 최근 외부 사업자에게 열렸습니다. 거래소·핀테크·데이터 플랫폼이 파이가 쌓은 AI+사람 검증 인프라(200여 개국, 1,800만 명 이상 KYC)를 자기 사용자 검증에 쓰고 요금을 Pi로 냅니다. 문서 진위·라이브니스 확인, 제재·AML 명단 스크리닝, 중복 계정 탐지, 정기 재확인까지 포함합니다. 다만 건당 가격, 실제 유료 사용량, 외부 고객 수는 공개되지 않았습니다 — 12월 11일 보도들도 이 점을 지적했습니다.',
+      textEn: 'PiVerify is the identity-verification service for outside businesses that Pi unveiled at Pi2Day on 28 June 2026, and it has now opened to external clients. Exchanges, fintechs and data platforms can run their own users through the AI-plus-human verification stack Pi built — more than 18 million KYC-verified people in over 200 countries — and pay for it in Pi. It covers document authenticity and liveness checks, sanctions and AML screening, duplicate-account detection and periodic rechecks. What is not published is the price per check, actual paid usage or the number of outside clients — a point the 11 December coverage made as well.'
+    },
+    {
+      tag: '미확인 — 원인 단정과 기업 명단',
+      tagEn: 'Unconfirmed — the causal claim and the buyer list',
+      text: 'X에는 “Pi DataLab이 나오자 3시간 만에 폭등했다”, “기업들이 과제 지급용 Pi를 거래소에서 사들이고 있다”는 글이 돌고 있습니다. 실제로 @okere_eberechi(12-13 17:55 UTC)는 그 가설을 “개인적 관찰이며 추측이고 공식 가격 설명이 아니다”라고 스스로 밝혔고, @Pi_OM_2025(18:32 UTC)는 “단기 랠리인지 생태계 관심 회귀인지”를 묻는 질문 형식입니다. Pi 코어팀 공식 블로그의 최신 글은 여전히 12월 10일 DataLab 베타이고, 가격 재료나 특정 기업의 매수·계약 명단을 밝힌 발표는 확인되지 않습니다. DataLab 과제 지급 재원을 어느 거래소에서 조달하는지도 공식 문서에 없습니다.',
+      textEn: 'Posts on X are circulating that “$PI exploded within three hours of DataLab” and that “companies are buying Pi on exchanges to fund task payouts.” The authors themselves hedge: @okere_eberechi (13 Dec, 17:55 UTC) calls his version “a personal observation and speculation, not an official explanation for the recent price movement,” and @Pi_OM_2025 (18:32 UTC) asks whether this is a short-term rally or renewed interest. The latest post on the official Pi Core Team blog is still the 10 December DataLab beta, and no announcement identifies a price catalyst or names enterprises that are buying or have signed. Nor do the official documents say which exchange DataLab payouts are funded on.'
+    },
+    {
+      tag: '판정 — 차트가 아니라 첫 기업 고객',
+      tagEn: 'Verdict — the first enterprise client, not the candles',
+      text: '이번 상승을 기업 유틸리티로 설명하려면 가격이 아니라 결제 기록을 봐야 합니다. ① DataLab 프로젝트가 실제로 승인되어 과제가 배포되는지 ② PiVerify에 외부 고객이 붙어 Pi 청구서가 나가는지 ③ 그 지급 재원이 거래소 매수로 이어지는지 — 이 세 가지가 순서대로 확인되면 유틸리티 기반 수요이고, 확인되지 않으면 단기 수급입니다. 지금 단계에서 어느 쪽이라고 단정할 근거는 없습니다. 12월 11일 보도가 짚은 것처럼 검증 건수·청구 건수·거래소에서 사들인 Pi의 양은 서로 다른 사건입니다.',
+      textEn: 'To explain this move as enterprise utility, watch payment records rather than the chart. Three steps, in order: a DataLab project is actually approved and its tasks go out; an outside client runs PiVerify checks and is billed in Pi; and those payouts are funded by buying Pi on an exchange. If that chain appears, the demand is utility-based; if it does not, the move was short-term flow. At this stage there is no basis to declare either. As the 11 December coverage noted, the number of verification checks, the number of billable requests and the volume of Pi bought on exchanges are three different events.'
+    }
+  ],
+  sources: [
+    {
+      label: 'OKX 현물 PI-USDT 시세 (12-14 03:38 KST 조회)',
+      labelEn: 'OKX spot PI-USDT ticker (read 03:38 KST, 14 Dec)',
+      url: 'https://www.okx.com/api/v5/market/ticker?instId=PI-USDT'
+    },
+    {
+      label: 'Pi 공식 블로그 — Pi DataLab Beta (2026-12-10)',
+      labelEn: 'Official Pi blog — Pi DataLab Beta (10 Dec 2026)',
+      url: 'https://minepi.com/blog/pi-datalab-beta/'
+    },
+    {
+      label: 'Pi2Day 2026 — PiVerify 공개 (2026-06-28)',
+      labelEn: 'Pi2Day 2026 — PiVerify unveiled (28 Jun 2026)',
+      url: 'https://minepi.com/blog/pi2day2026/'
+    },
+    {
+      label: 'PiVerify 포털 — 서비스 항목·요금 안내',
+      labelEn: 'PiVerify portal — services and pricing',
+      url: 'https://piverify.minepi.com/'
+    },
+    {
+      label: 'crypto.news — 기업이 Pi로 내는 신원확인 (2026-12-11)',
+      labelEn: 'crypto.news — businesses pay in PI for identity checks (11 Dec 2026)',
+      url: 'https://crypto.news/pi-network-wants-businesses-to-pay-in-pi-for-identity-checks/'
+    },
+    {
+      label: 'Pi 메인넷 Horizon 원장 API — 수수료 풀',
+      labelEn: 'Pi Mainnet Horizon ledger API — fee pool',
+      url: 'https://api.mainnet.minepi.com/ledgers'
+    },
+    {
+      label: '검증 대상 글 — @okere_eberechi (12-13)',
+      labelEn: 'The post being checked — @okere_eberechi (13 Dec)',
+      url: 'https://x.com/okere_eberechi/status/2132172672452685845'
+    },
+    {
+      label: '검증 대상 글 — @Pi_OM_2025 (12-13)',
+      labelEn: 'The post being checked — @Pi_OM_2025 (13 Dec)',
+      url: 'https://x.com/pi_om_2025/status/2132181874185306512'
+    }
+  ]
+};
+
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1699,6 +1818,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'pi-surge-enterprise-2026': {
+    category: { ko: '파이 · 시장', en: 'Pi · Market' },
+    verdict: { ko: '부분 사실', en: 'Partly true' },
+    tone: 'black'
+  },
   'quantum-21sec-2026': {
     category: { ko: '크립토 · 양자보안', en: 'Crypto · Quantum' },
     verdict: { ko: '부분 사실 · 조건부', en: 'Partly true · conditional' },
