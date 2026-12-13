@@ -3361,6 +3361,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       shareLink: '초대 링크', lobbyWaitTxt: '방장이 [게임 시작]을 누르면 시작합니다.', leave: '나가기',
       invite: '초대하기', inviteTitle: '월남뽕 온라인 방 초대', inviteCopied: '초대 링크를 복사했습니다',
       invitedHint: '닉네임을 확인하고 [입장]을 누르세요',
+      onSyncing: '게임 상태 동기화 중…', onChecking: '연결 확인 중…', onHostChecking: '방장 연결 확인 중…',
+      onReconnecting: '연결이 끊겼습니다 — 다시 연결 중…',
       players: '인원', matchType: '대전 형식', ante: '앤티',
       lang: '언어', restart: '처음부터 (모드 선택)', close: '닫기',
       start: '시작하기', rule3a: '두 장 사이 숫자 맞히기', rule3b: '사이가 없으면 패스', rule3c: '판돈은 다음 판으로 누적',
@@ -3451,7 +3453,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       hallOk: '확인', hallCancel: '취소', hallNickSaved: '닉네임을 저장했습니다',
       seatTitle: '왕좌 각인', seatDesc: '{g}등급 · {cap}석 중 {left}석 남음', seatClaim: '각인하기',
       seatLater: '나중에', seatDone: '각인 완료', seatNeedNick: '닉네임을 넣어 주세요',
-      seatPiNote: 'π 유저명(선택) — 넣으면 π 배지가 함께 각인됩니다', seatMineNow: '내 고유 번호',
+      seatPiNote: 'π 유저명(선택) — 넣으면 π 배지가 함께 각인됩니다', seatMineNow: '내 좌석',
+      seatRank: '{g}등급 좌석',
       seatWin: '왕좌 각인!', seatLoading: '불러오는 중…', seatFail: '명예의 전당을 불러오지 못했습니다',
       fbOpen: '오류·개선 제보', fbTitle: '💬 오류·개선 제보',
       fbKindBug: '오류 신고', fbKindIdea: '개선 제안',
@@ -3500,8 +3503,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pracOnly: '온라인 방은 실전 전용입니다 — 연습 모드를 껐습니다',
       blingHint: '왕좌를 누르면 크게 보기', blingDone: '달성 완료', blingLocked: '도전 중',
       blingPrev: '이전 왕좌', blingNext: '다음 왕좌',
-      pioneer: '선점', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
-      pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '선점 순번·인증 시각은 바뀌지 않는 기록입니다.',
+      pioneer: '누적 등록 순서', pioneerN: '#{n}호', pioneerNone: '미등록', pioneerVerified: 'π 인증',
+      pioneerSince: '{d}부터', pioneerGradeAt: '{d} 달성', pioneerNote: '누적 등록 순서·인증 시각은 바뀌지 않는 기록입니다.',
       throneSeed: '시드 {v} · MAX {v}',
       voxTitle: '음성 명령', voxTitleOn: '음성 명령 끄기', voxBadge: '음성명령',
       voxHint: '음성명령: 패스 · 콜 · 하프 · 아도',
@@ -3541,6 +3544,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       shareLink: 'Invite link', lobbyWaitTxt: 'The host starts the game.', leave: 'Leave',
       invite: 'Invite', inviteTitle: 'Wolnambbong online room invite', inviteCopied: 'Invite link copied',
       invitedHint: 'check your nickname, then press Join',
+      onSyncing: 'Syncing game state…', onChecking: 'Checking connection…', onHostChecking: 'Checking the host…',
+      onReconnecting: 'Disconnected — reconnecting…',
       players: 'Players', matchType: 'Match', ante: 'Ante',
       lang: 'Language', restart: 'Back to mode select', close: 'Close',
       start: 'START', rule3a: 'Guess a number between the two cards', rule3b: 'No gap — pass', rule3c: 'The pot carries into the next hand',
@@ -3630,7 +3635,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       hallOk: 'OK', hallCancel: 'Cancel', hallNickSaved: 'Nickname saved',
       seatTitle: 'Engrave your seat', seatDesc: 'Rank {g} · {left} of {cap} seats left', seatClaim: 'Engrave',
       seatLater: 'Later', seatDone: 'Engraved', seatNeedNick: 'Enter a nickname first',
-      seatPiNote: 'Pi username (optional) — adds a π badge to your seat', seatMineNow: 'My number',
+      seatPiNote: 'Pi username (optional) — adds a π badge to your seat', seatMineNow: 'My seats',
+      seatRank: 'Rank {g} Seat',
       seatWin: 'Seat engraved!', seatLoading: 'Loading…', seatFail: 'Could not load the Hall of Fame',
       fbOpen: 'Bug & idea report', fbTitle: '💬 Bug & idea report',
       fbKindBug: 'Bug', fbKindIdea: 'Idea',
@@ -3679,8 +3685,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       pracOnly: 'Online rooms are real play only — practice mode was turned off',
       blingHint: 'Tap a throne to see it big', blingDone: 'Achieved', blingLocked: 'In progress',
       blingPrev: 'Previous throne', blingNext: 'Next throne',
-      pioneer: 'Pioneer', pioneerN: '#{n}', pioneerNone: 'not registered', pioneerVerified: 'π verified',
-      pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Pioneer order and verification time never change.',
+      pioneer: 'Registered', pioneerN: '#{n}', pioneerNone: 'not registered', pioneerVerified: 'π verified',
+      pioneerSince: 'since {d}', pioneerGradeAt: 'reached {d}', pioneerNote: 'Registration order and verification time never change.',
       throneSeed: 'Seed {v} · MAX {v}',
       voxTitle: 'Voice commands', voxTitleOn: 'Turn voice commands off', voxBadge: 'Voice',
       voxHint: 'Say: pass · call · half · MAX',
@@ -4248,6 +4254,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         half: [ACTIONS.half],
         ado: [ACTIONS.ado],
         allin: [ACTIONS.allin]
+      },
+      tiger: {
+        call: [ACTIONS.call],
+        big: [ACTIONS.big],
+        pass: [ACTIONS.pass],
+        half: [ACTIONS.half],
+        ado: [ACTIONS.ado],
+        allin: [ACTIONS.allin]
       }
     };
     /* 영어판 — 같은 뜻을 한마디로 */
@@ -4259,14 +4273,46 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       ado: [ACTIONS_EN.ado],
       allin: [ACTIONS_EN.allin]
     };
-    /* 좌석 → 성격. AI 아바타(🐱 타짜 고양이 · 🦉 신중한 부엉이)로 갈린다. */
+    /* 좌석 → 성격. 아바타(🐱 타짜 고양이 · 🦉 신중한 부엉이 · 🐯 불도저 호랑이)로 먼저 갈리고,
+       아바타가 겹치거나 없는 좌석(온라인 방의 🐺·🐰·🐼 등)은 좌석 순서대로 네 음색을
+       겹치지 않게 나눠 쓴다. 내 자리는 언제나 'me'(맑은 청년)다. */
+    var PERSONA_POOL = ['cat', 'owl', 'tiger'];
+    function personaOfAvatar(i) {
+      try {
+        var p = (typeof S !== 'undefined' && S && S.players) ? S.players[i] : null;
+        var av = p && p.avatar ? String(p.avatar) : '';
+        if (av.indexOf('\ud83d\udc31') >= 0) return 'cat';     /* 🐱 */
+        if (av.indexOf('\ud83e\udd89') >= 0) return 'owl';     /* 🦉 */
+        if (av.indexOf('\ud83d\udc2f') >= 0) return 'tiger';   /* 🐯 */
+      } catch (e) {}
+      return '';
+    }
+    function mySeatIdx() {
+      try {
+        if (typeof mySeat === 'function') {
+          var m = Number(mySeat());
+          if (isFinite(m) && m >= 0) return Math.floor(m);
+        }
+      } catch (e) {}
+      return 0;
+    }
     function personaOf(seat) {
       try {
         var i = Math.max(0, Math.floor(Number(seat) || 0));
-        var p = (typeof S !== 'undefined' && S && S.players) ? S.players[i] : null;
-        var av = p && p.avatar ? String(p.avatar) : '';
-        if (av.indexOf('\ud83d\udc31') >= 0) return 'cat';
-        if (av.indexOf('\ud83e\udd89') >= 0) return 'owl';
+        /* 내 자리는 아바타와 상관없이 언제나 'me' — 내 베팅은 내 목소리로 들린다 */
+        var mine = mySeatIdx();
+        if (i === mine) return 'me';
+        var ex = personaOfAvatar(i);
+        if (ex) return ex;
+        /* 앞 좌석이 이미 쓴 음색은 건너뛴다 — 다인원에서도 서로 다른 목소리 */
+        var used = {}, n = 0, k;
+        used.me = 1;
+        for (k = 0; k < i; k++) {
+          if (k === mine) continue;
+          used[personaOfAvatar(k) || PERSONA_POOL[n++ % PERSONA_POOL.length]] = 1;
+        }
+        for (k = 0; k < PERSONA_POOL.length; k++) if (!used[PERSONA_POOL[k]]) return PERSONA_POOL[k];
+        return PERSONA_POOL[n % PERSONA_POOL.length];
       } catch (e) {}
       return 'me';
     }
@@ -4453,7 +4499,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     function playClip(kind, at, fallbackText) {
       if (ui.lang === 'en' || typeof Audio !== 'function' || !CLIP_KINDS[kind]) return false;
       var persona = personaOf(at);
-      var src = '/audio/wnb/' + persona + '_' + kind + '.mp3?v=1213';
+      var src = '/audio/wnb/' + persona + '_' + kind + '.mp3?v=1213v2';
       try {
         stopClip();
         var a = clipCache[src] ? clipCache[src].cloneNode(true) : new Audio(src);
@@ -5336,8 +5382,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       .catch(function () { if (cb) cb({ ok: false }); });
   }
 
-  /* 기록 올리기(1.2초 묶음) — 값은 서버에서 내려가지 않는다 */
-  function pushProfile(delay) {
+  /* 서버가 돌려준 me 를 화면 상태에 합친다 — 기록 응답(player_touch)·π 연결 응답에는
+     순위·좌석·선점 순서가 없을 수 있으므로 보드에서 받아 둔 값을 덮어쓰지 않고 채운다
+     (예전엔 통째로 갈아 끼워 '내 순위 -' 가 됐다). */
+  function mergeMe(next) {
+    if (!next) return;
+    var d = hall.data || (hall.data = {});
+    var prev = d.me || {}, out = {}, k;
+    for (k in next) if (Object.prototype.hasOwnProperty.call(next, k)) out[k] = next[k];
+    if (out.rank == null && prev.rank != null) out.rank = prev.rank;
+    if (!out.seats && prev.seats) out.seats = prev.seats;
+    if (out.seq == null && prev.seq != null) out.seq = prev.seq;
+    d.available = true;
+    d.me = out;
+  }
+
+  /* 기록 올리기(1.2초 묶음) — 값은 서버에서 내려가지 않는다.
+     cb 를 주면 **서버 저장이 끝난 뒤**에 부른다(닉네임 저장 후 목록 다시 받기 — 700ms 레이스 제거). */
+  function pushProfile(delay, cb) {
     clearTimeout(hall.pushTimer);
     hall.pushTimer = setTimeout(function () {
       var c = throneState();
@@ -5345,21 +5407,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         action: 'profile', nickname: myNick(), grade: Math.max(c.g, c.best),
         money: bestMoney(), wins: c.st.wins, plays: c.st.plays
       }, function (j) {
-        if (!j || !j.ok) return;
-        if (j.me) {
-          /* 기록 응답(player_touch)에는 순위·좌석이 없다 — 보드에서 받아 둔 순위·좌석을
-             덮어쓰지 않고 합친다(예전엔 통째로 갈아 끼워 '내 순위 -' 가 됐다). */
-          var d = hall.data || (hall.data = {});
-          var prev = d.me || {}, next = {}, k;
-          for (k in j.me) if (Object.prototype.hasOwnProperty.call(j.me, k)) next[k] = j.me[k];
-          if (next.rank == null && prev.rank != null) next.rank = prev.rank;
-          if (!next.seats && prev.seats) next.seats = prev.seats;
-          d.available = true;
-          d.me = next;
+        if (j && j.ok) {
+          mergeMe(j.me);
+          paintHallBar();
+          if (hall.open) renderHall();
+          if (refId()) boardPost({ action: 'invite', ref: refId() }, function () {});
         }
-        paintHallBar();
-        if (hall.open) renderHall();
-        if (refId()) boardPost({ action: 'invite', ref: refId() }, function () {});
+        if (cb) cb(j || {});
       });
     }, delay || 1200);
   }
@@ -5450,19 +5504,39 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     hall.nickEdit = false; hall.nickDraft = null; hall.nickFocus = false;
     renderHallMe();
   }
+  /* 목록·내 카드에 새 닉네임을 낙관적으로 바로 반영한다(서버 응답을 기다리지 않고).
+     내 줄을 알아보는 기준: 이 브라우저의 π 아이디가 같은 줄 → 없으면 바꾸기 전 닉네임이 같은 줄. */
+  function patchMyNick(next, before) {
+    var d = hall.data;
+    if (!d) return;
+    if (d.me) d.me.nickname = next;
+    var top = d.top || [], pi = String(piUser() || '').toLowerCase(), b = String(before || '').toLowerCase();
+    for (var i = 0; i < top.length; i++) {
+      var r = top[i];
+      if (!r) continue;
+      var rp = String(r.pi || '').toLowerCase();
+      if ((pi && rp === pi) || (!rp && String(r.nickname || '').toLowerCase() === b)) r.nickname = next;
+    }
+  }
   function saveNick() {
     var inp = $('#nickInput2');
     var v = String((inp ? inp.value : hall.nickDraft) || '').replace(/\s+/g, ' ').trim().slice(0, 8);
     if (!v) { toast(t('hallNick'), t('seatNeedNick'), 1800); if (inp) focusField(inp, false); return; }
+    var before = myNick();
     setNick(v);
     hall.nickEdit = false; hall.nickDraft = null;
+    patchMyNick(v, before);            /* 낙관적 즉시 반영 — 목록·내 카드가 바로 새 이름 */
     renderHallMe();
+    if (hall.open) { renderHallTop(); paintHallBar(); }
     toast(t('hallNick'), t('hallNickSaved'), 1600);
-    pushProfile(80);
-    /* 명예의 전당 목록에도 새 이름이 바로 보이게 한 번 더 받아 둔다 */
-    setTimeout(function () {
-      boardGet(function () { if (hall.open) { renderHallTop(); paintHallBar(); } });
-    }, 700);
+    /* 서버 저장이 '끝난 뒤' 목록을 다시 받는다 — 예전 setTimeout(700) 은 저장 전에 읽어
+       옛 이름이 다시 보이는 레이스가 있었다(2026-12-13 P1). */
+    pushProfile(10, function () {
+      boardGet(function () {
+        if (hall.open && !hall.nickEdit && !hall.piEdit) { renderHallMe(); renderHallTop(); }
+        paintHallBar();
+      });
+    });
   }
   function startPiEdit() {
     hall.piEdit = true;
@@ -5481,9 +5555,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var d = hall.data || {}, me = d.me || null, c = throneState();
     var g = Math.max(c.g, c.best);
     var parts = [], i, n;
+    /* 좌석 번호는 등급 이름을 함께 붙인다 — 예전 `1 #011` 은 아래 '누적 등록 순서 #196호' 와
+       나란히 놀아 '1번 좌석'인지 '1호'인지 읽히지 않았다(2026-12-13 P1). */
     for (i = 1; i <= 7; i++) {
       n = seatOf(i);
-      if (n) parts.push('<b>' + i + '</b> ' + W.seatNo(n));
+      if (n) parts.push(tf('seatRank', { g: '<b>' + i + '</b>' }) + ' ' + W.seatNo(n));
     }
     var pi = piUser(), piVer = !!(me && me.piVerified);
     var inPi = /PiBrowser/i.test(navigator.userAgent || '') || !!(window.Pi && window.Pi.authenticate);
@@ -5500,7 +5576,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var nickHtml = hall.nickEdit
       ? '<span class="iedit"><input id="nickInput2" type="text" maxlength="8" inputmode="text" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + hx(nickVal) + '" aria-label="' + hx(t('hallNick')) + '" /> <button class="mini" id="nickSave">' + hx(t('hallOk')) + '</button> <button class="mini" id="nickCancel">' + hx(t('hallCancel')) + '</button></span>'
       : '<b>' + hx(myNick()) + ' <button class="mini" id="nickEdit">' + hx(t('hallPiEdit')) + '</button></b>';
-    /* 선점 원장 한 줄 — 처음 등록 순번(불변)과 π 인증 시각만 간결하게. */
+    /* 선점 원장 한 줄 — 누적 등록 순서(불변)와 π 인증 시각만 간결하게. */
     var seq = Number(me && me.seq) || 0;
     var pioHtml = seq ? '<span class="hseq">' + hx(tf('pioneerN', { n: seq })) + '</span>' : hx(t('pioneerNone'));
     if (pi && piVer) pioHtml += ' <span class="pibadge v">' + hx(t('pioneerVerified')) + '</span>';
@@ -5516,7 +5592,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         '</div>' +
         (me && me.rank ? '<span class="hmrank">' + hx(myRankLabel(me.rank)) + '</span>' : '') +
       '</div>' +
-      '<div class="hmline"><span>' + hx(t('seatMineNow')) + '</span>' +
+      '<div class="hmline" aria-label="' + hx(t('seatMineNow')) + '">' +
         (parts.length ? '<span>' + parts.join(' · ') + '</span>' : '<span>' + hx(t('hallMeNone')) + '</span>') + '</div>' +
       '<div class="hmline"><span>' + hx(t('pioneer')) + '</span>' + pioHtml + '</div>' +
       '<div class="hmline"><span>π</span>' + piHtml + '</div>' +
@@ -5765,6 +5841,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       if (verified) PI_TOKEN = token || PI_TOKEN;   /* 확인된 토큰 — 다음 지급 요청에 함께 보낸다 */
       hall.piEdit = false;
       hall.piDraft = null;
+      mergeMe(j.me);
+      /* 병합되면 서버가 대표 계정의 닉네임을 돌려준다(david π 등) — 이 브라우저도 그 이름으로 맞춘다 */
+      var sv = j.me && j.me.nickname;
+      if (sv && String(sv) !== myNick()) setNick(sv);
+      /* TOP 10·내 카드를 다시 받아 합쳐진 한 줄이 즉시 보이게 한다 */
       boardGet(function () { renderHall(); paintHallBar(); });
       toast('π', (j.merged ? t('hallPiMerged') : t('hallPiSaved')), j.merged ? 2800 : 1800);
       /* π 실인증이 확인되면 최초 로그인 보너스 상태를 서버에 묻는다(이미 받았으면 지급 없음) */
@@ -8093,7 +8174,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       hostCid: '', roster: [], started: false, snap: null, third: null,
       lastRev: 0, lastDoneRev: 0, stageKey: '', ws: null, ref: 0, joinRef: null,
       joined: false, closed: true, retry: 0, hbTimer: 0, tickTimer: 0,
-      hostSeen: 0, seen: {}, joinTimer: null, remoteDrag: false,
+      hostSeen: 0, syncAt: 0, seen: {}, joinTimer: null, remoteDrag: false,
       pending: '', lastPeekSent: 0, reconnectAt: 0,
       couponPending: 0, couponOverClaimed: false,
       pairSeat: -1,
@@ -8191,7 +8272,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         clearInterval(st.hbTimer);
         st.ws = null;
         if (st.closed) return;
-        setConn('연결이 끊겼습니다 — 다시 연결 중…');
+        setConn(t('onReconnecting'));
         var wait = Math.min(600 * Math.pow(2, st.retry++), 5000);
         clearTimeout(st.reconnectAt);
         st.reconnectAt = setTimeout(connect, wait);
@@ -8214,7 +8295,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       }
       if (event === 'phx_error' || event === 'phx_close') {
         st.joined = false;
-        if (!st.closed) setConn('연결이 끊겼습니다 — 다시 연결 중…');
+        if (!st.closed) setConn(t('onReconnecting'));
         return;
       }
       if (event === 'broadcast') {
@@ -8234,6 +8315,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     function sayHello() {
       broadcast('hello', { rid: st.rid, cid: st.cid, nick: st.nick, ts: Date.now() });
+    }
+    /* 방장이 '게임 시작' 신호를 놓친 손님을 다시 불러온다 — hello 를 보내면 방장이 welcome(snap)으로 답한다.
+       1.5초 안에 여러 번 불러도 한 번만 나가게 막는다. */
+    function syncFromHost() {
+      if (isHost() || !st.on || st.closed) return;
+      var now = Date.now();
+      if (now - (st.syncAt || 0) < 1500) return;
+      st.syncAt = now;
+      setConn(t('onSyncing'));
+      if (st.ws && st.ws.readyState === 1 && st.joined) sayHello();
+      else connect();
+    }
+    /* 백그라운드 ⟶ 다시 앞으로(visibilitychange) 재동기화.
+       인앱 브라우저(Pi Browser·삼성 인터넷)가 뒷전에서 소켓을 끊거나 방송을 놓치면
+       손님은 대기실, 방장은 멈춘 화면으로 남았다(2026-12-13 P0). */
+    function wakeSync() {
+      if (!st.on || st.closed) return;
+      if (isHost()) {
+        if (st.joined && st.started && S) broadcast('state', { rid: st.rid, snap: snapOf() });
+        return;
+      }
+      setConn(t('onChecking'));
+      st.syncAt = Date.now();
+      if (st.ws && st.ws.readyState === 1 && st.joined) sayHello();   /* 최신 스냅샷을 다시 부탁한다 */
+      else connect();                                                 /* 끊긴 소켓은 다시 연결 */
+    }
+    if (typeof document !== 'undefined' && document && document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        wakeSync();
+      });
     }
 
     /* ---------------- 방장: 로스터/입장 ---------------- */
@@ -8336,8 +8448,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     function applySnap(sn) {
       if (!sn) return;
       if (sn.rid && st.rid && sn.rid !== st.rid) return;
-      if (typeof sn.rev === 'number' && sn.rev <= st.lastRev) return;
-      st.lastRev = sn.rev;
+      /* 대기실(st.started=false)에서는 rev 잔재를 따지지 않고 받은 스냅샷을 그대로 수용한다 —
+         예전엔 낮은 rev 하나에 되돌려져 백그라운드에서 돌아온 손님이 영영 대기실에 남았다. */
+      if (st.started && typeof sn.rev === 'number' && sn.rev <= st.lastRev) return;
+      if (typeof sn.rev === 'number') st.lastRev = sn.rev;
+      st.started = true;                 /* 스냅샷이 왔으면 판은 시작된 것이다(대기실 단계 명시) */
+      st.hostSeen = Date.now();           /* 방장이 살아 있다는 증거 — '연결 확인 중' 문구를 지운다 */
       st.snap = sn;
       if (sn.phase === 'bet') st.third = null;
       if (sn.phase !== 'over') st.couponOverClaimed = false;
@@ -8855,7 +8971,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           raiseRejected(d);
           break;
         case 'hb':
-          if (d.cid === st.hostCid || d.host) st.hostSeen = Date.now();
+          if (d.cid === st.hostCid || d.host) {
+            st.hostSeen = Date.now();
+            if (!st.hostCid && d.host && !isHost()) st.hostCid = d.cid;
+            /* 방장이 '게임 중'인데 내 화면이 대기실이거나 스냅샷이 낡았으면 즉시 다시 받아온다. */
+            if (!isHost() && d.started && (!st.started || !st.snap || (d.rev && d.rev > st.lastRev))) syncFromHost();
+          }
           st.seen[d.cid] = Date.now();
           break;
         case 'bye':
@@ -8990,6 +9111,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         st.roster = [{ cid: st.cid, nick: nick, av: AV[0], seen: Date.now() }];
         st.started = false; st.closed = false;
         show('lobby'); renderLobby();
+        startTicker();
         connect();
       });
     }
@@ -9007,6 +9129,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         st.on = true; st.role = 'guest'; st.nick = nick; st.pending = 'join';
         st.code = code; st.rid = ''; st.closed = false;
         show('lobby'); renderLobby();
+        startTicker();
         connect();
         clearInterval(st.joinTimer);
         var tries = 0;
@@ -9032,6 +9155,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var sn = snapOf();
       broadcast('state', { rid: st.rid, snap: sn });
       applySnap(sn);
+      /* 방송 한 번이 유실되면 손님이 대기실에 남는다 — 첫 패 베팅 단계일 때만 0.6초·1.5초 뒤 한 번 더. */
+      resendStart(600);
+      resendStart(1500);
+    }
+    function resendStart(wait) {
+      setTimeout(function () {
+        if (!isHost() || !st.started || !S || !st.joined) return;
+        if (S.hand > 1 || S.phase !== 'bet') return;
+        broadcast('state', { rid: st.rid, snap: snapOf() });
+      }, wait);
     }
     function hostRestart() {
       if (!isHost()) return;
@@ -9043,10 +9176,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     function reset(keepCfg) {
       try { if (st.ws) st.ws.close(); } catch (e) {}
       clearInterval(st.hbTimer); clearInterval(st.tickTimer); clearInterval(st.joinTimer);
+      /* 타이머 ids 를 0 으로 되돌린다 — 안 되돌리면 startTicker() 가 '이미 돌고 있다'고 착각해
+         새 방에서 하트비트가 영영 나가지 않았다(방장 상태 동기화 P0 의 실제 원인, 2026-12-13). */
+      st.hbTimer = 0; st.tickTimer = 0; st.joinTimer = null;
       st.on = false; st.ws = null; st.joined = false; st.closed = true;
       st.code = ''; st.rid = ''; st.role = ''; st.roster = []; st.started = false;
       st.snap = null; st.third = null; st.lastRev = 0; st.lastDoneRev = 0; st.stageKey = '';
-      st.hostCid = ''; st.retry = 0; st.remoteDrag = false; st.rev = 0;
+      st.hostCid = ''; st.retry = 0; st.remoteDrag = false; st.rev = 0; st.syncAt = 0;
       st.couponPending = 0; st.couponOverClaimed = false;
       clearTimeout(st.voteTimer); st.voteTimer = 0; st.prop = null; st.votes = {}; st.myVote = null;
       hideVote();
@@ -9073,7 +9209,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       st.tickTimer = setInterval(function () {
         if (!st.on) return;
         var now = Date.now();
-        if (st.joined) broadcast('hb', { rid: st.rid, cid: st.cid, host: isHost() });
+        /* 방장은 '게임 중'여부와 스냅샷 rev 를 함께 실어 보낸다 — 손님이 시작 신호를 놓쳐도
+           하트비트만으로 알아채고 다시 동기화한다(예전엔 rid/cid/host 뿐이었다). */
+        if (st.joined) broadcast('hb', { rid: st.rid, cid: st.cid, host: isHost(), started: st.started, rev: st.rev });
         if (isHost() && !st.started) {
           var changed = false;
           for (var i = st.roster.length - 1; i >= 0; i--) {
@@ -9081,8 +9219,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           }
           if (changed) { broadcast('roster', { rid: st.rid, list: rosterPub() }); renderLobby(); }
         }
-        if (!isHost() && st.hostSeen && now - st.hostSeen > 16000) {
-          setConn(ui.lang === 'en' ? 'Waiting for the host to reconnect…' : '방장 연결을 기다리는 중…');
+        if (!isHost() && !st.started && st.hostSeen && now - st.hostSeen > 10000) {
+          setConn(t('onHostChecking'));
         }
       }, 5000);
     }

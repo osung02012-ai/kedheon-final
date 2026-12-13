@@ -24,6 +24,7 @@ import { sbRpc, supabaseConfigured } from '../../../lib/supabaseAdmin';
  *  - 같은 @을 이미 π 인증한 기기(계정)가 있으면:
  *      · 인증된 쪽에서 들어오면 두 계정을 병합한다(wnb_merge_devices — 승수·판수 합산, 좌석 이동, 별칭 연결).
  *      · 미인증 선언으로는 가져갈 수 없고 `verified_elsewhere`(409)로 돌려준다.
+ *        (2026-12-13 주군 확정 1안 — 일반 브라우저의 @ 입력만으로는 남의 계정을 합치지 않는다.)
  *  - 테이블·함수가 없으면(마이그레이션 전) available:false 로 끝나고, 화면은 로컬 모드로 동작한다.
  *  - service_role 키는 서버에서만 쓰고 응답·로그로 내보내지 않는다.
  *  - 환금성 없음: 좌석·기록은 명예 표시일 뿐, 돈·코인·현금으로 바꿀 수 없다.
@@ -174,7 +175,19 @@ export async function POST(req: Request) {
     const d = (r.data || {}) as Record<string, unknown>;
     /* 함수가 돌려준 업무 규칙(이미 π 인증된 @ 등)은 그대로 화면에 전달한다. */
     if (d.ok === false) return json({ ok: false, available: true, error: String(d.error || 'pi_link_failed'), pi: d }, 409);
-    return json({ ok: true, available: true, pi: d, merged: d.merged === true, me: d });
+    /* 화면이 TOP 10·내 카드에 내 줄을 바로 그릴 수 있게, 순위·좌석까지 붙여 돌려준다(P1). */
+    const b = await sbRpc<Record<string, unknown>>('wnb_board', { p_device: device, p_top: 1 });
+    const boardMe =
+      b.ok && b.data && typeof b.data === 'object'
+        ? ((b.data as Record<string, unknown>).me as Record<string, unknown> | null)
+        : null;
+    return json({
+      ok: true,
+      available: true,
+      pi: d,
+      merged: d.merged === true,
+      me: boardMe ? { ...d, ...boardMe } : d
+    });
   }
 
   if (action === 'invite') {

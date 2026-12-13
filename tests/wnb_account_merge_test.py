@@ -118,6 +118,46 @@ ok("'username_mismatch'" in ROUTE_SRC, '유저명 불일치 오류 코드')
 ok("d.ok === false" in ROUTE_SRC and '409' in ROUTE_SRC, '함수의 업무 규칙 오류를 409 로 전달')
 ok("merged: d.merged === true" in ROUTE_SRC, '병합 여부(merged)를 화면에 전달')
 
+# 2026-12-13 주군 확정(1안) — 일반 브라우저의 @ 입력만으로 남의 계정을 합치지 않는다(사칭 방지 복원)
+ok('mergeByUsername' not in ROUTE_SRC and 'preMerged' not in ROUTE_SRC,
+   '미인증 선언 자동 병합 코드 제거(mergeByUsername·preMerged 없음)')
+ok("'wnb_merge_devices'" not in ROUTE_SRC and "'wnb_resolve_device'" not in ROUTE_SRC,
+   '라우트가 병합 RPC 를 직접 부르지 않는다 — 병합은 wnb_pi_link(인증 경로)만')
+ok('if (!verified) {' not in ROUTE_SRC, '미인증 분기에서 사전 병합을 하지 않는다')
+ok('sbSelect' not in ROUTE_SRC, '병합 후보 조회용 sbSelect 의존 제거')
+ok('verified_elsewhere' not in ROUTE_SRC or '409' in ROUTE_SRC, '사칭은 함수 규칙 오류(409)로 그대로 전달')
+ok("'wnb_board'" in ROUTE_SRC and 'me: boardMe ? { ...d, ...boardMe } : d' in ROUTE_SRC,
+   "응답 me 에 보드의 순위·좌석을 합쳐 준다(P1 — 인증 응답에 순위가 없어 '-' 가 되던 문제)")
+
+# 2026-12-13 — 목소리 분리: 남자 캐릭터 3색(me·owl·tiger) 배분과 캐시 버스트
+ok("if (av.indexOf('\\ud83d\\udc2f') >= 0) return 'tiger';" in SRC, "🐯 좌석은 'tiger' 음색")
+ok("var PERSONA_POOL = ['cat', 'owl', 'tiger'];" in SRC, "아바타 없는 좌석까지 네 음색을 겹치지 않게 배분")
+ok('if (i === mine) return \'me\';' in SRC, '내 자리는 언제나 me 음색')
+ok("?v=1213v2" in SRC, '클립 캐시 버스트 v=1213v2')
+
+# 2026-12-13 — 화면: 좌석/누적 등록 순서 표기, 닉네임 즉시 반영, 하트비트·복귀 재동기화
+ok("seatRank: '{g}등급 좌석'" in SRC and "seatRank: 'Rank {g} Seat'" in SRC,
+   '좌석 줄 라벨 = 등급 포함(한/영)')
+ok("pioneer: '누적 등록 순서'" in SRC and "pioneer: 'Registered'" in SRC,
+   '선점 → 누적 등록 순서(한/영)')
+ok("tf('seatRank', { g: '<b>' + i + '</b>' })" in SRC, "좌석 값은 '1등급 좌석 #001' 형태")
+ok('function pushProfile(delay, cb)' in SRC and 'if (cb) cb(j || {});' in SRC,
+   'pushProfile 이 완료 콜백을 받는다(700ms 레이스 제거)')
+ok('pushProfile(10, function () {' in SRC, 'saveNick 은 서버 저장 완료 뒤 목록을 다시 받는다')
+ok('function patchMyNick(next, before)' in SRC, '닉네임 낙관적 즉시 반영')
+ok('mergeMe(j.me)' in SRC and 'if (sv && String(sv) !== myNick()) setNick(sv);' in SRC,
+   'savePi: 서버 대표 닉네임을 이 브라우저에 반영')
+ok("'started: st.started, rev: st.rev'" in SRC or 'started: st.started, rev: st.rev' in SRC,
+   '하트비트에 방장 상태(started)·rev 를 실어 보낸다')
+ok("document.addEventListener('visibilitychange'" in SRC and 'function wakeSync()' in SRC,
+   '백그라운드 복귀(visibilitychange) 재동기화')
+ok('function syncFromHost()' in SRC, '하트비트로 시작 신호를 놓친 손님 재동기화')
+ok("onReconnecting: 'Disconnected — reconnecting…'" in SRC, '끊김 문구도 다국어')
+ok('resendStart(600)' in SRC and 'resendStart(1500)' in SRC, 'hostStart 뒤 시작 상태 재방송')
+ok('st.started = true;                 /* 스냅샷이 왔으면' in SRC, 'applySnap 이 started 를 명시')
+ok('st.hbTimer = 0; st.tickTimer = 0; st.joinTimer = null;' in SRC,
+   'reset 이 타이머 id 를 0 으로 — 하트비트가 새 방에서도 돈다')
+
 # ---------------------------------------------------------------- C. 화면
 print('\n[C] 화면 — 문구·동작·법적 링크')
 
@@ -129,12 +169,20 @@ var CALLS = [], TOASTS = [], STORE = {};
 var PI_KEY = 'wnb_pi_v1';
 var hall = { piEdit: true, piDraft: 'draft' };
 var RESPONSE = { ok: true };
+var MERGED_ME = null, HALL_DRAWS = 0;
+var RN = {};
+function refreshSeedState() {}
 function t(k) { return (I18N[ui.lang] && I18N[ui.lang][k]) || (I18N.kr && I18N.kr[k]) || k; }
 function toast(a, b) { TOASTS.push(b); }
 function boardPost(body, cb) { CALLS.push(body); cb(RESPONSE); }
 function boardGet(cb) { if (cb) cb(); }
-function renderHall() {}
+function renderHall() { HALL_DRAWS++; }
 function paintHallBar() {}
+function myNick() { return String(lsGet('wnb.nick') || 'Player'); }
+function setNick(v) { if (v) lsSet('wnb.nick', v); return myNick(); }
+function piUser() { return ''; }
+/* mergeMe 는 화면 상태만 합치는 순수 함수 — 여기서는 수신 여부만 기록한다 */
+function mergeMe(me) { MERGED_ME = me || null; }
 function lsGet(k) { return Object.prototype.hasOwnProperty.call(STORE, k) ? STORE[k] : null; }
 function lsSet(k, v) { STORE[k] = String(v); }
 __SAVEPI__

@@ -240,7 +240,7 @@ def main():
             # ── ① 익명 — 수령 버튼 대신 로그인 안내 ──────────────────────────
             ctx, page = new_page()
             m = page.evaluate(MEASURE)
-            ok(m['noteText'] == 'Pi 로그인하면 보너스 칩(25,000)과 명예 좌석을 드립니다',
+            ok(m['noteText'] == 'Pi 로그인하면 최초 1회 보너스 칩(25,000)과 명예 좌석을 드립니다',
                '익명 안내 문구가 그대로 보인다', m['noteText'])
             ok(m['claimVisible'] is False, '익명에게는 수령 버튼이 보이지 않는다', m['claimVisible'])
             ok(m['seedClaimVisible'] is False, '익명·실전에서는 옛 시드 버튼도 숨긴다', m['seedClaimVisible'])

@@ -402,7 +402,7 @@ async function runAll() {
     ok(/id="rnNote"/.test(html), '문구 자리(#rnNote)');
     ok(/id="rnLogin"/.test(html), 'π 로그인 버튼(#rnLogin)');
     ok(/id="rnNoCash"[^>]*>칩은 현금화·양도할 수 없습니다</.test(html), '화면에 "칩은 현금화·양도할 수 없습니다" 유지');
-    ok(/rnLoginPrompt: 'Pi 로그인하면 보너스 칩\(\{v\}\)과 명예 좌석을 드립니다'/.test(html), '익명 안내 문구 = 주군 확정안');
+    ok(/rnLoginPrompt: 'Pi 로그인하면 최초 1회 보너스 칩\(\{v\}\)과 명예 좌석을 드립니다'/.test(html), '익명 안내 문구 = 주군 확정안(최초 1회 보너스)');
     ok(/rnAttendance: '오늘의 출석 보너스를 받으세요'/.test(html), '출석 문구');
     ok(/rnRevive: '칩이 부족합니다\. 오늘의 부활 칩을 받으세요'/.test(html), '부활 문구');
     ok(/rnClaimed: '내일 다시 오시면 또 드립니다'/.test(html), '수령 후 문구');
