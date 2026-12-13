@@ -190,7 +190,7 @@ console.log('\n[5] 확률 계산기 미노출');
   ok(!/id="probTxt"/.test(src), 'probTxt 요소가 HTML에서 제거됨');
   ok(!/\$\('#probTxt'\)/.test(src), 'probTxt 갱신 코드 없음');
   ok(!/oddsPct/.test(src), '확률(oddsPct) 스냅샷 공유 없음');
-  ok(/id="rangeTxt"/.test(src), '카드 범위 안내(rangeTxt)는 유지');
+  ok(!/id="rangeTxt"/.test(src), '두 패 사이 범위 안내(rangeTxt)는 제거됨 — 패만 보고 판단');
   ok(/id="potVal"/.test(src), '쌓인 머니(potVal) 표시는 유지');
 }
 
@@ -518,14 +518,16 @@ console.log('\n[11] 삭제·자동 진행 확인 (뽕 2배 · 다음 버튼)');
   ok(/scheduleAdvance\(FOLD_MS\)/.test(src), '패스 뒤 자동 진행 예약');
   ok(/function scheduleAdvance/.test(src), '자동 진행 스케줄러 존재');
   const hm = src.match(/HOLD_MS\s*=\s*(\d+)/);
-  ok(hm && +hm[1] >= 1800 && +hm[1] <= 2200, '결과 확인 시간 1.8~2.2초 (HOLD_MS=' + (hm && hm[1]) + ')');
+  ok(hm && +hm[1] >= 900 && +hm[1] <= 1100, '결과 확인 시간 약 1초 — 2배속(HOLD_MS=' + (hm && hm[1]) + ')');
+  const fm = src.match(/FOLD_MS\s*=\s*(\d+)/);
+  ok(fm && +fm[1] >= 600 && +fm[1] <= 800, '패스 뒤 자동 진행 약 0.7초(FOLD_MS=' + (fm && fm[1]) + ')');
   ok(/doneApply[\s\S]{0,400}scheduleAdvance/.test(src), '온라인도 방장이 자동으로 다음 판');
 }
 
-console.log('\n[12] 48장 카드 — 동그라미 삭제 · 좌상단 황금색 숫자 · 흰 숫자 0장');
+console.log('\n[12] 48장 카드 — 동그라미 삭제 · 좌상단 순백 숫자 · 어떤 바탕에서도 시인성');
 {
-  let sameNum = [], whiteHits = [], badFill = [], missing = [], circleHits = [];
-  let posBad = [], sizeBad = [], strokeBad = [], gradHits = [];
+  let sameNum = [], badFill = [], missing = [], circleHits = [];
+  let posBad = [], sizeBad = [], strokeBad = [], gradHits = [], shadowBad = [];
   let ref = null, count = 0;
   for (let m = 1; m <= 12; m++) {
     for (let v = 0; v < 4; v++) {
@@ -543,9 +545,10 @@ console.log('\n[12] 48장 카드 — 동그라미 삭제 · 좌상단 황금색 
       if (!tm) { missing.push(m + '-' + v); continue; }
       const attrs = tm[1];
       if (+tm[2] !== m) missing.push(m + '-' + v + ':num=' + tm[2]);
-      if (!/fill="#f3c73f"/i.test(attrs)) badFill.push(m + '-' + v);
-      if (/fill="#fff/i.test(attrs)) whiteHits.push(m + '-' + v);
-      if (!/stroke="#0d0803"/i.test(attrs) || !/paint-order="stroke"/.test(attrs)) strokeBad.push(m + '-' + v);
+      if (!/fill="#ffffff"/i.test(attrs)) badFill.push(m + '-' + v);
+      if (!/stroke="#000000"/i.test(attrs) || !/stroke-width="2\.8"/.test(attrs) || !/paint-order="stroke"/.test(attrs)) strokeBad.push(m + '-' + v);
+      /* ⑥ 어떤 화투 그림 위에서도 뜨도록 그림자 한 겹 */
+      if (!/drop-shadow\(0 2px 3\.5px rgba\(0,0,0,0\.85\)\)/.test(attrs)) shadowBad.push(m + '-' + v);
       const x = +((attrs.match(/ x="([\d.]+)"/) || [])[1]);
       const y = +((attrs.match(/ y="([\d.]+)"/) || [])[1]);
       const fs = +((attrs.match(/font-size="([\d.]+)"/) || [])[1]);
@@ -564,44 +567,40 @@ console.log('\n[12] 48장 카드 — 동그라미 삭제 · 좌상단 황금색 
   eq(circleHits.length, 0, '동그라미(원형 배지) 0장', circleHits);
   eq(gradHits.length, 0, '배지용 그라데이션 defs 삭제', gradHits);
   eq(sameNum.length, 0, '48장 숫자 스타일 동일(위치·크기만 자리별)', sameNum);
-  eq(badFill.length, 0, '48장 모든 숫자가 황금색(#f3c73f)', badFill);
-  eq(strokeBad.length, 0, '48장 모두 먹색 외곽선 + paint-order:stroke', strokeBad);
+  eq(badFill.length, 0, '48장 모든 숫자가 순백(#ffffff)', badFill);
+  eq(strokeBad.length, 0, '48장 모두 깊은 검정 외곽선 2.8 + paint-order:stroke', strokeBad);
+  eq(shadowBad.length, 0, '48장 모두 숫자에 그림자(drop-shadow)', shadowBad);
   eq(posBad.length, 0, '좌측 상단 모서리 밀착', posBad);
   eq(sizeBad.length, 0, '숫자 크기 확대(한 자리 38 / 두 자리 31.5)', sizeBad);
-  eq(whiteHits.length, 0, '흰색으로 빠지는 카드 0장', whiteHits);
-  /* 색상 검증 — 황금색 계열(색상 35~55°, 채도 60% 이상) */
-  const hex = '#f3c73f', r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
-  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn;
-  let hue = mx === r ? ((g-b)/d)%6 : mx === g ? (b-r)/d+2 : (r-g)/d+4;
-  hue = (hue*60+360)%360;
-  const sat = d/mx;
-  ok(hue >= 35 && hue <= 55, '숫자 색상이 황금색 계열(H=' + hue.toFixed(1) + '°)');
-  ok(sat > 0.6, '숫자 채도 충분(S=' + sat.toFixed(2) + ')');
-  ok(mx > 0.8, '숫자 밝기 충분 — 흐린 회색/흰색 아님(L≈' + (mx*100).toFixed(0) + '%)');
+  /* 색상 검증 — 순백: 모든 채널 최대(탁한 금색·회색 아님) */
+  ok(/fill="#ffffff"/i.test(W.faceSVG({ month: 7, variant: 0 })), '숫자 색 — 선명한 순백(채널 3개 모두 최대)');
+  ok(/stroke="#000000"/.test(W.faceSVG({ month: 7, variant: 0 })) && /stroke-width="2\.8"/.test(W.faceSVG({ month: 7, variant: 0 })), '깊은 검정 외곽선 2.8 — 48장 공통');
+  ok(/drop-shadow\(0 2px 3\.5px rgba\(0,0,0,0\.85\)\)/.test(W.faceSVG({ month: 7, variant: 0 })), '숫자 그림자로 어떤 화투 그림 위에서도 분리');
   ok(/x="6\.5"/.test(W.faceSVG({ month: 7, variant: 0 })), '숫자 좌측 x=6.5 — 카드 테두리 안쪽 모서리 밀착');
   ok(/font-size="38"/.test(W.faceSVG({ month: 7, variant: 0 })), '한 자리 숫자 38 (기존 13.4)');
   ok(/font-size="31\.5"/.test(W.faceSVG({ month: 12, variant: 0 })), '두 자리 숫자 31.5 (기존 9.6)');
   ok(!/r="11\.2"/.test(src), '메달 반지름(11.2) 마크업 삭제');
 }
 
-console.log('\n[13] 연속 숫자(사이 없음) — 베팅 차단 · 패스만 가능');
+console.log('\n[13] 연속 숫자(사이 없음) — 막지 않고 플레이어가 판단한다');
 {
-  /* 2·3 — 사이가 없어 어떤 패도 들어갈 수 없다. 걸면 100% 패배라 규칙으로 막는다. */
+  /* 2·3 — 사이가 없어 어떤 패도 들어갈 수 없다. 이제 규칙으로 막지 않고
+     플레이어가 직접 걸 수 있다(2026-12-13 주군 지시). 걸면 규칙대로 패배. */
   const s = scene({ a: 2, b: 3, next: 7, pot: 2000 });
   eq(s.noGap, true, '2·3 → noGap 플래그');
   const L = W.betLimits(s);
   ok(L.max >= 500, '베팅 한도는 그대로 계산', L);
-  const before = s.players[0].chips, potBefore = s.pot;
   const r = W.placeBet(s, 500);
-  ok(r.ok === false && r.err === 'nogap', '연속 숫자에서는 걸기 거부(nogap)', r);
-  eq(s.phase, 'bet', '베팅되지 않고 베팅 단계 유지');
-  eq(s.players[0].chips, before, '칩 변화 없음');
-  eq(s.pot, potBefore, '판돈 변화 없음');
+  ok(r.ok === true, '연속 숫자에서도 걸기 허용', r);
+  eq(s.bet, 500, '건 금액 기록');
+  eq(s.phase, 'peek', '세 번째 패를 깐다');
+  const rr = W.reveal(s);
+  ok(rr.type === 'lose' || rr.type === 'ppongLose', '사이에 못 들어가 규칙대로 패배', rr.type);
 
-  /* 걸지 않고 패스하는 선택은 그대로 */
+  /* 걸지 않고 패스하는 선택도 그대로 */
   const f = scene({ a: 6, b: 7, next: 9, pot: 2000 });
   const fr = W.fold(f);
-  ok(fr.ok === true, '연속 숫자에서 패스는 가능', fr);
+  ok(fr.ok === true, '연속 숫자에서 패스도 가능', fr);
   eq(f.result.delta, 0, '패스는 손익 0');
 
   /* 땡(2·2)은 여전히 업/다운 — 일반 베팅 거부 */
@@ -610,16 +609,16 @@ console.log('\n[13] 연속 숫자(사이 없음) — 베팅 차단 · 패스만 
   ok(pr.ok === false && pr.err === 'pair', '땡은 여전히 업/다운 선택', pr);
   ok(p.noGap === true && p.pair === true, '땡은 noGap 이면서 pair — 땡이 먼저 처리된다');
 
-  /* AI는 연속 숫자에서 합리적으로 패스 */
+  /* AI는 연속 숫자에서 조용히 패스(화면 경고 없음) */
   const ai = scene({ a: 4, b: 5, next: 9, pot: 2000 });
   ai.turn = 1;
   const d = W.aiDecide(ai);
-  ok(d.action === 'fold' && d.reason === 'nogap', 'AI는 사이 없음이면 패스', d);
+  ok(d.action === 'fold' && d.reason === 'nogap', 'AI는 사이 없음이면 스스로 패스', d);
 
-  /* 화면도 패스만 보여 준다(걸기 버튼 없음) */
-  ok(/if \(S\.noGap\) \{[\s\S]{0,400}?id="passBtn"/.test(src), '베팅 UI에 사이 없음 패스 전용 분기');
-  ok(/noGapMsg: '사이 없음 — 이 판은 걸 수 없어요'/.test(src), '안내 문구: 걸 수 없음');
-  ok(/voxNoGap: '사이 없음 — 이 판은 걸 수 없어요 \(패스만 가능\)'/.test(src), '음성 안내도 같은 규칙');
+  /* 화면도 일반 턴과 같다 — 걸기 버튼·칩 그대로, 사이 없음 경고 문구 없음 */
+  ok(!/if \(S\.noGap\) \{[\s\S]{0,400}?id="passBtn"/.test(src), '사이 없음 전용 패스-only 베팅 UI 분기 삭제');
+  ok(!/noGapMsg:/.test(src) && !/noGapSub:/.test(src), '사이 없음 안내 문구 삭제');
+  ok(!/voxNoGap:/.test(src), '음성 안내의 사이 없음 경고도 삭제');
   ok(/id="betBtn"/.test(src) && /id="passBtn"/.test(src), '일반 판에는 걸기·패스 버튼이 함께 생성된다');
 }
 

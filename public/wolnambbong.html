@@ -277,7 +277,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
 }
 /* ★ 2026-12-10 대개편 — 카드를 화면이 아니라 *테이블에 실제로 남은 공간*에 맞춰 다시 계산한다.
    · 높이: 기준 패 2장(1.55) + 쪼기 패(1.194) + 간격·꾸밈 44px
-   · 폭 : 카드 2장 + 사이 배지(0.26) + 간격 14px
+   · 폭 : 착지한 세 장(카드 2장 + 물린 자리 0.26) + 간격 14px
    예전에는 27.8vw 상한과 --chrome(434px) 역산이 머리·버튼 높이가 바뀌어도 그대로라
    테이블 가운데가 빈 채 카드만 손톱만하게 작았다. */
 .table>*{
@@ -291,20 +291,15 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
   content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;
   background:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 4px);
 }
-.board{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;z-index:1}
+/* 두 패 사이의 중간 숫자 배지(2–10·5땡)는 2026-12-13 주군 지시로 화면에서 뺐다.
+   패를 직접 보고 판단하는 판이라 배지 대신 두 패의 간격만 남긴다. */
+.board{display:flex;align-items:center;justify-content:center;gap:calc(var(--cardw)*.13);flex:0 0 auto;z-index:1}
 .slot{width:var(--cardw);aspect-ratio:120/186;height:calc(var(--cardw)*1.55);animation:deal .35s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes deal{from{opacity:0;transform:translateY(-14px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
-.range{
-  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:calc(var(--cardw)*.26);
-  padding:4px 3px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid rgba(230,195,124,.2);
-}
-.range b{font-size:11px;color:#ffeec4;letter-spacing:.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.range span{font-size:8px;color:#8fd6b4;font-weight:800;white-space:nowrap}
-.range.nogap b{color:var(--lose)}
-.range.nogap span{color:var(--lose)}
 /* 깐 패가 두 패 사이 바닥을 딱 때리며 착지 */
 .board{position:relative}
-.board.landed .range{display:none}
+/* 착지할 때는 세 장이 겹쳐야 하므로 간격을 0 으로 — 카드가 테이블 밖으로 밀리지 않는다 */
+.board.landed{gap:0}
 .landwrap{display:none;position:relative}
 .board.landed .landwrap{display:block}
 .landcard{
@@ -1094,7 +1089,6 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
       <button class="raisebtn" id="raiseBtn" title="기본 판돈 올리기">&#10514; <b id="raiseNext">2,000</b></button>
       <div class="board" id="boardEl">
         <div class="card slot" id="cardA"></div>
-        <div class="range" id="rangeBox"><b id="rangeTxt">2–10</b></div>
         <div class="landwrap" id="landWrap"><div class="card landcard" id="landFace"></div><span class="ring"></span></div>
         <div class="card slot" id="cardB"></div>
       </div>
@@ -1637,9 +1631,9 @@ var WNB = (function () {
   function placeBet(s, amount) {
     if (s.phase !== 'bet') return { ok: false, err: 'phase' };
     if (s.pair) return { ok: false, err: 'pair' };   /* 땡은 업/다운을 골라 걸어야 한다 */
-    /* 사이 없음(2·3 등 연속 숫자) — 세 번째 패가 사이에 들어갈 자리가 없어
-       걸으면 100% 패배다. 규칙으로 막고, 화면은 패스만 보여 준다(감사 M4). */
-    if (s.noGap) return { ok: false, err: 'nogap' };
+    /* 사이 없음(2·3 등 연속 숫자)도 막지 않는다 — 2026-12-13 주군 지시.
+       걸고 말고는 패를 본 플레이어가 정한다. 사이에 들어갈 자리가 없으니
+       걸면 규칙대로 뽕/패배로 정산될 뿐, 규칙으로 손을 묶지는 않는다. */
     var L = betLimits(s);
     if (L.max < 1) return { ok: false, err: 'nochips' };
     var amt = Math.floor(Number(amount));
@@ -1836,6 +1830,7 @@ var WNB = (function () {
       if (amt2 > L.max) amt2 = L.max;
       return { action: 'bet', amount: amt2, dir: pdir, pair: true };
     }
+    /* 사이 없음 — 걸어 봐야 이길 자리가 없다. AI 는 요란한 경고 없이 조용히 패스한다. */
     if (s.noGap) return { action: 'fold', reason: 'nogap' };
     var o = odds(s);
     var pct = o.total ? o.win / o.total : 0;
@@ -3032,8 +3027,10 @@ var WNB = (function () {
   }
 
   /* ------------------------------------------------------------ */
-  /* 좌측 상단 숫자 — 동그라미(메달) 없이 황금색 숫자만 모서리에 밀착      */
-  /*   · 48장 전부 같은 방식: 황금색(#f3c73f) + 먹색 얇은 외곽선        */
+  /* 좌측 상단 숫자 — 동그라미(메달) 없이 숫자만 모서리에 밀착      */
+  /*   · 48장 전부 같은 방식: 선명한 순백(#ffffff) + 깊은 먹색 두꺼운 외곽선  */
+  /*   · 어떤 화투 그림(붉은·검은·초록 배경) 위에서도 읽히도록 외곽선을
+       2.8 로 두껍게 잡고 drop-shadow 로 한 겹 더 띄운다(2026-12-13 주군 지시) */
   /*   · 외곽선은 paint-order="stroke" 로 글자 뒤에 깔려 속이 막히지 않음 */
   /*   · 모든 색을 Hex로 고정 (CSS 변수/테마/브라우저 보정 영향 없음)      */
   var BG = {
@@ -3041,9 +3038,9 @@ var WNB = (function () {
     top: 6,            /* 글자 윗변을 카드 위쪽 끝에서 6 에 맞춤 */
     fs1: 38,           /* 한 자리(1~9) */
     fs2: 31.5,         /* 두 자리(10~12) — 폭이 모서리를 넘지 않게만 줄임 */
-    ink: '#0d0803',    /* 숫자 외곽선(먹) — 금색 글자를 또렷하게 */
-    gold: '#f3c73f',   /* 숫자 — 황금색 단색(48장 공통) */
-    stroke: 2.0        /* 외곽선 두께 — 큰 숫자에서도 속이 막히지 않게 */
+    ink: '#000000',    /* 숫자 외곽선(깊은 검정) — 어떤 바탕에서도 숫자를 분리 */
+    gold: '#ffffff',   /* 숫자 — 순백 단색(48장 공통) */
+    stroke: 2.8        /* 외곽선 두께 — 큰 숫자에서도 속이 막히지 않게 */
   };
 
   /* 좌상단 숫자 — 바탕 원/메달 없이 글자만 */
@@ -3055,7 +3052,7 @@ var WNB = (function () {
       '<text x="' + BG.x + '" y="' + y + '" text-anchor="start" font-family="' + FONT +
       '" font-size="' + fs + '" font-weight="900" fill="' + BG.gold + '" stroke="' + BG.ink +
       '" stroke-width="' + BG.stroke + '" stroke-linejoin="round" stroke-opacity="0.95"' +
-      ' paint-order="stroke">' + m + '</text></g>';
+      ' paint-order="stroke" style="filter:drop-shadow(0 2px 3.5px rgba(0,0,0,0.85))">' + m + '</text></g>';
   }
 
   var SVG_SEQ = 0;
@@ -3385,8 +3382,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       peekShort: '밀어서 쪼기', peekHint: '카드를 위로 밀어 쪼개 보세요',
       thinking: '생각 중', peeking: '패를 쪼는 중', myPeek: '당신 차례 — 손으로 쪼개세요',
       dealMsg: '패를 나눴습니다', antePaid: '앤티', max: '최대', min: '최소',
-      ado: '아도', adoWin: '아도', noGap: '사이 없음', noGapMsg: '사이 없음 — 이 판은 걸 수 없어요',
-      noGapSub: '이어지는 숫자라 세 번째 패가 사이에 들어올 수 없습니다 — 패스만 가능합니다',
+      ado: '아도', adoWin: '아도',
       passHint: '앤티만 판돈에 남깁니다',
       win: 'WIN', lose: 'LOSE', ppong: '뽕!',
       fold: '패스', push: '무승부', next: '다음', nextHand: '다음 판',
@@ -3526,7 +3522,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxHeard: '"{w}" 인식 → {act}',
       voxNoPair: '업·다운은 땡 판에서만 됩니다',
       voxNoChips: '걸 머니가 없어요 — 패스만 할 수 있습니다',
-      voxNoGap: '사이 없음 — 이 판은 걸 수 없어요 (패스만 가능)',
       voxWaitTts: '소리가 끝나면 다시 말해 주세요',
       voxHeardNo: '들은 말: "{w}" — 명령을 못 알아들었어요',
       voxNotTurn: '지금은 내 차례가 아니에요',
@@ -3568,8 +3563,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       peekShort: 'Push to peek', peekHint: 'Push the card up to squeeze a peek',
       thinking: 'thinking', peeking: 'squeezing', myPeek: 'Your turn — squeeze it yourself',
       dealMsg: 'Cards dealt', min: 'MIN', max: 'MAX', ado: 'MAX', adoWin: 'MAX BET',
-      noGap: 'NO GAP', noGapMsg: 'No gap — you cannot bet this hand',
-      noGapSub: 'Consecutive months: the third card can never land inside — pass only',
       passHint: 'Only the ante stays in the pot',
       win: 'WIN', lose: 'LOSE', ppong: 'PPONG!',
       fold: 'PASS', push: 'PUSH', next: 'NEXT', nextHand: 'NEXT HAND',
@@ -3708,7 +3701,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       voxHeard: 'Heard "{w}" → {act}',
       voxNoPair: 'Up and down only work on a pair hand',
       voxNoChips: 'No chips to bet — you can only pass',
-      voxNoGap: 'No gap — you cannot bet this hand (pass only)',
       voxWaitTts: 'Wait for the voice to finish, then say it again',
       voxHeardNo: 'Heard: "{w}" — I could not understand that command',
       voxNotTurn: 'It is not your turn yet',
@@ -3720,7 +3712,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   };
   var ui = { lang: 'kr', mode: 'ai', count: 3, aiCount: 3, names: [], ante: 1000, chips: 50000, sel: 0, useCouponNext: false, pairDir: null };
   var S = null, revealed = false, busy = false, aiTimer = null;
-  var HOLD_MS = 2100, FOLD_MS = 1500, resultHoldUntil = 0, holdTimer = null, toastTimer = null, landId = '';
+  /* 진행 속도 — 2026-12-13 주군 지시로 한 판을 2배 빠르게. 결과 확인 1초, 패스 0.7초. */
+  var HOLD_MS = 1000, FOLD_MS = 700, resultHoldUntil = 0, holdTimer = null, toastTimer = null, landId = '';
   var nextTimer = null;   /* 결과 확인 뒤 자동 진행 타이머 */
   var lastScreen = 'setup';   /* 음성: 화면이 바뀔 때만 마이크를 열고 닫는다 */
 
@@ -4380,7 +4373,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       return { voice: pool[at % pool.length], distinct: pool.length > 1 };
     }
     /* 발화 시간 어림 — 글자 수에 따라 잠금을 잡고, 엔진이 end 를 놓치면 워치독이 푼다.
-       (예전 4초 고정 잠금 대신. "콜!" 한 마디에 4초 마이크가 막히던 문제) */
+       (예전 4초 고정 잠금 대신. "콜!" 한 마디에 4초 마이크가 막히던 문제)
+       · 전체 음성을 1.25배속으로 내보내므로 잠금 시간도 같은 비율로 줄인다(2026-12-13). */
+    var SPEAK_RATE = 1.25;
     function durOf(text) {
       var n = String(text == null ? '' : text).length;
       return Math.min(4000, Math.max(900, 520 + n * 190));
@@ -4409,13 +4404,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       var tone = toneOf(at);
       var vsel = pickVoice(s, en, at);
       var diff = !!(vsel && vsel.distinct);
-      u.rate = (diff && tone.altRate) ? tone.altRate : tone.rate;
+      u.rate = ((diff && tone.altRate) ? tone.altRate : tone.rate) * SPEAK_RATE;
       var rawPitch = (diff && tone.altPitch) ? tone.altPitch : tone.pitch;
       /* 단일 음성 폴백 시 과도한 피치 변조(1.26/0.76)가 기계음처럼 들리지 않게 제한 */
       u.pitch = diff ? rawPitch : Math.max(0.93, Math.min(1.07, rawPitch));
       u.volume = 0.9;
       if (vsel && vsel.voice) u.voice = vsel.voice;   /* 고품질 음성이 없으면 지정하지 않는다(기본 음성) */
-      var ms = durOf(text);
+      var ms = Math.round(durOf(text) / SPEAK_RATE);
       var closed = false;
       function done() {
         if (closed) return;              /* end·error·워치독이 겹쳐 와도 한 번만 */
@@ -4443,6 +4438,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
     var curAudio = null, clipCache = {};
     var CLIP_KINDS = { call: 1, big: 1, pass: 1, half: 1, ado: 1, allin: 1 };
+    /* 클립 길이만큼만 마이크를 잠근다 — 1.25배속으로 줄어든 실제 재생 시간 기준.
+       메타데이터가 아직 없으면 예전 고정값(2.4초)을 같은 비율로 줄여 쓴다. */
+    function clipMs(a) {
+      var d = (a && isFinite(a.duration) && a.duration > 0) ? a.duration * 1000 : 2400;
+      return Math.round(d / SPEAK_RATE) + 120;
+    }
     function stopClip() {
       if (curAudio) {
         try { curAudio.pause(); curAudio.currentTime = 0; } catch (e) {}
@@ -4459,6 +4460,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         clipCache[src] = clipCache[src] || a;
         curAudio = a;
         a.volume = 0.95;
+        a.playbackRate = SPEAK_RATE;          /* 음성 클립도 1.25배속 */
         var closed = false;
         function done() {
           if (closed) return;
@@ -4472,7 +4474,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
           if (fallbackText) speakNow(fallbackText, at);
         };
         speaking = true;
-        speakingUntil = Date.now() + 2400;
+        speakingUntil = Date.now() + clipMs(a);
         try { SFX.duck(true); } catch (e) {}
         echoMute(600);
         clearInterval(watchdog);
@@ -6686,14 +6688,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   function renderBoard() {
     mountCard($('#cardA'), S.board[0]);
     mountCard($('#cardB'), S.board[1]);
-    var a = S.board[0].month, b = S.board[1].month;
-    var box = $('#rangeBox');
-    box.classList.toggle('nogap', S.noGap && !S.pair);
-    if (S.pair) {
-      $('#rangeTxt').textContent = pairLabel(a);
-    } else {
-      $('#rangeTxt').textContent = a + '–' + b;
-    }
   }
 
   /* 깐 패를 두 패 사이 바닥에 딱 찍는다 — 모든 모드 공통 */
@@ -6782,10 +6776,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 
     if (S.phase === 'bet') {
       if (W.isAiTurn(S)) {
-        A.innerHTML = S.noGap
-          ? '<div class="thinking">⚠️ ' + t('noGap') + ' — ' + t('fold') + '</div>'
-          : '<div class="thinking">' + (S.players[S.turn].avatar) + ' ' + pName(S.players[S.turn]) +
-            ' <span class="dots"><i></i><i></i><i></i></span> ' + t('thinking') + '</div>';
+        A.innerHTML = '<div class="thinking">' + (S.players[S.turn].avatar) + ' ' + pName(S.players[S.turn]) +
+          ' <span class="dots"><i></i><i></i><i></i></span> ' + t('thinking') + '</div>';
         return;
       }
       A.innerHTML = buildBetUI();
@@ -6808,7 +6800,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     }
 
     if (S.phase === 'result') {
-      /* '다음' 버튼 없음 — 착지 연출을 2초 남짓 보여준 뒤 자동으로 다음 판 */
+      /* '다음' 버튼 없음 — 착지 연출을 1초 남짓 보여준 뒤 자동으로 다음 판 */
       var isFold = S.result && S.result.type === 'fold';
       A.innerHTML = '<div class="holdhint">' + (isFold ? '🙅 ' + t('passNext') : '🃏 ' + t('holdHint')) + '</div>' +
         '<div class="nexthint">' + t('pot') + ' ' + fmt(S.pot) + ' · ' + t('deck') + ' ' + S.deck.length + '</div>';
@@ -6865,12 +6857,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         (pd ? '<button class="go pairgo" id="pairGoBtn">' +
           (pd === 'up' ? '↑ ' : '↓ ') + t('bet') + ' ' + fmt(ui.sel) + '</button>' : '') +
         '</div>';
-    }
-
-    if (S.noGap) {
-      /* 사이 없음 — 걸으면 확정 패배. 베팅 UI 를 아예 주지 않고 패스만 남긴다. */
-      return '<div class="betrow"><button class="chip on" disabled><b>—</b><span>' + t('noGap') + '</span></button></div>' +
-        '<div class="ctarow"><button class="go wide" id="passBtn">' + t('pass') + ' (' + t('passOnly') + ')</button></div>';
     }
 
     return chipRow(opts) + '<div class="ctarow"><button class="ghost" id="passBtn">' + t('pass') + '</button>' +
@@ -7242,15 +7228,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (sn) return !!sn.pair;
     return !!(S && S.pair);
   }
-  /* 사이 없음 — 두 패가 이어진 숫자(2·3)라 세 번째 패가 사이에 들어갈 자리가 없다.
-     걸면 100% 패배(경계와 같으면 뽕 패배, 밖이면 패배)라 베팅을 막고 패스만 남긴다(감사 M4).
-     땡은 업/다운으로 이길 수 있으니 제외. */
-  function voxNoGap() {
-    if (voxIsPair()) return false;
-    var sn = voxSnap();
-    if (sn) return !!sn.noGap;
-    return !!(S && S.noGap);
-  }
   function voxPot() {
     var sn = voxSnap();
     if (sn && typeof sn.pot === 'number') return sn.pot;
@@ -7450,12 +7427,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       W.fold(S);
       afterFold();
       return true;
-    }
-    /* 사이 없음 — 세 번째 패가 들어갈 자리가 없어 걸으면 확정 패배.
-       패스는 그대로 할 수 있다(안내만 하고 베팅하지 않는다). */
-    if ((cmd === 'call' || cmd === 'half' || cmd === 'ado') && voxNoGap()) {
-      voxPop('🎙️', t('voxNoGap'), { ms: 2400 });
-      return false;
     }
     /* 땡 판 — 정석은 '업/다운 먼저 → 금액'.
        ① 방향을 말하면 바로 선택 + 효과음 + "업! 이제 얼마 거실래요?"
@@ -7693,18 +7664,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       renderMsg(W.isAiTurn(S) ? 'ai' : '',
         (W.isAiTurn(S) ? p.avatar + ' ' + pName(p) + ' · ' : '🀄 ') + pairLabel(S.board[0].month) + ' — ' + t('pairMsg'),
         t('pairSub') + ' · ' + info);
-    } else if (S.noGap) {
-      if (W.isAiTurn(S)) {
-        renderMsg('ai', '⚠️ ' + p.avatar + ' ' + pName(p) + ' — ' + t('noGap'), t('pass') + ' · ' + info);
-      } else {
-        renderMsg('', '⚠️ ' + t('noGapMsg'), t('noGapSub') + ' · ' + info);
-      }
     } else if (W.isAiTurn(S)) {
       renderMsg('ai', p.avatar + ' ' + pName(p) + ' ' + t('turn'), info);
     } else {
       renderMsg('', (ui.lang === 'en' ? (p.ai ? p.avatar : '👆') : (p.i === 0 && ui.mode !== 'pass' ? '👆 ' : '')) + pName(p) + ' · ' + t('turn'), info);
     }
-    if (W.isAiTurn(S)) aiTimer = setTimeout(aiStep, S.noGap ? 280 : 620);
+    /* AI 차례가 뜨자마자 바로 판단 — 2배속 진행(2026-12-13, 예전 620ms) */
+    if (W.isAiTurn(S)) aiTimer = setTimeout(aiStep, 250);
   }
 
   function showThird(human) {
@@ -7740,7 +7706,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       renderMsg('ai', S.players[S.turn].avatar + ' ' + pName(S.players[S.turn]) + ' — ' + sideLabel(rpp.dir) + ' ' + t('bet') + ' ' + fmt(rpp.amount),
         pairLabel(S.board[0].month) + ' · ' + t('peeking') + '…');
       renderActions();
-      aiTimer = setTimeout(function () { doReveal(true); }, 900 + Math.random() * 350);
+      aiTimer = setTimeout(function () { doReveal(true); }, 450 + Math.random() * 200);
       return;
     }
     var lim = W.betLimits(S);
@@ -7751,7 +7717,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     renderStatus();
     renderMsg('ai', S.players[S.turn].avatar + ' ' + pName(S.players[S.turn]) + ' — ' + t('peeking') + '…', t('bet') + ' ' + fmt(S.bet));
     renderActions();
-    var delay = 850 + Math.random() * 400;
+    var delay = 380 + Math.random() * 170;
     aiTimer = setTimeout(function () { doReveal(true); }, delay);
   }
 
@@ -8001,7 +7967,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        뽕(경계에 딱 걸림)은 그 앞에 한숨 같은 하강 징글을 건다(음소거면 침묵). */
     if (res.type === 'ppong' || res.type === 'ppongLose') SFX.ppong();
     if (adoWin) SFX.adoHit(); else SFX.snap(isAi ? 0.72 : 1);
-    /* 깐 패가 두 패 사이 바닥을 딱 때리고 착지 — 결과 확인 시간(2.2초) 동안 그대로 둔다 */
+    /* 깐 패가 두 패 사이 바닥을 딱 때리고 착지 — 결과 확인 시간(1초) 동안 그대로 둔다 */
     landThird(thirdCard, true, adoWin);
     scheduleAdvance(HOLD_MS);          /* 착지 연출을 충분히 보여준 뒤 자동으로 다음 턴 */
 

@@ -278,7 +278,7 @@ ok(!/ppongSwitch/.test(src), '뽕 2배 토글 없음');
 ok(/id="raiseBtn"/.test(src), '판돈 올리기 버튼 존재');
 ok(/id="voteSheet"/.test(src), '온라인 전원 동의 모달 존재');
 
-console.log('\n[UI-9] 연속 숫자(사이 없음) — 베팅 UI가 닫히고 패스만 남는다');
+console.log('\n[UI-9] 연속 숫자(사이 없음) — 일반 턴과 똑같이 베팅하고, 중간 숫자 배지는 없다');
 {
   /* 덱 셔플을 결정적으로 만들기 위해 잠시 Math.random 을 갈아 끼운다 */
   const origRandom = Math.random;
@@ -297,12 +297,14 @@ console.log('\n[UI-9] 연속 숫자(사이 없음) — 베팅 UI가 닫히고 �
   ok(!!hit, '연속 숫자(사이 없음) 판을 실제로 딜', hit);
 
   if (hit) {
-    ok(getEl('#rangeBox').classList.contains('nogap'), '범위 박스가 사이 없음 표시(nogap)');
+    ok(!/id="rangeBox"/.test(src), '중간 숫자 배지(#rangeBox) 삭제');
+    ok(!/id="rangeTxt"/.test(src), '배지 글자 노드도 없다');
     const A = String(getEl('#actions').innerHTML);
-    ok(!/id="betBtn"/.test(A), '걸기 버튼이 없다(확정 패배 베팅）（차단）', A);
-    ok(/id="passBtn"/.test(A), '패스 버튼은 있다');
-    ok(!/data-amt="/.test(A), '베팅액 칩도 노출하지 않는다');
-    ok(/passOnly|패스만/.test(A), "'패스만 가능' 안내 문구", A);
+    ok(/id="betBtn"/.test(A), '걸기 버튼이 정상 노출된다', A);
+    ok(/id="passBtn"/.test(A), '패스 버튼도 있다');
+    ok(/data-amt="/.test(A), '베팅액 칩도 노출한다');
+    ok(!/사이 없음|passOnly|패스만/.test(A), "'사이 없음 — 패스만' 안내가 없다", A);
+    ok(!/사이 없음/.test(String(getEl('#msg').innerHTML)), '상단 경고 문구도 없다', String(getEl('#msg').innerHTML));
   }
 }
 

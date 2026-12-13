@@ -830,8 +830,9 @@ console.log('\n[5d] 결과 멘트 — 승리·아이고 없음');
     ok(!/승리|아이고|Win!|Oops/.test(String(env4.getEl('#barkBox').innerHTML)), '결과 말풍선에 승리·아이고 없음', String(env4.getEl('#barkBox').innerHTML).slice(0, 60));
   }
 
-  /* 좌석별 음색 — 0번은 정속·원음, 나머지는 자리마다 다른 톤(0.94~1.04 — 받침이 뭉개지지 않는다) */
-  ok(/u\.rate = \(diff && tone\.altRate\)/.test(block('uijs')), '좌석별 rate 적용');
+  /* 좌석별 음색 — 0번은 원음, 나머지는 자리마다 다른 톤 — 전체 1.25배속(2026-12-13) */
+  ok(/u\.rate = \(\(diff && tone\.altRate\)/.test(block('uijs')), '좌석별 rate 적용 (× 1.25 배속)');
+  ok(/var SPEAK_RATE = 1\.25/.test(block('uijs')), '음성 1.25배속 상수');
   ok(/u\.pitch = \(diff && tone\.altPitch\)/.test(block('uijs')), '좌석별 pitch 적용');
   ok(!/u\.rate = 1\.0[68]/.test(block('uijs')), '예전 1.08 가속 규정 제거');
   /* 고품질 음성 우선 + 없으면 voice 미지정 */
@@ -869,9 +870,10 @@ console.log('\n[5e] 좌석별 음색 · 남/여 음성 배정');
     return { rate: u.rate, pitch: u.pitch, voice: u.voice && u.voice.name };
   };
   const t0 = seatTone(0), t1 = seatTone(1), t2 = seatTone(2), t3 = seatTone(3), t4 = seatTone(4), t5 = seatTone(5);
-  ok(t0.rate === 1.0 && t0.pitch === 1.0, '좌석 0(나) = 정속·원음 1.0/1.0', t0);
-  ok(t1.rate === 1.03 && t1.pitch === 1.26, '좌석 1 = 밝은 여자 톤 1.03/1.26', t1);
-  ok(t2.rate === 0.94 && t2.pitch === 0.76, '좌석 2 = 굵은 남자 톤 0.94/0.76', t2);
+  const near = (x, y) => Math.abs(x - y) < 0.001;
+  ok(near(t0.rate, 1.25) && t0.pitch === 1.0, '좌석 0(나) = 1.25배속·원음 1.25/1.0', t0);
+  ok(near(t1.rate, 1.2875) && t1.pitch === 1.26, '좌석 1 = 밝은 여자 톤 1.29/1.26', t1);
+  ok(near(t2.rate, 1.175) && t2.pitch === 0.76, '좌석 2 = 굵은 남자 톤 1.175/0.76', t2);
   ok(t3.pitch === 1.15 && t4.pitch === 0.86 && t5.pitch === 1.32, '좌석 3·4·5 = 밝은·중후한·하이톤', [t3.pitch, t4.pitch, t5.pitch]);
   ok(new Set([t0.pitch, t1.pitch, t2.pitch, t3.pitch, t4.pitch, t5.pitch]).size === 6, '여섯 자리가 모두 다른 음정');  ok(t0.voice === 'Google 한국의' && t0.voice === t1.voice, '음성 1개 → 같은 음성을 쓰되 톤으로 갈린다', [t0.voice, t1.voice]);
 
@@ -915,7 +917,7 @@ console.log('\n[5e] 좌석별 음색 · 남/여 음성 배정');
     const aiU = said5().slice(n5);
     ok(aiU.length > 0, 'AI 차례에도 한 마디 한다', aiU.length);
     ok(aiU.some(u => u.pitch !== 1.0), 'AI 목소리는 내 목소리와 다르다', aiU.map(u => [u.pitch, u.rate]));
-    ok(aiU.every(u => u.rate >= 0.94 && u.rate <= 1.04), '속도는 받침이 살아 있는 범위(0.94~1.04)', aiU.map(u => u.rate));
+    ok(aiU.every(u => u.rate >= 1.17 && u.rate <= 1.30), '속도는 1.25배속 기준(1.17~1.30)', aiU.map(u => u.rate));
   }
 }
 
