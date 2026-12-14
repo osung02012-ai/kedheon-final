@@ -249,7 +249,7 @@ export default function MapaeGrade({ lang }: { lang: PassLang }) {
               }`}
             >
               <span translate="no" className="notranslate font-mono t-card leading-none">
-                {busy ? '…' : catalogReady ? `${g.price} π` : 'π'}
+                {busy ? '…' : `${g.price} π`}
               </span>
               <span className="t-tag leading-none truncate max-w-full text-[#4e5968]">
                 {owned ? t.owned : waiting ? t.preparing : t.levelOf(g.level)}

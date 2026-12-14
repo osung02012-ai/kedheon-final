@@ -13,6 +13,11 @@ import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { usePi } from './PiProvider';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
+import {
+  chooseFirstVisitLang,
+  SAVED_LANG_KEYS,
+  type FirstVisitLang
+} from '../lib/firstVisitLang';
 
 /* ------------------------------------------------------------------
  * 🚪 PiFirstVisitModal — 5개 앱 첫 진입 Pi 로그인 팝업 (2026-12-15)
@@ -53,7 +58,8 @@ import { useDialogFocusTrap } from './useDialogFocusTrap';
  * ------------------------------------------------------------------ */
 
 type ModalApp = 'kedheon' | 'civil' | 'factfilter' | 'hangang' | 'xaea12';
-type LangCode = 'ko' | 'en' | 'zh' | 'ja' | 'es' | 'vi' | 'fr' | 'pt' | 'ru' | 'id';
+/** 화면 언어 코드 — 판정 규칙은 lib/firstVisitLang.ts 가 정본이다. */
+type LangCode = FirstVisitLang;
 type NoteKind = 'outside' | 'unavailable' | 'failed';
 
 /** 팝업을 띄우는 5개 앱 — Vendor 는 승인 범위 밖이라 제외 */
@@ -217,33 +223,18 @@ const NOTE: Record<'ko' | 'en', Record<NoteKind | 'copy' | 'copied' | 'connectin
 
 /* ── 언어·앱 판별 ──────────────────────────────────────────────── */
 
-const LANG_ORDER: LangCode[] = ['ko', 'en', 'zh', 'ja', 'es', 'vi', 'fr', 'pt', 'ru', 'id'];
-
-/** 앱이 사용자가 직접 고른 언어를 남기는 저장 키 — 있는 앱만 값을 가진다. */
-const SAVED_LANG_KEYS = ['kedheon:lang', 'hangang:lang', 'factfilter:lang', 'civil:lang', 'xaea12:lang', 'kd.lang'];
-
 /**
  * 언어를 읽기 시작한 시점의 <html lang> — 이 값과 달라졌다면 **앱이 사용자의 선택으로 바꿔 쓴 것**이라
- * 기기 언어보다 우선한다.
+ * 기기 언어보다 우선한다(판단 규칙은 `app/lib/firstVisitLang.ts`).
  */
-let baselineDocLang: LangCode | null = null;
-
-function toLangCode(raw: string | null | undefined): LangCode | null {
-  if (!raw) return null;
-  const code = raw.trim().toLowerCase().split(/[-_]/)[0];
-  if (!code) return null;
-  if (code === 'zh' || code === 'cn') return 'zh';
-  if (code === 'jp') return 'ja';
-  if (code === 'vn') return 'vi';
-  return (LANG_ORDER as string[]).includes(code) ? (code as LangCode) : null;
-}
+let baselineDocLang: FirstVisitLang | null = null;
 
 /** 앱 안에서 직접 고른 언어(localStorage) — 없으면 null */
-function readSavedLang(): LangCode | null {
+function readSavedLang(): string | null {
   for (const key of SAVED_LANG_KEYS) {
     try {
-      const found = toLangCode(window.localStorage.getItem(key));
-      if (found) return found;
+      const raw = window.localStorage.getItem(key);
+      if (raw) return raw;
     } catch {
       /* 저장소가 막히면 다음 키로 */
     }
@@ -251,49 +242,31 @@ function readSavedLang(): LangCode | null {
   return null;
 }
 
-/** 기기(브라우저) 언어 — navigator.languages 를 순서대로 보고, 없으면 navigator.language */
-function readNavigatorLang(): LangCode | null {
-  try {
-    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
-    for (const raw of list) {
-      const code = toLangCode(raw);
-      if (code) return code;
-    }
-  } catch {
-    /* navigator 를 읽지 못하면 다음 단계로 */
-  }
-  return null;
-}
-
-/**
- * 지금 화면의 언어 — **사용자 판단이 기기 기본값보다 먼저**다.
- *  ① `?lang=` 공유 링크
- *  ② 앱 안에서 직접 고른 언어(저장값, 또는 열린 뒤 <html lang> 이 바뀐 경우)
- *  ③ 브라우저 언어(navigator.languages · navigator.language)
- *  ④ 문서 기본 언어(<html lang> — 케데헌 대문은 영어가 기본)
- *  ⑤ 영어
- */
+/** 지금 화면의 언어 — 순수 판정은 lib 에 있고, 여기서는 브라우저 값만 모아 넘긴다. */
 function readDocLang(): LangCode {
   if (typeof window === 'undefined') return 'en';
+  let urlLang: string | null = null;
   try {
-    const fromUrl = toLangCode(new URLSearchParams(window.location.search).get('lang'));
-    if (fromUrl) return fromUrl;
+    urlLang = new URLSearchParams(window.location.search).get('lang');
   } catch {
     /* URL 을 읽지 못하면 다음 단계로 */
   }
+  const navLangs =
+    typeof navigator !== 'undefined' && navigator.languages && navigator.languages.length
+      ? [...navigator.languages]
+      : typeof navigator !== 'undefined'
+        ? [navigator.language]
+        : [];
 
-  const saved = readSavedLang();
-  if (saved) return saved;
-
-  const doc = toLangCode(document.documentElement.lang);
-  if (baselineDocLang === null) baselineDocLang = doc;
-  // 앱이 언어 선택으로 <html lang> 을 바꿔 썼으면 그것이 사용자의 최신 선택이다.
-  if (doc && baselineDocLang && doc !== baselineDocLang) return doc;
-
-  const nav = readNavigatorLang();
-  if (nav) return nav;
-  if (doc) return doc;
-  return 'en';
+  const picked = chooseFirstVisitLang({
+    urlLang,
+    savedLang: readSavedLang(),
+    docLang: document.documentElement.lang,
+    navLangs,
+    baselineDocLang
+  });
+  baselineDocLang = picked.baselineDocLang;
+  return picked.lang;
 }
 
 /**
