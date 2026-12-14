@@ -89,11 +89,11 @@ const FAQS: Faq[] = [
     app: 'kedheon',
     q: { ko: '🐾 BEOM(발자국)은 무엇인가요?', en: 'What is 🐾 BEOM?' },
     a: {
-      ko: 'BEOM(발자국)은 서버 원장에만 쌓이는 활동 리워드입니다. 출석·기여로 적립되고(출석은 하루 1회 +50), Pass 사용자는 ×1.5가 적용됩니다. 화면은 원장 합계만 보여 주며 브라우저에서 임의로 늘릴 수 없습니다.',
-      en: 'BEOM is an activity reward recorded only in the server ledger. Attendance and contributions earn it (attendance once a day, +50), and Pass holders get ×1.5. The screen shows the ledger total only — it cannot be edited in the browser.'
+      ko: 'BEOM(발자국)은 서버 원장(/api/beom) 하나에 쌓이는 활동 포인트입니다. Kedheon · FactFilter · Hangang 3개 앱의 잔액과 등급이 100% 연동되어, 어느 앱에서 적립해도 같은 잔액입니다. 출석은 하루 1회 +50(Kedheon.pi Pass 사용자는 ×1.5 → +75), 팩트필터 검증 사례 읽기는 1건당 +1(하루 최대 10), 의견·건의는 하루 1회 +10(3개 앱 합산)입니다. 유효기간은 없고 — 자진 탈퇴나 부정 적립이 확인될 때만 회수됩니다. 현금 교환·출금·토큰 전환은 보장되지 않으며, 사용처는 마패 등급·한정 배지·향후 기능 우대입니다. Civil 은 시범 운영이라 정식 원장 연동 뒤에 같은 원장으로 들어옵니다.',
+      en: 'BEOM is an activity point kept in a single server ledger (/api/beom). Balances and tiers are fully linked across Kedheon, FactFilter and Hangang, so earning in one app shows the same balance in all three. Attendance is +50 once a day (×1.5 → +75 with Kedheon.pi Pass), reading a FactFilter case is +1 (up to 10 a day), and an opinion or suggestion is +10 once a day (combined across the three apps). It never expires — points are recovered only when you close your account yourself or abuse is confirmed. Cash exchange, withdrawal and token conversion are not guaranteed; it is used for mapae tiers, limited badges and priority in future features. Civil is in pilot and joins the same ledger once the formal ledger is connected.'
     },
-    kw: ['beom', '범', '포인트', '발자국', '리워드', '적립', '출석', 'point', 'reward', 'attendance'],
-    anchor: 'top'
+    kw: ['beom', '범', '포인트', '발자국', '리워드', '적립', '출석', '유효기간', '소멸', 'point', 'reward', 'attendance', 'expire', 'ledger'],
+    anchor: 'beom-story'
   },
   {
     id: 'k-move',
@@ -165,6 +165,17 @@ const FAQS: Faq[] = [
     anchor: 'top'
   },
   {
+    id: 'c-beom',
+    app: 'civil',
+    q: { ko: 'Civil에서도 BEOM이 쌓이나요?', en: 'Does Civil earn BEOM?' },
+    a: {
+      ko: '지금은 아닙니다. Civil 은 시범 운영 단계라 투표·제안이 이 기기에만 기록되고 BEOM 원장도 아직 연결되지 않았습니다. 정식 원장이 붙으면 3대 앱(Kedheon · FactFilter · Hangang)과 같은 원장으로 통합됩니다. BEOM 은 현금 교환·출금·토큰 전환이 보장되지 않는 비금전적 기여 포인트입니다.',
+      en: 'Not yet. Civil is in pilot: votes and proposals stay on this device and the BEOM ledger is not connected. Once the formal ledger is in place it joins the same ledger as Kedheon, FactFilter and Hangang. BEOM is a non-monetary contribution point — cash exchange, withdrawal and token conversion are not guaranteed.'
+    },
+    kw: ['beom', '범', '포인트', '적립', 'civil', '시범', '원장', 'point', 'ledger', 'pilot'],
+    anchor: 'top'
+  },
+  {
     id: 'c-pool',
     app: 'civil',
     q: { ko: '1 Pi 시민 검증 풀은 무엇인가요?', en: 'What is the 1 Pi citizen pool?' },
@@ -223,6 +234,17 @@ const FAQS: Faq[] = [
     anchor: 'ff-tools'
   },
   {
+    id: 'f-beom',
+    app: 'factfilter',
+    q: { ko: '팩트필터에서는 BEOM이 어떻게 쌓이나요?', en: 'How does FactFilter earn BEOM?' },
+    a: {
+      ko: '검증 사례를 펼쳐 읽으면 1건당 +1(하루 최대 10), 제보 +10, 증거 봉인 +5, 검증 +2, 좋아요·지지 +1이 적립됩니다(각 항목별 하루 상한). 잔액은 Kedheon · Hangang 과 같은 서버 원장(/api/beom)의 합계이고, Kedheon.pi Pass 사용자는 모든 기본 적립이 ×1.5입니다. 유효기간은 없으며 현금 교환·출금·토큰 전환은 보장되지 않습니다.',
+      en: 'Opening a case to read earns +1 (up to 10 a day), a report +10, an evidence seal +5, verification +2 and a like or endorsement +1 — each with its own daily cap. The balance is the total in the same server ledger (/api/beom) as Kedheon and Hangang, and Kedheon.pi Pass holders get ×1.5 on every base award. Points do not expire, and cash exchange, withdrawal or token conversion is not guaranteed.'
+    },
+    kw: ['beom', '범', '포인트', '적립', '읽기', '제보', '봉인', 'point', 'earn', 'read', 'report', 'seal'],
+    anchor: 'top'
+  },
+  {
     id: 'f-seal',
     app: 'factfilter',
     q: { ko: '증거 봉인은 무엇을 하나요?', en: 'What does sealing evidence do?' },
@@ -278,6 +300,17 @@ const FAQS: Faq[] = [
     },
     kw: ['팬심방', '팬덤', '커뮤니티', 'fan', 'fanroom', '아이돌', 'kpop', '케이팝'],
     anchor: 'journey-fanroom'
+  },
+  {
+    id: 'h-beom',
+    app: 'hangang',
+    q: { ko: '여행 중 쌓인 BEOM은 어디에 쓰나요?', en: 'Where does BEOM earned here go?' },
+    a: {
+      ko: '예약 +5, 요청·맛집 +2, 팬심방 글 +3이 서버 원장(/api/beom)에 적립되고, Kedheon · FactFilter 와 같은 잔액으로 합쳐집니다(항목별 하루 상한, Pass 사용자 ×1.5). 사용처는 마패 등급(ORIGIN · HUNTER · HONOR · PLATINUM), 한정 배지, 향후 생태계 기능 우대이며, 현금·출금·토큰 전환은 보장되지 않습니다.',
+      en: 'A booking earns +5, a request or food note +2 and a fan-room post +3 in the server ledger (/api/beom), added to the same balance as Kedheon and FactFilter (daily cap per action, ×1.5 with Pass). It is used for mapae tiers (ORIGIN · HUNTER · HONOR · PLATINUM), limited badges and priority in future features; cash, withdrawal and token conversion are not guaranteed.'
+    },
+    kw: ['beom', '범', '포인트', '적립', '예약', 'point', 'earn', 'booking', 'mapae', '여행'],
+    anchor: 'top'
   },
   {
     id: 'h-ticket',
@@ -462,6 +495,7 @@ const UI = {
     fbAnon: '로그인하지 않아도 보낼 수 있습니다.',
     fbPrivacy: '서비스 개선에만 씁니다. 이름·전화번호는 받지 않습니다.',
     fbThanks: (ref: string) => `잘 받았습니다. 접수번호 ${ref}`,
+    fbBeom: (n: number) => `· 의견 참여 +${n} BEOM 적립`,
     fbErrShort: '5자 이상 적어 주세요.',
     fbErrLong: '500자까지 보낼 수 있습니다.',
     fbErrCooldown: (s: number) => `방금 보내셨습니다. ${s}초 뒤에 다시 보낼 수 있습니다.`,
@@ -508,6 +542,7 @@ const UI = {
     fbAnon: 'You can send this without signing in.',
     fbPrivacy: 'Used only to improve the service. No name or phone number is collected.',
     fbThanks: (ref: string) => `Received. Reference ${ref}`,
+    fbBeom: (n: number) => `· +${n} BEOM for your contribution`,
     fbErrShort: 'Please write at least 5 characters.',
     fbErrLong: 'Up to 500 characters.',
     fbErrCooldown: (s: number) => `You just sent one. Try again in ${s}s.`,
@@ -592,6 +627,8 @@ interface Notice {
   code: NoticeCode;
   retry?: number;
   ref?: string;
+  /** 적립된 BEOM (의견·건의 +10) — 서버가 실제로 기록했을 때만 붙는다 */
+  beom?: number;
 }
 
 type UiStrings = (typeof UI)['KR'] | (typeof UI)['EN'];
@@ -599,7 +636,9 @@ type UiStrings = (typeof UI)['KR'] | (typeof UI)['EN'];
 function noticeText(n: Notice, t: UiStrings): string {
   switch (n.code) {
     case 'thanks':
-      return t.fbThanks(n.ref || '');
+      return n.beom && n.beom > 0
+        ? `${t.fbThanks(n.ref || '')} ${t.fbBeom(n.beom)}`
+        : t.fbThanks(n.ref || '');
     case 'short':
       return t.fbErrShort;
     case 'long':
@@ -620,7 +659,7 @@ function noticeText(n: Notice, t: UiStrings): string {
 /** 범 도우미 안의 「의견·건의」 폼 — 비로그인도 보낼 수 있다. 결과는 alert 없이 화면 안 문장으로. */
 function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
   const t = UI[lang];
-  const { username } = usePi();
+  const { username, accessToken } = usePi();
   const [category, setCategory] = useState<FeedbackCategory>('idea');
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -661,6 +700,32 @@ function FeedbackForm({ app, lang }: { app: AppKey; lang: Lang }) {
       if (res.ok && data?.ok) {
         setText('');
         setNotice({ tone: 'ok', code: 'thanks', ref: data.ref || (data.id ? `#${data.id}` : '') });
+        /* 의견·건의 적립 — 3대 본체 앱에서만 +10 BEOM(서버가 1일 1회·3앱 합산으로 판정).
+           Civil·XAEA12·Vendor 는 원장 미연동(시범)이라 적립을 부르지 않는다. */
+        if (accessToken && (app === 'kedheon' || app === 'factfilter' || app === 'hangang')) {
+          void (async () => {
+            try {
+              const beomRes = await fetch('/api/beom', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+                body: JSON.stringify({ app, action: 'opinion' })
+              });
+              const beom = (await beomRes.json().catch(() => null)) as
+                | { ok?: boolean; recorded?: boolean; delta?: number }
+                | null;
+              if (beom?.ok && beom.recorded && Number(beom.delta) > 0) {
+                setNotice({
+                  tone: 'ok',
+                  code: 'thanks',
+                  ref: data.ref || (data.id ? `#${data.id}` : ''),
+                  beom: Number(beom.delta)
+                });
+              }
+            } catch {
+              /* 적립 실패는 접수를 되돌리지 않는다 — 잔액은 다음 조회에서 맞춰진다. */
+            }
+          })();
+        }
       } else if (data?.error === 'cooldown') {
         setNotice({ tone: 'err', code: 'cooldown', retry: Number(data.retry) || 30 });
       } else if (data?.error === 'too_many_requests') {

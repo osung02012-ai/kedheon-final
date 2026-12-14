@@ -15,6 +15,8 @@ import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import PiBrowserHintBanner from '../components/PiBrowserHintBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
+import HackathonNote from '../components/HackathonNote';
+import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
@@ -2140,8 +2142,9 @@ const CheckCard = ({
             </div>
           )}
 
-          {/* 동의 투표 · 공유 링크 복사 · 접기 (터치 높이 44px) */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#e5e8eb]">
+          {/* 동의 투표 · 공유 링크 복사 · 접기 (터치 높이 44px)
+              data-beom-clear — 범 도우미 런처가 '공유 링크 복사'를 덮으면 스스로 비켜난다. */}
+          <div data-beom-clear className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#e5e8eb]">
             {onLike && (
               <button
                 type="button"
@@ -2733,6 +2736,9 @@ export default function FactFilterPage({
     }
     setOpenSlug(slug);
     writeTopicToUrl(slug);
+    /* 읽기 적립 — 검증 사례를 펼쳐 읽을 때 1건당 +1 (서버 하루 상한 10).
+       화면에 +1을 띄우지 않는다: 잔액은 원장 합계로만 바뀌고, 규칙은 BEOM 안내에 적혀 있다. */
+    void awardBeom('read');
   };
 
   // 언어 선택에 맞춰 실제 문서 언어를 알려 브라우저 자동번역 오작동을 막는다.
@@ -2917,7 +2923,7 @@ export default function FactFilterPage({
 
   /** 서버 원장 적립 — /api/beom의 고정 적립액만 쓴다(화면이 포인트를 만들어 내지 않는다). */
   const awardBeom = async (
-    action: 'verify' | 'report' | 'seal' | 'endorse'
+    action: 'verify' | 'report' | 'seal' | 'endorse' | 'read'
   ): Promise<{ recorded: boolean; delta: number; already: boolean }> => {
     const none = { recorded: false, delta: 0, already: false };
     if (!accessToken) return none;
@@ -3477,6 +3483,13 @@ export default function FactFilterPage({
               className="w-full h-full object-cover"
             />
           }
+          /* 이름표 — 팩트필터의 범은 문지기다 (2026-12-15 범 컨셉 통합) */
+          symbolLabel={ko ? '문지기 범' : 'Gatekeeper Beom'}
+          symbolCaption={
+            ko
+              ? '루머와 가짜뉴스를 거르는 문지기 · 곁에 있기 때문에 지킨다'
+              : 'Keeps rumour and fake news out · guards because it stays beside you'
+          }
         />
 
         {/* 대표 타이틀 바로 아래 — π 패스 · 파이 연결 · 언어 · BEOM (케데헌과 같은 밑줄 컨트롤 바) */}
@@ -3510,6 +3523,11 @@ export default function FactFilterPage({
         </div>
 
         <PiReadOnlyBanner variant="editorial" />
+        {/* BEOM 잔액 바로 아래 — 가치 없음·전환 미보장 고지 + 접이식 적립 규칙 (2026-12-15 체계 확정) */}
+        <div className="pt-1">
+          <BeomValueNote lang={ko ? 'KR' : 'EN'} />
+          <BeomRules lang={ko ? 'KR' : 'EN'} app="factfilter" className="mt-1" showHomeLink />
+        </div>
         <PassStrip app="factfilter" lang={passLangOf(ko)} className="mt-1" />
 
         {/* Tabs — 🐆 범 도우미가 #ff-tools 로 안내한다. 알약 대신 밑줄 탭(무박스). */}
@@ -4125,7 +4143,8 @@ export default function FactFilterPage({
           </div>
           </div>
         )}
-        <LegalLinks className="mt-4 mb-2" />
+        <HackathonNote ko={ko} className="mt-4" />
+        <LegalLinks className="mt-1 mb-2" />
         <PaywallHost lang={passLangOf(ko)} />
         <PassSheet open={passOpen} onClose={() => setPassOpen(false)} lang={passLangOf(ko)} app="factfilter" />
       </main>

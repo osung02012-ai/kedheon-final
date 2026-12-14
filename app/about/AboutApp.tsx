@@ -6,6 +6,7 @@ import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import LangSelect from '../components/LangSelect';
 import SectionHead from '../components/SectionHead';
+import BeomStory from '../components/BeomStory';
 import { HOME_LANG_TAG, homeLangFromParam, type HomeLang } from '../lib/homeLang';
 
 /**
@@ -30,6 +31,8 @@ type AboutCopy = {
   home: string;
   nameTitle: string; nameDesc: string;
   nameBody: string[]; namePlain: string;
+  /** 02 범(Beom) 이야기 — 어원·수호신·한 줄 정의·4대 범 (2026-12-15) */
+  beomTitle: string; beomDesc: string;
   appsTitle: string; appsDesc: string;
   apps: { name: string; role: string; note: string; href?: string }[];
   rulesTitle: string; rulesDesc: string;
@@ -58,6 +61,8 @@ const COPY: Record<AboutLang, AboutCopy> = {
     ],
     namePlain:
       'In one line: kedheon = Korean 케데헌 written in Latin letters = the front door to Korean culture that leads on to Pi.',
+    beomTitle: 'Why a beom',
+    beomDesc: 'One Korean word for tiger, leopard, lynx and cat — and the guardian the minhwa painters put beside people.',
     appsTitle: 'What runs here',
     appsDesc: 'Four roles, in the order a first-time visitor meets them.',
     apps: [
@@ -132,6 +137,8 @@ const COPY: Record<AboutLang, AboutCopy> = {
       '우리는 그 작품을 만들지 않았고, 작품과 아무런 제휴 관계도 없습니다. 작품의 캐릭터·로고·음악·극중 그룹명은 이 사이트에서 쓰지 않습니다. 우리가 가져온 것은 사람들이 이미 입력하던 그 단어와, 그 단어를 따라온 사람들입니다.'
     ],
     namePlain: '한 줄로: kedheon = 케데헌의 로마자 표기 = 한국 문화의 입구, 그리고 Pi로 이어지는 길.',
+    beomTitle: '왜 범인가',
+    beomDesc: '호랑이·표범·시라소니·고양이를 한 식구로 아우르던 우리말, 그리고 사람 곁을 지키는 수호신.',
     appsTitle: '무엇이 있나',
     appsDesc: '처음 온 사람이 만나는 순서대로 네 가지 역할이 있습니다.',
     apps: [
@@ -273,8 +280,14 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
           </p>
         </div>
 
-        {/* 02 역할 4가지 */}
-        <SectionHead variant="editorial" no="02" title={C.appsTitle} desc={C.appsDesc} />
+        {/* 02 범(Beom) 이야기 — 본문은 메인 04와 같은 부품(BeomStory)을 쓴다 */}
+        <div id="beom" className="scroll-mt-24">
+          <SectionHead variant="editorial" no="02" title={C.beomTitle} desc={C.beomDesc} />
+          <BeomStory lang={lang} />
+        </div>
+
+        {/* 03 역할 4가지 */}
+        <SectionHead variant="editorial" no="03" title={C.appsTitle} desc={C.appsDesc} />
         <ul className="divide-y divide-[#e5e8eb] border-t border-[#e5e8eb]">
           {C.apps.map(a => (
             <li key={a.name} className="py-3.5">
@@ -297,8 +310,8 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
           ))}
         </ul>
 
-        {/* 03 원칙 */}
-        <SectionHead variant="editorial" no="03" title={C.rulesTitle} desc={C.rulesDesc} />
+        {/* 04 원칙 */}
+        <SectionHead variant="editorial" no="04" title={C.rulesTitle} desc={C.rulesDesc} />
         <ol className="border-t border-[#e5e8eb] divide-y divide-[#e5e8eb]">
           {C.rules.map((r, i) => (
             <li key={r.t} className="py-3.5 flex items-start gap-3">
@@ -317,7 +330,7 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
         </ol>
 
         {/* 검색 질문 2개 */}
-        <SectionHead variant="editorial" no="04" title={C.faqTitle} desc={C.faqLead} />
+        <SectionHead variant="editorial" no="05" title={C.faqTitle} desc={C.faqLead} />
         <dl className="border-t border-[#e5e8eb] divide-y divide-[#e5e8eb]">
           {C.faq.map(f => (
             <div key={f.q} className="py-3.5">

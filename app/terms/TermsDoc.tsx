@@ -147,7 +147,19 @@ const KO_SECTIONS: Section[] = [
     blocks: [
       {
         type: 'p',
-        text: 'BEOM(발자국)은 앱 안에서의 활동을 나타내는 내부 포인트입니다. 출석, 팩트체크 검증·제보·봉인, 예약·문의 같은 정해진 행동에 대해 서버가 정한 고정량을 적립하고, 같은 행동에는 하루 상한을 둡니다.',
+        text: 'BEOM(발자국)은 앱 안에서의 활동을 나타내는 내부 포인트입니다. 출석, 팩트체크 열람·검증·제보·봉인, 의견·건의, 예약·문의 같은 정해진 행동에 대해 서버가 정한 고정량을 적립하고, 같은 행동에는 하루 상한을 둡니다.',
+      },
+      {
+        type: 'li',
+        text: '통합 원장 — Kedheon · FactFilter · Hangang 3개 앱의 BEOM 잔액과 등급은 서버 원장 하나로 통합·연동됩니다. Civil은 시범 운영 단계이며, 정식 원장 연동 시 같은 원장으로 통합됩니다.',
+      },
+      {
+        type: 'li',
+        text: '유효기간 — 없습니다. 서비스가 이어지는 동안 BEOM은 소멸하지 않습니다.',
+      },
+      {
+        type: 'li',
+        text: '소멸 조건 — 회원이 직접 탈퇴하거나, 비정상·어뷰징 부정 적립이 적발되어 회수되는 경우에만 소멸합니다.',
       },
       {
         type: 'note',
@@ -441,7 +453,19 @@ const EN_SECTIONS: Section[] = [
     blocks: [
       {
         type: 'p',
-        text: 'BEOM (“footprint”) is an internal point that indicates activity inside the apps. For defined actions — attendance, fact-check verification, reporting and sealing, booking and inquiry — the server awards a fixed amount, with a daily cap per action.',
+        text: 'BEOM (“footprint”) is an internal point that indicates activity inside the apps. For defined actions — attendance, fact-check reading, verification, reporting and sealing, opinions and suggestions, booking and inquiry — the server awards a fixed amount, with a daily cap per action.',
+      },
+      {
+        type: 'li',
+        text: 'One ledger — BEOM balances and tiers are linked across Kedheon, FactFilter and Hangang through a single server ledger. Civil is in pilot and joins the same ledger once the formal ledger is connected.',
+      },
+      {
+        type: 'li',
+        text: 'Validity — none. BEOM does not expire while the service continues.',
+      },
+      {
+        type: 'li',
+        text: 'When it ends — only when you close your account yourself, or when abnormal or abusive earning is confirmed and the points are recovered.',
       },
       {
         type: 'note',

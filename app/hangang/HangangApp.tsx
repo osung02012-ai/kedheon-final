@@ -5,6 +5,8 @@ import PiBadge from '../components/PiBadge';
 import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
+import HackathonNote from '../components/HackathonNote';
+import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import LangSelect from '../components/LangSelect';
@@ -371,6 +373,9 @@ export default function HangangApp() {
               className="w-full h-full object-cover scale-[1.25] origin-top"
             />
           }
+          /* 이름표 — 한강 갓을 쓴 범은 안식함을 맡는다 (2026-12-15 범 컨셉 통합) */
+          symbolLabel={T('beomName')}
+          symbolCaption={T('beomCaption')}
           footer={
             <div>
               <div className="grid grid-cols-4 items-center gap-x-2 md:max-w-3xl">
@@ -415,6 +420,12 @@ export default function HangangApp() {
         </div>
 
         <PiReadOnlyBanner variant="editorial" className="mt-1" />
+
+        {/* BEOM 잔액(지표 4칸)과 바로 이어지는 안내 — 가치 없음 고지 + 접이식 적립 규칙 */}
+        <div className="pt-1">
+          <BeomValueNote lang={lang === 'KR' ? 'KR' : 'EN'} />
+          <BeomRules lang={lang === 'KR' ? 'KR' : 'EN'} app="hangang" className="mt-1" showHomeLink />
+        </div>
 
         {/* 만 18세 미만 안내 — Pi 연결 바로 아래, 무료 기능은 모두 열려 있음을 함께 밝힌다. */}
         <aside
@@ -518,6 +529,7 @@ export default function HangangApp() {
         <p className="text-center text-[#6b7684] t-tag mt-6 mb-2">
           <span translate="no" className="notranslate">Hangang</span> · <span translate="no" className="notranslate">hangang.pi</span> · {T('footerTag')}
         </p>
+        <HackathonNote ko={lang === 'KR'} className="mb-2" />
         <LegalLinks className="mt-1 mb-2" />
       </main>
 

@@ -305,6 +305,25 @@ export const UI = {
     'BEOM', 'BEOM', 'BEOM', 'BEOM',
     'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM', 'BEOM'
   ],
+  /** 범 캐릭터 이름표·한 줄 뀄션 — 2026-12-15 범 컨셉 통합.
+   *  '범(Beom)'은 브랜드 고유명이라 라틴 표기 그대로 두고 앞뒤 설명만 번역한다. */
+  beomName: [
+    '안식처의 범', 'Beom of Rest', '安息处的 Beom', '安らぎの Beom',
+    'El Beom del descanso', 'Beom của nghỉ ngơi', 'Le Beom du repos',
+    'O Beom do descanso', 'Бом покоя', 'Beom tempat istirahat'
+  ],
+  beomCaption: [
+    '쉼과 일상의 안식처 · 곁에 있기 때문에 지킨다',
+    'A haven of rest and daily life · guards because it stays beside you',
+    '休憩与日常的栖处 · 因相伴而守护',
+    '憩いと日常の安らぎ · そばにいるから守る',
+    'Un refugio de descanso y vida cotidiana · protege porque está a tu lado',
+    'Nơi nghỉ và đời thường · giữ gìn vì luôn ở bên',
+    'Un havre de repos et de quotidien · il protège parce qu’il reste à vos côtés',
+    'Um refúgio de descanso e vida cotidiana · protege porque fica ao seu lado',
+    'Островок отдыха и повседневности · хранит, потому что рядом',
+    'Tempat istirahat dan keseharian · menjaga karena selalu di samping'
+  ],
   pickStay: ['숙박', 'STAY', '住宿', '宿泊', 'Alojamiento', 'Lưu trú', 'Hébergement', 'Hospedagem', 'Жильё', 'Penginapan'],
   pickCulture: ['문화·관광', 'CULTURE', '文化·观光', '文化・観光', 'Cultura', 'Văn hoá', 'Culture', 'Cultura', 'Культура', 'Budaya'],
   pickFood: ['음식', 'FOOD', '美食', 'グルメ', 'Comida', 'Ẩm thực', 'Gastronomie', 'Gastronomia', 'Еда', 'Kuliner'],

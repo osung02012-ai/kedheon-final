@@ -9,6 +9,7 @@ import { usePi } from '../components/PiProvider';
 import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
+import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
@@ -545,6 +546,11 @@ export default function CivilPage() {
       ? `목표는 파이 KYC를 마친 시민의 1인 1표입니다. 지금은 시범 단계로, 투표·제안은 이 기기에만 기록되고 서버 원장 연동을 준비 중입니다. 전 세계 ${COUNTRIES.length}개국 투표방 중 주요국을 시범 운영하고 있고, 전용 안건이 없는 나라는 기본 의제 3건이 서서 첫 제안을 받습니다. 부정·불합리·생활 피해는 제보로 올려 1표와 서명으로 모으고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.`
       : `The goal is one person, one vote for Pi KYC-verified citizens. Today it is a pilot: votes and proposals are kept on this device only while the server ledger is being connected. Among the ${COUNTRIES.length} national rooms, major countries run in pilot, and a country without its own agenda opens with three default agendas and takes the first proposal. Wrongdoing, unfairness and everyday harm are filed as reports and gathered through votes and signatures; official remedy channels appear only when monetary, labour or consumer harm needs them.`,
     more: ko ? '자세히' : 'More',
+    /* 범 캐릭터 이름표·한 줄 캡션 — 2026-12-15 범 컨셉 통합 */
+    beomName: ko ? '암행어사 범' : 'Secret-Inspector Beom',
+    beomCaption: ko
+      ? '부정과 생활 피해를 살피는 감찰관 · 곁에 있기 때문에 지킨다'
+      : 'An inspector of wrongdoing and everyday harm · guards because it stays beside you',
 
     roadmapLabel: ko ? '투표와 제보가 주, 구제는 선택 — 이 앱이 작동하는 순서' : 'Voting and reporting first, remedy optional — how this app works',
     steps: [
@@ -943,6 +949,9 @@ export default function CivilPage() {
               className="w-full h-full object-cover"
             />
           }
+          /* 이름표 — 암행어사 복장의 범은 부정과 피해를 살피는 감찰관이다 (2026-12-15 범 컨셉 통합) */
+          symbolLabel={T.beomName}
+          symbolCaption={T.beomCaption}
         />
 
         {/* 컨트롤 바 — 파이 연결 · 언어 · (로그인 시) 실제 BEOM */}
@@ -975,6 +984,12 @@ export default function CivilPage() {
         </div>
 
         <PiReadOnlyBanner variant="editorial" className="mt-1" />
+
+        {/* BEOM — Civil 은 시범 운영(원장 미연동). 가치 없음 고지와 연동 예정을 함께 밝힌다. */}
+        <div className="pt-1">
+          <BeomValueNote lang={ko ? 'KR' : 'EN'} />
+          <BeomRules lang={ko ? 'KR' : 'EN'} app="civil" className="mt-1" showHomeLink />
+        </div>
 
         {/* 주군 철학 — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳 */}
         <blockquote className="mt-3 border-l-2 border-[#d1d6db] pl-3 py-0.5 text-left">

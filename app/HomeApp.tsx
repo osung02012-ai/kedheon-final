@@ -13,6 +13,9 @@ import AppIdentity from './components/AppIdentity';
 import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
 import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
+import BeomStory from './components/BeomStory';
+import HackathonNote from './components/HackathonNote';
+import { BeomValueNote, BeomRules } from './components/BeomPoints';
 import WolnambbongSection from './components/WolnambbongSection';
 import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
@@ -83,6 +86,10 @@ const HERO: Record<'KR' | 'EN', {
   kicker: string; title: [string, string]; sub: string;
   identity: string; summary: string; more: string;
   beom: string; login: string; noBadge: string; guide: string; core: string;
+  /** 범 캐릭터 이름표·한 줄 캡션 (2026-12-15 범 컨셉) */
+  beomName: string; beomCaption: string;
+  /** 04 | 범 이야기 섹션 */
+  beomStory: { title: string; desc: string };
   rewardsTitle: string; rewardsDesc: string;
   partnerToggle: string; partnerHint: string; skip: string;
   /** 2026-12-13 브랜드 1단계 — 첫 화면 맨 위 포지셔닝 한 줄(발음 안내 포함) */
@@ -100,6 +107,12 @@ const HERO: Record<'KR' | 'EN', {
     summary: '한강이 문을 열고, 팩트필터가 사실을 확인하고, 월남뽕이 재미를 맡습니다 — 하나의 π 계정으로 이어집니다.',
     more: '자세히',
     beom: '내 BEOM',
+    beomName: '수호자 범',
+    beomCaption: '생태계 수호자 · 곁에 있기 때문에 지킨다',
+    beomStory: {
+      title: '범(Beom) 이야기 — 곁에 있기 때문에 지킨다',
+      desc: '호랑이·표범·시라소니·고양이를 한 식구로 아우르던 우리말, 사람 곁을 지키던 수호신, 까치호랑이의 해학 — 네 앱의 캐릭터가 왜 모두 범인지 이 자리에서 밝힙니다.'
+    },
     login: 'π KYC 로그인하면 내 BEOM과 배지가 표시됩니다',
     noBadge: '배지 발급 전',
     guide: '초보자 8단계 가이드',
@@ -133,6 +146,12 @@ const HERO: Record<'KR' | 'EN', {
     summary: 'Hangang opens the door, FactFilter checks the facts, Wolnambbong keeps it playful — one π account carries across all of it.',
     more: 'More',
     beom: 'MY BEOM',
+    beomName: 'Guardian Beom',
+    beomCaption: 'Ecosystem guardian · guards because it stays beside you',
+    beomStory: {
+      title: 'The beom — it guards because it stays beside you',
+      desc: 'One Korean word gathered tiger, leopard, lynx and cat into a single family; minhwa made it a guardian spirit and the magpie-and-tiger the humour beside it. Here is why every app face is a beom.'
+    },
     login: 'Sign in with π KYC to see your BEOM and badge',
     noBadge: 'Badge pending',
     guide: '8-step starter guide',
@@ -971,7 +990,8 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
   }, [accessToken]);
 
   const L = DICT[lang];
-  const H = HERO[lang === 'KR' ? 'KR' : 'EN'];
+  const heroLang = lang === 'KR' ? 'KR' : 'EN';
+  const H = HERO[heroLang];
 
   const handleDownload = useCallback((url: string | undefined) => {
     if (typeof window !== 'undefined' && url) window.open(url, '_blank');
@@ -1331,9 +1351,11 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               </button>
             </div>
 
-            {/* 초대 코드 — 누르면 확인·복사되는 주요 액션이라 얇은 프레임만 남긴다 */}
+            {/* 초대 코드 — 누르면 확인·복사되는 주요 액션이라 얇은 프레임만 남긴다.
+                data-beom-clear — 범 도우미 런처가 이 버튼을 덮으면 스스로 비켜난다. */}
             <button
               type="button"
+              data-beom-clear
               className="w-full mt-6 border border-[#191f28] rounded-md px-4 py-4 text-center cursor-pointer active:scale-[0.99] hover:bg-[#f4f5f7] transition-colors"
               onClick={() => { if (!showInviteCode) trackEvent('invite_reveal', { lang }); setShowInviteCode(true); handleCopy(); }}
             >
@@ -1361,8 +1383,12 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               /* 대표 얼굴 — 원래의 귀여운 케데헌 범 캐릭터 그대로(2026-12-08 내부 복원).
                  한지 K는 앱 아이콘·파비콘(밖에서 보는 얼굴)으로 남기고, 안으로 들어온 사람에게는 이 아이가 인사한다. */
               symbol={<img src="/kedheon-character.webp" alt="" aria-hidden="true" width={512} height={512} className="w-full h-full object-cover" />}
+              /* 이름표 — 그림과 '범'이라는 이름을 잇는다(2026-12-15 범 컨셉 통합) */
+              symbolLabel={<SafeText text={H.beomName} />}
+              symbolCaption={<SafeText text={H.beomCaption} />}
               footer={
               /* 상태 바 — 내 BEOM + 배지 1줄 · 우측 ROOKIE 8단계 가이드 */
+              <div>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                   {/* 내 BEOM 상태 줄 앞의 범 메달 — 표지에서 한지 K로 바꾸며 사라졌던
@@ -1403,6 +1429,10 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
                   <span translate="no" className="notranslate t-tag font-mono text-[#6b7684] leading-none">ROOKIE</span>
                   <span aria-hidden="true">→</span>
                 </button>
+              </div>
+              {/* 잔액 바로 아래 — 가치 없음·전환 미보장 고지 (심사 안전) + 접이식 규칙 */}
+              <BeomValueNote lang={heroLang} className="mt-1.5" />
+              <BeomRules lang={heroLang} app="kedheon" className="mt-1.5" />
               </div>
               }
             />
@@ -1579,7 +1609,7 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
                     ) : (
                       <p className="t-tag text-[#4e5968]">{L.demoNote}</p>
                     )}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div data-beom-clear className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <a href={qrIssue.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 border border-[#e5e8eb] bg-[#f4f5f7] text-[#191f28] py-2.5 rounded-lg t-tag hover:border-[#191f28] transition-all">
                         {L.openPay} <span aria-hidden="true">↗</span>
                       </a>
@@ -1641,8 +1671,18 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               <p className="t-tag text-[#6b7684] leading-[1.6] break-keep mt-2"><SafeText text={L.hubNote} /></p>
             )}
 
-            {/* ── 04 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
-            <SectionHeader variant="editorial" no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
+            {/* ── 04 범(Beom) 이야기 — 네 앱의 캐릭터가 왜 모두 범인가 (2026-12-15 컨셉 통합) ── */}
+            <SectionHeader
+              variant="editorial"
+              no="04"
+              id="beom-story"
+              title={H.beomStory.title}
+              desc={H.beomStory.desc}
+            />
+            <BeomStory lang={heroLang} />
+
+            {/* ── 05 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
+            <SectionHeader variant="editorial" no="05" title={H.rewardsTitle} desc={H.rewardsDesc} />
             <MapaeRewards
               lang={lang}
               beomTotal={beomToken}
@@ -1653,18 +1693,18 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               claimLabel={L.convertBtn}
             />
 
-            {/* ── 05 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
+            {/* ── 06 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
             <SectionHeader
               variant="editorial"
-              no="05"
+              no="06"
               id="wolna-head"
               title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
               desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
             />
             <WolnambbongSection lang={lang} />
 
-            {/* ── 06 파트너십 · 생태계 ── */}
-            <SectionHeader variant="editorial" no="06" title={L.partnership} desc={L.partnershipDesc} />
+            {/* ── 07 파트너십 · 생태계 ── */}
+            <SectionHeader variant="editorial" no="07" title={L.partnership} desc={L.partnershipDesc} />
             {/* 기본 접힘 — 필요할 때만 펼쳐 보는 B2B 제안 폼 (겉박스 없음) */}
             <details className="border-t border-[#e5e8eb]">
               <summary className="cursor-pointer select-none list-none py-3 flex items-center justify-between gap-2 text-[#191f28] transition-colors group">
@@ -1709,6 +1749,8 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
             <SafeText text={H.about} />
           </a>
         </div>
+        {/* 해커톤 본체 3앱 구분 — 푸터에서도 같은 문장(허브·범 도우미 FAQ와 일치) */}
+        <HackathonNote ko={lang === 'KR'} className="mt-4" />
         <LegalLinks className="mt-1 mb-2" />
       </main>
 

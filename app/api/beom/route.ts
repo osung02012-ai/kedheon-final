@@ -24,6 +24,8 @@ interface ActionRule {
   delta: number;
   /** 같은 앱·행동의 하루 최대 적립 횟수 */
   cap: number;
+  /** 앱을 가리지 않고 하루에 한 번만 — `의견·건의`처럼 3대 앱 합산 상한이 필요한 행동 */
+  acrossApps?: boolean;
 }
 
 /** 서버가 인정하는 행동과 적립액 (앱:행동) */
@@ -33,6 +35,12 @@ const ACTIONS: Record<string, ActionRule> = {
   'factfilter:report': { delta: 10, cap: 10 },
   'factfilter:seal': { delta: 5, cap: 10 },
   'factfilter:endorse': { delta: 1, cap: 30 },
+  /* 2026-12-15 BEOM 체계 확정 — 읽기·참여 적립을 실제 원장 행동으로 추가했다.
+     (안내 문구: app/components/BeomPoints.tsx · 이용약관 5조와 같은 숫자를 유지한다.) */
+  'factfilter:read': { delta: 1, cap: 10 },
+  'kedheon:opinion': { delta: 10, cap: 1, acrossApps: true },
+  'factfilter:opinion': { delta: 10, cap: 1, acrossApps: true },
+  'hangang:opinion': { delta: 10, cap: 1, acrossApps: true },
   'hangang:booking': { delta: 5, cap: 10 },
   'hangang:request': { delta: 2, cap: 10 },
   'hangang:food': { delta: 2, cap: 10 },
@@ -80,7 +88,18 @@ async function currentTotal(uid: string): Promise<number> {
 async function todayCount(uid: string, app: string, action: string, since: string): Promise<number> {
   const rows = await sbSelect<{ id: number }>(
     'beom_logs',
-    `select=id&uid=eq.${encodeURIComponent(uid)}&app=eq.${encodeURIComponent(app)}&action=eq.${encodeURIComponent(
+    `select=id&uid=eq.${encodeURIComponent(uid)}&app=eq.${encodeURIComponent(
+      app
+    )}&action=eq.${encodeURIComponent(action)}&created_at=gte.${encodeURIComponent(since)}&limit=200`
+  );
+  return rows.ok && Array.isArray(rows.data) ? rows.data.length : 0;
+}
+
+/** 앱을 가리지 않은 오늘의 횟수 — `acrossApps` 행동(의견·건의)의 3대 앱 합산 상한 */
+async function todayCountAcrossApps(uid: string, action: string, since: string): Promise<number> {
+  const rows = await sbSelect<{ id: number }>(
+    'beom_logs',
+    `select=id&uid=eq.${encodeURIComponent(uid)}&action=eq.${encodeURIComponent(
       action
     )}&created_at=gte.${encodeURIComponent(since)}&limit=200`
   );
@@ -161,7 +180,9 @@ export async function POST(req: Request) {
   await sbUpsert('pi_users', { uid, username, last_seen_at: new Date().toISOString() }, 'uid');
 
   const since = startOfSeoulDay();
-  const used = await todayCount(uid, app, action, since);
+  const used = rule.acrossApps
+    ? await todayCountAcrossApps(uid, action, since)
+    : await todayCount(uid, app, action, since);
 
   if (used >= rule.cap) {
     return NextResponse.json({
