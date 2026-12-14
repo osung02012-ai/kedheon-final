@@ -135,8 +135,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '투표는 어떻게 참여하나요?', en: 'How do I take part in a vote?' },
     a: {
-      ko: '국가를 고르면 그 나라 투표방이 열립니다. 내 KYC 국가와 글로벌 안건에는 1표를 행사할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 안건은 시민이 직접 제안할 수도 있습니다(+10 BEOM).',
-      en: 'Pick a country and its voting room opens. You can cast one vote on your own KYC country and on Global agendas; other countries are view-only. Citizens can also propose an agenda (+10 BEOM).'
+      ko: '국가를 고르면 그 나라 투표방이 열립니다. 내 KYC 국가와 글로벌 안건에는 1표를 행사할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 안건은 시민이 직접 제안하면 그 투표방에 바로 올라갑니다.',
+      en: 'Pick a country and its voting room opens. You can cast one vote on your own KYC country and on Global agendas; other countries are view-only. Citizens can also propose an agenda, which appears in that room right away.'
     },
     kw: ['투표', '참여', '방법', '국가', '참관', '안건', '제안', 'vote', 'propose', 'agenda'],
     anchor: 'civil-agenda'
