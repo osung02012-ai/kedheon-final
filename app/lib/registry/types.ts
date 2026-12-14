@@ -59,7 +59,7 @@ export interface ProductDef {
   /** 판매 주체 앱 */
   appId: AppId;
   kind: ProductKind;
-  /** 고정가(서버 상수) · 'tiered'=패스 등급가 · 'dynamic'=QR(서명 토큰이 금액을 정한다) */
+  /** 고정가(서버 상수) · 'tiered'=견적형(패스 — 서버 견적이 금액 확정) · 'dynamic'=QR(서명 토큰이 금액을 정한다) */
   pricePi: number | 'tiered' | 'dynamic';
   settlement: Settlement;
   /** approve에서 반드시 존재를 확인할 metadata 키 */

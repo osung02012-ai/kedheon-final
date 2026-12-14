@@ -293,6 +293,8 @@ export default function PassHub() {
           <section className="border border-[#e5e8eb] rounded-xl p-4 space-y-2">
             <p className="t-body text-[#191f28] font-bold">{t('loginFirst')}</p>
             <p className="t-sub text-[#4e5968]">{t('loginHint')}</p>
+            {/* 가격은 로그인 전에도 그대로 보여 준다 — 전 등급 1 π 단일가(2026-12-15) */}
+            <p translate="no" className="notranslate t-tag text-[#4e5968]">{t('price', { p: 1 })}</p>
             <button
               onClick={openAuthSheet}
               className="w-full bg-[#191f28] text-white rounded-lg py-2.5 t-btn font-black transition-colors active:scale-95 hover:bg-[#dc2626]"

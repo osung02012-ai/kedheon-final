@@ -35,7 +35,7 @@ const T = {
     claim: '출석 받기',
     total: '누적',
     passTitle: 'Kedheon.pi Pass 혜택',
-    passNote: '한 번의 패스로 3앱 — 등급별 30일 갱신가',
+    passNote: '한 번의 패스로 3앱 — 30일 1 π(전 등급 동일)',
     tiers: [
       'Genesis 1~3,141 · 첫 달 0 Pi, 이후 1 Pi / 30일',
       'Early 3,142~31,415 · 1 Pi / 30일',
@@ -79,7 +79,7 @@ const T = {
     claim: 'Claim attendance',
     total: 'Total',
     passTitle: 'Kedheon.pi Pass benefits',
-    passNote: 'One pass, three apps — 30-day renewal price by tier',
+    passNote: 'One pass, three apps — 1 π per 30 days (same for every tier)',
     tiers: [
       'Genesis 1–3,141 · first month 0 Pi, then 1 Pi / 30 days',
       'Early 3,142–31,415 · 1 Pi / 30 days',
