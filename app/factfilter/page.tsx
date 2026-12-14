@@ -160,6 +160,17 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
 
 export default async function FactFilterPage({ searchParams }: FactFilterPageProps) {
   /*
+    공유 링크의 첫 HTML 이 곧 그 기사다 — 2026-12-14(SSR)
+    · 예전에는 클라이언트가 mount 뒤에 `?topic=` 을 읽어 카드를 펼쳤기 때문에,
+      서버가 내려준 HTML 은 모든 `?topic=<slug>` 주소가 대문(`/`)과 똑같은 '접힌 목록'이었다.
+      → 구글 서치콘솔 '사용자가 선택한 표준이 없는 중복 페이지' 경고의 원인.
+    · 이제 서버가 같은 `?topic=`·`?t=` 값을 메타(generateMetadata)와 같은 findFactTopic 으로 읽어
+      그 카드의 슬러그를 초기값으로 내려준다 — 서버 HTML 단계에서 `aria-expanded="true"` 와
+      결론 요약·1차 출처 링크가 함께 실린다.
+    · 없는 slug 면 null — 대문과 똑같은 접힌 목록 그대로(메타도 대문 기준).
+  */
+
+  /*
     공유 링크의 첫 페인트가 곧 화면 언어다 — 2026-12-10 감사(H-1)
     · 예전에는 클라이언트가 mount 뒤에 `?lang=` 을 읽어 setLang 해서,
       서버가 내려준 HTML 은 늘 한국어였고 하이드레이션 때 한 번 깜빡었다.
@@ -170,5 +181,13 @@ export default async function FactFilterPage({ searchParams }: FactFilterPagePro
   const params = await searchParams;
   const raw = String(firstValue(params.lang)).trim().toLowerCase().split('-')[0];
   const initialLang = raw === 'en' ? 'EN' : raw === 'ko' ? 'KO' : undefined;
-  return <FactFilterApp initialLang={initialLang} langFixed={initialLang !== undefined} />;
+  /** 토픽 슬러그 — `?topic=` 우선, `?t=` 도 같은 값으로 본다(메타와 동일한 findFactTopic). */
+  const topic = findFactTopic(firstValue(params.topic) || firstValue(params.t));
+  return (
+    <FactFilterApp
+      initialLang={initialLang}
+      langFixed={initialLang !== undefined}
+      initialTopicSlug={topic?.slug ?? null}
+    />
+  );
 }

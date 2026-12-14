@@ -1790,7 +1790,15 @@ const normalizeTopicSlug = (raw: string): string =>
     .replace(/[_\s]+/g, '-');
 
 /** URL에서 펼칠 주제를 읽는다 — `?topic=<slug>` 우선, 없으면 `#<slug>`·`#topic-<slug>`. 모르는 값이면 null(전부 접힌 목록).
- *  · 외부 공유(X·네이버)로 들어온 딥링크만 카드 1건을 자동으로 펼친다. */
+ *  · 외부 공유(X·네이버)로 들어온 딥링크만 카드 1건을 자동으로 펼친다.
+ *  · 서버(page.tsx)가 같은 규칙으로 고른 슬러그를 `initialTopicSlug` 로 내려주면, 첫 HTML 부터 그 카드가 펼쳐진다. */
+const resolveTopicSlug = (raw: string | null | undefined): string | null => {
+  if (!raw) return null;
+  const slug = normalizeTopicSlug(raw);
+  if (!slug) return null;
+  return LATEST_CHECKS.some(c => c.slug === slug) ? slug : null;
+};
+
 const readFocusSlug = (): string | null => {
   if (typeof window === 'undefined') return null;
   let candidate = '';
@@ -1801,9 +1809,7 @@ const readFocusSlug = (): string | null => {
     candidate = '';
   }
   if (!candidate) candidate = window.location.hash || '';
-  const slug = normalizeTopicSlug(candidate);
-  if (!slug) return null;
-  return LATEST_CHECKS.some(c => c.slug === slug) ? slug : null;
+  return resolveTopicSlug(candidate);
 };
 
 /**
@@ -2610,16 +2616,21 @@ const CountryPicker = ({
 
 export default function FactFilterPage({
   initialLang,
-  langFixed = false
+  langFixed = false,
+  initialTopicSlug = null
 }: {
   /** 서버가 `?lang=` 을 읽어 정한 첫 화면 언어 — 첫 페인트부터 그 언어로 그린다. */
   initialLang?: 'KO' | 'EN';
   /** `?lang=` 으로 언어가 못박혔는지 — true 면 브라우저 언어로 덮어쓰지 않는다. */
   langFixed?: boolean;
+  /** 서버가 `?topic=`·`?t=` 를 읽어 정한 첫 화면 카드 — 서버 HTML 단계부터 그 본문이 펼쳐진다(중복 페이지 경고 대응). */
+  initialTopicSlug?: string | null;
 } = {}) {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const passSnap = usePass();
   const { show: showPaywall } = usePaywall();
+  /** 첫 HTML 부터 펼칠 카드 — 앱이 아는 슬러그만 받는다(서버·클라이언트 첫 렌더가 같은 값이어야 하이드레이션이 어긋나지 않는다). */
+  const serverFocusSlug = resolveTopicSlug(initialTopicSlug);
   const [lang, setLang] = useState<'KO' | 'EN'>(initialLang ?? 'KO');
   const [activeTab, setActiveTab] = useState<'CHECK' | 'REPORT' | 'LEDGER' | 'VAULT'>('CHECK');
   /** 🐾 BEOM — 서버 원장(/api/beom)의 합계만 표시한다. 미로그인은 0. */
@@ -2638,20 +2649,31 @@ export default function FactFilterPage({
   const likeTimers = useRef<Record<string, number>>({});
 
   // 국가 축 — 조회 국가(원장·검증 사례) / 제보 국가
-  const [viewCountry, setViewCountry] = useState('GLOBAL');
+  //  · `?topic=` 으로 들어오면 그 카드의 국가를 첫 화면부터 선택해 둔다(서버 HTML 도 같은 탭).
+  const [viewCountry, setViewCountry] = useState(() => {
+    const block = serverFocusSlug ? LATEST_CHECKS.find(c => c.slug === serverFocusSlug) : undefined;
+    return block?.country || 'GLOBAL';
+  });
   const [reportCountry, setReportCountry] = useState('GLOBAL');
   const [picker, setPicker] = useState<'VIEW' | 'REPORT' | null>(null);
   const chipBarRef = useRef<HTMLDivElement>(null);
 
   // 상세 열림 — 목록은 요약 카드만 보여 주고, 고른 1건만 본문을 펼친다.
   //  · 외부에서 `?topic=<slug>`(또는 #slug)로 들어오면 그 카드만 자동으로 펼쳐 기존 X·네이버 공유 링크를 그대로 받는다.
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  //  · 서버가 `?topic=` 을 읽어 내려준 슬러그(serverFocusSlug)를 초기값으로 써서, 첫 HTML 부터 그 카드가 펼쳐진다.
+  //    (서버·클라이언트가 같은 prop 으로 같은 값을 계산하므로 하이드레이션 불일치가 없다.)
+  const [openSlug, setOpenSlug] = useState<string | null>(serverFocusSlug);
   /** 공유 링크 복사 안내 문구(슬러그별) — alert 없이 카드 안에만 띄운다. */
   const [shareMessages, setShareMessages] = useState<Record<string, string>>({});
   const shareTimers = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    const sync = () => setOpenSlug(readFocusSlug());
+    // 서버 HTML 이 이미 펼쳐 둔 카드(topic 쿼리)는 그대로 두고, 주소가 바뀔 때만 따라간다.
+    //  · `#<slug>` 처럼 서버가 볼 수 없는 딥링크는 이 시점에 펼쳐진다.
+    const sync = () => {
+      const next = readFocusSlug();
+      setOpenSlug(prev => (prev === next ? prev : next));
+    };
     sync();
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
