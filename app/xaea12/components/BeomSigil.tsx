@@ -82,9 +82,9 @@ export function BeomSigil({
   const lynx = species.coat === 'taft';
   const cat = species.coat === 'plain';
   const showMark = !cat;
-  const earR = cat ? 8 : baby ? 9 : teen ? 10.5 : 11.5;
-  const earY = cat ? 27 : 26;
-  const earX = cat ? 26 : 25;
+  const earR = cat ? 8 : baby ? 10.5 : teen ? 12 : 13;
+  const earY = cat ? 27 : 24;
+  const earX = cat ? 26 : 27;
   const sclera = baby ? 8 : adult ? 7 : 7.4;
   const pupil = baby ? 4.2 : adult ? 3.1 : 3.5;
 
@@ -167,12 +167,24 @@ export function BeomSigil({
             </g>
           )}
 
+          {/* 뺨 술 — 민화 호랑이의 뾰족한 뺨(고양이는 매끈) */}
+          {!cat && (
+            <g fill={look.face} stroke={look.stroke} strokeWidth={1.7} strokeLinejoin="round">
+              <path d={lynx ? 'M17 58 L6 61 L17 65 Z' : 'M17 60 L9 62 L17 66 Z'} />
+              <path d={lynx ? 'M16 67 L4 71 L17 74 Z' : 'M16 68 L8 70 L17 74 Z'} />
+              <path d={lynx ? 'M18 76 L9 82 L21 82 Z' : 'M18 76 L11 80 L21 81 Z'} />
+              <path d={lynx ? 'M83 58 L94 61 L83 65 Z' : 'M83 60 L91 62 L83 66 Z'} />
+              <path d={lynx ? 'M84 67 L96 71 L83 74 Z' : 'M84 68 L92 70 L83 74 Z'} />
+              <path d={lynx ? 'M82 76 L91 82 L79 82 Z' : 'M82 76 L89 80 L79 81 Z'} />
+            </g>
+          )}
+
           {/* 얼굴 — 넓은 뺨, 좁은 턱 */}
           <path
             d="M50 20 C72 20 84 34 84 54 C84 63 81 71 75 78 C69 84 60 88 50 88 C40 88 31 84 25 78 C19 71 16 63 16 54 C16 34 28 20 50 20 Z"
             fill={look.face}
             stroke={look.stroke}
-            strokeWidth={2}
+            strokeWidth={2.4}
             strokeLinejoin="round"
           />
 
@@ -226,7 +238,7 @@ export function BeomSigil({
           </g>
 
           {/* 주둥이 · 코 · 입 */}
-          <ellipse cx={50} cy={71} rx={16} ry={10} fill={look.muzzle} opacity={0.9} />
+          <ellipse cx={50} cy={72} rx={18} ry={10} fill={look.muzzle} opacity={0.85} />
           <path
             d="M50 60.5 C46.4 60.5 43.6 63 43.6 66 C43.6 68.9 46.4 71 50 71 C53.6 71 56.4 68.9 56.4 66 C56.4 63 53.6 60.5 50 60.5 Z"
             fill={look.stroke}
