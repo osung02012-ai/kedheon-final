@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 
 /**
  * BEOM 포인트 고지·규칙 — 2026-12-15 「BEOM 포인트 체계 확정」 공통 블록
@@ -171,12 +172,12 @@ export function BeomRules({
         </p>
 
         {showHomeLink && (
-          <a
+          <Link
             href="/"
             className="inline-flex min-h-[24px] items-center gap-1 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
           >
             {t.more} <span aria-hidden>→</span>
-          </a>
+          </Link>
         )}
       </div>
     </details>
