@@ -9,12 +9,12 @@ import type { Metadata } from 'next';
 
 const SITE_URL = 'https://civil.kedheon.com';
 
-const TITLE = 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보';
+const TITLE = 'Civil · π KYC 1인 1표 지향 현안·선거 투표·시민 제보';
 const DESCRIPTION =
-  '케데헌(Kedheon)의 Civil — π KYC 실명 1인 1표로 238개국 현안과 선거를 중복·대리·조작 없이 투표합니다(부정선거는 KYC로 끝납니다). 부정·불합리·생활 피해는 시민 제보로 모아 1표와 서명으로 공론화하고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.';
-const OG_TITLE = 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보';
+  '케데헌(Kedheon)의 연계 확장 앱 Civil — π KYC 1인 1표를 지향하는 시범 투표로 238개국 현안과 선거를 다룹니다(현재 주요국 시범 운영 · 표는 이 기기에 기록, 서버 원장 연동 중). 부정·불합리·생활 피해는 시민 제보로 모아 1표와 서명으로 공유하고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다. 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱입니다.';
+const OG_TITLE = 'Civil · π KYC 1인 1표 지향 시범 투표·시민 제보';
 const OG_DESCRIPTION =
-  '케데헌 Civil — π KYC 1인 1표, 부정 없는 현안·선거 투표와 시민 제보. 238개국 투표방, 피해 제보·공론화, 필요할 때만 여는 공식 구제 창구.';
+  '케데헌 연계 확장 앱 Civil — π KYC 1인 1표를 지향하는 시범 투표와 시민 제보. 238개국 지원(주요국 시범 운영), 피해 제보·공유, 필요할 때만 여는 공식 구제 창구. 해커톤 제출 본체 3앱은 Kedheon · FactFilter · Hangang입니다.';
 
 export const metadata: Metadata = {
   title: TITLE,

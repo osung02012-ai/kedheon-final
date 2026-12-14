@@ -56,8 +56,8 @@ const FAQS: Faq[] = [
     app: 'kedheon',
     q: { ko: '6대 앱에는 무엇이 있나요?', en: 'What are the six apps?' },
     a: {
-      ko: 'Kedheon(포털·계정·K-놀이) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(게임 포인트·선물하기 허브) · Vendor(인력·중고·B2B 실물거래)입니다. 하나의 π 계정으로 이어지고, 월남뽕 화투 게임은 Kedheon의 K-놀이 체험(/wolnambbong.html)에서 즐깁니다.',
-      en: 'Kedheon (portal, account and K-play), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the game-point and gifting hub) and Vendor (work, local and B2B trade) — all carried by one π account, with the Wolnambbong hwatu game played in Kedheon\'s K-play section (/wolnambbong.html).'
+      ko: 'Kedheon(포털·계정·K-놀이) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(게임 포인트·선물하기 허브) · Vendor(인력·중고·B2B 실물거래)입니다. 이 중 Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · XAEA12 · Vendor 는 같은 π 계정으로 이어지는 연계 확장 앱입니다. 하나의 π 계정으로 이어지고, 월남뽕 화투 게임은 Kedheon의 K-놀이 체험(/wolnambbong.html)에서 즐깁니다.',
+      en: 'Kedheon (portal, account and K-play), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the game-point and gifting hub) and Vendor (work, local and B2B trade) — all carried by one π account, with the Wolnambbong hwatu game played in Kedheon\'s K-play section (/wolnambbong.html). The three apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang; Civil, XAEA12 and Vendor are linked extension apps.'
     },
     kw: ['6대', '앱', '소개', '연계', '허브', '어떤', '종류', 'apps', 'six', 'hub', 'kedheon', 'portfolio'],
     anchor: 'hub'
@@ -113,8 +113,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '1인 1표 KYC 원칙이 뭔가요?', en: 'What is the KYC one-person-one-vote rule?' },
     a: {
-      ko: 'KYC 실명이 확인된 파이오니어 한 사람이 1표입니다. 한 안건에 투표하면 그 안건에는 다시 투표할 수 없고, 표는 한 사람 1표로만 셉니다.',
-      en: 'One KYC-verified Pioneer is one vote. Once you vote on an agenda you cannot vote on it again, and votes are counted one per person.'
+      ko: '목표는 Pi KYC를 마친 파이오니어 한 사람의 1표입니다. 한 안건에 투표하면 그 안건에는 다시 투표할 수 없습니다. 지금은 시범 단계라 표가 이 기기에만 기록되고, 서버 원장이 연결되면 Pi 인증을 마친 계정만 1인 1표로 집계됩니다.',
+      en: 'The goal is one vote per Pi KYC-verified Pioneer, and you cannot vote twice on one agenda. Today it is a pilot: a vote is kept on this device only, and once the server ledger is connected only Pi-verified accounts count, one vote each.'
     },
     kw: ['1인1표', '1인 1표', 'kyc', '실명', '투표', '원칙', 'one person one vote', 'vote', 'identity'],
     anchor: 'civil-agenda'
@@ -124,8 +124,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '중립 원장은 어떻게 지켜지나요?', en: 'How is the neutral ledger kept?' },
     a: {
-      ko: '중립 원장은 표를 한 사람 1표로만 세고, 결과를 조작하거나 지우지 않는 \'정확한 집계\' 원칙입니다. 그래서 한 안건에는 한 번만 투표할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다.',
-      en: 'The neutral ledger is the "count exactly" rule: one vote per person, with results neither edited nor erased. That is why you can vote only once per agenda, and other countries\u2019 agendas are view-only.'
+      ko: '중립 원장은 표를 한 사람 1표로만 세고 결과를 조작하거나 지우지 않는 \'정확한 집계\' 원칙입니다. 그래서 한 안건에는 한 번만 투표할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 서버 원장은 지금 연동 중이라 화면에는 참여자 수·찬반율 숫자 대신 「시범 안건 · 로컬 테스트 / 서버 실집계 준비 중」만 표시합니다.',
+      en: 'The neutral ledger is the "count exactly" rule: one vote per person, results neither edited nor erased. That is why you can vote only once per agenda and other countries\u2019 agendas are view-only. The server ledger is still being connected, so the screen shows "pilot agenda / live tally pending" instead of voter counts or approval percentages.'
     },
     kw: ['중립', '원장', '집계', '조작', '정확', 'ledger', 'neutral', 'count', 'tamper'],
     anchor: 'civil-agenda'
@@ -135,8 +135,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '투표는 어떻게 참여하나요?', en: 'How do I take part in a vote?' },
     a: {
-      ko: '국가를 고르면 그 나라 투표방이 열립니다. 내 KYC 국가와 글로벌 안건에는 1표를 행사할 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 안건은 시민이 직접 제안하면 그 투표방에 바로 올라갑니다.',
-      en: 'Pick a country and its voting room opens. You can cast one vote on your own KYC country and on Global agendas; other countries are view-only. Citizens can also propose an agenda, which appears in that room right away.'
+      ko: '국가를 고르면 그 나라 투표방이 열립니다. 내 국가와 글로벌 안건에는 1표를 남길 수 있고, 다른 나라 안건은 참관(읽기)만 됩니다. 안건은 시민이 직접 제안하면 그 투표방에 바로 올라갑니다. 링크 공유는 로그인 없이도 되고, 투표·제안에만 Pi 인증이 필요합니다.',
+      en: 'Pick a country and its voting room opens. You can leave one vote on your own country and on Global agendas; other countries are view-only. Citizens can propose an agenda, which appears in that room right away. Sharing a link needs no sign-in; only voting and proposing ask for Pi authentication.'
     },
     kw: ['투표', '참여', '방법', '국가', '참관', '안건', '제안', 'vote', 'propose', 'agenda'],
     anchor: 'civil-agenda'
@@ -146,11 +146,23 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: '지원 국가가 몇 개인가요?', en: 'How many countries are supported?' },
     a: {
-      ko: 'ISO 3166-1 기준 238개국입니다. 어느 나라를 골라도 기본 의제가 자동으로 생겨 빈 화면이 없고, 상단의 🌐 전체 국가에서 이름이나 ISO 코드로 검색할 수 있습니다.',
-      en: '238 countries under ISO 3166-1. Every country opens with a default agenda so no room is empty, and you can search by name or ISO code under 🌐 All countries.'
+      ko: '238개국 지원(ISO 3166-1) — 현재는 주요국을 시범 운영하고 있고, 전용 안건이 없는 나라는 기본 의제 3건으로 열려 첫 제안을 받을 수 있습니다. 상단의 🌐 전체 국가에서 이름이나 ISO 코드로 검색합니다.',
+      en: '238 countries supported (ISO 3166-1) — major countries run in pilot now, and a country without its own agenda opens with three default agendas and can take the first proposal. Search by name or ISO code under 🌐 All countries.'
     },
     kw: ['238', '국가', '검색', '목록', 'country', 'iso', '글로벌'],
     anchor: 'civil-agenda'
+  },
+  {
+    /* 해커톤 구분 — 제출 본체는 3대 앱, Civil 은 연계 확장 앱 (2026-12-15) */
+    id: 'c-position',
+    app: 'civil',
+    q: { ko: 'Civil은 해커톤 3대 앱에 들어가나요?', en: 'Is Civil one of the three hackathon apps?' },
+    a: {
+      ko: '아닙니다. Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · Vendor · XAEA12 는 같은 π 계정으로 이어지는 연계 확장 앱입니다. Civil 은 그 3대 앱의 투표·제보를 맡는 확장으로, 본체 3앱의 구조와 디자인은 그대로입니다.',
+      en: 'No. The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, Vendor and XAEA12 are linked extension apps carried by the same π account. Civil extends the three with voting and citizen reports; the three core apps keep their structure and design.'
+    },
+    kw: ['해커톤', '본체', '확장', '연계', '3대', 'hackathon', 'core', 'extension', 'kedheon', 'factfilter', 'hangang'],
+    anchor: 'top'
   },
   {
     id: 'c-pool',
@@ -810,6 +822,15 @@ function BotPanel({ app }: { app: AppKey }) {
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  /**
+   * '비켜 줄 구역' — 앱이 data-beom-clear 로 표시한 곳(예: Civil 의 링크 복사 카드)이
+   * 런처 자리 아래로 들어오면 런처를 접는다(2026-12-15 Civil 390 검수).
+   *  · 48px 고정 버튼이 390×844 에서 꼭짓점이 겹치는 전체 폭 버튼(`링크 복사`)과 그 아래 설명 줄을 덮었다.
+   *  · 페이지 여백만으로는 스크롤 중간 위치를 막을 수 없어, 실제로 겹치는 순간을 보고 비켜난다.
+   *  · 표시한 구역이 없는 화면에서는 아무 일도 일어나지 않는다(기존 6앱 동작 그대로).
+   */
+  const [clearZoneHit, setClearZoneHit] = useState(false);
+
   /*
    * 스크롤 방향으로 런처를 접는다 (2026-12-10 감사 M-5)
    *  · 48×48 고정 버튼이 카드 제목·`🔗 연합뉴스` 링크·K-놀이 열 제목을 가려 링크 클릭까지 먹었다.
@@ -879,6 +900,46 @@ function BotPanel({ app }: { app: AppKey }) {
     };
   }, [open]);
 
+  /*
+   * 런처 자리 아래에 '비켜 줄 구역'(data-beom-clear)이 있는지 본다.
+   *  · elementsFromPoint 로 런처 중심점 아래의 요소를 읽고, 그 중 하나라도 data-beom-clear 안이면 접는다.
+   *  · 접힌 런처(pointer-events-none)는 목록에 안 나오므로, 구역이 지나가면 바로 다시 뜬다.
+   *  · 패널이 열려 있는 동안에는 건드리지 않는다.
+   */
+  useEffect(() => {
+    if (open) return; // 패널이 열려 있는 동안에는 재지 않는다
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = launcherRef.current;
+      const doc = document as Document & { elementsFromPoint?: (x: number, y: number) => Element[] };
+      if (!el || typeof doc.elementsFromPoint !== 'function') return;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      const x = Math.min(window.innerWidth - 1, r.left + r.width / 2);
+      const y = Math.min(window.innerHeight - 1, r.top + r.height / 2);
+      const stack = doc.elementsFromPoint(x, y) || [];
+      const hit = stack.some(n => n !== el && !el.contains(n) && !!(n as HTMLElement).closest?.('[data-beom-clear]'));
+      setClearZoneHit(prev => (prev === hit ? prev : hit));
+    };
+    const schedule = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(check);
+    };
+    schedule();
+    const t1 = window.setTimeout(check, 600);
+    const t2 = window.setTimeout(check, 1500);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [open]);
+
   /* 앱이 정한 언어를 따라간다 — 각 앱은 document.documentElement.lang 를 자기 언어로 맞춘다
      (FactFilter `?lang=en` → 'en'). 런처·패널이 한국어로 남지 않게 그 값을 읽고, 이후 바뀌어도 따라간다. */
   useEffect(() => {
@@ -915,7 +976,7 @@ function BotPanel({ app }: { app: AppKey }) {
    *  · 보이는 원은 36px 이지만 누를 수 있는 상자(버튼)는 44px — 테두리만 숨긴다.
    */
   const compact = app === 'hangang';
-  const launcherOff = !compact && launcherHidden;
+  const launcherOff = !compact && (launcherHidden || (clearZoneHit && !open));
 
   const results = useMemo(() => {
     const q = query.trim();

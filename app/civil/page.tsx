@@ -29,6 +29,17 @@ import SectionHead from '../components/SectionHead';
  *  5) 집단소송 같은 과장 대신 실제 절차(집단분쟁조정·공정위 신고)를 안내한다.
  *  6) 쇼핑몰 파이 결제 서명 10곳은 기본 접힘 한 줄 토글로 내려 한 화면을 차지하지 않게 한다.
  *
+ * 2026-12-15 정직성·UI 5건 보완 — 서버 원장이 없는데 집계처럼 보이던 것을 걷어냈다.
+ *  1) 참여자 수·찬반율 제거: AGENDAS·defaultAgendas 의 yes/no/baseVoters 와 쇼핑몰 signers 를 데이터에서 삭제.
+ *     안건 카드는 `시범 안건 · 로컬 테스트 · 서버 실집계 준비 중`만 말하고, 숫자는 서버 원장 연동 뒤에 붙인다.
+ *  2) 단정 표현 교정: `부정 없는`·`공인 투표 링크`·`표는 KYC 실명으로만 셉니다` →
+ *     `π KYC 1인 1표 지향 · 시범 투표`, `투표 공유 링크`, `Pi 인증 완료 시 1인 1표로 기록됩니다 (서버 원장 연동 중)`.
+ *  3) 238개국 표기: 첫 화면 요약을 `238개국 지원 (현재 주요국 시범 운영 · 빈 방은 첫 제안 가능)`으로.
+ *  4) 링크 공유 일관성: `링크 복사`의 🔒 를 없애고 로그인 없이 복사되게 했다(자물쇠는 투표·제안에만).
+ *  5) 하단 겹침: 페이지 pb 를 13rem 으로 늘리고, 공유 블록에 data-beom-clear 를 달아
+ *     범 도우미 런처가 그 영역을 덮으면 스스로 비켜나게 했다(BeomGuideBot 참조).
+ *  6) 해커톤 구분: 푸터에 “해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱, Civil 은 연계 확장 앱” 명시.
+ *
  * 지킨 것
  *  · 주군 정의 "사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳" 문구.
  *  · 대표 얼굴 civil-hero.webp(암행어사 범) — 41c7ea1에서 배포한 그림 그대로.
@@ -42,15 +53,17 @@ interface Agenda {
   tagEn: string;
   title: string;
   titleEn: string;
-  yes: number;
-  no: number;
-  /** 투표 마감 시각(epoch ms). 없으면 마감일 없는 상시 안건이다 — D-day 를 지어내지 않는다. */
+  /**
+   * 집계 숫자(yes·no·baseVoters)는 2026-12-15 전면 삭제.
+   *  · 서버 원장이 없는데 참여자 수·찬성률을 그리면 실시간 집계처럼 읽힌다.
+   *  · 화면은 `시범 안건 · 로컬 테스트` / `서버 실집계 준비 중`만 말하고, 숫자는 원장 연동 뒤에 붙인다.
+   */
+  /** 마감 예정 시각(epoch ms). 없으면 마감일 없는 상시 안건이다 — D-day 를 지어내지 않는다. */
   closesAt?: number;
-  baseVoters?: number;
   proposed?: boolean;
 }
 
-interface Mall { name: string; nameEn: string; tag: string; tagEn: string; signers: number; }
+interface Mall { name: string; nameEn: string; tag: string; tagEn: string; }
 
 /** 상단 빠른 필터에 노출할 주요국 (나머지 238개국은 전체 검색 드롭다운에서 선택) */
 const QUICK_CODES = ['KR', 'US', 'JP', 'CN', 'IN', 'BR', 'DE', 'GB', 'FR', 'ID', 'NG', 'MX', 'TR', 'PH', 'VN'];
@@ -66,34 +79,29 @@ const AGENDAS: Agenda[] = [
   {
     id: 'global-ai-consumer-shield', country: 'GLOBAL', tag: 'AI 주권', tagEn: 'AI Sovereignty',
     title: '기업의 자동응답(ARS·봇) 방벽에 맞선 소비자 AI 대리 민원·청구권 보장',
-    titleEn: "Protecting consumers' right to use AI agents against corporate ARS & chatbot walls",
-    yes: 92, no: 8, baseVoters: 3180
+    titleEn: "Protecting consumers' right to use AI agents against corporate ARS & chatbot walls"
   },
   // ── 글로벌 ──
   {
     id: 'global-kyc-vote', country: 'GLOBAL', tag: '선거 공정성', tagEn: 'Election Integrity',
     title: '부정선거·개표 조작을 없애는 π KYC 실명 1인 1표 투표 의무화',
-    titleEn: 'Mandatory on-chain KYC voting to prevent election fraud and vote-count manipulation',
-    yes: 88, no: 12, baseVoters: 4200
+    titleEn: 'Mandatory on-chain KYC voting to prevent election fraud and vote-count manipulation'
   },
   {
     id: 'global-pi-fund', country: 'GLOBAL', tag: '생태계 기금', tagEn: 'Ecosystem Fund',
     title: '1조 파이(Pi) 생태계 기금 운용 — 1인 1표 온체인 감사',
-    titleEn: '1T Pi ecosystem fund governance — one person, one vote on-chain audit',
-    yes: 91, no: 9, baseVoters: 6120
+    titleEn: '1T Pi ecosystem fund governance — one person, one vote on-chain audit'
   },
   {
     id: 'global-public-budget', country: 'GLOBAL', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '모든 국가의 공공예산·조달 계약 실시간 온체인 공개 표준 제정',
-    titleEn: 'Global standard for real-time on-chain disclosure of public budgets and procurement',
-    yes: 84, no: 16, baseVoters: 5310
+    titleEn: 'Global standard for real-time on-chain disclosure of public budgets and procurement'
   },
   // ── 대한민국 · 선거 공정성 (투표가 주 기능) ──
   {
     id: 'kr-vote-kyc', country: 'KR', tag: '선거 공정성', tagEn: 'Election Integrity',
     title: '지방·총선 전자투표·개표 결과 실명 KYC 검증 및 개표 해시 실시간 공개 의무화',
     titleEn: 'Mandatory KYC identity verification and real-time hash disclosure of local and general election counts',
-    yes: 90, no: 10, baseVoters: 5120,
     closesAt: DEADLINE('2027-04-15T23:59:00+09:00')
   },
   // ── 대한민국 · 생활 주권 (소비자) ──
@@ -101,14 +109,12 @@ const AGENDAS: Agenda[] = [
     id: 'kr-ars-darkpattern', country: 'KR', tag: '소비자 주권', tagEn: 'Consumer Rights',
     title: '기업·관공서 ARS·AI 챗봇 해지·상담 방해 금지 및 인간 상담원 연결 의무화',
     titleEn: 'Ban on ARS & AI chatbot cancellation barriers — mandatory human agent connection',
-    yes: 95, no: 5, baseVoters: 4620,
     closesAt: DEADLINE('2027-03-31T23:59:00+09:00')
   },
   {
     id: 'kr-hidden-refund', country: 'KR', tag: '숨은 권리 찾기', tagEn: 'Unclaimed Rights',
     title: '약관·메뉴 뒤에 숨긴 실효 보험 환급금 및 미청구 권리 자동 고지 의무화',
     titleEn: 'Mandatory auto-notification of hidden insurance refunds and unclaimed consumer rights',
-    yes: 96, no: 4, baseVoters: 4310,
     closesAt: DEADLINE('2027-03-31T23:59:00+09:00')
   },
   // ── 대한민국 · 생활 안전 ──
@@ -116,172 +122,149 @@ const AGENDAS: Agenda[] = [
     id: 'kr-housing-deposit', country: 'KR', tag: '주거 안전', tagEn: 'Housing Safety',
     title: '전세보증금 반환 지연·전세 사기 피해자 우선 구제 및 보증 반환 절차 간소화',
     titleEn: 'Priority relief for victims of delayed or fraudulent rental deposits',
-    yes: 93, no: 7, baseVoters: 5240,
     closesAt: DEADLINE('2027-02-28T23:59:00+09:00')
   },
   {
     id: 'kr-food-recall', country: 'KR', tag: '생활 안전', tagEn: 'Everyday Safety',
     title: '식품·의약품 회수 정보 실시간 알림 및 안전 위반 업체 실명 공개',
     titleEn: 'Real-time recall alerts for food and medicine, with named disclosure of violations',
-    yes: 94, no: 6, baseVoters: 3980,
     closesAt: DEADLINE('2027-02-28T23:59:00+09:00')
   },
   {
     id: 'kr-wage-theft', country: 'KR', tag: '노동 권리', tagEn: 'Labour Rights',
     title: '임금체불 사업주 명단 공개 및 간이대지급금 신청 자동 안내',
     titleEn: 'Public naming of wage-delinquent employers and automatic notice of unpaid-wage relief',
-    yes: 91, no: 9, baseVoters: 4470,
     closesAt: DEADLINE('2027-03-31T23:59:00+09:00')
   },
   {
     id: 'kr-child-zone', country: 'KR', tag: '교통 안전', tagEn: 'Road Safety',
     title: '어린이 보호구역 신호·속도 제한 강화와 보행자 우선 신호 확대',
     titleEn: 'Stronger speed and signal rules in school zones with more pedestrian-priority signals',
-    yes: 89, no: 11, baseVoters: 3610,
     closesAt: DEADLINE('2027-04-30T23:59:00+09:00')
   },
   // ── 대한민국 · 예산·에너지 ──
   {
     id: 'kr-tax-hunter', country: 'KR', tag: 'Tax Hunter', tagEn: 'Tax Hunter',
     title: '세금 낭비 감시: 지자체 불요불급 전시성 공공 예산 100% 삭감 청원',
-    titleEn: 'Tax Hunter: petition to cut 100% of wasteful exhibition-style local government budgets',
-    yes: 94, no: 6, baseVoters: 4200
+    titleEn: 'Tax Hunter: petition to cut 100% of wasteful exhibition-style local government budgets'
   },
   {
     id: 'kr-solar-power', country: 'KR', tag: '소상공인·에너지', tagEn: 'SME & Energy',
     title: '소상공인 전기료 부담 경감 및 공장·창고 지붕 태양광 규제 완화',
-    titleEn: 'Relief on SME electricity bills and deregulation of rooftop solar on factories and warehouses',
-    yes: 89, no: 11, baseVoters: 3870
+    titleEn: 'Relief on SME electricity bills and deregulation of rooftop solar on factories and warehouses'
   },
   // ── 미국 ──
   {
     id: 'us-onchain-audit', country: 'US', tag: '선거 검증', tagEn: 'Election Audit',
     title: '연방 선거 전자투표 온체인 검증 의무화',
-    titleEn: 'Mandatory on-chain verification of federal electronic ballots',
-    yes: 76, no: 24, baseVoters: 5120
+    titleEn: 'Mandatory on-chain verification of federal electronic ballots'
   },
   {
     id: 'us-budget-open', country: 'US', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방 예산 집행 실시간 공개 및 시민 감사 의무화',
-    titleEn: 'Real-time public disclosure of federal spending with citizen audit rights',
-    yes: 81, no: 19, baseVoters: 4760
+    titleEn: 'Real-time public disclosure of federal spending with citizen audit rights'
   },
   // ── 일본 ──
   {
     id: 'jp-web3-tax', country: 'JP', tag: 'Web3 세제', tagEn: 'Web3 Tax',
     title: 'Web3 자산 양도차익 과세 체계 개편 및 스테이블코인 실명 결제 허용',
-    titleEn: 'Reform of Web3 capital gains taxation and real-name stablecoin payments',
-    yes: 73, no: 27, baseVoters: 3980
+    titleEn: 'Reform of Web3 capital gains taxation and real-name stablecoin payments'
   },
   {
     id: 'jp-subsidy-ledger', country: 'JP', tag: '보조금 감사', tagEn: 'Subsidy Audit',
     title: '지방자치단체 보조금 집행 내역 온체인 공개',
-    titleEn: 'On-chain disclosure of municipal subsidy spending',
-    yes: 85, no: 15, baseVoters: 3540
+    titleEn: 'On-chain disclosure of municipal subsidy spending'
   },
   // ── 베트남 ──
   {
     id: 'vn-budget-audit', country: 'VN', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 공공예산 시민 실시간 감사 공개',
-    titleEn: 'Real-time citizen audit of local public budgets',
-    yes: 87, no: 13, baseVoters: 3140
+    titleEn: 'Real-time citizen audit of local public budgets'
   },
   {
     id: 'vn-pi-fee', country: 'VN', tag: '디지털 행정', tagEn: 'Digital Admin',
     title: '디지털 행정 수수료 파이(Pi) 결제 도입',
-    titleEn: 'Adoption of Pi payments for digital government service fees',
-    yes: 79, no: 21, baseVoters: 2890
+    titleEn: 'Adoption of Pi payments for digital government service fees'
   },
   // ── 중국 ──
   {
     id: 'cn-local-budget', country: 'CN', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 공공사업 예산 집행 내역 실시간 온체인 공개',
-    titleEn: 'Real-time on-chain disclosure of local public works spending',
-    yes: 82, no: 18, baseVoters: 5210
+    titleEn: 'Real-time on-chain disclosure of local public works spending'
   },
   // ── 인도 ──
   {
     id: 'in-evm-hash', country: 'IN', tag: '선거 검증', tagEn: 'Election Audit',
     title: '전자투표기(EVM) 결과 해시 공개 및 개표 독립 검증 의무화',
-    titleEn: 'Public hashing of EVM results with mandatory independent count verification',
-    yes: 86, no: 14, baseVoters: 6640
+    titleEn: 'Public hashing of EVM results with mandatory independent count verification'
   },
   // ── 브라질 ──
   {
     id: 'br-procurement', country: 'BR', tag: '공공조달', tagEn: 'Procurement',
     title: '연방 공공입찰 결과 온체인 공개 및 시민 감사권 도입',
-    titleEn: 'On-chain disclosure of federal tender results with citizen audit rights',
-    yes: 83, no: 17, baseVoters: 4820
+    titleEn: 'On-chain disclosure of federal tender results with citizen audit rights'
   },
   // ── 독일 ──
   {
     id: 'de-budget-ledger', country: 'DE', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방·주 정부 예산 집행 온체인 공개 및 시민 감사 의무화',
-    titleEn: 'On-chain disclosure of federal and state budget spending with citizen audit',
-    yes: 80, no: 20, baseVoters: 3610
+    titleEn: 'On-chain disclosure of federal and state budget spending with citizen audit'
   },
   // ── 영국 ──
   {
     id: 'gb-vote-record', country: 'GB', tag: '의회 투명성', tagEn: 'Parliamentary Record',
     title: '의회 표결 기록·선거 지출 실시간 온체인 공개',
-    titleEn: 'Real-time on-chain publication of parliamentary votes and election spending',
-    yes: 78, no: 22, baseVoters: 3020
+    titleEn: 'Real-time on-chain publication of parliamentary votes and election spending'
   },
   // ── 프랑스 ──
   {
     id: 'fr-budget-audit', country: 'FR', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '국가 예산 집행 온체인 공개 및 공공정책 시민 검증',
-    titleEn: 'On-chain disclosure of state spending with citizen policy verification',
-    yes: 77, no: 23, baseVoters: 2950
+    titleEn: 'On-chain disclosure of state spending with citizen policy verification'
   },
   // ── 인도네시아 ──
   {
     id: 'id-infra-budget', country: 'ID', tag: '지방예산', tagEn: 'Local Budget',
     title: '지방 인프라 예산 집행 온체인 공개 및 시민 감사',
-    titleEn: 'On-chain disclosure of local infrastructure budgets with citizen audit',
-    yes: 88, no: 12, baseVoters: 4210
+    titleEn: 'On-chain disclosure of local infrastructure budgets with citizen audit'
   },
   // ── 나이지리아 ──
   {
     id: 'ng-budget-open', country: 'NG', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '연방·주 예산 집행 실시간 공개 및 유권자 검증',
-    titleEn: 'Real-time disclosure of federal and state spending with voter verification',
-    yes: 90, no: 10, baseVoters: 3980
+    titleEn: 'Real-time disclosure of federal and state spending with voter verification'
   },
   // ── 멕시코 ──
   {
     id: 'mx-procurement', country: 'MX', tag: '공공조달', tagEn: 'Procurement',
     title: '연방 공공조달 계약 온체인 투명성 및 시민 감사',
-    titleEn: 'On-chain transparency of federal procurement contracts with citizen audit',
-    yes: 85, no: 15, baseVoters: 3120
+    titleEn: 'On-chain transparency of federal procurement contracts with citizen audit'
   },
   // ── 튀르키예 ──
   {
     id: 'tr-count-verify', country: 'TR', tag: '선거 검증', tagEn: 'Election Audit',
     title: '지방선거 개표 결과 온체인 검증 도입',
-    titleEn: 'On-chain verification of local election vote counts',
-    yes: 81, no: 19, baseVoters: 2740
+    titleEn: 'On-chain verification of local election vote counts'
   },
   // ── 필리핀 ──
   {
     id: 'ph-budget-audit', country: 'PH', tag: '예산 투명성', tagEn: 'Budget Transparency',
     title: '국가 예산 온체인 공개 및 공공사업 시민 감사',
-    titleEn: 'On-chain national budget disclosure with citizen project audit',
-    yes: 89, no: 11, baseVoters: 3460
+    titleEn: 'On-chain national budget disclosure with citizen project audit'
   }
 ];
 
 const MALLS: Mall[] = [
-  { name: '쿠팡', nameEn: 'Coupang', tag: '한국 1위', tagEn: 'Korea #1', signers: 14205 },
-  { name: '아마존', nameEn: 'Amazon', tag: '글로벌 1위', tagEn: 'Global #1', signers: 38920 },
-  { name: '알리익스프레스', nameEn: 'AliExpress', tag: '해외직구', tagEn: 'Cross-border', signers: 21450 },
-  { name: '이베이', nameEn: 'eBay', tag: '글로벌 P2P', tagEn: 'Global P2P', signers: 9840 },
-  { name: '월마트', nameEn: 'Walmart', tag: '미국 리테일', tagEn: 'US Retail', signers: 18750 },
-  { name: '쇼피', nameEn: 'Shopee', tag: '동남아 1위', tagEn: 'SEA #1', signers: 12600 },
-  { name: '테무', nameEn: 'Temu', tag: '글로벌 커머스', tagEn: 'Global Commerce', signers: 15300 },
-  { name: '메르카도리브레', nameEn: 'MercadoLibre', tag: '남미 1위', tagEn: 'LATAM #1', signers: 11200 },
-  { name: '라쿠텐', nameEn: 'Rakuten', tag: '일본 1위', tagEn: 'Japan #1', signers: 8900 },
-  { name: '파이체인몰', nameEn: 'PiChainMall', tag: 'Web3 생태계', tagEn: 'Web3 Ecosystem', signers: 45200 }
+  { name: '쿠팡', nameEn: 'Coupang', tag: '한국 1위', tagEn: 'Korea #1' },
+  { name: '아마존', nameEn: 'Amazon', tag: '글로벌 1위', tagEn: 'Global #1' },
+  { name: '알리익스프레스', nameEn: 'AliExpress', tag: '해외직구', tagEn: 'Cross-border' },
+  { name: '이베이', nameEn: 'eBay', tag: '글로벌 P2P', tagEn: 'Global P2P' },
+  { name: '월마트', nameEn: 'Walmart', tag: '미국 리테일', tagEn: 'US Retail' },
+  { name: '쇼피', nameEn: 'Shopee', tag: '동남아 1위', tagEn: 'SEA #1' },
+  { name: '테무', nameEn: 'Temu', tag: '글로벌 커머스', tagEn: 'Global Commerce' },
+  { name: '메르카도리브레', nameEn: 'MercadoLibre', tag: '남미 1위', tagEn: 'LATAM #1' },
+  { name: '라쿠텐', nameEn: 'Rakuten', tag: '일본 1위', tagEn: 'Japan #1' },
+  { name: '파이체인몰', nameEn: 'PiChainMall', tag: 'Web3 생태계', tagEn: 'Web3 Ecosystem' }
 ];
 
 /** 국가 코드(또는 GLOBAL)를 국가 정보로 변환 */
@@ -293,32 +276,21 @@ const nameOf = (code: string, ko: boolean) => {
   return ko ? c.ko : c.en;
 };
 
-/** 렌더마다 흔들리지 않는 결정적 해시 (기본 안건 더미 데이터용) */
-const hashCode = (s: string) => {
-  let h = 7;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
-  return h;
-};
-
-/** 특정 국가에 전용 안건이 없을 때 자동 생성되는 기본 의제 3건 (200여 개국 빈 화면 방지) */
+/**
+ * 특정 국가에 전용 안건이 없을 때 자동 생성되는 기본 의제 3건 (200여 개국 빈 화면 방지)
+ *  · 2026-12-15: 국가별로 지어내던 찬반율·참여자 수를 걷어냈다. 남는 것은 의제 문장뿐이고,
+ *    카드는 `시범 의제 · 첫 제안 가능`으로 정직하게 표시된다.
+ */
 const defaultAgendas = (cc: string): Agenda[] => {
   const c = countryOf(cc);
-  const h = hashCode(cc);
-  const mk = (i: number, tag: string, tagEn: string, title: string, titleEn: string): Agenda => {
-    const hh = hashCode(cc + i);
-    const yes = 56 + (hh % 36);
-    return {
-      id: `auto-${cc}-${i}`,
-      country: cc,
-      tag,
-      tagEn,
-      title,
-      titleEn,
-      yes,
-      no: 100 - yes,
-      baseVoters: 240 + (hh % 3600)
-    };
-  };
+  const mk = (i: number, tag: string, tagEn: string, title: string, titleEn: string): Agenda => ({
+    id: `auto-${cc}-${i}`,
+    country: cc,
+    tag,
+    tagEn,
+    title,
+    titleEn
+  });
   return [
     mk(1, '예산 투명성', 'Budget Transparency',
       `${c.ko} 공공예산·조달 실시간 온체인 공개 및 시민 감사권 도입`,
@@ -329,17 +301,13 @@ const defaultAgendas = (cc: string): Agenda[] => {
     mk(3, '디지털 행정', 'Digital Public Service',
       `${c.ko} 공공 행정 수수료의 디지털 자산 결제 도입`,
       `${c.en}: adopt digital-asset payments for public administration fees`)
-  ].map(a => ({ ...a, baseVoters: a.baseVoters! + (h % 100) }));
+  ];
 };
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const fmtDay = (ts: number) => {
   const d = new Date(ts);
   return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
-};
-const fmtStamp = (ts: number) => {
-  const d = new Date(ts);
-  return `${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 
 /** 검색 가능한 전 세계 국가 선택 패널 (시트 — 지면과 같은 먹색·머리카락 선) */
@@ -523,19 +491,23 @@ export default function CivilPage() {
   }, [ko, setGateLang]);
 
   const T = {
-    subtitle: ko ? 'KYC 실명 1인 1표 현안·선거 투표' : 'KYC one person, one vote on policy and elections',
+    subtitle: ko ? 'π KYC 1인 1표 지향 · 시범 투표·제보' : 'Toward π KYC one person, one vote — pilot voting and reports',
     philosophy: ko
       ? '사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳'
       : 'Where human grievances, collective will, and AI intelligence come together to reclaim sovereignty',
     identity: ko
-      ? 'π KYC 1인 1표, 부정 없는 현안·선거 투표와 제보'
-      : 'π KYC one person, one vote — fraud-free policy and election voting, and citizen reports',
+      ? 'π KYC 1인 1표 지향 · 시범 투표와 제보'
+      : 'Toward π KYC one person, one vote — pilot voting and reports',
+    /**
+     * 첫 화면 요약 — `238개국`이 모든 나라에 안건이 있다는 뜻으로 읽히지 않게,
+     * 시범 운영 범위와 빈 방(첫 제안 가능)을 한 줄 안에서 함께 밝힌다(2026-12-15).
+     */
     summary: ko
-      ? `${COUNTRIES.length}개국 현안·선거 투표 · 시민 제보 · 구제 지원`
-      : `Policy and election votes in ${COUNTRIES.length} countries · citizen reports · remedy support`,
+      ? `${COUNTRIES.length}개국 지원 (현재 주요국 시범 운영 · 빈 방은 첫 제안 가능)`
+      : `${COUNTRIES.length} countries supported (major countries in pilot now · empty rooms take a first proposal)`,
     identityDetail: ko
-      ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 현안과 선거를 중복·대리·조작 없이 투표합니다 — 부정선거는 KYC로 끝납니다. 부정·불합리·생활 피해는 제보로 올려 1표와 서명으로 모으고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.`
-      : `Only Pi KYC-verified people cast a vote. Citizens of all ${COUNTRIES.length} countries vote on public issues and elections without duplicates, proxy votes or manipulation — KYC ends election fraud. Wrongdoing, unfairness and everyday harm are filed as reports and gathered through votes and signatures; official remedy channels appear only when monetary, labour or consumer harm needs them.`,
+      ? `목표는 파이 KYC를 마친 시민의 1인 1표입니다. 지금은 시범 단계로, 투표·제안은 이 기기에만 기록되고 서버 원장 연동을 준비 중입니다. 전 세계 ${COUNTRIES.length}개국 투표방 중 주요국을 시범 운영하고 있고, 전용 안건이 없는 나라는 기본 의제 3건이 서서 첫 제안을 받습니다. 부정·불합리·생활 피해는 제보로 올려 1표와 서명으로 모으고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.`
+      : `The goal is one person, one vote for Pi KYC-verified citizens. Today it is a pilot: votes and proposals are kept on this device only while the server ledger is being connected. Among the ${COUNTRIES.length} national rooms, major countries run in pilot, and a country without its own agenda opens with three default agendas and takes the first proposal. Wrongdoing, unfairness and everyday harm are filed as reports and gathered through votes and signatures; official remedy channels appear only when monetary, labour or consumer harm needs them.`,
     more: ko ? '자세히' : 'More',
 
     roadmapLabel: ko ? '투표와 제보가 주, 구제는 선택 — 이 앱이 작동하는 순서' : 'Voting and reporting first, remedy optional — how this app works',
@@ -544,15 +516,15 @@ export default function CivilPage() {
         no: '01', id: 'civil-agenda', role: ko ? '주요 기능' : 'Main',
         title: ko ? '국가 현안 · 선거 투표' : 'Policy and election votes',
         desc: ko
-          ? 'Pi KYC 실명 1인 1표로 중복·대리·조작 없는 각국 현안·선거 투표. 238개국 투표방을 골라 안건에 투표하고, 새 안건을 제안합니다.'
-          : 'One KYC person, one vote on each country’s issues and elections — no duplicates, proxy votes or manipulation. Pick a room among 238 countries, vote, or propose an agenda.'
+          ? 'π KYC 1인 1표를 지향하는 시범 투표입니다. 238개국 중 내 투표방을 골라 안건에 1표를 남기고 새 안건을 제안합니다 — 현재는 주요국 시범 운영입니다.'
+          : 'A pilot toward π KYC one person, one vote. Pick your room among 238 countries, leave one vote on an agenda and propose a new one — major countries run in pilot now.'
       },
       {
         no: '02', id: 'civil-report', role: ko ? '주요 기능' : 'Main',
         title: ko ? '시민 제보 · 공론화' : 'Citizen reports and public voice',
         desc: ko
-          ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 1표와 서명으로 함께하고 공인 투표 링크로 공론화합니다.'
-          : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices with votes and signatures, then a public ballot link.'
+          ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 1표와 서명으로 함께하고 투표 공유 링크로 공론화합니다.'
+          : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices with votes and signatures, then a voting share link.'
       },
       {
         no: '03', id: 'civil-remedy', role: ko ? '선택 · 옵션' : 'Optional',
@@ -569,15 +541,15 @@ export default function CivilPage() {
     signIn: ko ? 'π 로그인' : 'Pi Sign-In',
     myCountry: ko ? '내 투표 국가' : 'My voting country',
     myCountryNote: ko
-      ? '선택한 국가의 안건과 글로벌 안건에 1표를 행사할 수 있습니다. 신원은 Pi KYC를 따릅니다.'
-      : 'You can cast one vote on that country’s agendas and global ones. Identity follows Pi KYC.',
+      ? '선택한 국가의 안건과 글로벌 안건에 1표를 남길 수 있습니다. Pi KYC 인증을 마친 계정만 1표를 남기는 것을 목표로 합니다.'
+      : 'You can leave one vote on that country’s agendas and global ones. The goal is one vote per Pi KYC-verified account.',
     change: ko ? '변경' : 'Change',
     allCountries: ko ? `전체 ${COUNTRIES.length}개국` : `All ${COUNTRIES.length} countries`,
 
     agenda: ko ? '국가 현안 · 선거 투표' : 'Policy and election votes',
     agendaDesc: ko
-      ? 'Pi KYC 실명 1인 1표로 중복·대리·조작 없는 각국 현안과 선거를 투표합니다. 238개국 중 내 투표방을 골라 1표를 행사하고 새 안건을 제안하세요. 내 국가와 글로벌 안건만 투표할 수 있고 다른 나라는 참관만 됩니다.'
-      : 'One KYC person, one vote on each country’s public issues and elections — no duplicates, proxy votes or manipulation. Open your room among 238 countries, vote and propose. Only your own country and global agendas take your vote; others are view only.',
+      ? 'π KYC 1인 1표를 지향하는 시범 투표입니다. 238개국 중 내 투표방에서 내 국가와 글로벌 안건에 1표를 남기고 새 안건을 제안합니다. 현재는 주요국 시범 운영이고 다른 나라 안건은 참관만 됩니다. 남긴 표는 이 기기에 기록되며 서버 원장 연동을 준비 중입니다.'
+      : 'A pilot toward π KYC one person, one vote. In your room among 238 countries, leave one vote on your country’s and global agendas and propose a new one. Major countries run in pilot now and other countries’ agendas are view only. A vote is kept on this device while the server ledger is being connected.',
     roomCount: ko ? '개 안건' : ' agendas',
     roomChange: ko ? '국가 변경' : 'Change country',
     propose: ko ? '안건 제안' : 'Propose agenda',
@@ -591,18 +563,20 @@ export default function CivilPage() {
     propSubmit: ko ? '안건 등록' : 'File agenda',
     propCancel: ko ? '취소' : 'Cancel',
     noAgenda: ko ? '아직 등록된 안건이 없습니다. 첫 안건을 제안해 보세요.' : 'No agenda yet. File the first one.',
-    yes: ko ? '찬성' : 'YES',
-    no: ko ? '반대' : 'NO',
-    noVotesYet: ko ? '아직 투표가 없습니다 — 첫 1표를 남겨 주세요.' : 'No votes yet — cast the first vote.',
     voteYes: ko ? '찬성' : 'Vote YES',
     voteNo: ko ? '반대' : 'Vote NO',
-    votedYes: ko ? '찬성 1표를 남겼습니다' : 'You voted YES',
-    votedNo: ko ? '반대 1표를 남겼습니다' : 'You voted NO',
+    votedYes: ko ? '찬성 1표를 남겼습니다 (이 기기 기록)' : 'You voted YES (kept on this device)',
+    votedNo: ko ? '반대 1표를 남겼습니다 (이 기기 기록)' : 'You voted NO (kept on this device)',
     voteNeedsLogin: ko ? 'π 로그인 후 1표' : 'Sign in to vote',
     locked: ko ? '내 국가 안건이 아니어서 참관만 가능합니다' : 'Not your country’s agenda — view only',
-    voters: ko ? '명 참여' : ' voters',
-    tallyLabel: ko ? '집계 기준' : 'Tally as of',
-    ends: ko ? '마감' : 'Closes',
+    /**
+     * 안건 카드의 집계 표기 — 2026-12-15부터 참여자 수·찬성률 숫자를 그리지 않는다.
+     *  · 서버 원장이 없으니 `시범`과 `준비 중`만 말한다. 원장이 붙는 날 이 두 문장을 숫자로 바꾼다.
+     */
+    pilotTag: ko ? '시범 안건 · 로컬 테스트' : 'Pilot agenda · local test',
+    tallyPending: ko ? '서버 실집계 준비 중' : 'Live tally pending',
+    pilotDefault: ko ? '시범 의제 · 첫 제안 가능' : 'Pilot agenda · first proposal open',
+    ends: ko ? '마감 예정' : 'Planned close',
     noDeadline: ko ? '마감 없음 · 상시' : 'No deadline · open',
     closed: ko ? '마감됨' : 'Closed',
     localNote: ko
@@ -626,8 +600,8 @@ export default function CivilPage() {
 
     reportTitle: ko ? '시민 제보 · 공론화' : 'Citizen reports and public voice',
     reportDesc: ko
-      ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 제보는 안건이 되어 1표와 서명으로 모이고, 공인 투표 링크로 공론화됩니다.'
-      : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices. A report becomes an agenda, gathers one vote and signatures, then goes public through an official ballot link.',
+      ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 제보는 안건이 되어 1표와 서명으로 모이고, 투표 공유 링크로 공론화됩니다.'
+      : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices. A report becomes an agenda, gathers one vote and signatures, then opens up through a voting share link.',
     reportFlow: [
       {
         title: ko ? '안건으로 제보' : 'File it as an agenda',
@@ -638,14 +612,14 @@ export default function CivilPage() {
       {
         title: ko ? '같은 목소리 모으기' : 'Gather the same voices',
         body: ko
-          ? '같은 피해를 가진 시민이 1표와 서명으로 힘을 보탭니다. 표는 KYC 실명으로만 셉니다.'
-          : 'People with the same harm add their one vote and signature. Votes are counted only for KYC-verified people.'
+          ? '같은 피해를 가진 시민이 1표와 서명으로 힘을 보탭니다. Pi 인증을 마친 계정만 1인 1표로 집계하는 것을 목표로 합니다 (서버 원장 연동 중).'
+          : 'People with the same harm add their one vote and signature. The goal is one vote per Pi-verified account (server ledger being connected).'
       },
       {
-        title: ko ? '공인 투표 링크로 공론화' : 'Go public with a ballot link',
+        title: ko ? '투표 공유 링크로 공론화' : 'Open it up with a voting link',
         body: ko
-          ? '공인 투표 링크를 공유해 참여 규모와 찬반을 그대로 공개합니다.'
-          : 'Share the official ballot link so the scale and split are public as they are.'
+          ? '투표 공유 링크를 공유해 안건을 알립니다. 링크는 로그인 없이도 복사할 수 있고, 집계는 서버 원장 연동 뒤에 붙습니다.'
+          : 'Share the voting link to spread the agenda. The link copies without signing in; counting starts once the server ledger is connected.'
       }
     ],
     reportCta: ko ? '안건으로 제보하기' : 'File a report as an agenda',
@@ -654,7 +628,9 @@ export default function CivilPage() {
     signDesc: ko
       ? '같은 요구를 가진 시민의 서명을 모읍니다. 10대 글로벌 쇼핑몰에 파이 결제 도입을 요구합니다.'
       : 'Collect signatures for the same demand: ask the top 10 global malls to accept Pi.',
-    signers: ko ? '서명 참여' : 'Signatures',
+    signNote: ko
+      ? '서명 수는 서버 원장 연동 뒤에 표시됩니다. 지금 누른 서명은 이 기기에만 기록됩니다.'
+      : 'Signature counts appear once the server ledger is connected. A signature made now is kept on this device only.',
     demand: ko ? '+1 서명' : '+1 Sign',
     demanded: ko ? '서명 완료 ✓' : 'Signed ✓',
 
@@ -730,22 +706,32 @@ export default function CivilPage() {
       ? 'Civil 화면에서는 증빙을 서버에 올리지 않습니다. 이 안내는 창구 연결 정보이며, 실제 접수와 진행은 각 기관에서 본인이 합니다.'
       : 'Civil does not upload your evidence. This is channel information only; filing and follow-up happen with each institution.',
 
-    linkTitle: ko ? '공인 투표 링크' : 'Official ballot link',
+    /**
+     * 공유 링크 — 2026-12-15 정직성 보완
+     *  · 예전 `공인 투표 링크`는 공인된 투표처럼 읽혔다. 지금은 안건을 여는 `투표 공유 링크`다.
+     *  · 로그인 없이 바로 복사되며(guestBody 와 일치), 집계는 서버 원장 연동 뒤에 붙는다.
+     */
+    linkTitle: ko ? '투표 공유 링크' : 'Voting share link',
     linkDesc: ko
-      ? '기업·코어팀·지자체·시민단체가 공인 투표를 열 때 쓰는 링크입니다. 이 링크로 들어온 KYC 시민만 집계됩니다.'
-      : 'For companies, the core team, public bodies and civic groups to open an official ballot. Only KYC citizens arriving through the link are counted.',
+      ? '안건을 골라 링크를 복사해 공유합니다. 로그인 없이 바로 복사되고, 링크로 들어오면 그 안건의 투표방이 열립니다. Pi 인증을 마친 시민의 표를 1인 1표로 집계하는 것이 목표이며 집계는 서버 원장 연동 뒤에 시작됩니다.'
+      : 'Pick an agenda, copy its link and share it. Copying needs no sign-in, and the link opens that agenda’s room. The goal is one vote per Pi-verified citizen; counting starts once the server ledger is connected.',
     ballotAgenda: ko ? '공유할 안건' : 'Agenda to share',
     generate: ko ? '링크 복사' : 'Copy link',
-    copied: ko ? '공인 투표 링크를 복사했습니다.' : 'Official ballot link copied.',
+    copied: ko ? '투표 공유 링크를 복사했습니다.' : 'Voting share link copied.',
     spreadNote: ko
-      ? '링크는 civil.kedheon.com/?vote=안건ID 형식입니다. 같은 안건으로 모인 표만 그 안건에 집계됩니다.'
-      : 'Links use civil.kedheon.com/?vote=agendaId. Only votes gathered through that link count toward the agenda.',
+      ? '링크는 civil.kedheon.com/?vote=안건ID 형식입니다. 지금은 해당 안건의 투표방을 여는 링크이고, 서버 원장 연동 뒤 같은 안건으로 모인 표만 그 안건에 집계됩니다.'
+      : 'Links use civil.kedheon.com/?vote=agendaId. For now the link opens that agenda’s room; once the server ledger is connected, votes gathered for the agenda count toward it.',
 
     pickMyTitle: ko ? '내 투표 국가 선택' : 'Select your voting country',
     pickMyDesc: ko ? '여권·생체인증 KYC 국가와 같은 나라를 고르세요.' : 'Choose the country that issued your verified KYC identity.',
     pickViewTitle: ko ? '국가별 투표방 열기' : 'Open a national voting room',
-    pickViewDesc: ko ? `전 세계 ${COUNTRIES.length}개국 중 원하는 나라를 검색해 바로 투표방을 엽니다.` : `Search any of the ${COUNTRIES.length} countries to open its room instantly.`,
+    pickViewDesc: ko
+      ? `전 세계 ${COUNTRIES.length}개국 중 원하는 나라를 검색해 투표방을 엽니다. 현재는 주요국 시범 운영이고, 빈 방은 첫 제안을 받습니다.`
+      : `Search any of the ${COUNTRIES.length} countries to open its room. Major countries run in pilot now; an empty room takes the first proposal.`,
     citizen: ko ? '시민 제안' : 'Citizen Proposal',
+    hackathonNote: ko
+      ? 'Civil은 Pi Next 해커톤 제출 본체 3앱(Kedheon · FactFilter · Hangang)에 이어지는 연계 확장 앱입니다.'
+      : 'Civil is a linked extension app that follows the three apps submitted to the Pi Next hackathon — Kedheon, FactFilter and Hangang.',
     skip: ko ? '본문으로 건너뛰기' : 'Skip to content'
   };
 
@@ -769,7 +755,7 @@ export default function CivilPage() {
   };
 
   const handleCopyLink = async () => {
-    if (!requireAuth(T.generate)) return;
+    // 링크 공유는 로그인 없이도 된다 — guestBody 의 문장과 화면을 일치시킨다(2026-12-15).
     const url = `${SITE_URL}/?vote=${linkAgenda}`;
     try {
       if (navigator.clipboard) await navigator.clipboard.writeText(url);
@@ -795,10 +781,7 @@ export default function CivilPage() {
       tagEn: 'Citizen Proposal',
       title: titleKo || titleEn,
       titleEn: titleEn,
-      yes: 0,
-      no: 0,
       closesAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
-      baseVoters: 0,
       proposed: true
     };
     setProposals(p => ({ ...p, [room]: [newAgenda, ...(p[room] || [])] }));
@@ -855,23 +838,21 @@ export default function CivilPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  /** 안건 카드 아래 둘째 줄 — 집계 기준 시각 + 마감일(또는 상시) */
+  /** 안건 카드 아래 둘째 줄 — 마감 예정일(또는 상시). 집계 숫자·기준 시각은 서버 원장 전까지 붙이지 않는다. */
   const metaLine = (a: Agenda) => {
-    const parts: string[] = [];
-    if (now) parts.push(`${T.tallyLabel} ${fmtStamp(now)}`);
-    if (!a.closesAt) {
-      parts.push(T.noDeadline);
-    } else if (!now) {
-      parts.push(`${T.ends} ${fmtDay(a.closesAt)}`);
-    } else {
-      const days = Math.ceil((a.closesAt - now) / 86400000);
-      parts.push(days > 0 ? `${T.ends} ${fmtDay(a.closesAt)} (D-${days})` : T.closed);
-    }
-    return parts.join(' · ');
+    if (!a.closesAt) return T.noDeadline;
+    if (!now) return `${T.ends} ${fmtDay(a.closesAt)}`;
+    const days = Math.ceil((a.closesAt - now) / 86400000);
+    return days > 0 ? `${T.ends} ${fmtDay(a.closesAt)} (D-${days})` : T.closed;
   };
 
   return (
-    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(9rem+env(safe-area-inset-bottom))] overflow-x-hidden ${ko ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(13rem+env(safe-area-inset-bottom))] overflow-x-hidden ${ko ? 'break-keep' : ''}`}>
+      {/*
+       * 하단 고정 요소는 둘 — 앱 독(약 72px)과 그 위 범 도우미 버튼(96px 지점·48px).
+       * 예전 pb-9rem(144px)은 마지막 저작권·약관 줄을 버튼 높이까지 끌어올려 겹쳤다.
+       * 2026-12-15: 13rem(208px)으로 늘려 마지막 줄까지 여유를 두고, 공유 블록은 data-beom-clear 로 비켜나게 한다.
+       */}
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a
@@ -1136,47 +1117,29 @@ export default function CivilPage() {
           )}
           {roomAgendas.map(a => {
             const myVote = voted[a.id];
-            const yesVotes = a.yes + (myVote === 'YES' ? 1 : 0);
-            const noVotes = a.no + (myVote === 'NO' ? 1 : 0);
-            const total = yesVotes + noVotes;
-            const yesPct = total === 0 ? 0 : Math.round((yesVotes / total) * 100);
-            const noPct = total === 0 ? 0 : 100 - yesPct;
             const locked = !canVote(a);
             const countryInfo = countryOf(a.country);
+            /** 기본 의제(auto-)는 `첫 제안 가능`을, 나머지는 `시범 안건`을 달아 숫자 없이 단계만 말한다. */
+            const stageLine = `${a.id.startsWith('auto-') ? T.pilotDefault : T.pilotTag} · ${T.tallyPending}`;
             return (
               <article key={a.id} id={`agenda-${a.id}`} className="border-t border-[#e5e8eb] pt-3.5 pb-4 text-left first:border-t-0 scroll-mt-20">
                 {/* ① 안건 제목 — 가장 선명하게 */}
                 <h3 className="t-card text-[#191f28] leading-[1.45]">{ko ? a.title : a.titleEn}</h3>
 
-                {/* ② 메타 — 국가·태그·참여 수 */}
+                {/* ② 메타 — 국가·태그 (참여자 수는 서버 원장 전까지 그리지 않는다) */}
                 <p className="t-tag text-[#6b7684] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   <span translate="no" className="notranslate">
                     <span aria-hidden>{countryInfo.flag}</span> {a.country}
                   </span>
                   <span aria-hidden className="text-[#d1d6db]">·</span>
                   <span>{ko ? a.tag : a.tagEn}</span>
-                  <span aria-hidden className="text-[#d1d6db]">·</span>
-                  <span>{(total + (a.baseVoters ?? 0)).toLocaleString()}{T.voters}</span>
                 </p>
 
-                {/* ③ 집계 기준 시각 · 마감일 */}
-                <p className="t-tag text-[#6b7684] mt-0.5">{metaLine(a)}</p>
+                {/* ③ 단계·집계 표기 — 시범 안건 · 로컬 테스트 · 서버 실집계 준비 중 (가짜 찬반율 없음) */}
+                <p className="t-tag text-[#6b7684] mt-0.5">{stageLine}</p>
 
-                {/* ④ 찬반 요약 — 얇은 바 한 줄 */}
-                {total === 0 ? (
-                  <p className="t-tag text-[#6b7684] mt-2">{T.noVotesYet}</p>
-                ) : (
-                  <div className="mt-2">
-                    <div className="flex items-center justify-between t-tag">
-                      <span className="text-[#191f28] font-semibold">{T.yes} {yesPct}%</span>
-                      <span className="text-[#6b7684]">{T.no} {noPct}%</span>
-                    </div>
-                    <div className="mt-1 w-full bg-[#e5e8eb] h-1.5 rounded-full overflow-hidden flex">
-                      <div className="bg-[#191f28] h-full" style={{ width: `${yesPct}%` }}></div>
-                      <div className="bg-[#6b7684] h-full" style={{ width: `${noPct}%` }}></div>
-                    </div>
-                  </div>
-                )}
+                {/* ④ 마감 예정일 — 상시 안건이면 `마감 없음` */}
+                <p className="t-tag text-[#6b7684] mt-0.5">{metaLine(a)}</p>
 
                 {/* ⑤ 투표 — 로그인·국가 조건을 정직하게 나눈다 */}
                 {locked ? (
@@ -1271,14 +1234,13 @@ export default function CivilPage() {
           </summary>
           <div className="pb-2">
             <p className="t-sub text-[#4e5968] leading-[1.65]">{T.signDesc}</p>
+            <p className="t-tag text-[#6b7684] mt-1 leading-[1.55]">{T.signNote}</p>
           <ul className="mt-2 border-t border-[#f2f4f6] divide-y divide-[#f2f4f6]">
             {MALLS.map(m => (
               <li key={m.name} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <p className="t-sub text-[#191f28] font-semibold truncate">{ko ? m.name : m.nameEn}</p>
-                  <p className="t-tag text-[#6b7684] mt-0.5">
-                    {ko ? m.tag : m.tagEn} · {T.signers} {(m.signers + (demanded[m.name] ? 1 : 0)).toLocaleString()}
-                  </p>
+                  <p className="t-tag text-[#6b7684] mt-0.5">{ko ? m.tag : m.tagEn}</p>
                 </div>
                 <button
                   onClick={() => handleDemand(m)}
@@ -1296,10 +1258,11 @@ export default function CivilPage() {
           </div>
         </details>
 
-        {/* 공인 투표 링크 — 제보를 공론화로 넘기는 지점 */}
+        {/* 투표 공유 링크 — 제보를 공론화로 넘기는 지점. 로그인 없이 복사되고, 자물쇠를 달지 않는다. */}
         <h3 className="t-card text-[#191f28] mt-6 text-left">{T.linkTitle}</h3>
         <p className="t-sub text-[#4e5968] mt-1 leading-[1.65] text-left">{T.linkDesc}</p>
-        <div className="border-y border-[#e5e8eb] py-3 space-y-2 text-left">
+        {/* data-beom-clear — 범 도우미 플로팅 버튼이 이 영역(선택·링크·복사·설명)을 덮으면 스스로 비켜난다 */}
+        <div data-beom-clear className="border-y border-[#e5e8eb] py-3 space-y-2 text-left">
           <label htmlFor="civil-ballot" className="block t-tag text-[#6b7684]">{T.ballotAgenda}</label>
           <select
             id="civil-ballot"
@@ -1320,7 +1283,6 @@ export default function CivilPage() {
             onClick={handleCopyLink}
             className="w-full min-h-[44px] rounded-md bg-[#191f28] text-white t-btn font-semibold hover:bg-[#2b3340] transition-colors active:scale-95"
           >
-            {!authenticated && <span aria-hidden className="mr-1">🔒</span>}
             {T.generate}
           </button>
           {copied && (
@@ -1329,7 +1291,7 @@ export default function CivilPage() {
             </p>
           )}
         </div>
-        <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.6] text-left">{T.spreadNote}</p>
+        <p data-beom-clear className="t-tag text-[#6b7684] mt-2.5 leading-[1.6] text-left">{T.spreadNote}</p>
 
         {/* ══ 03 공식 구제 창구 안내 (선택 · 옵션) ═════════════════ */}
         <SectionHead
@@ -1426,6 +1388,8 @@ export default function CivilPage() {
           <span translate="no" className="notranslate">Civil</span> ·{' '}
           <span translate="no" className="notranslate">civil.kedheon.com</span> · {T.subtitle}
         </p>
+        {/* 해커톤 본체 3앱과 Civil 의 위치를 밝힌다 — 본체는 Kedheon · FactFilter · Hangang */}
+        <p className="text-center text-[#6b7684] t-tag leading-[1.6] mb-2">{T.hackathonNote}</p>
         <LegalLinks className="mt-1 mb-2" />
       </main>
 

@@ -36,7 +36,7 @@ interface Dictionary {
   rookie: string; pioneer: string;
   assets: string; accountHint: string;
   rookieBanner: string;
-  hubTitle: string; hubDesc: string; apps: HubApp[];
+  hubTitle: string; hubDesc: string; apps: HubApp[]; hubNote?: string;
   exchange: string; exchangeDesc: string; exList: string[];
   convertTitle: string; convertBtn: string;
   convDoneAlert: string; convAlreadyAlert: string; convFailAlert: string;
@@ -198,6 +198,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다.",
     rookieBanner: "파이 네트워크가 처음이신가요? 8단계 가입 가이드 & 초대코드",
     hubTitle: "Kedheon.pi 연계 앱", hubDesc: "Kedheon을 포함한 6대 앱 — 하나의 π 계정으로 이어집니다.",
+    hubNote: "Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱입니다. Civil · XAEA12 · Vendor는 같은 π 계정으로 이어지는 연계 확장 앱입니다.",
     apps: [
       { name: "Civil", role: "π KYC 1인 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
@@ -262,6 +263,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Sign in with π KYC to see your BEOM balance from the server ledger.",
     rookieBanner: "New to Pi Network? 8-step sign-up guide & invite code",
     hubTitle: "Kedheon.pi Linked Apps", hubDesc: "Six apps with Kedheon — one π account carries across all of them.",
+    hubNote: "The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, XAEA12 and Vendor are linked extension apps carried by the same π account.",
     apps: [
       { name: "Civil", role: "1 person, 1 vote with π KYC · 238 nations", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
@@ -1634,6 +1636,10 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
                 </li>
               ))}
             </ul>
+            {/* 해커톤 본체 3앱 vs 연계 확장 앱 구분 — 위치만 정확히, 3대 앱 구조·디자인은 그대로 */}
+            {L.hubNote && (
+              <p className="t-tag text-[#6b7684] leading-[1.6] break-keep mt-2"><SafeText text={L.hubNote} /></p>
+            )}
 
             {/* ── 04 유저 보상 & 범 마패 4종 (선착순 3,141 · 3,141 · 1,000 · 314명) ── */}
             <SectionHeader variant="editorial" no="04" title={H.rewardsTitle} desc={H.rewardsDesc} />
