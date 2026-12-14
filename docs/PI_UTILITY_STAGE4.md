@@ -125,9 +125,30 @@ eslint                  신규 오류 0 (기존 3건: CountryPicker setQ · 탭 
 
 ---
 
-## 7. 실서버 검수
+## 7. 실서버 검수 (2026-12-15 02:2x KST, 배포 `41b7ec1`)
 
-(배포 뒤 이 절에 결과를 채운다 — 카탈로그·봉인 GET·심층 리포트 401·화면·가로 넘침·스크린샷)
+| 확인 | 결과 |
+|---|---|
+| `GET /api/pay/catalog?app=factfilter` | 세 상품 `active:true` · `metadataRequired` 가 `["product","seal"]`·`["product","request"]`·`["product","reportId"]` 로 갱신 · `ledger:"not_ready"` 라 `sellable:false` + `blockedReason:'ledger_not_ready'` (마이그레이션 전 — 화면은 '준비 중') |
+| `GET /api/fact/seal` (익명) | 200 · `cap:100` `cooldownSeconds:15` `productId:factfilter_seal` `pricePi:0.5` `used:null` `authenticated:false` |
+| `GET /api/fact/seal` (위조 토큰) | 200 · `authenticated:false` (오류로 죽지 않고 원장 숫자만 숨김) |
+| `GET /api/fact/report/1` (익명) | 401 `unauthorized` |
+| `GET /api/fact/report/1` (위조 토큰) | 401 `Pi accessToken rejected` |
+| `GET /api/fact/report/abc` | 400 `report_id_invalid` |
+| `POST /api/fact/seal` (익명) | 401 — 토큰 없이는 아무것도 기록되지 않는다 |
+| `POST /api/fact/request` (익명) | 401 |
+| 화면 KR — 팩트체크 탭 | `⚡ 우선 검증 · 0.5 π` + `우선 접수 0.5 π 🔒` 버튼 + "0.5 π 결제 1건으로 이 요청 1건만 우선 큐에 …Pass 보유자는 무료" |
+| 화면 KR — 증거 봉인 탭 | `무료 봉인은 하루 100건입니다` + `SHA-256 지문으로 원장 봉인 (+5 BEOM)` (미로그인 → 결제 없음) |
+| 화면 EN | `⚡ Priority review · 0.5 π` · `Priority 0.5 π` · `100 free seals a day` — KR/EN 모두 노출 |
+| 우선 접수 버튼 클릭(미로그인) | "Pi wallet verification required" 안내 시트만 열림 — **결제창 없음, 돈 안 나감** |
+| 콘솔 오류·미처리 예외 | 탭 전환·버튼 클릭 동안 0건(`window.onerror`·`unhandledrejection` 캡처) |
+| 가로 넘침 | 1280px `scrollWidth 1270` 0건 · 390px(iframe 측정) `scrollWidth 380` 0건 |
+| `?topic=pi-surge-enterprise-2026` | 200 · 서버 HTML 에 `aria-expanded="true"` 카드·결론·출처 포함(SSR 유지) · 우선 검증 줄도 SSR 에 포함 |
+| 스크린샷 | `downloads/factfilter-stage4-priority-ko-2026-12-15.png` · `downloads/factfilter-stage4-seal-quota-ko-2026-12-15.png` · `downloads/factfilter-stage4-seal-en-2026-12-15.png` · `downloads/factfilter-stage4-topic-ssr-ko-2026-12-15.png` |
+
+검수하지 못한 것: **Pi Browser 실기기 결제 end-to-end**. Pi 로그인·결제는 Pi Browser 안에서만 열리고,
+지금은 원장(`user_entitlements`)도 아직 적용 전이라 결제 자체가 잠겨 있다(§8). 서버 쪽 규칙·권한·크레딧 소모는
+단위 테스트 19건으로 덮었고, 실제 돈이 오가는 경로는 마이그레이션 뒤 실기기에서 1회 확인해야 한다.
 
 ---
 
