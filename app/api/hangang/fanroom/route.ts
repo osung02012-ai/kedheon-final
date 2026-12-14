@@ -169,6 +169,8 @@ export async function GET(req: Request) {
 
   /* 요약에는 본문이 필요 없다 — 사진 폴백 본문까지 실려 오지 않게 칸을 줄여 읽는다. */
   const base = 'select=id,uid,pi_username,zone,topic,likes,liked_uids,created_at&hidden=eq.false';
+  /* 방 안 글 목록은 본문이 필요하다 — 글자·사진·영상 표식이 본문 안에 있다. */
+  const roomBase = 'select=id,uid,pi_username,zone,topic,body,likes,liked_uids,created_at&hidden=eq.false';
 
   if (roomsOnly) {
     const [rows, boosts, metaRows] = await Promise.all([
@@ -204,7 +206,7 @@ export async function GET(req: Request) {
   const [rowsRes, metaRows] = await Promise.all([
     sbSelect<RoomRow>(
       'hangang_fan_posts',
-      `${base}&${roomRowFilterParam(ref)}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`
+      `${roomBase}&${roomRowFilterParam(ref)}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`
     ),
     sbSelect<{ zone: string | null; body: string | null }>(
       'hangang_fan_posts',
@@ -217,7 +219,7 @@ export async function GET(req: Request) {
    */
   const fallbackNeeded = !rowsRes.ok && !isMissingTable(rowsRes.status, rowsRes.error);
   const safeRows = fallbackNeeded
-    ? await sbSelect<RoomRow>('hangang_fan_posts', `${base}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`)
+    ? await sbSelect<RoomRow>('hangang_fan_posts', `${roomBase}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`)
     : rowsRes;
   if (!safeRows.ok) {
     return json({
