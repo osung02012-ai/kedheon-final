@@ -21,11 +21,13 @@ import SectionHead from '../components/SectionHead';
  *     - 예전에는 Pi 로그인 전에도 `847 BEOM`과 `KYC 인증 확인`이 떠서, 이미 인증된 사람처럼 보였다.
  *     - 이제는 "π 로그인 후 1인 1표 투표권이 열립니다"라는 읽기 전용 안내만 남긴다.
  *     - BEOM은 /api/beom 서버 원장의 실제 합계만, 로그인한 뒤에만 보여 준다(가짜 +1·+5 없음).
- *  2) 첫 화면에 피해 구제 3단계 로드맵(01 제보·공론화 → 02 집단분쟁조정·공정위 → 03 언론·여론 확산).
+ *  2) 첫 화면 3단계 지도는 2026-12-14 밤 주군 지시대로 `01 현안·선거 투표 → 02 시민 제보·공론화 → 03 공식 구제(선택)`.
+ *     "구제는 옵션이고 주요 기능은 투표와 제보야. 부정선거는 이제 없어지는거야. KYC로" — 투표·제보가 주, 구제는 옵션.
  *  3) 둥근 카드·두꺼운 테두리·빨간 버튼을 걷어내고 여백 + 1px 머리카락 선 + 먹색/쿨그레이 위계로 통일.
  *     빨강은 경고에만 남긴다(`.kd-ed`, `.kd-ed-flat`).
  *  4) 안건에 집계 기준 시각과 마감일을 함께 적고, 공유 링크를 civil.kedheon.com/?vote=… 로 바로잡는다.
- *  5) 집단소송 같은 과장 대신 실제 절차(집단분쟁조정·공정위 신고·언론 공론화)를 안내한다.
+ *  5) 집단소송 같은 과장 대신 실제 절차(집단분쟁조정·공정위 신고)를 안내한다.
+ *  6) 쇼핑몰 파이 결제 서명 10곳은 기본 접힘 한 줄 토글로 내려 한 화면을 차지하지 않게 한다.
  *
  * 지킨 것
  *  · 주군 정의 "사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳" 문구.
@@ -70,7 +72,7 @@ const AGENDAS: Agenda[] = [
   // ── 글로벌 ──
   {
     id: 'global-kyc-vote', country: 'GLOBAL', tag: '선거 공정성', tagEn: 'Election Integrity',
-    title: '부정선거 및 개표 조작 방지를 위한 블록체인 실명 KYC 투표 의무화',
+    title: '부정선거·개표 조작을 없애는 π KYC 실명 1인 1표 투표 의무화',
     titleEn: 'Mandatory on-chain KYC voting to prevent election fraud and vote-count manipulation',
     yes: 88, no: 12, baseVoters: 4200
   },
@@ -85,6 +87,14 @@ const AGENDAS: Agenda[] = [
     title: '모든 국가의 공공예산·조달 계약 실시간 온체인 공개 표준 제정',
     titleEn: 'Global standard for real-time on-chain disclosure of public budgets and procurement',
     yes: 84, no: 16, baseVoters: 5310
+  },
+  // ── 대한민국 · 선거 공정성 (투표가 주 기능) ──
+  {
+    id: 'kr-vote-kyc', country: 'KR', tag: '선거 공정성', tagEn: 'Election Integrity',
+    title: '지방·총선 전자투표·개표 결과 실명 KYC 검증 및 개표 해시 실시간 공개 의무화',
+    titleEn: 'Mandatory KYC identity verification and real-time hash disclosure of local and general election counts',
+    yes: 90, no: 10, baseVoters: 5120,
+    closesAt: DEADLINE('2027-04-15T23:59:00+09:00')
   },
   // ── 대한민국 · 생활 주권 (소비자) ──
   {
@@ -509,41 +519,43 @@ export default function CivilPage() {
   }, [ko, setGateLang]);
 
   const T = {
-    subtitle: ko ? 'KYC 실명 1인 1표 거버넌스' : 'KYC One Person One Vote Governance',
+    subtitle: ko ? 'KYC 실명 1인 1표 현안·선거 투표' : 'KYC one person, one vote on policy and elections',
     philosophy: ko
       ? '사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳'
       : 'Where human grievances, collective will, and AI intelligence come together to reclaim sovereignty',
-    identity: ko ? '피해 제보에서 구제까지, 1인 1표 실명 연대' : 'From grievance to remedy — one verified person, one vote',
+    identity: ko
+      ? 'π KYC 1인 1표, 부정 없는 현안·선거 투표와 제보'
+      : 'π KYC one person, one vote — fraud-free policy and election voting, and citizen reports',
     summary: ko
-      ? `π KYC 1인 1표 · ${COUNTRIES.length}개국 투표방 · 3단계 구제`
-      : `One person, one vote with π KYC · ${COUNTRIES.length} country rooms · 3-step remedy`,
+      ? `${COUNTRIES.length}개국 현안·선거 투표 · 시민 제보 · 구제 지원`
+      : `Policy and election votes in ${COUNTRIES.length} countries · citizen reports · remedy support`,
     identityDetail: ko
-      ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 어디에서나 자기 나라 투표방을 열고 피해·권리 안건을 올릴 수 있습니다. 모인 표는 ① 피해 제보·공론화 → ② 집단분쟁조정·공정위 연결 → ③ 언론·여론 확산의 3단계로 이어집니다.`
-      : `Only Pi KYC-verified people cast a vote. Citizens of all ${COUNTRIES.length} countries can open their own national room and raise a grievance. Votes travel through three steps: report and rally, collective dispute mediation and fair-trade referral, then press and public pressure.`,
+      ? `파이 KYC 실명 인증을 통과한 시민만 1표를 행사합니다. 전 세계 ${COUNTRIES.length}개국 현안과 선거를 중복·대리·조작 없이 투표합니다 — 부정선거는 KYC로 끝납니다. 부정·불합리·생활 피해는 제보로 올려 1표와 서명으로 모으고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.`
+      : `Only Pi KYC-verified people cast a vote. Citizens of all ${COUNTRIES.length} countries vote on public issues and elections without duplicates, proxy votes or manipulation — KYC ends election fraud. Wrongdoing, unfairness and everyday harm are filed as reports and gathered through votes and signatures; official remedy channels appear only when monetary, labour or consumer harm needs them.`,
     more: ko ? '자세히' : 'More',
 
-    roadmapLabel: ko ? '피해에서 구제까지 — 이 앱이 작동하는 순서' : 'From harm to remedy — how this app works',
+    roadmapLabel: ko ? '투표와 제보가 주, 구제는 선택 — 이 앱이 작동하는 순서' : 'Voting and reporting first, remedy optional — how this app works',
     steps: [
       {
-        no: '01', id: 'civil-agenda',
-        title: ko ? '피해 제보 · 공론화' : 'Report the harm and rally',
+        no: '01', id: 'civil-agenda', role: ko ? '주요 기능' : 'Main',
+        title: ko ? '국가 현안 · 선거 투표' : 'Policy and election votes',
         desc: ko
-          ? '같은 피해를 가진 사람을 모으고, π KYC 실명 1인 1표로 규모를 확인합니다.'
-          : 'Gather people with the same harm and confirm the scale with verified one-person-one-vote.'
+          ? 'Pi KYC 실명 1인 1표로 중복·대리·조작 없는 각국 현안·선거 투표. 238개국 투표방을 골라 안건에 투표하고, 새 안건을 제안합니다.'
+          : 'One KYC person, one vote on each country’s issues and elections — no duplicates, proxy votes or manipulation. Pick a room among 238 countries, vote, or propose an agenda.'
       },
       {
-        no: '02', id: 'civil-remedy',
-        title: ko ? '집단분쟁조정 · 공정위 연결' : 'Dispute mediation and fair-trade referral',
+        no: '02', id: 'civil-report', role: ko ? '주요 기능' : 'Main',
+        title: ko ? '시민 제보 · 공론화' : 'Citizen reports and public voice',
         desc: ko
-          ? '금전 피해 증빙이 모이면 공식 구제 절차의 창구와 준비물을 안내합니다.'
-          : 'When monetary harm is documented, we point to the official remedy channels and what to prepare.'
+          ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 1표와 서명으로 함께하고 공인 투표 링크로 공론화합니다.'
+          : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices with votes and signatures, then a public ballot link.'
       },
       {
-        no: '03', id: 'civil-spread',
-        title: ko ? '언론 · 여론 확산' : 'Press and public pressure',
+        no: '03', id: 'civil-remedy', role: ko ? '선택 · 옵션' : 'Optional',
+        title: ko ? '공식 구제 창구 안내' : 'Official remedy channels',
         desc: ko
-          ? '공인 투표 결과를 공개해 사회적 공론화와 해결 압박으로 이어 갑니다.'
-          : 'Publish the verified result to build public attention and pressure for resolution.'
+          ? '금전·노동·소비자 피해 구제가 필요한 분만 선택해서 이용합니다. 소비자원 1372 · 공정위 · 금감원 1332 · 노동부 1350 등 공식 기관 안내입니다.'
+          : 'Used only when remedy for monetary, labour or consumer harm is needed — KCA 1372, FTC, FSS 1332, MOEL 1350.'
       }
     ],
     guestTitle: ko ? 'π 로그인 후 1인 1표로 참여할 수 있습니다' : 'Sign in with Pi to join with one person, one vote',
@@ -558,10 +570,10 @@ export default function CivilPage() {
     change: ko ? '변경' : 'Change',
     allCountries: ko ? `전체 ${COUNTRIES.length}개국` : `All ${COUNTRIES.length} countries`,
 
-    agenda: ko ? '피해 제보 · 공론화' : 'Report the harm and rally',
+    agenda: ko ? '국가 현안 · 선거 투표' : 'Policy and election votes',
     agendaDesc: ko
-      ? '내 국가와 글로벌 안건에는 1표를 행사할 수 있고, 다른 나라 안건은 참관만 가능합니다. 같은 피해를 가진 사람의 표가 모이는 곳입니다.'
-      : 'Vote on your own country’s and global agendas; other countries are view only. This is where people with the same harm gather.',
+      ? 'Pi KYC 실명 1인 1표로 중복·대리·조작 없는 각국 현안과 선거를 투표합니다. 238개국 중 내 투표방을 골라 1표를 행사하고 새 안건을 제안하세요. 내 국가와 글로벌 안건만 투표할 수 있고 다른 나라는 참관만 됩니다.'
+      : 'One KYC person, one vote on each country’s public issues and elections — no duplicates, proxy votes or manipulation. Open your room among 238 countries, vote and propose. Only your own country and global agendas take your vote; others are view only.',
     roomCount: ko ? '개 안건' : ' agendas',
     roomChange: ko ? '국가 변경' : 'Change country',
     propose: ko ? '안건 제안' : 'Propose agenda',
@@ -605,6 +617,35 @@ export default function CivilPage() {
       : 'Opens once the Civil Pi server key is registered. No payment is taken before that.',
     settlement: ko ? '월별 정산 내역 보기 →' : 'See monthly settlement →',
 
+    mainTag: ko ? '주요 기능' : 'Main',
+    optionalTag: ko ? '선택 · 옵션' : 'Optional',
+
+    reportTitle: ko ? '시민 제보 · 공론화' : 'Citizen reports and public voice',
+    reportDesc: ko
+      ? '부정·불합리·생활 피해를 제보하고 같은 목소리를 모읍니다. 제보는 안건이 되어 1표와 서명으로 모이고, 공인 투표 링크로 공론화됩니다.'
+      : 'Report wrongdoing, unfairness and everyday harm, and gather the same voices. A report becomes an agenda, gathers one vote and signatures, then goes public through an official ballot link.',
+    reportFlow: [
+      {
+        title: ko ? '안건으로 제보' : 'File it as an agenda',
+        body: ko
+          ? '부정·불합리·생활 피해를 한 줄로 적어 내 국가 투표방에 안건으로 올립니다.'
+          : 'Write the wrongdoing, unfairness or harm in one line and raise it as an agenda in your country’s room.'
+      },
+      {
+        title: ko ? '같은 목소리 모으기' : 'Gather the same voices',
+        body: ko
+          ? '같은 피해를 가진 시민이 1표와 서명으로 힘을 보탭니다. 표는 KYC 실명으로만 셉니다.'
+          : 'People with the same harm add their one vote and signature. Votes are counted only for KYC-verified people.'
+      },
+      {
+        title: ko ? '공인 투표 링크로 공론화' : 'Go public with a ballot link',
+        body: ko
+          ? '공인 투표 링크를 공유해 참여 규모와 찬반을 그대로 공개합니다.'
+          : 'Share the official ballot link so the scale and split are public as they are.'
+      }
+    ],
+    reportCta: ko ? '안건으로 제보하기' : 'File a report as an agenda',
+    signPlaces: ko ? '곳' : ' places',
     signTitle: ko ? '함께 모으는 서명 · 글로벌 쇼핑몰 파이 결제' : 'Sign the same demand · Pi payment at global malls',
     signDesc: ko
       ? '같은 요구를 가진 시민의 서명을 모읍니다. 10대 글로벌 쇼핑몰에 파이 결제 도입을 요구합니다.'
@@ -613,10 +654,10 @@ export default function CivilPage() {
     demand: ko ? '+1 서명' : '+1 Sign',
     demanded: ko ? '서명 완료 ✓' : 'Signed ✓',
 
-    remedyTitle: ko ? '집단분쟁조정 · 공정위 연결' : 'Collective dispute mediation and referral',
+    remedyTitle: ko ? '공식 구제 창구 안내' : 'Official remedy channels',
     remedyDesc: ko
-      ? '금전 피해 증빙이 모이면 공식 구제 절차로 이어 줍니다. Civil은 피해를 모으고 집계하며, 조정·신고의 당사자는 피해자 본인입니다.'
-      : 'When monetary harm is documented, this connects to the official remedy process. Civil gathers and counts; the person who files is the victim.',
+      ? '선택 사항입니다 — 제보 중 금전·노동·소비자 피해 구제가 필요할 때만 이용하세요. Civil은 피해를 모으고 집계하며, 조정·신고의 당사자는 피해자 본인입니다.'
+      : 'Optional — use this only when a report involves monetary, labour or consumer harm that needs official remedy. Civil gathers and counts; the person who files is the victim.',
     remedySteps: [
       {
         title: ko ? '증빙 정리' : 'Gather the evidence',
@@ -685,10 +726,6 @@ export default function CivilPage() {
       ? 'Civil 화면에서는 증빙을 서버에 올리지 않습니다. 이 안내는 창구 연결 정보이며, 실제 접수와 진행은 각 기관에서 본인이 합니다.'
       : 'Civil does not upload your evidence. This is channel information only; filing and follow-up happen with each institution.',
 
-    spreadTitle: ko ? '언론 · 여론 확산' : 'Press and public pressure',
-    spreadDesc: ko
-      ? '공인 투표 링크를 공유하면 참여 규모와 찬반이 그대로 공개됩니다. 보도 여부와 방식은 각 매체가 판단하며, Civil은 수치와 링크만 제공합니다.'
-      : 'Share the official ballot link and the scale and split are public as they are. Outlets decide whether and how to report; Civil provides only the numbers and the link.',
     linkTitle: ko ? '공인 투표 링크' : 'Official ballot link',
     linkDesc: ko
       ? '기업·코어팀·지자체·시민단체가 공인 투표를 열 때 쓰는 링크입니다. 이 링크로 들어온 KYC 시민만 집계됩니다.'
@@ -768,6 +805,15 @@ export default function CivilPage() {
     alert(ko
       ? `[${nameOf(room, true)}] 투표방에 안건이 등록되었습니다.`
       : `Agenda filed in the [${nameOf(room, false)}] room.`);
+  };
+
+  /** 02 제보 섹션에서 01 투표방의 제안 폼으로 넘긴다 */
+  const handleReportCta = () => {
+    if (!requireAuth(T.propose)) return;
+    setShowPropose(true);
+    window.setTimeout(() => {
+      document.getElementById('civil-propose')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
   };
 
   // 선택 국가의 안건: 시민 제안 → 정적 안건 → (없으면) 기본 자동 의제
@@ -932,7 +978,9 @@ export default function CivilPage() {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="t-card text-[#191f28]">{s.title}</span>
-                  <span aria-hidden className="shrink-0 t-tag text-[#191f28]">→</span>
+                  <span className={`shrink-0 whitespace-nowrap t-tag ${i === 2 ? 'text-[#6b7684]' : 'text-[#191f28] font-semibold'}`}>
+                    {s.role}
+                  </span>
                 </span>
                 <span className="block t-sub text-[#4e5968] mt-1 leading-[1.6]">{s.desc}</span>
               </span>
@@ -941,7 +989,13 @@ export default function CivilPage() {
         </nav>
 
         {/* ══ 01 피해 제보 · 공론화 ═════════════════════════════════ */}
-        <SectionHead variant="editorial" no="01" id="civil-agenda" title={T.agenda} desc={T.agendaDesc} />
+        <SectionHead
+          variant="editorial"
+          no="01"
+          id="civil-agenda"
+          title={<>{T.agenda}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.mainTag}</span></>}
+          desc={T.agendaDesc}
+        />
 
         {/* 내 투표권 — 로그인 전에는 가짜 포인트·인증 배지를 그리지 않는다 */}
         {authenticated ? (
@@ -1035,7 +1089,7 @@ export default function CivilPage() {
 
         {/* 안건 제안 폼 — 박스 대신 위아래 머리카락 선 */}
         {showPropose && (
-          <div className="border-b border-[#e5e8eb] py-3 space-y-2 text-left">
+          <div id="civil-propose" className="border-b border-[#e5e8eb] py-3 space-y-2 text-left scroll-mt-20">
             <p className="t-card text-[#191f28]">
               <span aria-hidden>{viewInfo.flag}</span> {ko ? viewInfo.ko : viewInfo.en} — {T.propose}
             </p>
@@ -1166,51 +1220,53 @@ export default function CivilPage() {
         {/* 투표·제안의 저장 범위를 정직하게 밝힌다 */}
         <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.55] text-left">{T.localNote}</p>
 
-        {/* 시민 검증 풀 — 🐆 범 도우미가 #civil-pool 로 안내한다 */}
-        <section id="civil-pool" className="border-t border-[#e5e8eb] mt-7 pt-4 text-left scroll-mt-20">
-          <h2 className="t-card text-[#191f28]">
-            <span translate="no" aria-hidden className="notranslate text-[#6b7684] mr-1">π</span>
-            {T.poolTitle}
-          </h2>
-          <p className="t-sub text-[#4e5968] mt-1 leading-[1.65]">{T.poolDesc}</p>
-          <div className="mt-2.5">
-            {payReady ? (
-              <PiPayButton
-                amount={1}
-                memo="Civil citizen verification pool"
-                metadata={{ product: 'civil_pool_1pi' }}
-                label={ko ? '1 Pi 후원' : 'Support with 1 Pi'}
-                doneLabel={ko ? '후원 완료' : 'Supported'}
-                webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
-                cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
-                failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
-              />
-            ) : (
-              <div className="space-y-1">
-                <button
-                  type="button"
-                  disabled
-                  className="w-full min-h-[44px] rounded-md border border-[#e5e8eb] bg-[#f4f5f7] t-btn text-[#6b7684] cursor-not-allowed"
-                >
-                  <span translate="no" aria-hidden className="notranslate mr-1 text-[#6b7684]">π</span>
-                  {T.poolSoon}
-                </button>
-                <p className="t-tag text-[#6b7684] leading-[1.55]">{T.poolNote}</p>
-              </div>
-            )}
-          </div>
-          <a
-            href="/civil/settlement"
-            className="inline-block mt-2 t-tag text-[#4e5968] underline underline-offset-2 hover:text-[#191f28]"
-          >
-            {T.settlement}
-          </a>
-        </section>
+        {/* ══ 02 시민 제보 · 공론화 (주요 기능) ═════════════════════ */}
+        <SectionHead
+          variant="editorial"
+          no="02"
+          id="civil-report"
+          title={<>{T.reportTitle}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.mainTag}</span></>}
+          desc={T.reportDesc}
+        />
 
-        {/* 함께 모으는 서명 — 쇼핑몰 결제 청원은 안건 목록이 아니라 서명 묶음으로 내린다 */}
-        <section className="border-t border-[#e5e8eb] mt-7 pt-4 text-left">
-          <h2 className="t-card text-[#191f28]">{T.signTitle}</h2>
-          <p className="t-sub text-[#4e5968] mt-1 leading-[1.65]">{T.signDesc}</p>
+        <ol className="border-y border-[#e5e8eb]">
+          {T.reportFlow.map((s, i) => (
+            <li key={s.title} className={`flex items-start gap-3 py-2.5 text-left ${i > 0 ? 'border-t border-[#e5e8eb]' : ''}`}>
+              <span
+                translate="no"
+                aria-hidden="true"
+                className="notranslate shrink-0 font-mono font-bold t-tag text-[#6b7684] pt-0.5"
+              >
+                {pad2(i + 1)}
+              </span>
+              <div className="min-w-0">
+                <p className="t-sub text-[#191f28] font-semibold">{s.title}</p>
+                <p className="t-tag text-[#4e5968] mt-0.5 leading-[1.6]">{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <button
+          onClick={handleReportCta}
+          className="mt-2.5 tap-target t-btn text-[#191f28] font-semibold underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors"
+        >
+          {!authenticated && <span aria-hidden className="mr-1">🔒</span>}
+          {T.reportCta} →
+        </button>
+
+        {/* 함께 모으는 서명 — 기본은 접힌 한 줄 토글, 누를 때만 10곳이 펼쳐진다 */}
+        <details className="group border-t border-[#e5e8eb] mt-5">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 py-2.5 text-left [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 text-[length:calc(13px*var(--pi-scale))] font-semibold leading-snug text-[#191f28] break-keep">
+              {T.signTitle}
+              <span className="font-normal text-[#6b7684]"> ({MALLS.length}{T.signPlaces})</span>
+            </span>
+            <span aria-hidden className="shrink-0 t-tag text-[#6b7684] group-open:hidden">▾</span>
+            <span aria-hidden className="hidden shrink-0 t-tag text-[#6b7684] group-open:inline">▴</span>
+          </summary>
+          <div className="pb-2">
+            <p className="t-sub text-[#4e5968] leading-[1.65]">{T.signDesc}</p>
           <ul className="mt-2 border-t border-[#f2f4f6] divide-y divide-[#f2f4f6]">
             {MALLS.map(m => (
               <li key={m.name} className="flex items-center justify-between gap-3 py-2.5">
@@ -1233,10 +1289,52 @@ export default function CivilPage() {
               </li>
             ))}
           </ul>
-        </section>
+          </div>
+        </details>
 
-        {/* ══ 02 집단분쟁조정 · 공정위 연결 ═════════════════════════ */}
-        <SectionHead variant="editorial" no="02" id="civil-remedy" title={T.remedyTitle} desc={T.remedyDesc} />
+        {/* 공인 투표 링크 — 제보를 공론화로 넘기는 지점 */}
+        <h3 className="t-card text-[#191f28] mt-6 text-left">{T.linkTitle}</h3>
+        <p className="t-sub text-[#4e5968] mt-1 leading-[1.65] text-left">{T.linkDesc}</p>
+        <div className="border-y border-[#e5e8eb] py-3 space-y-2 text-left">
+          <label htmlFor="civil-ballot" className="block t-tag text-[#6b7684]">{T.ballotAgenda}</label>
+          <select
+            id="civil-ballot"
+            value={linkAgenda}
+            onChange={e => setLinkAgenda(e.target.value)}
+            className="w-full bg-white text-[#191f28] t-btn rounded-md border border-[#d1d6db] px-3 py-2.5 outline-none cursor-pointer focus:border-[#191f28]"
+          >
+            {allLinkableAgendas.map(a => (
+              <option key={a.id} value={a.id}>
+                {countryOf(a.country).flag} {ko ? a.title : a.titleEn}
+              </option>
+            ))}
+          </select>
+          <p translate="no" className="notranslate t-tag text-[#4e5968] font-mono break-all bg-[#f4f5f7] rounded px-2.5 py-2 leading-[1.5]">
+            {SITE_URL}/?vote={linkAgenda}
+          </p>
+          <button
+            onClick={handleCopyLink}
+            className="w-full min-h-[44px] rounded-md bg-[#191f28] text-white t-btn font-semibold hover:bg-[#2b3340] transition-colors active:scale-95"
+          >
+            {!authenticated && <span aria-hidden className="mr-1">🔒</span>}
+            {T.generate}
+          </button>
+          {copied && (
+            <p role="status" className="t-tag text-[#191f28]">
+              <span aria-hidden className="mr-1">✓</span>{T.copied}
+            </p>
+          )}
+        </div>
+        <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.6] text-left">{T.spreadNote}</p>
+
+        {/* ══ 03 공식 구제 창구 안내 (선택 · 옵션) ═════════════════ */}
+        <SectionHead
+          variant="editorial"
+          no="03"
+          id="civil-remedy"
+          title={<>{T.remedyTitle}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.optionalTag}</span></>}
+          desc={T.remedyDesc}
+        />
 
         <ol className="border-y border-[#e5e8eb]">
           {T.remedySteps.map((s, i) => (
@@ -1279,40 +1377,46 @@ export default function CivilPage() {
         </ul>
         <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.6] text-left">{T.remedyNote}</p>
 
-        {/* ══ 03 언론 · 여론 확산 ═══════════════════════════════════ */}
-        <SectionHead variant="editorial" no="03" id="civil-spread" title={T.spreadTitle} desc={T.spreadDesc} />
-
-        <div className="border-y border-[#e5e8eb] py-3 space-y-2 text-left">
-          <label htmlFor="civil-ballot" className="block t-tag text-[#6b7684]">{T.ballotAgenda}</label>
-          <select
-            id="civil-ballot"
-            value={linkAgenda}
-            onChange={e => setLinkAgenda(e.target.value)}
-            className="w-full bg-white text-[#191f28] t-btn rounded-md border border-[#d1d6db] px-3 py-2.5 outline-none cursor-pointer focus:border-[#191f28]"
+        {/* 시민 검증 풀 — 🐆 범 도우미가 #civil-pool 로 안내한다 */}
+        <section id="civil-pool" className="border-t border-[#e5e8eb] mt-7 pt-4 text-left scroll-mt-20">
+          <h2 className="t-card text-[#191f28]">
+            <span translate="no" aria-hidden className="notranslate text-[#6b7684] mr-1">π</span>
+            {T.poolTitle}
+          </h2>
+          <p className="t-sub text-[#4e5968] mt-1 leading-[1.65]">{T.poolDesc}</p>
+          <div className="mt-2.5">
+            {payReady ? (
+              <PiPayButton
+                amount={1}
+                memo="Civil citizen verification pool"
+                metadata={{ product: 'civil_pool_1pi' }}
+                label={ko ? '1 Pi 후원' : 'Support with 1 Pi'}
+                doneLabel={ko ? '후원 완료' : 'Supported'}
+                webHint={ko ? '파이 결제는 Pi Browser 앱 안에서만 진행됩니다.' : 'Pi payments open inside the Pi Browser app.'}
+                cancelHint={ko ? '결제를 취소했습니다.' : 'Payment cancelled.'}
+                failHint={ko ? '결제가 완료되지 않았습니다. 잠시 후 다시 시도해 주세요.' : 'Payment did not complete. Please try again.'}
+              />
+            ) : (
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full min-h-[44px] rounded-md border border-[#e5e8eb] bg-[#f4f5f7] t-btn text-[#6b7684] cursor-not-allowed"
+                >
+                  <span translate="no" aria-hidden className="notranslate mr-1 text-[#6b7684]">π</span>
+                  {T.poolSoon}
+                </button>
+                <p className="t-tag text-[#6b7684] leading-[1.55]">{T.poolNote}</p>
+              </div>
+            )}
+          </div>
+          <a
+            href="/civil/settlement"
+            className="inline-block mt-2 t-tag text-[#4e5968] underline underline-offset-2 hover:text-[#191f28]"
           >
-            {allLinkableAgendas.map(a => (
-              <option key={a.id} value={a.id}>
-                {countryOf(a.country).flag} {ko ? a.title : a.titleEn}
-              </option>
-            ))}
-          </select>
-          <p translate="no" className="notranslate t-tag text-[#4e5968] font-mono break-all bg-[#f4f5f7] rounded px-2.5 py-2 leading-[1.5]">
-            {SITE_URL}/?vote={linkAgenda}
-          </p>
-          <button
-            onClick={handleCopyLink}
-            className="w-full min-h-[44px] rounded-md bg-[#191f28] text-white t-btn font-semibold hover:bg-[#2b3340] transition-colors active:scale-95"
-          >
-            {!authenticated && <span aria-hidden className="mr-1">🔒</span>}
-            {T.generate}
-          </button>
-          {copied && (
-            <p role="status" className="t-tag text-[#191f28]">
-              <span aria-hidden className="mr-1">✓</span>{T.copied}
-            </p>
-          )}
-        </div>
-        <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.6] text-left">{T.spreadNote}</p>
+            {T.settlement}
+          </a>
+        </section>
 
         <p className="text-center text-[#6b7684] t-tag mt-7 mb-2">
           <span translate="no" className="notranslate">Civil</span> ·{' '}
