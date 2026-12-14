@@ -9,12 +9,12 @@ import type { Metadata } from 'next';
 
 const SITE_URL = 'https://civil.kedheon.com';
 
-const TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
+const TITLE = 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보';
 const DESCRIPTION =
-  '케데헌(Kedheon)의 Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. KYC 실명 1인 1표로 238개국 시민이 ARS·챗봇 상담 방해·숨은 보험 환급금 같은 생활 주권 안건에 투표하고, 피해 제보 → 집단분쟁조정·공정위 연결 → 언론·여론 확산의 3단계로 구제를 이어 갑니다.';
-const OG_TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
+  '케데헌(Kedheon)의 Civil — π KYC 실명 1인 1표로 238개국 현안과 선거를 중복·대리·조작 없이 투표합니다(부정선거는 KYC로 끝납니다). 부정·불합리·생활 피해는 시민 제보로 모아 1표와 서명으로 공론화하고, 금전·노동·소비자 피해 구제가 필요할 때만 공식 기관 창구를 안내합니다.';
+const OG_TITLE = 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보';
 const OG_DESCRIPTION =
-  '케데헌(Kedheon) Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. 238개국 KYC 실명 1인 1표 거버넌스, 피해 제보에서 구제까지 3단계.';
+  '케데헌 Civil — π KYC 1인 1표, 부정 없는 현안·선거 투표와 시민 제보. 238개국 투표방, 피해 제보·공론화, 필요할 때만 여는 공식 구제 창구.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -42,13 +42,13 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/civil-hero-og.png`,
         width: 512,
         height: 512,
-        alt: 'Civil · 케데헌 KYC 1인 1표 거버넌스',
+        alt: 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보',
       },
       {
         url: `${SITE_URL}/civil-hero.webp`,
         width: 512,
         height: 512,
-        alt: 'Civil · 케데헌 KYC 1인 1표 거버넌스',
+        alt: 'Civil · π KYC 1인 1표 현안·선거 투표·시민 제보',
       },
     ],
   },

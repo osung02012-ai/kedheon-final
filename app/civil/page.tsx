@@ -495,6 +495,10 @@ export default function CivilPage() {
     if (found) {
       setViewCountry(found.country);
       setLinkAgenda(found.id);
+      // 공유 링크로 들어온 시민이 그 안건을 바로 보도록 그 카드로 이동한다
+      window.setTimeout(() => {
+        document.getElementById(`agenda-${found.id}`)?.scrollIntoView({ block: 'start' });
+      }, 250);
     }
   }, []);
 
@@ -993,7 +997,7 @@ export default function CivilPage() {
           variant="editorial"
           no="01"
           id="civil-agenda"
-          title={<>{T.agenda}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.mainTag}</span></>}
+          title={<>{T.agenda}<span className="ml-1.5 t-tag font-normal text-[#6b7684]">({T.mainTag})</span></>}
           desc={T.agendaDesc}
         />
 
@@ -1140,7 +1144,7 @@ export default function CivilPage() {
             const locked = !canVote(a);
             const countryInfo = countryOf(a.country);
             return (
-              <article key={a.id} className="border-t border-[#e5e8eb] pt-3.5 pb-4 text-left first:border-t-0">
+              <article key={a.id} id={`agenda-${a.id}`} className="border-t border-[#e5e8eb] pt-3.5 pb-4 text-left first:border-t-0 scroll-mt-20">
                 {/* ① 안건 제목 — 가장 선명하게 */}
                 <h3 className="t-card text-[#191f28] leading-[1.45]">{ko ? a.title : a.titleEn}</h3>
 
@@ -1225,7 +1229,7 @@ export default function CivilPage() {
           variant="editorial"
           no="02"
           id="civil-report"
-          title={<>{T.reportTitle}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.mainTag}</span></>}
+          title={<>{T.reportTitle}<span className="ml-1.5 t-tag font-normal text-[#6b7684]">({T.mainTag})</span></>}
           desc={T.reportDesc}
         />
 
@@ -1332,7 +1336,7 @@ export default function CivilPage() {
           variant="editorial"
           no="03"
           id="civil-remedy"
-          title={<>{T.remedyTitle}<span className="ml-2 align-[2px] t-tag font-normal text-[#6b7684]">{T.optionalTag}</span></>}
+          title={<>{T.remedyTitle}<span className="ml-1.5 t-tag font-normal text-[#6b7684]">({T.optionalTag})</span></>}
           desc={T.remedyDesc}
         />
 
