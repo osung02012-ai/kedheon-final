@@ -88,11 +88,11 @@ export const ENTITLEMENTS: EntitlementDef[] = [
   {
     key: 'wnb.growth',
     appId: 'xaea12',
-    label: '범 캐릭터 성장 가속',
+    label: '범 도감 성장 가속',
     mode: 'boolean',
-    scoped: false,
+    scoped: true,
     defaultDays: 30,
-    note: '조각 적립(플레이)은 무료, 가속만 결제. 왕좌(실력)와 무관.'
+    note: '1 π · 30일 · scope=기기ID. 하루 조각 상한 20 → 30. 조각 적립(플레이)은 무료이고 왕좌(실력)와 무관하다.'
   }
 ];
 

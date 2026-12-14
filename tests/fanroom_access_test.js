@@ -247,11 +247,11 @@ test('3단계 상품이 판매 중이고 5단계만 잠겨 있다(4단계는 판
   assert.equal(entry.grant.scopeFrom, 'room');
   assert.equal(open.grant.scopeFrom, 'room');
   assert.deepEqual(entry.metadata.required, ['product', 'room']);
-  // 4단계(FactFilter)는 판매를 켰다 — 5단계(월남뽕)만 계속 잠긴다.
+  // 4단계(FactFilter)·5단계(월남뽕) 모두 판매를 켰다.
   for (const id of ['factfilter_report', 'factfilter_seal', 'factfilter_priority']) {
     assert.equal(productOf(id).active, true, `${id} 는 4단계에서 판매를 켰다`);
   }
-  assert.equal(productOf('wnb_growth').active, false, 'wnb_growth 는 5단계 상품이다 — 지금 팔면 안 된다');
+  assert.equal(productOf('wnb_growth').active, true, 'wnb_growth 는 5단계 상품 — 5단계에서 판매를 켰다');
 });
 
 test('상품 id 가 겹치지 않고 커스텀 방 주소(대문자)는 주제로 오해되지 않는다', () => {

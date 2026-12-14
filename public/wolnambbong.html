@@ -5205,6 +5205,77 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     pendingSeat = null;
     try { openSeat(info); } catch (e) {}
   }
+  /* ------------------------------------------------------------
+     🐾 범 도감 조각 (5단계) — 판 결과를 도감 원장에 알린다
+       · 조각 = 수집 축. 왕좌(승률·판수·등급)·전당 좌석에는 **아무것도 보내지 않는다**.
+       · 금액은 서버가 다시 계산한다(여기서는 힌트만). 하루 상한 20(가속권 30)도 서버가 자른다.
+       · 서버 원장이 없으면(마이그레이션 전) 같은 규칙으로 이 브라우저(wnb_beom_v1)에 적립한다
+         — 도감 화면(/xaea12)과 같은 저장 키라 두 화면이 한 조각을 본다.
+       · 연습(PRAC)·패스앤플레이(pass) 판은 어떤 기록도 남기지 않는다.
+     ------------------------------------------------------------ */
+  var BEOM_KEY = 'wnb_beom_v1', BEOM_CAP = 20, beomLast = 0;
+  function beomDay() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' +
+      ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function beomLoad() {
+    try {
+      var raw = lsGet(BEOM_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return o && typeof o === 'object' ? o : null;
+    } catch (e) { return null; }
+  }
+  function beomLocalAdd(n) {
+    try {
+      var o = beomLoad() || { day: '', today: 0, total: 0, spent: 0, species: {}, specials: {} };
+      var day = beomDay();
+      var today = o.day === day ? (Number(o.today) || 0) : 0;
+      var add = Math.max(0, Math.min(Math.floor(n) || 0, BEOM_CAP - today));
+      if (add <= 0) return 0;
+      o.day = day;
+      o.today = today + add;
+      o.total = (Number(o.total) || 0) + add;
+      o.spent = Number(o.spent) || 0;
+      o.species = o.species && typeof o.species === 'object' ? o.species : {};
+      o.specials = o.specials && typeof o.specials === 'object' ? o.specials : {};
+      lsSet(BEOM_KEY, JSON.stringify(o));
+      return add;
+    } catch (e) { return 0; }
+  }
+  function beomToast(added, cap) {
+    var o = beomLoad() || {};
+    toast('🐾 +' + added, (Number(o.today) || 0) + ' / ' + (cap || BEOM_CAP), 2000);
+  }
+  function noteBeom(ev) {
+    if (!ev || !ev.play || PRAC.on) return;
+    /* 같은 판이 두 번 올라가지 않게 1.2초 묶음 — 서버는 상한으로 다시 막는다 */
+    var now = Date.now();
+    if (now - beomLast < 1200) return;
+    beomLast = now;
+    var result = ev.win ? 'win' : 'loss';
+    var body = { action: 'earn', device: deviceId(), result: result, ado: !!ev.ado, mode: 'play' };
+    if (typeof fetch !== 'function') { var a0 = beomLocalAdd(ev.win ? (ev.ado ? 3 : 2) : 1); if (a0) beomToast(a0, BEOM_CAP); return; }
+    fetch('/api/wolnambbong/beom', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.available && j.state) {
+        /* 서버 기록이 정본 — 이 브라우저에도 같은 값을 남겨 도감 화면이 바로 읽는다 */
+        try { lsSet(BEOM_KEY, JSON.stringify(j.state)); } catch (e) {}
+        if (j.added) beomToast(j.added, j.cap);
+        return;
+      }
+      if (j && j.local) {
+        var add = beomLocalAdd(j.shards || 0);
+        if (add) beomToast(add, j.cap);
+      }
+    }).catch(function () {
+      /* 네트워크가 끊겨도 이 기기에는 남긴다 */
+      var add = beomLocalAdd(ev.win ? (ev.ado ? 3 : 2) : 1);
+      if (add) beomToast(add, BEOM_CAP);
+    });
+  }
   /* 판 결과 한 건을 내 왕좌 기록에 남긴다 — 오프라인 친구방(pass)은 비공식이라 제외 */
   function noteThrone(res, seat, mode) {
     if (!res || !S || mode === 'pass') return null;
@@ -5217,6 +5288,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (r.up) throneCelebrate(r.upGrade);
     noteBestMoney(S, seat);
     pushProfile();
+    noteBeom(ev);                  /* 🐾 범 도감 조각 — 수집 축(왕좌와 무관) */
     /* 도달한 등급의 좌석(고유 번호)을 받아 둔다 — 새로 받은 번호는 각인 모달로 보여 준다 */
     var upTo = r.best || r.grade || 0;
     if (upTo > 0) {

@@ -62,8 +62,8 @@ test('4단계 상품 3종은 판매 중이고 가격이 확정값이다', () => 
     assert.equal(product.stage, 4, `${id} stage`);
     assert.equal(product.kind, 'entitlement', `${id} kind`);
   }
-  // 5단계는 계속 잠긴다.
-  assert.equal(productOf('wnb_growth').active, false);
+  // 5단계(월남뽕 범 도감)도 판매를 켰다 — 이제 잠긴 상품은 없다.
+  assert.equal(productOf('wnb_growth').active, true);
 });
 
 test('권한 키·scopeFrom·기간이 서로 겹치지 않는 역할로 나뉜다', () => {

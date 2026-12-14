@@ -19,6 +19,8 @@ import {
   CELEB_BLOCKLIST, FIAT_PATTERNS, cleanUnit, validUnit,
   type AppKey, type HallTab, type Story
 } from './lib/stories';
+import BeomDex from './components/BeomDex';
+import { dexText as D } from './lib/beomI18n';
 
 /* ------------------------------------------------------------------
  * XAEA12 — 생태계 게임 포인트 & 선물하기 매칭 허브
@@ -453,8 +455,12 @@ export default function Xaea12Page() {
           </div>
         </section>
 
+        {/* ── 2.6 범 도감 (5단계 · 조각 수집·성장 + 성장 가속 결제) ── */}
+        <SectionHead id="dex" no="02" title={`🐾 ${D('secTitle', lang)}`} desc={D('secDesc', lang)} />
+        <BeomDex lang={lang} onToast={flash} />
+
         {/* ── 3. 1단계 · 2단계 시나리오 ─────────────────────────── */}
-        <SectionHead no="02" title={T('secStageTitle')} desc={T('secStageDesc')} />
+        <SectionHead no="03" title={T('secStageTitle')} desc={T('secStageDesc')} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {/* 1단계 · 지금 */}
@@ -505,7 +511,7 @@ export default function Xaea12Page() {
         </div>
 
         {/* ── 4. 매일 출석 · 7일 스트릭 ─────────────────────────── */}
-        <SectionHead no="03" title={T('checkinSecTitle')} desc={T('checkinSecDesc')} />
+        <SectionHead no="04" title={T('checkinSecTitle')} desc={T('checkinSecDesc')} />
 
         <div className="bg-white border border-neutral-200 rounded-2xl p-3 md:p-4 text-left">
           <div className="flex items-end justify-between gap-2">
@@ -514,6 +520,8 @@ export default function Xaea12Page() {
               <p translate="no" className="notranslate text-black text-[length:var(--t-stat)] font-black leading-none mt-1">
                 {fmtNum(state.beom)}
               </p>
+              {/* BEOM 고지 — 잔액을 본 자리에서 바로 읽는다(심사 안전) */}
+              <p className="t-tag text-neutral-500 mt-1 leading-[1.5] break-keep max-w-[15rem]">{D('beomNote', lang)}</p>
             </div>
             <div className="text-right">
               <p className="t-tag uppercase text-gray-400">{T('checkinStreakLabel')}</p>
@@ -557,7 +565,7 @@ export default function Xaea12Page() {
         </p>
 
         {/* ── 6. 사연 보드 ─────────────────────────────────────── */}
-        <SectionHead no="04" title={T('secBoardTitle')} desc={T('secBoardDesc')} />
+        <SectionHead no="05" title={T('secBoardTitle')} desc={T('secBoardDesc')} />
 
         {/* 앱 필터 */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -864,7 +872,7 @@ export default function Xaea12Page() {
         </div>
 
         {/* ── 7. 선물 명예의 전당 ───────────────────────────────── */}
-        <SectionHead no="05" title={T('hallTitle')} desc={T('hallDesc')} />
+        <SectionHead no="06" title={T('hallTitle')} desc={T('hallDesc')} />
 
         <div className="bg-white border border-neutral-200 rounded-2xl p-3 md:p-4">
           <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">

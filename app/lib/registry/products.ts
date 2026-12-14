@@ -204,19 +204,26 @@ export const PRODUCTS: ProductDef[] = [
     note: '0.5 π · 비Pass 이용자의 검증 요청 1건 우선 큐 등록. 1회분 크레딧(scope=구매 열쇠, 30일) — Pass 보유자에게는 팔지 않는다.'
   },
 
-  // ── 5단계 월남뽕: 캐릭터 성장 가속(조각 적립은 무료, 가속만 결제) ─────────
+  // ── 5단계 월남뽕: 범 도감 성장 가속(조각 적립은 무료, 가속만 결제) ─────────
+  //   2026-12-15 5단계 — 판매 개시(active:true). 주군 확정가 1 π · 30일.
+  //   · 효과는 **하루 조각 상한 20 → 30** 하나뿐이다. 판당 조각(1~3)과 단계 기준(30/100)은
+  //     그대로라 무료 사용자의 규칙을 바꾸지 않고, 승률·판수·왕좌에는 아무 영향이 없다.
+  //   · scope 는 **기기ID**(metadata.device)다 — 조각 원장(wnb_beom)이 기기 단위라서
+  //     같은 기기에서만 가속이 열린다(다른 기기로 옮겨 가지 않는다).
+  //   · 원장(user_entitlements)이나 지갑 키가 준비되지 않았으면 화면은 결제창을 열지 않고
+  //     "준비 중 — 돈은 나가지 않습니다"만 보여 준다(app/api/wolnambbong/beom).
   {
     id: 'wnb_growth',
     appId: 'xaea12',
     kind: 'entitlement',
     pricePi: 1,
     settlement: 'platform',
-    metadata: { required: ['product'], optional: ['characterId', 'app'] },
+    metadata: { required: ['product', 'device'], optional: ['characterId', 'app'] },
     requiresKyc: true,
-    active: false,
-    grant: { key: 'wnb.growth', level: 1, days: 30 },
+    active: true,
+    grant: { key: 'wnb.growth', level: 1, scopeFrom: 'device', days: 30 },
     stage: 5,
-    note: '잠정 1 π · 30일. 왕좌(실력)는 결제와 무관하고 수집·성장 축만 가속한다.'
+    note: '주군 확정가 1 π · 30일 · 기기 단위(scope=device). 왕좌(실력)는 결제와 무관하다.'
   }
 ];
 

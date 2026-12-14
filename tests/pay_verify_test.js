@@ -128,9 +128,10 @@ test('metadata 의 app 이 요청 앱과 다르면 app_metadata_mismatch', () =>
 });
 
 test('판매 준비 전 상품(active:false)은 승인 단계에서 거부된다', () => {
-  // 2~4단계는 판매를 켰으므로, 아직 잠긴 5단계 상품으로 검사한다.
-  const payment = paymentOf({ amount: 1, metadata: { product: 'wnb_growth' }, app: 'xaea12' });
-  expectFail(decide(ctx({ app: 'xaea12', stage: 'approve', payment })), 'inactive_product', 400);
+  // 5단계까지 모두 판매를 켰으므로, 같은 상품 정의를 inactive 로 세워 규칙 자체를 검사한다.
+  const payment = paymentOf({ amount: 1, metadata: { product: 'wnb_growth', device: 'abcdefgh12345678' }, app: 'xaea12' });
+  const off = { ...productOf('wnb_growth'), active: false };
+  expectFail(decide(ctx({ app: 'xaea12', stage: 'approve', payment, product: off })), 'inactive_product', 400);
 });
 
 test('필수 metadata(방 id)가 없으면 metadata_missing', () => {
@@ -426,7 +427,7 @@ async function main() {
     }
   });
 
-  test('2~4단계 상품(마패 1·3·5 π · 팬방 0.5/1 π · FactFilter 2/0.5 π)은 판매 중이고, 5단계만 잠겨 있다', () => {
+  test('2~5단계 상품(마패 1·3·5 π · 팬방 0.5/1 π · FactFilter 2/0.5 π · 월남뽕 1 π)은 모두 판매 중이다', () => {
     for (const [id, price] of [['mapae_1', 1], ['mapae_3', 3], ['mapae_5', 5]]) {
       const product = productOf(id);
       assert.equal(product.active, true, `${id} must be on sale in stage 2`);
@@ -445,10 +446,14 @@ async function main() {
       assert.equal(product.pricePi, price, `${id} price`);
       assert.equal(productSellable(product), true, `${id} must be sellable`);
     }
-    // 5단계(월남뽕)는 계속 잠긴다.
+    // 5단계(월남뽕 범 도감 성장 가속) — 1 π · 30일 · 기기 단위
     const wnb = productOf('wnb_growth');
-    assert.equal(wnb.active, false, 'wnb_growth must stay inactive until stage 5 ships');
-    assert.equal(productSellable(wnb), false, 'wnb_growth must not be sellable yet');
+    assert.equal(wnb.active, true, 'wnb_growth must be on sale in stage 5');
+    assert.equal(wnb.pricePi, 1, 'wnb_growth price');
+    assert.equal(wnb.grant.days, 30, 'wnb_growth days');
+    assert.equal(wnb.grant.scopeFrom, 'device', 'wnb_growth is scoped to the device');
+    assert.ok(wnb.metadata.required.includes('device'), 'device must be required metadata');
+    assert.equal(productSellable(wnb), true, 'wnb_growth must be sellable');
   });
 
   test('권한 정의의 앱 소속과 상품의 앱 소속이 일치한다', () => {
