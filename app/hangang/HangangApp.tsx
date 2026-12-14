@@ -328,7 +328,7 @@ export default function HangangApp() {
   /* 하단 여백 — 고정 독(약 61px)과 우하단 범 도우미(96~144px)를 모두 넘겨 마지막 푸터·법적 링크가
      독이나 도우미 박스에 걸치지 않게 한다. 아이폰 홈 인디케이터 영역(safe-area)도 더한다. */
   return (
-    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full kd-dock-space selection:bg-[#e5e8eb] overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a

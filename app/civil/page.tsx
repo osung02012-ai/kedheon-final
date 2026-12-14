@@ -897,7 +897,7 @@ export default function CivilPage() {
   };
 
   return (
-    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(13rem+env(safe-area-inset-bottom))] overflow-x-hidden ${ko ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full kd-dock-space-lg overflow-x-hidden ${ko ? 'break-keep' : ''}`}>
       {/*
        * 하단 고정 요소는 둘 — 앱 독(약 72px)과 그 위 범 도우미 버튼(96px 지점·48px).
        * 예전 pb-9rem(144px)은 마지막 저작권·약관 줄을 버튼 높이까지 끌어올려 겹쳤다.

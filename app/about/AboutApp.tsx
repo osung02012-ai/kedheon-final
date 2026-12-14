@@ -221,7 +221,7 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
   const C = COPY[lang];
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full kd-dock-space selection:bg-[#e5e8eb] overflow-x-hidden">
       <a
         href="#about-main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[3000] focus:bg-[#191f28] focus:text-white focus:px-3 focus:py-2 focus:rounded-lg t-tag"

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -7,6 +7,7 @@ import PiProvider from "./components/PiProvider";
 import PiFirstVisitModal from "./components/PiFirstVisitModal";
 import BeomGuideBot from "./components/BeomGuideBot";
 import { PI_TEXT_SCALE_SCRIPT } from "./components/piTextScale";
+import { SAFE_BOTTOM_SCRIPT } from "./components/safeAreaBottom";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,8 +19,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  // 검색 결과·브라우저 탭에 한글 '케데헌'이 먼저 읽히도록 제목·설명을 한국어 우선으로 둔다.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  /*
+    viewport-fit=cover — 2026-12-15 하단 독 겹침 보완
+    · 이 값이 없으면 안드로이드 WebView·iOS 가 `env(safe-area-inset-bottom)` 을 0px 로 줄 수 있다.
+      그러면 화면이 시스템 내비게이션 바 밑까지 내려가는데도 하단 독이 그 위로 안 올라간다.
+    · cover 로 두면 값이 실제로 오고(값이 없는 기기에서는 0), components/safeAreaBottom.ts 의
+      바닥값(--pi-nav-inset)이 그 0 을 메운다. 일반 데스크톱 브라우저 화면은 그대로다.
+  */
+  viewportFit: "cover",
+};
+
+export const metadata: Metadata = {  // 검색 결과·브라우저 탭에 한글 '케데헌'이 먼저 읽히도록 제목·설명을 한국어 우선으로 둔다.
   //  · 제목 형식: 케데헌 (Kedheon) — 한글 키워드 + 영문 표기 + 사이트 성격
   //  · 각 앱(/civil · /factfilter · /hangang · /xaea12 · /vendor)은 자기 layout에서 제목·설명을 덮어쓴다.
   title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
@@ -101,6 +114,17 @@ export default async function RootLayout({
         <script
           id="pi-text-scale"
           dangerouslySetInnerHTML={{ __html: PI_TEXT_SCALE_SCRIPT }}
+        />
+        {/*
+          하단 시스템 내비게이션 여백 실측 — 2026-12-15 하단 독 겹침 보완
+          · 안드로이드 WebView(Pi Browser)는 env(safe-area-inset-bottom) 이 0 으로 오면서
+            화면은 내비게이션 바(`||| ○ <`) 밑까지 내려간다. 그 경우 --pi-nav-inset 에 48px 을 넣어
+            하단 독(kd-dock-bottom)·범 도우미·본문 끝 여백이 함께 올라간다.
+          · 첫 페인트 전에 정해야 독이 내려갔다 올라오지 않는다(PiTextScale 과 같은 이유).
+        */}
+        <script
+          id="pi-nav-inset"
+          dangerouslySetInnerHTML={{ __html: SAFE_BOTTOM_SCRIPT }}
         />
       </head>
       <body

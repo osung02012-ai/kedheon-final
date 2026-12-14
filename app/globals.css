@@ -74,6 +74,13 @@ body {
    *  - 모든 타이포 위계가 이 계수를 곱해 쓰므로, 보정이 본문·버튼·카드에 한 번에 먹는다.
    */
   --pi-scale: 1;
+  /*
+   * 하단 시스템 내비게이션 여백(px) — components/safeAreaBottom.ts 가 <head> 에서 실측해 넣는다.
+   *  · 0px  : 일반 브라우저(브라우저가 자기 UI 를 따로 그린다)
+   *  · 34px : iOS 홈 인디케이터(env 값 그대로)
+   *  · 48px : 안드로이드 WebView(Pi Browser)인데 env 값이 0 으로 오는 경우(3버튼 내비 높이)
+   */
+  --pi-nav-inset: 0px;
   /* 모바일 실측 기준 (390px) — 상단 앱 이름(t-brand)이 가장 크다 */
   --t-hero: calc(16px * var(--pi-scale));      /* 2~3줄 안에 단정하게 */
   --t-section: calc(14px * var(--pi-scale));
@@ -462,4 +469,36 @@ body {
   .hangul-tile {
     animation: none;
   }
+}
+
+/* ── 하단 고정 요소 여백 — 시스템 내비게이션 바(`||| ○ <`)와 겹치지 않게 ─────────
+ *  2026-12-15 주군 안드로이드 실기기 지적: 하단 독이 폰의 3버튼 내비게이션과 살짝 겹쳤다.
+ *  · env(safe-area-inset-bottom) : iOS 홈 인디케이터·안드로이드 제스처 바
+ *  · --pi-nav-inset              : 그 값이 0 인데 화면이 내비게이션 바 밑까지 내려가는
+ *                                  안드로이드 WebView 용 바닥값(<head> 스크립트가 채운다)
+ *  둘은 max() 로 **하나만** 쓴다 — 값이 두 번 더해져 독이 과하게 떠오르지 않는다.
+ *  높이는 종전 그대로(모바일 12px·데스크톱 16px)에 안전 여백만 얹는다.
+ * ------------------------------------------------------------------------- */
+.kd-dock-bottom {
+  bottom: calc(0.75rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
+}
+
+@media (min-width: 640px) {
+  .kd-dock-bottom {
+    bottom: calc(1rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
+  }
+}
+
+/* 범 도우미 런처 — 독(z-1000) 위에 떠서 독을 덮지 않는다(종전 6rem + 안전 여백). */
+.kd-dock-fab-bottom {
+  bottom: calc(6rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
+}
+
+/* 본문 맨 끝 여백 — 독이 떠오른 만큼 마지막 내용이 독 밑에 깔리지 않게 함께 늘린다. */
+.kd-dock-space {
+  padding-bottom: calc(10rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
+}
+
+.kd-dock-space-lg {
+  padding-bottom: calc(13rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
 }

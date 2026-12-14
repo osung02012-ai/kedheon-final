@@ -340,7 +340,7 @@ export default function Xaea12Page() {
   const checkedToday = state.lastCheck === dayKey();
 
   return (
-    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-24 selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
+    <div className={`flex flex-col items-center bg-white min-h-screen text-black font-sans w-full kd-dock-space selection:bg-red-50 overflow-x-hidden ${lang === 'KR' ? 'break-keep' : ''}`}>
 
       {/* ── 상단 네비게이션 (케데헌 규격 · 10개국어) ─────────────── */}
       <AppHeader

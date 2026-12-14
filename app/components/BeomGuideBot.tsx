@@ -1127,8 +1127,8 @@ function BotPanel({ app }: { app: AppKey }) {
         title={compact ? `${t.open} — ${meta.name}` : undefined}
         onClick={() => { setStatus(''); setOpen(v => !v); }}
         className={compact
-          ? `group fixed right-1 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex h-11 w-11 items-center justify-center cursor-pointer transition-opacity ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`
-          : `fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-2.5 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
+          ? `group fixed right-1 kd-dock-fab-bottom z-[1100] inline-flex h-11 w-11 items-center justify-center cursor-pointer transition-opacity ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`
+          : `fixed right-3 sm:right-4 kd-dock-fab-bottom z-[1100] inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-black text-white px-2.5 sm:pl-3 sm:pr-4 py-2 shadow-[0_4px_14px_rgba(16,24,40,0.25)] border border-black hover:bg-[#dc2626] hover:border-[#dc2626] transition-all duration-200 active:scale-95 cursor-pointer ${
             launcherOff
               ? 'translate-y-2 opacity-0 pointer-events-none focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto'
               : 'translate-y-0 opacity-100'
@@ -1158,7 +1158,7 @@ function BotPanel({ app }: { app: AppKey }) {
           aria-modal="false"
           aria-labelledby="beom-guide-title"
           data-beom-guide="panel"
-          className="fixed right-3 sm:right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1100] flex w-[min(92vw,360px)] max-h-[min(70dvh,540px)] flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_12px_36px_rgba(16,24,40,0.22)] overflow-hidden"
+          className="fixed right-3 sm:right-4 kd-dock-fab-bottom z-[1100] flex w-[min(92vw,360px)] max-h-[min(70dvh,540px)] flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_12px_36px_rgba(16,24,40,0.22)] overflow-hidden"
         >
           {/* 헤더 */}
           <div className="shrink-0 border-b border-[#E5E7EB] px-3 pt-2.5 pb-2">

@@ -82,6 +82,11 @@ interface QrIssueResponse {
 /**
  * 3단 개편 문구 — KR/EN 두 벌. 나머지 8개 언어는 EN으로 폴백한다.
  * (패스 등급·혜택·BEOM 표기는 pass-i18n/MapaeRewards가 10개국어를 이미 갖고 있다.)
+ *
+ * 2026-12-15 주군 결정: 1줄 정체성(identity) '한국이 먼저, Pi가 다음' 이 너무 어색하다는 지적에
+ *   따라 **'사람의 일상이 Pi로 이어지는 곳'**(EN 'Where everyday life meets Pi')으로 교체했다.
+ *   이 한 줄은 아래 본문(한강이 문을 열고 …)과 결이 맞아야 하므로 국가 서열처럼 읽히는 표현을 쓰지 않는다.
+ *   언어 선택 10종 중 8종은 이 파일의 규칙대로 EN 폴백이라, 10개 언어 화면 모두 이 새 문장으로 보인다.
  */
 const HERO: Record<'KR' | 'EN', {
   kicker: string; title: [string, string]; sub: string;
@@ -104,7 +109,7 @@ const HERO: Record<'KR' | 'EN', {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['지갑은 보안 QR로 지키고,', '6개 파이 앱을 하나로'],
     sub: '하나의 π KYC 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
-    identity: '한국이 먼저, Pi가 다음',
+    identity: '사람의 일상이 Pi로 이어지는 곳',
     summary: '한강이 문을 열고, 팩트필터가 사실을 확인하고, 월남뽕이 재미를 맡습니다 — 하나의 π 계정으로 이어집니다.',
     more: '자세히',
     beom: '내 BEOM',
@@ -143,7 +148,7 @@ const HERO: Record<'KR' | 'EN', {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['Guard your wallet with a secure QR,', 'six Pi apps as one'],
     sub: 'One π KYC account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
-    identity: 'Korea first, Pi next',
+    identity: 'Where everyday life meets Pi',
     summary: 'Hangang opens the door, FactFilter checks the facts, Wolnambbong keeps it playful — one π account carries across all of it.',
     more: 'More',
     beom: 'MY BEOM',
@@ -1267,7 +1272,7 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
   );
 
   return (
-    <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full pb-[calc(10rem+env(safe-area-inset-bottom))] selection:bg-[#e5e8eb] overflow-x-hidden">
+    <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full kd-dock-space selection:bg-[#e5e8eb] overflow-x-hidden">
 
       {/* 화면낭독기·키보드 첫 탭 — 본문으로 바로 건너뛰기 */}
       <a

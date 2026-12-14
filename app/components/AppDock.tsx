@@ -11,6 +11,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
  *   - 죽은 항목 `NEXUS`(path '#') 제거 — 페이지가 없어 누르면 "서비스 준비 중" 토스트만 떴다.
  *     자리가 비면서 남는 폭이 생겨 라벨 사이를 벌리고(gap-1) 글자 하한을 10.5px로 올렸다.
  *   - `env(safe-area-inset-bottom)` 반영 — iOS 홈 인디케이터(≈34px)가 마지막 라벨을 덮던 문제.
+ *
+ * 2026-12-15 주군 안드로이드 실기기(Pi Browser) 지적:
+ *   - 독이 폰의 시스템 3버튼 내비게이션(`||| ○ <`)과 겹쳤다. 안드로이드 WebView 는
+ *     `env(safe-area-inset-bottom)` 이 0px 로 오면서 화면은 내비게이션 바 밑까지 내려간다.
+ *   - 그래서 bottom 계산을 globals.css `.kd-dock-bottom` 으로 옮겼다:
+ *     `calc(12px + max(env(safe-area-inset-bottom), var(--pi-nav-inset)))`
+ *     (`--pi-nav-inset` 은 components/safeAreaBottom.ts 가 <head> 에서 실측해 채운다.
+ *      일반 브라우저에서는 0px 이라 독 높이는 예전과 한 픽셀도 다르지 않다.)
  *   - 항목을 `<button + location.href>` 대신 `<a href>` 로 — 새 탭·URL 미리보기·스크린리더가
  *     "링크"로 읽는다. 지금 앱은 `aria-current="page"` 로 표시하고 이동하지 않는다.
  *
@@ -94,7 +102,7 @@ export default function AppDock({ active }: { active: string }) {
   }, [measure, revealActive]);
 
   return (
-    <footer className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
+    <footer className="kd-dock-bottom fixed left-2 right-2 sm:left-4 sm:right-4 max-w-5xl mx-auto bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-1.5 py-1.5 rounded-2xl z-[1000] shadow-[0_2px_10px_rgba(16,24,40,0.08)] font-bold">
       <div className="relative">
         <div ref={rowRef} className="no-scrollbar flex items-center gap-[3px] min-[380px]:gap-1 md:gap-1.5 overflow-x-auto">
           {DOCK_ITEMS.map(app => {
