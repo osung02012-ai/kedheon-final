@@ -39,7 +39,11 @@ interface CoatLook {
   muzzle: string;
 }
 
-function lookOf(coat: BeomSpecies['coat']): CoatLook {
+function lookOf(coat: BeomSpecies['coat'], dim = false): CoatLook {
+  if (dim) {
+    /* 잠긴 특별 범은 색을 뺀 먹 실루엣 — 흐릿한 색보다 '아직 모르는 것'으로 읽힌다 */
+    return { face: '#fdfcf9', stroke: '#b3ada1', accent: '#b3ada1', pupil: '#8d877c', sclera: '#ffffff', muzzle: '#ffffff' };
+  }
   switch (coat) {
     case 'dark':
       return { face: '#26231f', stroke: '#0b0a09', accent: '#efe7d6', pupil: '#14110f', sclera: '#f4eddc', muzzle: '#3a352f' };
@@ -73,7 +77,7 @@ export function BeomSigil({
   label?: string;
 }) {
   const art = SIGIL_ART[species.id]?.[stage];
-  const look = lookOf(species.coat);
+  const look = lookOf(species.coat, dim);
   const baby = stage === 'baby';
   const teen = stage === 'teen';
   const adult = stage === 'adult';
@@ -138,7 +142,7 @@ export function BeomSigil({
       height={size}
       role="img"
       aria-label={label || species.ko}
-      style={{ display: 'block', opacity: dim ? 0.45 : 1 }}
+      style={{ display: 'block' }}
     >
       {card && (
         <rect x={0.6} y={0.6} width={98.8} height={98.8} rx={9} fill={PAPER} stroke={INK} strokeWidth={1.2} />
@@ -157,6 +161,11 @@ export function BeomSigil({
               <path d="M73 22 L77 14" stroke={look.stroke} strokeWidth={1.6} strokeLinecap="round" />
               <path d="M31 28 L26 24" stroke={look.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
               <path d="M69 28 L74 24" stroke={look.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+            </g>
+          ) : cat ? (
+            <g fill={look.face} stroke={look.stroke} strokeWidth={1.8} strokeLinejoin="round">
+              <path d="M33 34 L29 14 L45 25 Z" />
+              <path d="M67 34 L71 14 L55 25 Z" />
             </g>
           ) : (
             <g>
