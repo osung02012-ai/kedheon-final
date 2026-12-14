@@ -151,7 +151,7 @@ const COPY: Record<AboutLang, AboutCopy> = {
       {
         name: '02 케데헌 Kedheon',
         role: '안내자 — Pi 로그인·결제',
-        note: '지금 보고 있는 사이트. Pi KYC 로그인, 지갑 주소를 드러내지 않는 일회용 QR, 세 앱을 잇는 Kedheon.pi Pass, 서버 원장에만 기록되는 BEOM 리워드.'
+        note: '지금 보고 있는 사이트. Pi KYC 로그인, 지갑 주소를 드러내지 않는 일회용 QR, 세 앱을 잇는 Kedheon.pi Pass, 서버 원장에만 기록되는 BEOM 활동 포인트.'
       },
       {
         name: '03 팩트필터 FactFilter',

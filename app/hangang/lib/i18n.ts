@@ -285,8 +285,8 @@ export const UI = {
     'turismo 07–24', 'du lịch 07–24', 'tourisme 07–24', 'turismo 07–24', 'туризм 07–24', 'wisata 07–24'
   ],
   statBeom: [
-    'BEOM 리워드', 'BEOM rewards', 'BEOM 奖励', 'BEOM リワード',
-    'recompensas BEOM', 'thưởng BEOM', 'récompenses BEOM', 'recompensas BEOM', 'награды BEOM', 'reward BEOM'
+    'BEOM 기여', 'BEOM contribution', 'BEOM 贡献', 'BEOM 貢献',
+    'contribución BEOM', 'đóng góp BEOM', 'contribution BEOM', 'contribuição BEOM', 'вклад BEOM', 'kontribusi BEOM'
   ],
   // 모바일 1줄 통계 스트립용 짧은 라벨 (좁은 폰에서 4칸이 한 줄에 들어가도록)
   statFeeS: [

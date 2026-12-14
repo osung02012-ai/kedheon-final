@@ -28,8 +28,8 @@ const MAPAE_IMAGES = [
 
 const T = {
   KR: {
-    eyebrow: 'MY REWARDS',
-    title: '내 보상',
+    eyebrow: 'MY CONTRIBUTION',
+    title: '내 기여',
     attendance: '출석 +50 BEOM',
     attendanceNote: '하루 1회 · Kedheon.pi Pass 사용자는 ×1.5',
     claim: '출석 받기',
@@ -72,8 +72,8 @@ const T = {
     limit: '4단계 · 선착순'
   },
   EN: {
-    eyebrow: 'MY REWARDS',
-    title: 'My rewards',
+    eyebrow: 'MY CONTRIBUTION',
+    title: 'My contribution',
     attendance: 'Attendance +50 BEOM',
     attendanceNote: 'Once a day · ×1.5 with Kedheon.pi Pass',
     claim: 'Claim attendance',
