@@ -63,8 +63,8 @@ Pi는 complete 시점에 돈을 옮기므로, 권한을 줄 수 없는 상태에
 
 | 단계 | 상품 id | 가격 | 권한(`grant`) | 상태 |
 |---|---|---|---|---|
-| 2 | `pass_30d` | 등급가 0.5 / 0.7 / 1 π (견적) | 패스(기존 `pass_accounts`) | 판매 중 |
-| 2 | `mapae_1` / `mapae_3` / `mapae_5` | 1 / 3 / 5 π | `kedheon.mapae` level 1/3/5 (영구) | **대기** |
+| 2 | `pass_30d` | **1 π 단일가** (전 등급 통일 · 견적) | 패스(기존 `pass_accounts`) | 판매 중 |
+| 2 | `mapae_1` / `mapae_3` / `mapae_5` | 1 / 3 / 5 π | `kedheon.mapae` level 1/3/5 (영구) | **판매 중(2단계)** |
 | 3 | `hangang_fanroom` | 0.5 π | `hangang.fanroom` (scope=room, 7일) | **대기** |
 | 3 | `hangang_fanroom_open` | 1 π | `hangang.fanroom.open` (scope=room, 30일) | **대기** |
 | 4 | `factfilter_report` | 잠정 2 π | `factfilter.report` (scope=reportId) | **대기** |
@@ -81,6 +81,9 @@ Pi는 complete 시점에 돈을 옮기므로, 권한을 줄 수 없는 상태에
 2. 화면에서 `usePiPayment(app)` 로 `buy(productId, metadata)`
 3. 미로그인 → Pi 지갑 인증 안내, Pi Browser 밖 → 결제창 없이 안내, 미판매 → 결제 버튼 대신 준비 중
 4. `npm run test:pay` · `tsc --noEmit` · `npm run build` → 배포 → 실서버 `GET /api/pay/catalog` 에서 `sellable:true` 확인
+
+> **2단계 적용 결과** — 마패 1/3/5 π 판매 중, 권한 상품은 원장(`user_entitlements`)이 준비된
+> 앱에서만 `sellable:true` 다(준비 전이면 `blockedReason:'ledger_not_ready'`). 상세는 `docs/PI_UTILITY_STAGE2.md`.
 
 ### 견적이 필요한 상품(패스)
 `POST /api/pass/quote` 가 금액을 확정하고 `pass_quotes` 1행을 남긴다. 클라이언트는 그 `quoteId` 를

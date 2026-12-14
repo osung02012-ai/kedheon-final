@@ -4,9 +4,9 @@
  *  - 화면(PassBadge·PassSheet·PassCard)과 서버 API(/api/pass/*, /api/pi/approve)가
  *    모두 이 파일의 상수를 읽는다. 클라이언트가 보낸 금액은 신뢰하지 않는다.
  *  - 가격은 "갱신가"다. Genesis(창립) 첫 30일은 무료로 부여되므로 결제 화면에는 뜨지 않는다.
- *  - 회원번호 하나로 등급이 자동 판별된다:
- *      1 ~ 3,141       → Genesis  (배지 `Genesis #0042`, 첫 달 0 Pi, 이후 0.5 Pi)
- *      3,142 ~ 31,415  → Early    (배지 `Early #03142`, 0.7 Pi)
+ *  - **2026-12-15 주군 확정: 전 등급 1 π 단일가.** 회원번호는 배지 표기만 가른다.
+ *      1 ~ 3,141       → Genesis  (배지 `Genesis #0042`, 첫 달 0 Pi, 이후 1 Pi)
+ *      3,142 ~ 31,415  → Early    (배지 `Early #03142`, 1 Pi)
  *      31,416 ~        → Standard (배지 `MEMBER`, 번호 미노출, 1 Pi)
  *  - 앱별 Pi uid는 서로 다른 값이라 전역 키는 username이다. 이 파일은 그 규칙만 다룬다.
  */
@@ -17,12 +17,19 @@ export const PASS_PRODUCT = {
   days: 30
 } as const;
 
-/** 갱신 가격(Pi). 첫 30일은 Genesis만 무료. */
+/**
+ * 갱신 가격(Pi). 첫 30일은 Genesis만 무료.
+ *  - 등급별 할인가(0.5 / 0.7 / 1)를 폐지하고 전 등급 1 π로 통일했다(2026-12-15 확정).
+ *  - 이미 결제된 이용권은 만료일 기준으로 그대로 남는다(가격 변경이 기존 혜택을 건드리지 않는다).
+ */
 export const PASS_PRICE_PI = {
-  genesis: 0.5,
-  early: 0.7,
+  genesis: 1,
+  early: 1,
   standard: 1
 } as const;
+
+/** 통일 단일가 — 화면이 등급과 무관하게 보여 줄 금액 */
+export const PASS_UNIFIED_PRICE_PI = 1;
 
 export const GENESIS_LIMIT = 3141;
 export const EARLY_LIMIT = 31415;
@@ -83,9 +90,9 @@ export function badgeOf(memberNumber: number | null): string {
 }
 
 export function priceForTier(tier: PassTier): number {
-  if (tier === 'genesis') return PASS_PRICE_PI.genesis;
-  if (tier === 'early') return PASS_PRICE_PI.early;
-  return PASS_PRICE_PI.standard;
+  // 등급은 표기·배지만 가르고 금액은 하나다(전 등급 1 π). tier 인자는 호출부 호환용으로 남긴다.
+  void tier;
+  return PASS_UNIFIED_PRICE_PI;
 }
 
 /** 30일 이용권이 지금 살아 있는가 */

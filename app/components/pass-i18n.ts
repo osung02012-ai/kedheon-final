@@ -194,28 +194,28 @@ export const PASS_TEXT = {
     '30 hari pertama gratis untuk Genesis'
   ],
   tierGenesis: [
-    'Genesis 1~3,141 · 첫 달 0 Pi, 이후 0.5 Pi',
-    'Genesis 1–3,141 · first month free, then 0.5 Pi',
-    'Genesis 1~3,141 · 首月免费，之后 0.5 Pi',
-    'Genesis 1〜3,141 · 初月無料、以降0.5 Pi',
-    'Genesis 1–3.141 · primer mes gratis, luego 0,5 Pi',
-    'Genesis 1–3.141 · tháng đầu miễn phí, sau 0,5 Pi',
-    'Genesis 1–3 141 · premier mois offert, puis 0,5 Pi',
-    'Genesis 1–3.141 · 1º mês grátis, depois 0,5 Pi',
-    'Genesis 1–3 141 · первый месяц бесплатно, затем 0,5 Pi',
-    'Genesis 1–3.141 · bulan pertama gratis, lalu 0,5 Pi'
+    'Genesis 1~3,141 · 첫 달 0 Pi, 이후 1 Pi / 30일',
+    'Genesis 1–3,141 · first month 0 Pi, then 1 Pi / 30 days',
+    'Genesis 1~3,141 · 首月 0 Pi，之后 1 Pi / 30 天',
+    'Genesis 1〜3,141 · 初月 0 Pi、以降 1 Pi / 30日',
+    'Genesis 1–3.141 · primer mes 0 Pi, luego 1 Pi / 30 días',
+    'Genesis 1–3.141 · tháng đầu 0 Pi, sau đó 1 Pi / 30 ngày',
+    'Genesis 1–3 141 · premier mois 0 Pi, puis 1 Pi / 30 jours',
+    'Genesis 1–3.141 · 1º mês 0 Pi, depois 1 Pi / 30 dias',
+    'Genesis 1–3 141 · первый месяц 0 Pi, затем 1 Pi / 30 дней',
+    'Genesis 1–3.141 · bulan pertama 0 Pi, lalu 1 Pi / 30 hari'
   ],
   tierEarly: [
-    'Early 3,142~31,415 · 0.7 Pi / 30일',
-    'Early 3,142–31,415 · 0.7 Pi / 30 days',
-    'Early 3,142~31,415 · 0.7 Pi / 30 天',
-    'Early 3,142〜31,415 · 0.7 Pi / 30日',
-    'Early 3.142–31.415 · 0,7 Pi / 30 días',
-    'Early 3.142–31.415 · 0,7 Pi / 30 ngày',
-    'Early 3 142–31 415 · 0,7 Pi / 30 jours',
-    'Early 3.142–31.415 · 0,7 Pi / 30 dias',
-    'Early 3 142–31 415 · 0,7 Pi / 30 дней',
-    'Early 3.142–31.415 · 0,7 Pi / 30 hari'
+    'Early 3,142~31,415 · 1 Pi / 30일',
+    'Early 3,142–31,415 · 1 Pi / 30 days',
+    'Early 3,142~31,415 · 1 Pi / 30 天',
+    'Early 3,142〜31,415 · 1 Pi / 30日',
+    'Early 3.142–31.415 · 1 Pi / 30 días',
+    'Early 3.142–31.415 · 1 Pi / 30 ngày',
+    'Early 3 142–31 415 · 1 Pi / 30 jours',
+    'Early 3.142–31.415 · 1 Pi / 30 dias',
+    'Early 3 142–31 415 · 1 Pi / 30 дней',
+    'Early 3.142–31.415 · 1 Pi / 30 hari'
   ],
   tierMember: [
     'Member 31,416+ · 1 Pi / 30일',

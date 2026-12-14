@@ -23,12 +23,14 @@ export interface CatalogItem {
   priceRange: { min: number; max: number } | null;
   active: boolean;
   sellable: boolean;
+  /** 지금 살 수 없을 때 그 이유(화면이 정직하게 안내) — 없으면 null */
+  blockedReason?: 'ledger_not_ready' | 'payments_not_ready' | null;
   metadataRequired: string[];
   grant: { key: string; level: number; scopeFrom: string | null; days: number | null } | null;
 }
 
-/** 패스 등급가(passPlan.ts) — 표시용 범위. 금액 확정은 서버 견적이 한다. */
-const PASS_RANGE = { min: 0.5, max: 1 };
+/** 패스 가격(passPlan.ts) — 2026-12-15 전 등급 1 π 단일가. 금액 확정은 서버 견적이 한다. */
+const PASS_RANGE = { min: 1, max: 1 };
 
 export function catalogItemOf(id: string): CatalogItem | null {
   const product = PRODUCTS.find(p => p.id === id);

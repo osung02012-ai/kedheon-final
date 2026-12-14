@@ -34,7 +34,7 @@
 
 | # | 앱 | 행동 | 금액 | 서버 검증 | 서버 원장 | 사용자에게 보이는가 |
 |---|---|---|---|---|---|---|
-| 1 | Kedheon | Pass 30일 갱신 | 0.5 / 0.7 / 1 Pi (등급별) | **강함** — `/api/pass/quote`가 금액 확정 → approve가 견적·소유자·만료·금액 재검증 | `pass_orders` | PassSheet·PassCard·PassBadge |
+| 1 | Kedheon | Pass 30일 갱신 | 1 Pi (전 등급 통일 · 2026-12-15) | **강함** — `/api/pass/quote`가 금액 확정 → approve가 견적·소유자·만료·금액 재검증 | `pass_orders` | PassSheet·PassCard·PassBadge |
 | 2 | Kedheon | QR 자유결제 | 발급자가 정한 0.01~10,000 Pi (`QR_AMOUNT_MIN/MAX`) | **약함** — approve/complete는 통과시키지만 `kedheon_qr` 상품에 대한 서버 금액·수취인 대조 없음 | **없음** | QR 화면 결제 버튼 |
 | 3 | Civil | 시민 검증 풀 후원 | 1 Pi 고정 | **약함** — approve가 소유자만 확인, 금액·상품 대조 없음 | **없음** | 후원 버튼 |
 | 4 | FactFilter | 제보 에스크로 | 2 Pi 고정 | **약함** — 동일 | **없음** | "2 Pi 에스크로 예치" |
@@ -765,7 +765,7 @@ app/robots.ts, app/sitemap.ts  (/pass 제외)
 
 - 코드 변경·마이그레이션 실행·배포(리스팅 후 착수).
 - 커밋·푸시(사용자 확인 후).
-- 가격 변경(현행 0.5/0.7/1 Pi 유지).
+- 가격 변경(작성 시점 기준).  ※ 2026-12-15 §6.6 에서 패스 전 등급 1 π 통일로 갱신됨.
 - Pi 코어팀과의 요건 협의(리스팅 심사 결과에 따름).
 
 ### 6.5 1단계 구현 메모 (2026-12-15 — Pi 유틸리티 실체화)
@@ -780,4 +780,15 @@ app/robots.ts, app/sitemap.ts  (/pass 제외)
   `pay_events` 는 결제의 사실, `user_entitlements` 는 그 결제가 연 범위 — 둘을 섞지 않는다.
 - 상품 카탈로그는 `app/lib/registry/products.ts` 하나이며, 2~5단계 상품은 `active:false` 로
   잠가 두고 각 단계 UI와 같은 커밋에서 켠다. 화면은 `GET /api/pay/catalog` 만 읽는다.
-- 보류: 패스 평면 1 π 전환 여부(현행 등급가 0.5/0.7/1 유지), 4~5단계 가격 확정.
+- 보류: 4~5단계 가격 확정.
+
+### 6.6 2단계 구현 메모 (2026-12-15 — Kedheon 마패 1/3/5 π · Pass 1 π 통일)
+
+- **패스 가격은 전 등급 1 π 단일가**로 확정됐다. 등급(Genesis/Early/Member)은 배지 표기만 가르고,
+  이미 결제된 이용권의 만료일은 그대로 남는다(`passPlan.ts` · `PASS_PRICE_PI`).
+  `npm run check:pass` 가 문구·계산 양쪽에서 0.5/0.7 잔존을 잡는다.
+- **마패 등급 상품(`mapae_1·3·5`) 판매 개시.** 화면은 `GET /api/pay/catalog` + `GET /api/pay/entitlements`
+  만 읽고, 결제는 `usePiPayment('kedheon').buy()` 한 경로다.
+- 카탈로그가 **권한 상품의 판매 가능 여부에 원장 준비 상태를 반영**한다(`blockedReason`).
+  원장이 없으면 결제창을 열지 않는다 — complete 503 `ledger_not_ready` 로 돈이 멈추는 경로를 화면에서 미리 막는다.
+- 상세 계약은 `docs/PI_UTILITY_STAGE2.md`.

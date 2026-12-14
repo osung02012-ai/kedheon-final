@@ -32,7 +32,7 @@ export const PRODUCTS: ProductDef[] = [
     requiresKyc: true,
     active: true,
     stage: 2,
-    // 등급가: Genesis 0.5 · Early 0.7 · Standard 1 π (passPlan.ts). 견적(pass_quotes)이 금액을 확정한다.
+    // 가격: 전 등급 1 π 단일가(2026-12-15 확정) — passPlan.ts. 견적(pass_quotes)이 금액을 확정한다.
     // pass_30d 는 Kedheon·FactFilter·Hangang 세 앱에서 공용으로 판다(검증 모듈이 예외로 허용).
     note: '3대 앱 공용 — appId 는 대표 앱(kedheon)으로 두고 검증에서 passApp 여부로 판단한다.'
   },
@@ -83,6 +83,7 @@ export const PRODUCTS: ProductDef[] = [
 
   // ── 2단계 Kedheon: 마패 등급(1 / 3 / 5 π) ────────────────────────────────
   //   등급은 오르기만 한다(서버가 greatest 로 합친다). 같은 결제로 두 번 부여되지 않는다.
+  //   2026-12-15 주군 확정 — 세 등급 모두 판매 개시(active:true).
   {
     id: 'mapae_1',
     appId: 'kedheon',
@@ -91,10 +92,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product'], optional: ['app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'kedheon.mapae', level: 1 },
     stage: 2,
-    note: '2단계 UI와 같은 커밋에서 active:true 로 켠다(주군 확정가 1 π).'
+    note: '2단계 판매 중(주군 확정가 1 π). 부여는 complete + transaction_verified 뒤에 원장에만 남는다.'
   },
   {
     id: 'mapae_3',
@@ -104,10 +105,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product'], optional: ['app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'kedheon.mapae', level: 3 },
     stage: 2,
-    note: '주군 확정가 3 π · active 는 2단계에서 켠다.'
+    note: '주군 확정가 3 π · 2단계 판매 중. 등급은 내려가지 않는다.'
   },
   {
     id: 'mapae_5',
@@ -117,10 +118,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product'], optional: ['app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'kedheon.mapae', level: 5 },
     stage: 2,
-    note: '주군 확정가 5 π · active 는 2단계에서 켠다.'
+    note: '주군 확정가 5 π · 2단계 판매 중. 등급은 내려가지 않는다.'
   },
 
   // ── 3단계 Hangang: 팬방 권한(0.5 ~ 1 π) ─────────────────────────────────

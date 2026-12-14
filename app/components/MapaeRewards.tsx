@@ -37,8 +37,8 @@ const T = {
     passTitle: 'Kedheon.pi Pass 혜택',
     passNote: '한 번의 패스로 3앱 — 등급별 30일 갱신가',
     tiers: [
-      'Genesis 1~3,141 · 첫 달 0 Pi, 이후 0.5 Pi / 30일',
-      'Early 3,142~31,415 · 0.7 Pi / 30일',
+      'Genesis 1~3,141 · 첫 달 0 Pi, 이후 1 Pi / 30일',
+      'Early 3,142~31,415 · 1 Pi / 30일',
       'Standard 31,416+ · 1 Pi / 30일 · 배지 표기 MEMBER'
     ],
     benefitTitle: '패스 혜택',
@@ -81,8 +81,8 @@ const T = {
     passTitle: 'Kedheon.pi Pass benefits',
     passNote: 'One pass, three apps — 30-day renewal price by tier',
     tiers: [
-      'Genesis 1–3,141 · first month 0 Pi, then 0.5 Pi / 30 days',
-      'Early 3,142–31,415 · 0.7 Pi / 30 days',
+      'Genesis 1–3,141 · first month 0 Pi, then 1 Pi / 30 days',
+      'Early 3,142–31,415 · 1 Pi / 30 days',
       'Standard 31,416+ · 1 Pi / 30 days · badge shows MEMBER'
     ],
     benefitTitle: 'Pass benefits',
@@ -129,7 +129,8 @@ export default function MapaeRewards({
   claiming,
   notice,
   onClaim,
-  claimLabel
+  claimLabel,
+  children
 }: {
   lang: PassLang;
   beomTotal: number;
@@ -139,6 +140,8 @@ export default function MapaeRewards({
   onClaim: () => void;
   /** 실행 권한 게이트 문구가 언어별로 필요해 페이지에서 넘긴다. */
   claimLabel: string;
+  /** '내 보상' 아래에 들어갈 추가 블록(마패 등급 구매 등) — 4종 배지 그리드 앞 */
+  children?: React.ReactNode;
 }) {
   const key: L2 = lang === 'KR' ? 'KR' : 'EN';
   const t = T[key];
@@ -302,6 +305,9 @@ export default function MapaeRewards({
           </div>
         </details>
       </section>
+
+      {/* ── 내 보상 아래 추가 블록(마패 등급 1 / 3 / 5 π) — 4종 그리드 앞 ───── */}
+      {children ? <div className="mt-6 border-t border-[#e5e8eb] pt-4">{children}</div> : null}
 
       {/* ── 범 마패 4종 — 모바일 2×2, 640px 이상 4열. 박스 없이 그림과 이름만 ───────────── */}
       <div className="mt-7">

@@ -45,8 +45,11 @@ import { useDialogFocusTrap } from './useDialogFocusTrap';
  *    포커스 트랩(useDialogFocusTrap) · 배경 클릭 닫기 · 스크린리더용 제목·설명 연결.
  *
  * 문구
- *  · 문서 언어(document.documentElement.lang)를 따라간다 — Hangang·FactFilter 의 ?lang= 10개국어 링크도
- *    같은 언어로 뜬다(ko/en/zh/ja/es/vi/fr/pt/ru/id). 그 밖의 언어는 영어로.
+ *  · 언어는 **사용자를 따라간다**: ① `?lang=` 공유 링크 ② 앱 안에서 직접 고른 언어(저장값·방금 바뀐
+ *    <html lang>) ③ 브라우저 언어(navigator.languages · navigator.language) ④ <html lang> 기본값
+ *    (ko/en/zh/ja/es/vi/fr/pt/ru/id). 그 밖의 언어는 영어로.
+ *  · 문서 기본 언어(`<html lang="en">`)를 브라우저 언어보다 먼저 읽지 않는다 — 한국어 기기(ko-KR)가
+ *    영어 대문에 들어와도 팝업은 한국어로 떠야 한다(2026-12-15 주군 지적).
  * ------------------------------------------------------------------ */
 
 type ModalApp = 'kedheon' | 'civil' | 'factfilter' | 'hangang' | 'xaea12';
@@ -216,6 +219,15 @@ const NOTE: Record<'ko' | 'en', Record<NoteKind | 'copy' | 'copied' | 'connectin
 
 const LANG_ORDER: LangCode[] = ['ko', 'en', 'zh', 'ja', 'es', 'vi', 'fr', 'pt', 'ru', 'id'];
 
+/** 앱이 사용자가 직접 고른 언어를 남기는 저장 키 — 있는 앱만 값을 가진다. */
+const SAVED_LANG_KEYS = ['kedheon:lang', 'hangang:lang', 'factfilter:lang', 'civil:lang', 'xaea12:lang', 'kd.lang'];
+
+/**
+ * 언어를 읽기 시작한 시점의 <html lang> — 이 값과 달라졌다면 **앱이 사용자의 선택으로 바꿔 쓴 것**이라
+ * 기기 언어보다 우선한다.
+ */
+let baselineDocLang: LangCode | null = null;
+
 function toLangCode(raw: string | null | undefined): LangCode | null {
   if (!raw) return null;
   const code = raw.trim().toLowerCase().split(/[-_]/)[0];
@@ -226,10 +238,40 @@ function toLangCode(raw: string | null | undefined): LangCode | null {
   return (LANG_ORDER as string[]).includes(code) ? (code as LangCode) : null;
 }
 
+/** 앱 안에서 직접 고른 언어(localStorage) — 없으면 null */
+function readSavedLang(): LangCode | null {
+  for (const key of SAVED_LANG_KEYS) {
+    try {
+      const found = toLangCode(window.localStorage.getItem(key));
+      if (found) return found;
+    } catch {
+      /* 저장소가 막히면 다음 키로 */
+    }
+  }
+  return null;
+}
+
+/** 기기(브라우저) 언어 — navigator.languages 를 순서대로 보고, 없으면 navigator.language */
+function readNavigatorLang(): LangCode | null {
+  try {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (const raw of list) {
+      const code = toLangCode(raw);
+      if (code) return code;
+    }
+  } catch {
+    /* navigator 를 읽지 못하면 다음 단계로 */
+  }
+  return null;
+}
+
 /**
- * 지금 화면의 언어.
- *  ① `?lang=` 공유 링크 ② 앱이 맞춘 <html lang>(Hangang·FactFilter 는 ?lang=·저장 언어를 반영)
- *  ③ 브라우저 언어 ④ 영어
+ * 지금 화면의 언어 — **사용자 판단이 기기 기본값보다 먼저**다.
+ *  ① `?lang=` 공유 링크
+ *  ② 앱 안에서 직접 고른 언어(저장값, 또는 열린 뒤 <html lang> 이 바뀐 경우)
+ *  ③ 브라우저 언어(navigator.languages · navigator.language)
+ *  ④ 문서 기본 언어(<html lang> — 케데헌 대문은 영어가 기본)
+ *  ⑤ 영어
  */
 function readDocLang(): LangCode {
   if (typeof window === 'undefined') return 'en';
@@ -239,10 +281,18 @@ function readDocLang(): LangCode {
   } catch {
     /* URL 을 읽지 못하면 다음 단계로 */
   }
+
+  const saved = readSavedLang();
+  if (saved) return saved;
+
   const doc = toLangCode(document.documentElement.lang);
-  if (doc) return doc;
-  const nav = toLangCode(navigator.language);
+  if (baselineDocLang === null) baselineDocLang = doc;
+  // 앱이 언어 선택으로 <html lang> 을 바꿔 썼으면 그것이 사용자의 최신 선택이다.
+  if (doc && baselineDocLang && doc !== baselineDocLang) return doc;
+
+  const nav = readNavigatorLang();
   if (nav) return nav;
+  if (doc) return doc;
   return 'en';
 }
 

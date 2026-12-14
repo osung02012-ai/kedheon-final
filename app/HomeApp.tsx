@@ -13,6 +13,7 @@ import AppIdentity from './components/AppIdentity';
 import SectionHead from './components/SectionHead';
 import LangSelect from './components/LangSelect';
 import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
+import MapaeGrade from './components/MapaeGrade';
 import BeomStory from './components/BeomStory';
 import HackathonNote from './components/HackathonNote';
 import { BeomValueNote, BeomRules } from './components/BeomPoints';
@@ -1691,7 +1692,10 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               notice={rewardNotice}
               onClaim={handleFinanceConversion}
               claimLabel={L.convertBtn}
-            />
+            >
+              {/* 05 안쪽 — 마패 등급(1 / 3 / 5 π) 실결제 · 서버 원장 판독 */}
+              <MapaeGrade lang={lang} />
+            </MapaeRewards>
 
             {/* ── 06 K-놀이 체험 · 월남뽕 — 마패 다음, 가볍게 한 판(설치·로그인 없이) ── */}
             <SectionHeader

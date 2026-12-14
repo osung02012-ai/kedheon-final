@@ -9,7 +9,8 @@ import { rateLimit } from '../../../lib/rateLimit';
 /**
  * POST /api/pass/quote — 가격을 서버가 확정한다 (클라 금액 위조 차단의 기준점)
  *
- *  - 등급(회원번호)으로 갱신가를 정한다: Genesis 0.5 · Early 0.7 · Standard 1 Pi.
+ *  - 등급(회원번호)과 무관하게 갱신가는 **1 π 단일가**다(2026-12-15 확정).
+ *    견적 행에는 등급(tier)을 함께 남기지만 금액 계산에는 쓰지 않는다.
  *  - pass_quotes에 15분짜리 견적 1행을 남기고 id를 돌려준다.
  *  - 클라이언트는 이 금액으로 Pi.createPayment를 만들고 metadata에 quoteId를 넣는다.
  *    approve 단계는 **Pi가 보관한 metadata의 quoteId**로 이 행을 찾아 금액·소유자·만료를 검증한다.

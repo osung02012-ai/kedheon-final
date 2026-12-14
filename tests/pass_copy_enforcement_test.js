@@ -74,7 +74,8 @@ for (const app of APPS) {
 }
 
 // 2-2 capability
-const kindsAllowed = new Set(['pass', 'donation', 'escrow', 'boost', 'qr', 'p2p']);
+//  kind 허용값 = pay_events.kind 제약(20261209_pay_events.sql + 20261215_pi_utility_entitlements.sql 확장)
+const kindsAllowed = new Set(['pass', 'donation', 'escrow', 'boost', 'qr', 'p2p', 'entitlement']);
 const capKeys = new Set();
 for (const cap of CAPABILITIES) {
   if (!cap.key) fail('capabilities: key 누락');
@@ -166,6 +167,32 @@ for (const key of ['benefitHangang', 'stripHangang']) {
   const text = (PASS_TEXT[key] || []).join(' ');
   if (/프리미엄|premium/i.test(text)) {
     fail(`pass-i18n.${key}: 3일 코스는 무료인데 '프리미엄' 유료 혜택으로 표기하고 있습니다 (D1=A)`);
+  }
+}
+
+// 2-8 패스 가격은 전 등급 1 π 단일가(2026-12-15 확정) — 문구·계산이 함께 어긋나지 않게
+let passPlan = null;
+try {
+  passPlan = loadTs('app/lib/passPlan.ts');
+} catch (err) {
+  fail(`passPlan.ts 를 읽지 못했습니다: ${err.message}`);
+}
+if (passPlan) {
+  for (const [tier, price] of Object.entries(passPlan.PASS_PRICE_PI || {})) {
+    if (Number(price) !== 1) fail(`passPlan: ${tier} 갱신가가 ${price} π 입니다 — 전 등급 1 π 통일 기준`);
+  }
+  for (const tier of ['pending', 'genesis', 'early', 'standard']) {
+    if (Number(passPlan.priceForTier(tier)) !== 1) {
+      fail(`passPlan: priceForTier('${tier}') 가 1 π 가 아닙니다`);
+    }
+  }
+}
+const OLD_TIER_PRICE = /0[.,]5\s*Pi|0[.,]7\s*Pi|0[.,]5\s*π|0[.,]7\s*π/i;
+for (const key of ['price', 'priceFree', 'tierGenesis', 'tierEarly', 'tierMember']) {
+  for (const text of PASS_TEXT[key] || []) {
+    if (OLD_TIER_PRICE.test(text)) {
+      fail(`pass-i18n.${key}: 폐지한 등급가(0.5·0.7)가 남아 있습니다 — "${text}"`);
+    }
   }
 }
 

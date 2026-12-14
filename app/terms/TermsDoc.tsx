@@ -237,7 +237,7 @@ const KO_SECTIONS: Section[] = [
         text: 'Kedheon.pi Pass는 Kedheon · FactFilter · Hangang에 함께 적용되는 30일 이용권입니다. 한 번 결제하면 만료일까지 이 세 앱의 패스 전용 기능을 쓸 수 있고, Pi 아이디 하나에 회원번호 하나가 발급됩니다.',
       },
       { type: 'li', text: '적용 범위 — Kedheon의 BEOM 적립 배율과 통합 패스 관리, FactFilter의 우선 검증 요청·원장 필터·기록 내보내기, Hangang의 장소 저장 무제한입니다(3일 추천 동선은 누구나 무료). 기본 열람·기본 팩트체크·기본 여행 정보는 패스 없이도 무료입니다.' },
-      { type: 'li', text: '가격 — 회원번호 순번에 따라 30일 기준 Genesis 0.5 Pi, Early 0.7 Pi, Member 1 Pi입니다. 화면에 표시되는 가격은 결제 직전 서버가 확정한 견적 금액이며, 견적은 15분간 유효합니다.' },
+      { type: 'li', text: '가격 — 30일 기준 1 Pi이며 회원번호 등급과 상관없이 같습니다(등급은 배지 표기만 가른다). 화면에 표시되는 가격은 결제 직전 서버가 확정한 견적 금액이며, 견적은 15분간 유효합니다.' },
       { type: 'li', text: '창립 이벤트 — 회원번호 1번부터 3,141번까지는 첫 30일 이용권이 무료로 부여됩니다. 이벤트의 조건·기간·잔여 수량은 운영자가 변경할 수 있으며, 변경 시 앱 화면에 공지합니다.' },
       { type: 'li', text: '만료와 연장 — 이용권은 결제일로부터 30일입니다. 만료 후에도 자동으로 결제되지 않으며, 이용자가 직접 다시 결제해야 연장됩니다. 연장 시에는 남은 기간과 지금 중 늦은 시점부터 30일이 더해집니다(중복 결제 시 누적).' },
       { type: 'li', text: '자동결제 없음 — 현재 서비스는 정기결제·자동갱신을 제공하지 않습니다. Pi Network의 온체인 구독 기능이 도입되면 별도 동의를 받은 뒤에만 적용합니다.' },
@@ -545,7 +545,7 @@ const EN_SECTIONS: Section[] = [
       },
       {
         type: 'li',
-        text: 'Price — 0.5 Pi (Genesis), 0.7 Pi (Early) or 1 Pi (Member) per 30 days, by member number. The price shown at checkout is the quote our server fixes immediately before payment, and a quote is valid for 15 minutes.',
+        text: 'Price — 1 Pi per 30 days, the same regardless of member tier (a tier only changes the badge). The price shown at checkout is the quote our server fixes immediately before payment, and a quote is valid for 15 minutes.',
       },
       {
         type: 'li',
