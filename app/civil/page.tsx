@@ -71,6 +71,19 @@ const QUICK_CODES = ['KR', 'US', 'JP', 'CN', 'IN', 'BR', 'DE', 'GB', 'FR', 'ID',
 /** 공유 링크의 표준 주소 — 옛 `kedheon.com/civil?vote=` 대신 서브도메인 루트를 쓴다. */
 const SITE_URL = 'https://civil.kedheon.com';
 
+/** 이 기기 기록(localStorage) 키 — 투표·서명은 서버 원장 전까지 여기에만 남는다. */
+const LOCAL_VOTES_KEY = 'civil.local.votes.v1';
+const LOCAL_SIGNS_KEY = 'civil.local.signs.v1';
+
+/** 저장소 쓰기 — 막힌 브라우저(사생활 모드 등)에서도 화면이 멈추지 않게 감싼다. */
+const saveLocal = (key: string, value: unknown) => {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* 저장 실패는 화면 동작을 막지 않는다 */
+  }
+};
+
 /** 마감일 표기용 — ISO 문자열을 그대로 epoch 로 (서버·클라이언트가 같은 값을 본다) */
 const DEADLINE = (iso: string) => Date.parse(iso);
 
@@ -397,6 +410,11 @@ export default function CivilPage() {
   const [lang, setLang] = useState<'KO' | 'EN'>('KO');
   const [myCountry, setMyCountry] = useState('KR');
   const [viewCountry, setViewCountry] = useState('GLOBAL');
+  /**
+   * 로컬 기록 — 화면이 `이 기기에 기록됩니다`라고 말하므로 실제로 이 기기에 남긴다(2026-12-15).
+   *  · 처음엔 빈 값으로 그려 서버 HTML 과 어겋나지 않게 하고(하이드레이션 안전), 마운트 직후 아래 effect 에서 읽어온다.
+   *  · 저장은 vote·서명을 남기는 순간 바로 한다.
+   */
   const [voted, setVoted] = useState<Record<string, 'YES' | 'NO'>>({});
   const [demanded, setDemanded] = useState<Record<string, boolean>>({});
   const [linkAgenda, setLinkAgenda] = useState('global-kyc-vote');
@@ -432,6 +450,24 @@ export default function CivilPage() {
 
   useEffect(() => {
     setNow(Date.now());
+  }, []);
+
+  // 이 기기에 남긴 투표·서명을 되살린다 (localNote 가 말하는 `이 기기 기록`의 구현).
+  useEffect(() => {
+    try {
+      const rawVotes = window.localStorage.getItem(LOCAL_VOTES_KEY);
+      if (rawVotes) {
+        const parsed = JSON.parse(rawVotes) as Record<string, 'YES' | 'NO'>;
+        if (parsed && typeof parsed === 'object') setVoted(parsed);
+      }
+      const rawSigns = window.localStorage.getItem(LOCAL_SIGNS_KEY);
+      if (rawSigns) {
+        const parsed = JSON.parse(rawSigns) as Record<string, boolean>;
+        if (parsed && typeof parsed === 'object') setDemanded(parsed);
+      }
+    } catch {
+      /* 저장소가 막힌 브라우저는 빈 상태로 둔다 */
+    }
   }, []);
 
   // `/api/beom` — 로그인한 사람의 실제 BEOM 합계. 미로그인·실패 시 표시하지 않는다.
@@ -745,13 +781,21 @@ export default function CivilPage() {
         : 'One person, one vote: only KYC citizens of that country can vote.');
     }
     if (voted[a.id]) return alert(ko ? '이미 투표에 참여하셨습니다 (1인 1표).' : 'You already voted (one person, one vote).');
-    setVoted(v => ({ ...v, [a.id]: choice }));
+    setVoted(v => {
+      const next = { ...v, [a.id]: choice };
+      saveLocal(LOCAL_VOTES_KEY, next);
+      return next;
+    });
   };
 
   const handleDemand = (m: Mall) => {
     if (!requireAuth(T.demand)) return;
     if (demanded[m.name]) return alert(ko ? '이미 서명에 참여하셨습니다.' : 'You already signed.');
-    setDemanded(d => ({ ...d, [m.name]: true }));
+    setDemanded(d => {
+      const next = { ...d, [m.name]: true };
+      saveLocal(LOCAL_SIGNS_KEY, next);
+      return next;
+    });
   };
 
   const handleCopyLink = async () => {

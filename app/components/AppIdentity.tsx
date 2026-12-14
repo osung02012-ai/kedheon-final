@@ -32,6 +32,8 @@ export default function AppIdentity({
   detail,
   detailLabel = '자세히',
   symbol,
+  symbolLabel,
+  symbolCaption,
   footer,
   right,
   variant = 'card'
@@ -45,6 +47,10 @@ export default function AppIdentity({
   detailLabel?: string;
   /** 대표 얼굴 — 그림 또는 글자 타일 (정사각 프레임을 꽉 채워 그린다) */
   symbol: React.ReactNode;
+  /** 대표 얼굴 아래 이름표 — 예: `수호자 범` (2026-12-15 범 컨셉 통합) */
+  symbolLabel?: React.ReactNode;
+  /** 이름표 아래 한 줄 캡션 — 예: `생태계 수호자 · 곁에 있기 때문에 지킨다` */
+  symbolCaption?: React.ReactNode;
   /** 띠 아래 1줄 상태·수치 (접지 않는다) */
   footer?: React.ReactNode;
   /** 이름 줄 오른쪽 끝의 작은 배지 */
@@ -90,9 +96,20 @@ export default function AppIdentity({
             {/* 대표 얼굴 112px / 데스크톱 128px — 프레임은 남기는 최소 예외.
                 2026-12-08 주군 지시: "닷파이 보이지도 않잖아, 지우고 차라리 키워. 이미지를."
                 → 그림 안의 KEDHEON.PI 띠를 잘라낸 새 크롭(512²)에 맞춰 한 체급 더 키웠다. */}
-            <div className="shrink-0 w-28 h-28 md:w-32 md:h-32 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] overflow-hidden flex items-center justify-center">
-              {symbol}
-            </div>
+            <figure className="shrink-0 w-28 md:w-32 m-0 text-center">
+              <div className="w-28 h-28 md:w-32 md:h-32 rounded-xl border border-[#e5e8eb] bg-[#f4f5f7] overflow-hidden flex items-center justify-center">
+                {symbol}
+              </div>
+              {/* 이름표 — 그림과 '범'이라는 이름을 잇는다. 그림이 무슨 범인지 이름이 말한다. */}
+              {symbolLabel && (
+                <figcaption className="mt-1.5">
+                  <p className="t-tag font-bold text-[#191f28] leading-none break-keep">{symbolLabel}</p>
+                  {symbolCaption && (
+                    <p className="mt-1 t-tag text-[#6b7684] leading-[1.45] break-keep">{symbolCaption}</p>
+                  )}
+                </figcaption>
+              )}
+            </figure>
 
             <div className="min-w-0 flex-1">
               <h1
@@ -124,9 +141,19 @@ export default function AppIdentity({
       <div className="px-4 pt-4 pb-3 md:px-5 md:pt-4.5 md:pb-3.5">
         <div className="flex items-center gap-3.5 md:gap-4">
           {/* 대표 얼굴 — 96px(모바일) / 112px(데스크톱). 앱의 얼굴로서 존재감을 세운다. */}
-          <div className="shrink-0 w-24 h-24 md:w-28 md:h-28 rounded-2xl border-2 border-black/15 bg-neutral-50 overflow-hidden flex items-center justify-center shadow-md">
-            {symbol}
-          </div>
+          <figure className="shrink-0 w-24 md:w-28 m-0 text-center">
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl border-2 border-black/15 bg-neutral-50 overflow-hidden flex items-center justify-center shadow-md">
+              {symbol}
+            </div>
+            {symbolLabel && (
+              <figcaption className="mt-1.5">
+                <p className="t-tag font-bold text-black leading-none break-keep">{symbolLabel}</p>
+                {symbolCaption && (
+                  <p className="mt-1 t-tag text-neutral-500 leading-[1.45] break-keep">{symbolCaption}</p>
+                )}
+              </figcaption>
+            )}
+          </figure>
 
           <div className="min-w-0 flex-1">
             <h1 id="app-identity" className="text-[length:calc(18px*var(--pi-scale))] md:text-[length:calc(19px*var(--pi-scale))] font-bold leading-[1.32] tracking-[-0.02em] text-black break-keep">
