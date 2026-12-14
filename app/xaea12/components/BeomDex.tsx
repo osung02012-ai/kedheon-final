@@ -402,8 +402,12 @@ export default function BeomDex({ lang, onToast }: { lang: Lang; onToast: (text:
           <thead>
             <tr className="text-neutral-400">
               <th className="text-left font-normal py-1 border-b border-neutral-200">{L('colStage')}</th>
-              <th className="text-right font-normal py-1 border-b border-neutral-200">붉은 범</th>
-              <th className="text-right font-normal py-1 border-b border-neutral-200">청색 호랑이</th>
+              <th className="text-right font-normal py-1 border-b border-neutral-200">
+                {speciesOf('red_beom') ? speciesNameOf(speciesOf('red_beom')!, lang) : 'Red Beom'}
+              </th>
+              <th className="text-right font-normal py-1 border-b border-neutral-200">
+                {speciesOf('blue_tiger') ? speciesNameOf(speciesOf('blue_tiger')!, lang) : 'Blue Tiger'}
+              </th>
               <th className="text-right font-normal py-1 border-b border-neutral-200">{L('colNone')}</th>
             </tr>
           </thead>

@@ -252,8 +252,8 @@ export function BeomSigil({
           <path d="M50 75 Q45 79.5 40 76.5" stroke={look.stroke} strokeWidth={1.6} strokeLinecap="round" fill="none" />
           <path d="M50 75 Q55 79.5 60 76.5" stroke={look.stroke} strokeWidth={1.6} strokeLinecap="round" fill="none" />
 
-          {/* 수염 */}
-          {baby ? null : whiskers(teen ? 2 : 3)}
+          {/* 수염 — 고양이는 아기 때도 있어야 고양이로 읽힌다 */}
+          {baby ? (cat ? whiskers(2) : null) : whiskers(teen ? 2 : 3)}
 
           {/* 갈기 — 어른만(턱 옆 결) */}
           {adult && (
