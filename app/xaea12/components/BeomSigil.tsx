@@ -170,12 +170,8 @@ export function BeomSigil({
           {/* 뺨 술 — 민화 호랑이의 뾰족한 뺨(고양이는 매끈) */}
           {!cat && (
             <g fill={look.face} stroke={look.stroke} strokeWidth={1.7} strokeLinejoin="round">
-              <path d={lynx ? 'M17 58 L6 61 L17 65 Z' : 'M17 60 L9 62 L17 66 Z'} />
-              <path d={lynx ? 'M16 67 L4 71 L17 74 Z' : 'M16 68 L8 70 L17 74 Z'} />
-              <path d={lynx ? 'M18 76 L9 82 L21 82 Z' : 'M18 76 L11 80 L21 81 Z'} />
-              <path d={lynx ? 'M83 58 L94 61 L83 65 Z' : 'M83 60 L91 62 L83 66 Z'} />
-              <path d={lynx ? 'M84 67 L96 71 L83 74 Z' : 'M84 68 L92 70 L83 74 Z'} />
-              <path d={lynx ? 'M82 76 L91 82 L79 82 Z' : 'M82 76 L89 80 L79 81 Z'} />
+              <path d={lynx ? 'M19 54 L5 59 L19 63 L4 69 L19 73 L7 79 L22 82 Z' : 'M19 55 L8 59 L19 63 L7 68 L19 72 L9 77 L21 81 Z'} />
+              <path d={lynx ? 'M81 54 L95 59 L81 63 L96 69 L81 73 L93 79 L78 82 Z' : 'M81 55 L92 59 L81 63 L93 68 L81 72 L91 77 L79 81 Z'} />
             </g>
           )}
 
