@@ -92,7 +92,8 @@ metadata 에 넣는다. 검증은 Pi가 보관한 metadata 의 `quoteId` 로 행
 ## 4. DB 마이그레이션 (수동 1회)
 
 `supabase/migrations/20261215_pi_utility_entitlements.sql` 를 Supabase SQL Editor 에 붙여 실행한다.
-`20261209_pay_events.sql` 이 아직 적용되지 않았다면 **둘 다** 실행해야 한다(순서 무관, 둘 다 idempotent).
+순서는 `20261209_pay_events.sql` → `20261215_pi_utility_entitlements.sql` 이다(둘 다 idempotent).
+이 파일을 먼저 실행했다면 20261209 뒤에 한 번 더 실행하면 된다.
 
 앱은 표가 없어도 500 으로 죽지 않는다:
 - `pay_events` 없음 → 원장 기록만 건너뜀(`ledger:'not_ready'`)

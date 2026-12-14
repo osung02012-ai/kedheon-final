@@ -7,9 +7,9 @@
 --     1) Supabase 대시보드 → kedheon-db(서울) → SQL Editor → 이 파일 전체 붙여넣기 → Run
 --     2) 또는 psql "$SUPABASE_DB_URL" -f 20261215_pi_utility_entitlements.sql
 --   **이 파일은 여러 번 실행해도 안전하다**(if not exists / create or replace).
---   ※ `20261209_pay_events.sql` 을 아직 실행하지 않았다면 이 파일이 먼저 실행돼도 된다
---     (apps 표를 이 파일에서도 만들고, pay_events 가 없으면 kind 확장만 건너뛴다).
---     다만 결제 원장(pay_events)을 쓰려면 20261209 도 함께 적용해야 한다.
+--   ★ 순서: `20261209_pay_events.sql` 을 **먼저** 실행하고 이 파일을 실행한다.
+--     (이 파일을 먼저 실행했다면, 20261209 실행 뒤에 이 파일을 한 번 더 실행하면 된다 — 재실행은 무해)
+--     이유: pay_events 표가 없을 때는 kind 확장을 건너뛰므로, 나중에 만들어진 표의 옛 제약이 남을 수 있다.
 --
 --   왜 필요한가
 --     · 마패 등급·팬방 권한·리포트 열람처럼 "결제로 열린 범위"는 패스 만료일과 다른 축이다.
@@ -45,20 +45,32 @@ on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- 1. pay_events.kind 확장 — 'entitlement' (권한 상품)
---    기존 제약 이름은 인라인 check 가 만든 pay_events_kind_check 다.
---    표가 아직 없으면(20261209 미적용) 조용히 건너뛴다.
+--    · 제약 이름을 고정하지 않고, kind 를 언급하는 check 제약을 모두 걷어낸 뒤 하나만 다시 건다
+--      (20261209 의 인라인 check 이름과 어긋나도 옛 제약이 남지 않는다).
+--    · 표가 없으면(20261209 미적용) 조용히 건너뛴다 — 그때는 20261209 실행 뒤 이 파일을 다시 실행한다.
 -- ---------------------------------------------------------------------------
-do $$
+do $do$
+declare
+  r record;
 begin
   if exists (
     select 1 from information_schema.tables
      where table_schema = 'public' and table_name = 'pay_events'
   ) then
-    alter table public.pay_events drop constraint if exists pay_events_kind_check;
+    for r in
+      select conname
+        from pg_constraint
+       where conrelid = 'public.pay_events'::regclass
+         and contype = 'c'
+         and pg_get_constraintdef(oid) ilike '%kind%'
+    loop
+      execute format('alter table public.pay_events drop constraint %I', r.conname);
+    end loop;
+
     alter table public.pay_events add constraint pay_events_kind_check check (kind in
       ('pass','donation','escrow','boost','qr','p2p','entitlement'));
   end if;
-end $$;
+end $do$;
 
 -- ---------------------------------------------------------------------------
 -- 2. 권한 원장
@@ -165,18 +177,18 @@ begin
     case when p_days is null then null else now() + (p_days || ' days')::interval end
   )
   on conflict (app_id, uid, entitlement_key, scope) do update
-     set level      = greatest(public.user_entitlements.level, excluded.level),
+     set level      = greatest(user_entitlements.level, excluded.level),
          mode       = excluded.mode,
          status     = 'active',
          revoked_at = null,
-         username   = coalesce(excluded.username, public.user_entitlements.username),
+         username   = coalesce(excluded.username, user_entitlements.username),
          source     = excluded.source,
-         payment_id = coalesce(excluded.payment_id, public.user_entitlements.payment_id),
-         amount_pi  = coalesce(excluded.amount_pi, public.user_entitlements.amount_pi),
-         metadata   = public.user_entitlements.metadata || excluded.metadata,
+         payment_id = coalesce(excluded.payment_id, user_entitlements.payment_id),
+         amount_pi  = coalesce(excluded.amount_pi, user_entitlements.amount_pi),
+         metadata   = user_entitlements.metadata || excluded.metadata,
          -- 영구(null) 가 섞이면 영구가 이긴다(GREATEST 는 NULL 을 무시하고, 모두 NULL 이면 NULL)
          expires_at = greatest(
-                        public.user_entitlements.expires_at,
+                        user_entitlements.expires_at,
                         excluded.expires_at
                       )
   returning * into v_row;
