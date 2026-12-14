@@ -28,11 +28,21 @@ export const metadata: Metadata = {
     siteName: 'Civil',
     locale: 'ko_KR',
     type: 'website',
+    // 링크 공유 카드에도 앱의 얼굴(암행어사 범)이 뜨게 한다 — 512² 정사각 WebP.
+    images: [
+      {
+        url: `${SITE_URL}/civil-hero.webp`,
+        width: 512,
+        height: 512,
+        alt: 'Civil · 케데헌 KYC 1인 1표 거버넌스',
+      },
+    ],
   },
   twitter: {
     card: 'summary',
     title: OG_TITLE,
     description: OG_DESCRIPTION,
+    images: [`${SITE_URL}/civil-hero.webp`],
   },
   robots: { index: true, follow: true },
 };

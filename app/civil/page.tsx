@@ -638,12 +638,13 @@ export default function CivilPage() {
           detail={T.heroDesc}
           detailLabel={T.more}
           symbol={
-            <span
-              className="w-full h-full flex items-center justify-center bg-black text-white font-black leading-none tracking-[-0.02em] text-[length:calc(42px*var(--pi-scale))]"
-              aria-hidden="true"
-            >
-              C
-            </span>
+            <img
+              src="/civil-hero.webp"
+              alt="Civil"
+              width={512}
+              height={512}
+              className="w-full h-full object-cover"
+            />
           }
         />
 
