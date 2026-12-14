@@ -293,12 +293,12 @@ export default function BeomDex({ lang, onToast }: { lang: Lang; onToast: (text:
                     <BeomSigil
                       species={sp}
                       stage={(progress.specials[sp.id]?.stage as BeomStage) || 'adult'}
-                      size={40}
+                      size={46}
                       dim={!owned}
                       label={speciesNameOf(sp, lang)}
                     />
                   ) : (
-                    <BeomSigil species={sp} stage={stage || 'baby'} size={40} label={speciesNameOf(sp, lang)} />
+                    <BeomSigil species={sp} stage={stage || 'baby'} size={46} label={speciesNameOf(sp, lang)} />
                   )}
                 </div>
                 <p className="t-tag font-bold text-black truncate mt-1">{speciesNameOf(sp, lang)}</p>
@@ -349,7 +349,7 @@ export default function BeomDex({ lang, onToast }: { lang: Lang; onToast: (text:
                 const open = stageIndexOf(pickedShards) >= i;
                 return (
                   <div key={st.id} className="flex-1 flex flex-col items-center gap-1">
-                    <BeomSigil species={pickedInfo} stage={st.id} size={52} dim={!open} label={`${speciesNameOf(pickedInfo, lang)} ${L(STAGE_KEY[st.id])}`} />
+                    <BeomSigil species={pickedInfo} stage={st.id} size={62} dim={!open} label={`${speciesNameOf(pickedInfo, lang)} ${L(STAGE_KEY[st.id])}`} />
                     <span className={`t-tag ${open ? 'text-black' : 'text-neutral-400'}`}>{L(STAGE_KEY[st.id])}</span>
                     <span translate="no" className="notranslate t-tag text-neutral-400">
                       {st.at}
