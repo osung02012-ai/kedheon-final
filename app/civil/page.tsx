@@ -582,7 +582,7 @@ export default function CivilPage() {
     voteNo: ko ? '반대' : 'Vote NO',
     votedYes: ko ? '찬성 1표를 남겼습니다' : 'You voted YES',
     votedNo: ko ? '반대 1표를 남겼습니다' : 'You voted NO',
-    voteNeedsLogin: ko ? 'π 로그인 후 1인 1표로 참여할 수 있습니다' : 'Sign in with Pi to vote (one person, one vote)',
+    voteNeedsLogin: ko ? 'π 로그인 후 1표' : 'Sign in to vote',
     locked: ko ? '내 국가 안건이 아니어서 참관만 가능합니다' : 'Not your country’s agenda — view only',
     voters: ko ? '명 참여' : ' voters',
     tallyLabel: ko ? '집계 기준' : 'Tally as of',
@@ -912,7 +912,7 @@ export default function CivilPage() {
 
         {/* 3단계 피해 구제 로드맵 — 첫 화면에서 이 앱이 어떤 순서로 작동하는지 보여 준다 */}
         <p className="mt-4 mb-1 t-tag text-[#6b7684] text-left">{T.roadmapLabel}</p>
-        <nav aria-label={T.roadmapLabel} className="border-y border-[#e5e8eb]">
+        <nav aria-label={T.roadmapLabel} className="border-t border-[#e5e8eb]">
           {T.steps.map((s, i) => (
             <button
               key={s.no}
@@ -1102,7 +1102,7 @@ export default function CivilPage() {
                 </p>
 
                 {/* ③ 집계 기준 시각 · 마감일 */}
-                <p className="t-tag text-[#8b95a1] mt-0.5">{metaLine(a)}</p>
+                <p className="t-tag text-[#6b7684] mt-0.5">{metaLine(a)}</p>
 
                 {/* ④ 찬반 요약 — 얇은 바 한 줄 */}
                 {total === 0 ? (
@@ -1115,7 +1115,7 @@ export default function CivilPage() {
                     </div>
                     <div className="mt-1 w-full bg-[#e5e8eb] h-1.5 rounded-full overflow-hidden flex">
                       <div className="bg-[#191f28] h-full" style={{ width: `${yesPct}%` }}></div>
-                      <div className="bg-[#8b95a1] h-full" style={{ width: `${noPct}%` }}></div>
+                      <div className="bg-[#6b7684] h-full" style={{ width: `${noPct}%` }}></div>
                     </div>
                   </div>
                 )}
@@ -1164,7 +1164,7 @@ export default function CivilPage() {
         )}
 
         {/* 투표·제안의 저장 범위를 정직하게 밝힌다 */}
-        <p className="t-tag text-[#8b95a1] mt-2.5 leading-[1.55] text-left">{T.localNote}</p>
+        <p className="t-tag text-[#6b7684] mt-2.5 leading-[1.55] text-left">{T.localNote}</p>
 
         {/* 시민 검증 풀 — 🐆 범 도우미가 #civil-pool 로 안내한다 */}
         <section id="civil-pool" className="border-t border-[#e5e8eb] mt-7 pt-4 text-left scroll-mt-20">
@@ -1211,7 +1211,7 @@ export default function CivilPage() {
         <section className="border-t border-[#e5e8eb] mt-7 pt-4 text-left">
           <h2 className="t-card text-[#191f28]">{T.signTitle}</h2>
           <p className="t-sub text-[#4e5968] mt-1 leading-[1.65]">{T.signDesc}</p>
-          <ul className="mt-2 border-y border-[#f2f4f6] divide-y divide-[#f2f4f6]">
+          <ul className="mt-2 border-t border-[#f2f4f6] divide-y divide-[#f2f4f6]">
             {MALLS.map(m => (
               <li key={m.name} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
