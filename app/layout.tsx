@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import PiProvider from "./components/PiProvider";
+import PiFirstVisitModal from "./components/PiFirstVisitModal";
 import BeomGuideBot from "./components/BeomGuideBot";
 import { PI_TEXT_SCALE_SCRIPT } from "./components/piTextScale";
 
@@ -105,7 +106,17 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <PiProvider>{children}</PiProvider>
+        <PiProvider>
+          {children}
+          {/*
+            🚪 첫 진입 Pi 로그인 팝업 — 5개 앱(Kedheon · FactFilter · Hangang · Civil · XAEA12) 공통
+            · 호스트·경로로 앱을 스스로 판별하고(서브도메인 판별이 먼저), /privacy·/terms·/about·/qr·/verify
+              와 공유 딥링크(?topic= · ?vote= …)에서는 스스로 숨는다.
+            · 이미 Pi 로그인된 상태에서는 절대 뜨지 않고, [일반 화면 보기]로 닫으면 이 앱 기준 7일간 다시 뜨지 않는다.
+            · PiProvider 안쪽에 두는 이유: connect()(Pi.authenticate)를 그대로 쓰기 위해서다.
+          */}
+          <PiFirstVisitModal />
+        </PiProvider>
         {/*
           🐆 범 도우미 — 6대 앱 공통 가이드 봇(API 비용 0원)
           · 호스트·경로로 현재 앱을 스스로 판별하고, /privacy·/terms 에서는 스스로 숨는다.
