@@ -129,3 +129,23 @@ Pi 수신 지갑(멀티시그) 코어팀 심사가 끝나면 Pi Browser 실기�
 end-to-end(승인 → 완료 → 원장 등급)를 확인한다.
 
 다음 단계: 3단계 `Hangang` 팬방(방장 통제 권한 + 목록/방 안 글 수 불일치) → 4단계 `FactFilter` → 5단계 월남뽕 → 6단계 Civil.
+
+---
+
+## 7. 실서버 검수 기록 (2026-12-15 01:30 KST)
+
+배포: `kedheon.com` (Vercel Production, 커밋 `3dc9442`)
+
+| 확인 | 결과 |
+|---|---|
+| `GET /api/pay/catalog?app=kedheon` | `level:'not_ready'` · `mapae_1/3/5` `active:true` · `sellable:false` · `blockedReason:'ledger_not_ready'` |
+| `GET /api/pay/entitlements` | `tables:{user_entitlements:'not_ready', pay_events:'not_ready'}` |
+| 홈 `/?lang=ko` 05 섹션 | 'MAPAE GRADE · 마패 등급 · 내 등급 — · Pass 1 Pi / 30일 · 1 π / 3 π / 5 π 3단 · Pi Browser 안내' 표시, 등급 버튼 잠김(누르면 실패하는 버튼 없음) |
+| 패스 등급 3줄 | 'Genesis … 이후 1 Pi / 30일' · 'Early … 1 Pi / 30일' · 'Standard … 1 Pi / 30일' |
+| `/pass` 로그인 전 | '1 Pi / 30일' 표시 |
+| 가로 넘침(384 CSS px 환산) | 홈 · `/pass` · `/factfilter` 모두 0px |
+| 첫 진입 팝업(ko-KR 기기, 문서 언어 en) | **한국어 'Pi 로그인하시겠습니까?'** — `kedheon.com/factfilter` · `kedheon-final.vercel.app` 에서 확인 |
+| 런타임 오류 | 계측 구간(새로고침·상세 펼치기·패스 시트 열기)에서 error·unhandledrejection 0건 |
+
+남은 검수: **Pi Browser 실기기**에서 1 π 결제 1건(승인→완료→원장 등급)은 위 §6 의 DB 적용과 지갑 심사 통과 뒤에만 가능하다.
+검수 이미지: `downloads/stage2_check/mapae_block_ko.png` · `first_visit_modal_ko.png` · `kedheon_home_stage2_ko_final-2026-12-15-013006.pdf`
