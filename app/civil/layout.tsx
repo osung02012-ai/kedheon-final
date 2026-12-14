@@ -11,16 +11,22 @@ const SITE_URL = 'https://civil.kedheon.com';
 
 const TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
 const DESCRIPTION =
-  '케데헌(Kedheon)의 Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. KYC 실명 1인 1표로 238개국 시민이 ARS·챗봇 상담 방해·숨은 보험 환급금 같은 생활 주권 안건에 투표하고, 내 피해·주권 요구를 직접 올릴 수 있습니다.';
+  '케데헌(Kedheon)의 Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. KYC 실명 1인 1표로 238개국 시민이 ARS·챗봇 상담 방해·숨은 보험 환급금 같은 생활 주권 안건에 투표하고, 피해 제보 → 집단분쟁조정·공정위 연결 → 언론·여론 확산의 3단계로 구제를 이어 갑니다.';
 const OG_TITLE = 'Civil · 케데헌 KYC 1인 1표 거버넌스';
 const OG_DESCRIPTION =
-  '케데헌(Kedheon) Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. 238개국 KYC 실명 1인 1표 거버넌스, 생활 주권 안건에 시민이 직접 투표.';
+  '케데헌(Kedheon) Civil — 사람의 피해와 의지, AI의 지능이 모여 주권을 찾아오는 곳. 238개국 KYC 실명 1인 1표 거버넌스, 피해 제보에서 구제까지 3단계.';
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: SITE_URL },
+  // 탭·홈화면 아이콘 — K·F·H 와 같은 한지·호랑이 물결 바탕에 뮤즈 붓글씨 'C' + 원형 PI 인장
+  //  (앱 안의 대표 얼굴 civil-hero.webp 암행어사 범은 그대로 둔다)
+  icons: {
+    icon: [{ url: '/civil-icon.png', sizes: '256x256', type: 'image/png' }],
+    apple: [{ url: '/apple-icon-civil.png', sizes: '180x180', type: 'image/png' }]
+  },
   openGraph: {
     title: OG_TITLE,
     description: OG_DESCRIPTION,
