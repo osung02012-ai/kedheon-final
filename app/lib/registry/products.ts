@@ -127,6 +127,9 @@ export const PRODUCTS: ProductDef[] = [
   // ── 3단계 Hangang: 팬방 권한(0.5 ~ 1 π) ─────────────────────────────────
   //   금액은 서버 고정가 두 단계로 둔다(클라이언트가 금액을 못 고른다).
   //   0.5 π = 7일 입장·발언 / 1 π = 30일 방 개설. scope 는 metadata.room.
+  //   2026-12-15 주군 확정 — 두 상품 모두 판매 개시(active:true).
+  //   등급 무료 경로(마패 3 · Pass · 누적 500 BEOM)는 서버 판정(hangang/lib/fanroomAccess.ts)이
+  //   상품보다 먼저 열어 준다 — 두 길을 다 열어 둔다.
   {
     id: 'hangang_fanroom',
     appId: 'hangang',
@@ -135,10 +138,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product', 'room'], optional: ['topic', 'app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'hangang.fanroom', level: 1, scopeFrom: 'room', days: 7 },
     stage: 3,
-    note: '3단계 UI와 같은 커밋에서 active:true 로 켠다(0.5 π · 7일).'
+    note: '0.5 π · 7일 · 방 단위 입장·발언. 프리미엄 방에서만 필요하고 읽기는 무료다.'
   },
   {
     id: 'hangang_fanroom_open',
@@ -148,10 +151,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product', 'room'], optional: ['topic', 'app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'hangang.fanroom.open', level: 1, scopeFrom: 'room', days: 30 },
     stage: 3,
-    note: '1 π · 30일 개설. active 는 3단계에서 켠다.'
+    note: '1 π · 30일 · 방 단위 개설. 개설한 방은 그 30일 동안 프리미엄 방이 된다.'
   },
 
   // ── 4단계 FactFilter: 리포트·봉인·우선 검증 ──────────────────────────────

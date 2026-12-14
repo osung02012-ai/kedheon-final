@@ -3,12 +3,13 @@ import { sbFetch, sbSelect, supabaseConfigured } from '../../../../lib/supabaseA
 import { cleanText, isMissingTable, json } from '../../../../lib/hangangServer';
 import { rateLimit } from '../../../../lib/rateLimit';
 import { FAN_TOPIC_ORDER, noticeZone, parseRoom } from '../../../../hangang/lib/fanroom';
+import { hostInfoOf } from '../../../../lib/hangangFanroomServer';
 
 /**
  * POST /api/hangang/fanroom/notice — 📌 방 소개·공지 (방장만)
  *
  *  body: { room: "KR-KPOP", text: "한 줄 소개" }   Authorization: Bearer <Pi accessToken>
- *  - 방장 = 그 방에 첫 글을 남긴 사람. 아니면 403.
+ *  - 방장 = 방 정보(커스텀 방 개설자)가 있으면 개설자, 없으면 그 방에 첫 글을 남긴 사람. 아니면 403.
  *  - zone 'N:<방 열쇠>' 의 hidden 행(body='ANN|...')으로 남기고, 방 조회는 가장 최근 것 하나를 읽는다.
  *  - 빈 문자열을 보내면 소개를 지운다.
  */
@@ -42,15 +43,9 @@ export async function POST(req: Request) {
   const limited = rateLimit(`hangangfan:notice:${uid}`, 5, 60_000);
   if (!limited.ok) return json({ ok: false, error: 'too_many_requests', retry: limited.retryAfterSeconds }, 429);
 
-  const first = await sbSelect<Row>(
-    'hangang_fan_posts',
-    `select=id,uid,created_at&hidden=eq.false&zone=eq.${encodeURIComponent(ref.key)}&order=created_at.asc&limit=1`
-  );
-  if (!first.ok) {
-    return json({ ok: false, error: isMissingTable(first.status, first.error) ? 'db_not_ready' : 'read_failed' }, 503);
-  }
-  const host = (first.data ?? [])[0];
-  if (!host || host.uid !== uid) return json({ ok: false, error: 'not_host' }, 403);
+  /* 방장 판정은 방 정보(개설자) → 첫 글 순서 — 모더레이션·글쓰기와 같은 규칙. */
+  const host = await hostInfoOf(ref);
+  if (!host.uid || host.uid !== uid) return json({ ok: false, error: 'not_host' }, 403);
 
   if (!text) {
     const old = await sbSelect<Row>(

@@ -4,37 +4,55 @@ import { cleanText, clientIp, isMissingTable, json } from '../../../lib/hangangS
 import { rateLimit } from '../../../lib/rateLimit';
 import {
   FAN_TOPIC_ORDER,
+  ROOM_POSTS_PAGE,
+  ROOM_ROWS_LIMIT,
   commentZone,
   decodeComment,
   decodePostBody,
+  decodeRoomMeta,
   encodePostBody,
   isYoutubeShort,
   normalizeFanTopic,
   noticeZone,
   parseRoom,
   roomIdOf,
+  roomMetaZone,
   stripYoutubeUrl,
   youtubeId,
   youtubeUrlInText,
-  type FanTopic,
   type PostMedia
 } from '../../../hangang/lib/fanroom';
+import { summarizeRooms, type FanRow, type MetaEntry } from '../../../hangang/lib/fanroomSummary';
+import { FANROOM_ACCESS, roomMetaView } from '../../../hangang/lib/fanroomAccess';
+import {
+  filterRoomRows,
+  ledgerStateOf,
+  roomAccessFor,
+  roomRowFilterParam
+} from '../../../lib/hangangFanroomServer';
 
 /**
  * /api/hangang/fanroom — 💬 팬심방 (실DB hangang_fan_posts)
  *
  *  GET ?rooms=1 : 방 목록 요약. 글·공감을 방(zone)별로 묶어 글 수·공감 수·유입(방장 제외 참여자)·
- *                 방장·최근 글·부스트 남은 시간을 돌려준다. (누구나)
- *  GET ?room=KR-KPOP : 그 방의 글 목록 + 글마다 댓글·사진·영상·방장 여부. Authorization이 있으면 liked·mine.
+ *                 방장·최근 글·부스트 남은 시간·커스텀 방 이름을 돌려준다. (누구나)
+ *  GET ?room=KR-KPOP : 그 방의 글 목록 + 글마다 댓글·사진·영상·방장 여부·내 권한(access).
+ *                 Authorization이 있으면 liked·mine·내 권한이 채워진다.
  *  POST { room | country+topic, topic, body, image?, video?, short? } — Bearer 토큰 필수.
  *      남용 방지: 같은 uid 5초 쿨타임·하루 10건. 본문 500자 이하, 사진·영상은 선택(본문 없이도 가능).
- *  DELETE ?id=123 : 내가 쓴 글만 지운다.
+ *      프리미엄 방(개설자가 연 유료 방)은 입장권·등급·방장만 쓸 수 있다(403 entry_required).
+ *  DELETE ?id=123 : 내가 쓴 글만 지운다. (방장의 남의 글 정리는 /moderate)
  *
  *  · 스키마 변경 없음 — 방은 `zone`(옛 권역 칸)에 방 열쇠를 담는다.
  *  · 사진/영상은 본문 끝 표식 한 줄(⟦M⟧{json})로 붙고, 공개 API가 풀어서 준다. 옛 글은 그대로 읽힌다.
  *  · 댓글은 hidden=true 행, zone='C:<방 열쇠>', body='<글 id>|<내용>' — 목록·집계와 섞이지 않는다.
  *  · 방 소개/공지도 hidden 행(zone='N:<방 열쇠>'). 부스트는 기존 BOOST 표식 행 그대로.
+ *  · 커스텀 방 정보는 hidden 행(zone='R:<방 열쇠>', body='ROOM|{json}') — 개설자·이름·프리미엄 기한.
  *  · 유입 = 방장을 뺀, 그 방에 글을 남기거나 공감한 사람 수(중복 없음).
+ *
+ *  ★ 글 수 일치(2026-12-15) — 목록 요약과 방 안 조회가 **같은 방 판정**(`roomRowFilter` 로 DB 를 고르고
+ *    `rowInRoom` 으로 한 번 더 거름)과 **같은 상한**(ROOM_ROWS_LIMIT)을 쓴다. 그래서 방 카드의 글 수와
+ *    방 안의 글 수가 어긋나지 않는다. 방 안은 최근 ROOM_POSTS_PAGE(100)개만 그리지만 `count` 는 전체다.
  */
 
 export const runtime = 'nodejs';
@@ -48,18 +66,7 @@ const TOPICS = new Set<string>(FAN_TOPIC_ORDER);
 const BOOST_WINDOW_MS = 24 * 60 * 60 * 1000;
 const COMMENTS_PER_POST = 100;
 
-interface FanRow {
-  id: number;
-  uid: string | null;
-  pi_username: string | null;
-  zone: string | null;
-  topic: string | null;
-  body: string | null;
-  likes: number | null;
-  liked_uids: unknown;
-  hidden?: boolean | null;
-  created_at: string | null;
-}
+type RoomRow = FanRow;
 
 export interface PublicComment {
   id: number;
@@ -84,7 +91,7 @@ function allowedImage(raw: string): string {
   return '';
 }
 
-function publicRow(r: FanRow, viewerUid: string, hostUid: string, comments: PublicComment[]) {
+function publicRow(r: RoomRow, viewerUid: string, hostUid: string, comments: PublicComment[]) {
   const ref = parseRoom(r.zone, r.topic ?? undefined);
   const { text, media } = decodePostBody(r.body);
   return {
@@ -106,7 +113,7 @@ function publicRow(r: FanRow, viewerUid: string, hostUid: string, comments: Publ
 }
 
 /** 댓글 행 → 글 id별 묶음. */
-function groupComments(rows: FanRow[], viewerUid: string, hostUid: string) {
+function groupComments(rows: RoomRow[], viewerUid: string, hostUid: string) {
   const map = new Map<number, PublicComment[]>();
   for (const row of rows) {
     const parsed = decodeComment(row.body);
@@ -126,98 +133,17 @@ function groupComments(rows: FanRow[], viewerUid: string, hostUid: string) {
   return map;
 }
 
-interface RoomSummary {
-  key: string;
-  country: string;
-  topic: FanTopic;
-  posts: number;
-  likes: number;
-  inflow: number;
-  host: string;
-  hostMine: boolean;
-  lastAt: string | null;
-  boostUntil: string | null;
-}
-
-/** 방(zone)별로 글·공감·참여자를 묶는다. */
-function summarize(rows: FanRow[], boosts: FanRow[], viewerUid: string): RoomSummary[] {
-  const map = new Map<string, RoomSummary>();
-  const participants = new Map<string, Set<string>>();
-  const hostUid = new Map<string, { uid: string; at: number; name: string }>();
-
-  for (const r of rows) {
-    const ref = parseRoom(r.zone, r.topic ?? undefined);
-    const row = map.get(ref.key);
-    const at = r.created_at ? Date.parse(r.created_at) : 0;
-    const likes = Number(r.likes ?? 0) || 0;
-    if (row) {
-      row.posts += 1;
-      row.likes += likes;
-      if (!row.lastAt || (r.created_at && Date.parse(row.lastAt) < at)) row.lastAt = r.created_at;
-    } else {
-      map.set(ref.key, {
-        key: ref.key,
-        country: ref.country,
-        topic: ref.topic,
-        posts: 1,
-        likes,
-        inflow: 0,
-        host: '',
-        hostMine: false,
-        lastAt: r.created_at,
-        boostUntil: null
-      });
-    }
-    const set = participants.get(ref.key) ?? new Set<string>();
-    if (r.uid) set.add(r.uid);
-    likedUids(r.liked_uids).forEach(u => set.add(u));
-    participants.set(ref.key, set);
-
-    const host = hostUid.get(ref.key);
-    if (r.uid && (!host || at < host.at)) {
-      hostUid.set(ref.key, { uid: r.uid, at, name: r.pi_username || '' });
-    }
+/** 방 정보 행(R:) → 방 열쇠별 방 정보. 목록·방 안이 같은 이름을 보여 준다. */
+function metaEntries(rows: { zone: string | null; body: string | null }[]): MetaEntry[] {
+  const out: MetaEntry[] = [];
+  for (const row of rows) {
+    const zone = row.zone ?? '';
+    if (!zone.startsWith('R:')) continue;
+    const key = zone.slice(2);
+    const meta = decodeRoomMeta(row.body);
+    if (meta) out.push({ key, meta });
   }
-
-  const now = Date.now();
-  for (const boost of boosts) {
-    const ref = parseRoom(boost.zone, boost.topic ?? undefined);
-    const until = boost.created_at ? Date.parse(boost.created_at) + BOOST_WINDOW_MS : 0;
-    if (until <= now) continue;
-    const row = map.get(ref.key);
-    const iso = new Date(until).toISOString();
-    if (row) {
-      if (!row.boostUntil || Date.parse(row.boostUntil) < until) row.boostUntil = iso;
-    } else {
-      map.set(ref.key, {
-        key: ref.key,
-        country: ref.country,
-        topic: ref.topic,
-        posts: 0,
-        likes: 0,
-        inflow: 0,
-        host: '',
-        hostMine: false,
-        lastAt: null,
-        boostUntil: iso
-      });
-    }
-  }
-
-  for (const [key, row] of map) {
-    const host = hostUid.get(key);
-    if (host) {
-      row.host = host.name;
-      row.hostMine = Boolean(viewerUid) && host.uid === viewerUid;
-    }
-    const set = participants.get(key);
-    if (set) {
-      /* 유입은 '방장을 뺀 참여자 수' — 보는 사람과 무관하게 같은 값이어야 한다. */
-      row.inflow = Math.max(0, set.size - (host ? 1 : 0));
-    }
-  }
-
-  return [...map.values()];
+  return out;
 }
 
 export async function GET(req: Request) {
@@ -225,10 +151,14 @@ export async function GET(req: Request) {
   if (!limited.ok) return json({ ok: false, error: 'too_many_requests', retry: limited.retryAfterSeconds }, 429);
 
   let viewerUid = '';
+  let viewerName = '';
   const token = bearerToken(req);
   if (token) {
     const verified = await verifyPiAccessToken(token);
-    if (verified.ok) viewerUid = verified.user.uid;
+    if (verified.ok) {
+      viewerUid = verified.user.uid;
+      viewerName = verified.user.username;
+    }
   }
 
   if (!supabaseConfigured()) return json({ ok: true, db: 'unconfigured', rooms: [], posts: [] });
@@ -237,82 +167,106 @@ export async function GET(req: Request) {
   const roomParam = url.searchParams.get('room');
   const roomsOnly = url.searchParams.get('rooms') === '1';
 
-  const base = 'select=id,uid,pi_username,zone,topic,body,likes,liked_uids,created_at&hidden=eq.false';
+  /* 요약에는 본문이 필요 없다 — 사진 폴백 본문까지 실려 오지 않게 칸을 줄여 읽는다. */
+  const base = 'select=id,uid,pi_username,zone,topic,likes,liked_uids,created_at&hidden=eq.false';
 
   if (roomsOnly) {
-    const [rows, boosts] = await Promise.all([
-      sbSelect<FanRow>('hangang_fan_posts', `${base}&order=created_at.desc&limit=1000`),
+    const [rows, boosts, metaRows] = await Promise.all([
+      sbSelect<FanRow>('hangang_fan_posts', `${base}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`),
       sbSelect<FanRow>(
         'hangang_fan_posts',
         `select=id,uid,zone,topic,created_at&hidden=eq.true&body=like.${encodeURIComponent(
           'BOOST%'
-        )}&created_at=gte.${encodeURIComponent(new Date(Date.now() - BOOST_WINDOW_MS).toISOString())}&limit=1000`
+        )}&created_at=gte.${encodeURIComponent(new Date(Date.now() - BOOST_WINDOW_MS).toISOString())}&limit=${ROOM_ROWS_LIMIT}`
+      ),
+      sbSelect<{ zone: string | null; body: string | null }>(
+        'hangang_fan_posts',
+        `select=id,zone,body&hidden=eq.true&zone=like.${encodeURIComponent('R:%')}&order=created_at.desc&limit=500`
       )
     ]);
     if (!rows.ok) {
-      return json({ ok: true, db: isMissingTable(rows.status, rows.error) ? 'not_ready' : 'error', rooms: [], posts: [] });
+      return json({ ok: true, db: isMissingTable(rows.status, rows.error) ? 'not_ready' : 'error', rooms: [] });
     }
     return json({
       ok: true,
       db: 'ready',
-      rooms: summarize(rows.data ?? [], boosts.ok ? boosts.data ?? [] : [], viewerUid)
+      rooms: summarizeRooms(
+        rows.data ?? [],
+        boosts.ok ? boosts.data ?? [] : [],
+        viewerUid,
+        metaRows.ok ? metaEntries(metaRows.data ?? []) : []
+      )
     });
   }
 
   const ref = parseRoom(roomParam, url.searchParams.get('topic') ?? undefined);
-  const rows = await sbSelect<FanRow>(
-    'hangang_fan_posts',
-    `${base}&zone=eq.${encodeURIComponent(ref.key)}&order=created_at.desc&limit=100`
-  );
-  if (!rows.ok) {
+
+  const [rowsRes, metaRows] = await Promise.all([
+    sbSelect<RoomRow>(
+      'hangang_fan_posts',
+      `${base}&${roomRowFilterParam(ref)}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`
+    ),
+    sbSelect<{ zone: string | null; body: string | null }>(
+      'hangang_fan_posts',
+      `select=id,zone,body&hidden=eq.true&zone=eq.${encodeURIComponent(roomMetaZone(ref.key))}&order=created_at.desc&limit=1`
+    )
+  ]);
+  /*
+   * 안전장치 — DB 가 방 조건(`or=...`)을 거부하면(PostgREST 문법 차이 등) 보이는 글을 통째로 읽어
+   * 아래 공통 판정(`filterRoomRows`)으로 거른다. 목록 요약과 같은 상한·같은 규칙이라 글 수는 그대로 맞는다.
+   */
+  const fallbackNeeded = !rowsRes.ok && !isMissingTable(rowsRes.status, rowsRes.error);
+  const safeRows = fallbackNeeded
+    ? await sbSelect<RoomRow>('hangang_fan_posts', `${base}&order=created_at.desc&limit=${ROOM_ROWS_LIMIT}`)
+    : rowsRes;
+  if (!safeRows.ok) {
     return json({
       ok: true,
-      db: isMissingTable(rows.status, rows.error) ? 'not_ready' : 'error',
+      db: isMissingTable(safeRows.status, safeRows.error) ? 'not_ready' : 'error',
       room: ref.key,
       posts: []
     });
   }
 
-  /* 방장 = 그 방의 첫 글을 남긴 사람 (방 목록의 요약과 같은 기준) */
-  const first = (rows.data ?? []).reduce<FanRow | null>((old, row) => {
-    if (!row.uid) return old;
-    if (!old) return row;
-    return (row.created_at ?? '') < (old.created_at ?? '') ? row : old;
-  }, null);
-  const hostUid = first?.uid ?? '';
-  const hostName = first?.pi_username ?? '';
+  /* DB 가 넉넉하게 고른 행을 요약과 같은 규칙으로 한 번 더 거른다 — 두 화면의 글 수가 같은 근거. */
+  const rows = filterRoomRows(ref, safeRows.data ?? []);
+  const meta = decodeRoomMeta((metaRows.ok ? metaRows.data ?? [] : [])[0]?.body);
+  const metaView = roomMetaView(meta);
 
-  const [commentRows, noticeRows, boostRows] = await Promise.all([
-    sbSelect<FanRow>(
+  const [commentRows, noticeRows, boostRows, access, ledger] = await Promise.all([
+    sbSelect<RoomRow>(
       'hangang_fan_posts',
       `select=id,uid,pi_username,body,created_at&hidden=eq.true&zone=eq.${encodeURIComponent(
         commentZone(ref.key)
       )}&order=created_at.asc&limit=1000`
     ),
-    sbSelect<FanRow>(
+    sbSelect<RoomRow>(
       'hangang_fan_posts',
       `select=id,uid,pi_username,body,created_at&hidden=eq.true&zone=eq.${encodeURIComponent(
         noticeZone(ref.key)
       )}&order=created_at.desc&limit=1`
     ),
-    sbSelect<FanRow>(
+    sbSelect<RoomRow>(
       'hangang_fan_posts',
       `select=id,uid,zone,topic,created_at&hidden=eq.true&body=like.${encodeURIComponent(
         'BOOST%'
       )}&zone=eq.${encodeURIComponent(ref.key)}&created_at=gte.${encodeURIComponent(
         new Date(Date.now() - BOOST_WINDOW_MS).toISOString()
       )}&limit=1`
-    )
+    ),
+    roomAccessFor(ref, { uid: viewerUid, username: viewerName }),
+    roomMetaView(meta).premium ? ledgerStateOf() : Promise.resolve(null)
   ]);
 
+  const hostUid = access.host.uid;
   const comments = groupComments(commentRows.ok ? commentRows.data ?? [] : [], viewerUid, hostUid);
-  const posts = (rows.data ?? []).map(r => publicRow(r, viewerUid, hostUid, comments.get(r.id) ?? []));
+  const posts = rows.slice(0, ROOM_POSTS_PAGE).map(r => publicRow(r, viewerUid, hostUid, comments.get(r.id) ?? []));
 
   const noticeRow = noticeRows.ok ? (noticeRows.data ?? [])[0] : undefined;
   const noticeBody = (noticeRow?.body ?? '').replace(/^ANN\|/, '').trim();
 
   const participants = new Set<string>();
-  for (const r of rows.data ?? []) {
+  for (const r of rows) {
     if (r.uid) participants.add(r.uid);
     likedUids(r.liked_uids).forEach(u => participants.add(u));
   }
@@ -323,12 +277,38 @@ export async function GET(req: Request) {
     room: ref.key,
     country: ref.country,
     topic: ref.topic,
-    host: { username: hostName, mine: Boolean(viewerUid) && hostUid === viewerUid },
+    custom: ref.custom,
+    name: metaView.name,
+    premium: metaView.premium,
+    premiumUntil: metaView.until,
+    host: { username: access.host.name, mine: access.isHost },
     inflow: Math.max(0, participants.size - (hostUid ? 1 : 0)),
     notice: noticeBody,
     boosted: Boolean(boostRows.ok && Array.isArray(boostRows.data) && boostRows.data.length > 0),
-    count: posts.length,
-    posts
+    /* 방 안의 전체 글 수(목록 카드의 posts 와 같은 값). posts 는 최근 ROOM_POSTS_PAGE 개 */
+    count: rows.length,
+    page: ROOM_POSTS_PAGE,
+    posts,
+    access: {
+      signedIn: Boolean(viewerUid),
+      isHost: access.isHost,
+      canWrite: access.decision.canWrite,
+      reason: access.decision.reason,
+      freePaths: access.decision.freePaths,
+      signals: access.signals,
+      paidLevel: access.paid.level,
+      paidUntil: access.paid.expiresAt,
+      prices: {
+        entry: { pi: FANROOM_ACCESS.entryPi, days: FANROOM_ACCESS.entryDays },
+        open: { pi: FANROOM_ACCESS.openPi, days: FANROOM_ACCESS.openDays }
+      },
+      freeRule: {
+        mapaeLevel: FANROOM_ACCESS.freeMapaeLevel,
+        beomTotal: FANROOM_ACCESS.freeBeomTotal,
+        passGrants: FANROOM_ACCESS.passGrantsFree
+      },
+      ledger
+    }
   });
 }
 
@@ -346,9 +326,11 @@ export async function POST(req: Request) {
   const rawBody = cleanText(input.body, BODY_MAX);
 
   const topic = normalizeFanTopic(topicRaw);
-  if (!TOPICS.has(topic)) return json({ ok: false, error: 'topic_invalid' }, 400);
-
-  const ref = parseRoom(cleanText(input.room, 16) || roomIdOf(country, topic), topic);
+  const ref = parseRoom(cleanText(input.room, 32) || roomIdOf(country, topic), topic);
+  /* 7개 주제(옛 키 포함) 또는 개설된 커스텀 방만 받는다. */
+  if (!ref.custom && !TOPICS.has(ref.topic as string)) {
+    return json({ ok: false, error: 'topic_invalid' }, 400);
+  }
 
   /* 유튜브 — 입력칸에 넣은 주소를 우선하고, 없으면 본문에 섞인 주소를 자동 감지한다. */
   const videoField = cleanText(input.video, 300);
@@ -375,6 +357,30 @@ export async function POST(req: Request) {
 
   if (!supabaseConfigured()) return json({ ok: false, error: 'db_unconfigured' }, 503);
 
+  /* 프리미엄 방이면 쓰기 전에 서버가 권한을 판정한다(화면 밖에서도 막힌다). */
+  const access = await roomAccessFor(ref, { uid, username });
+  /* 커스텀 방은 개설(방 정보)이 있어야 존재한다 — 글만 남겨 방을 만들 수 없다. */
+  if (ref.custom && !access.meta) return json({ ok: false, error: 'room_not_found', room: ref.key }, 404);
+  if (!access.decision.canWrite) {
+    return json(
+      {
+        ok: false,
+        error: 'entry_required',
+        room: ref.key,
+        premium: true,
+        reason: access.decision.reason,
+        freePaths: access.decision.freePaths,
+        prices: { entry: { pi: FANROOM_ACCESS.entryPi, days: FANROOM_ACCESS.entryDays } },
+        freeRule: {
+          mapaeLevel: FANROOM_ACCESS.freeMapaeLevel,
+          beomTotal: FANROOM_ACCESS.freeBeomTotal,
+          passGrants: FANROOM_ACCESS.passGrantsFree
+        }
+      },
+      403
+    );
+  }
+
   /* 쿨타임·하루 상한은 '보이는 글'만 센다 — 부스트·댓글·사진 폴백 행(hidden)은 세지 않는다. */
   const recent = await sbSelect<{ id: number }>(
     'hangang_fan_posts',
@@ -397,12 +403,8 @@ export async function POST(req: Request) {
   );
   if (today.ok && (today.data ?? []).length >= DAILY_CAP) return json({ ok: false, error: 'daily_limit' }, 429);
 
-  /* 이 방의 첫 글을 쓴 사람이 곧 방장 — 응답의 방장 배지를 정확히 달기 위해 먼저 확인한다. */
-  const first = await sbSelect<FanRow>(
-    'hangang_fan_posts',
-    `select=id,uid,created_at&hidden=eq.false&zone=eq.${encodeURIComponent(ref.key)}&order=created_at.asc&limit=1`
-  );
-  const hostUid = (first.ok ? (first.data ?? [])[0]?.uid : '') || uid;
+  /* 이 방의 첫 글을 쓴 사람이 곧 방장(방 정보가 있으면 개설자) — 응답 배지를 정확히 달기 위해 먼저 확인한다. */
+  const hostUid = access.host.uid || uid;
 
   const inserted = await sbFetch<FanRow[]>('hangang_fan_posts', {
     method: 'POST',
@@ -434,7 +436,7 @@ export async function DELETE(req: Request) {
   if (!Number.isInteger(id) || id <= 0) return json({ ok: false, error: 'id_invalid' }, 400);
   if (!supabaseConfigured()) return json({ ok: false, error: 'db_unconfigured' }, 503);
 
-  const rows = await sbSelect<FanRow>('hangang_fan_posts', `select=id,uid,hidden&id=eq.${id}&limit=1`);
+  const rows = await sbSelect<RoomRow>('hangang_fan_posts', `select=id,uid,hidden&id=eq.${id}&limit=1`);
   if (!rows.ok) {
     return json({ ok: false, error: isMissingTable(rows.status, rows.error) ? 'db_not_ready' : 'read_failed' }, 503);
   }

@@ -2,7 +2,8 @@ import { bearerToken, readJson, verifyPiAccessToken } from '../../../../lib/piSe
 import { sbFetch, sbSelect, supabaseConfigured } from '../../../../lib/supabaseAdmin';
 import { cleanText, isMissingTable, json } from '../../../../lib/hangangServer';
 import { rateLimit } from '../../../../lib/rateLimit';
-import { COMMENT_MAX, commentZone, encodeComment } from '../../../../hangang/lib/fanroom';
+import { COMMENT_MAX, commentZone, encodeComment, isPremiumRoom, parseRoom } from '../../../../hangang/lib/fanroom';
+import { roomAccessFor, roomMetaOf } from '../../../../lib/hangangFanroomServer';
 
 /**
  * POST /api/hangang/fanroom/comment — 💬 팬심방 댓글
@@ -10,6 +11,7 @@ import { COMMENT_MAX, commentZone, encodeComment } from '../../../../hangang/lib
  *  body: { id: 글 id, body: "내용" }   Authorization: Bearer <Pi accessToken>
  *  - 그 방의 댓글 칸(zone='C:<방 열쇠>')에 hidden 행으로 남긴다: body='<글 id>|<내용>'.
  *    글 목록·집계와 섞이지 않고, 방 조회 때 한 번에 모아 내려간다.
+ *  - 프리미엄 방(개설자가 연 유료 방)은 입장권·등급·방장만 댓글을 쓸 수 있다(403 entry_required).
  *  - 같은 uid 2초 쿨타임(연타 방지)·하루 50개. 인증 없이는 아무것도 쓰지 않는다.
  */
 
@@ -51,6 +53,19 @@ export async function POST(req: Request) {
   }
   const row = (post.data ?? [])[0];
   if (!row || !row.zone) return json({ ok: false, error: 'not_found' }, 404);
+
+  /* 프리미엄 방이면 댓글도 같은 권한 규칙을 따른다(무료 방은 여기서 끝 — 추가 조회 없음). */
+  const ref = parseRoom(row.zone, row.topic ?? undefined);
+  const meta = await roomMetaOf(ref);
+  if (isPremiumRoom(meta)) {
+    const access = await roomAccessFor(ref, { uid, username });
+    if (!access.decision.canWrite) {
+      return json(
+        { ok: false, error: 'entry_required', room: ref.key, reason: access.decision.reason, freePaths: access.decision.freePaths },
+        403
+      );
+    }
+  }
 
   const limited = rateLimit(`hangangfan:comment:${uid}`, 1, COOLDOWN_MS);
   if (!limited.ok) return json({ ok: false, error: 'cooldown', retry: limited.retryAfterSeconds }, 429);

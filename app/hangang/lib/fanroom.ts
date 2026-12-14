@@ -66,13 +66,31 @@ const LEGACY_TOPIC: Record<string, FanTopic> = {
   goods: 'free'
 };
 
+/** 커스텀 방의 주제 자리 — 주제 칩 7종에 들지 않는 방은 개설자가 이름을 정한다. */
+export const CUSTOM_TOPIC = 'custom';
+export type RoomTopic = FanTopic | typeof CUSTOM_TOPIC;
+
 export function normalizeFanTopic(key: string | null | undefined): FanTopic {
   const k = (key ?? '').trim().toLowerCase();
   if ((FAN_TOPIC_ORDER as string[]).includes(k)) return k as FanTopic;
   return LEGACY_TOPIC[k] ?? 'free';
 }
 
-/** 방 열쇠 — `KR-KPOP`. zone 칸은 16자 제한이므로 이 형식을 벗어나지 않는다. */
+/** 주제 토큰이 아는 주제인가(지금 7종 + 옛 키). 아니면 커스텀 방의 방 주소다. */
+export function knownTopicToken(token: string | null | undefined): boolean {
+  const k = (token ?? '').trim().toLowerCase();
+  if (!k) return false;
+  return (FAN_TOPIC_ORDER as string[]).includes(k) || Boolean(LEGACY_TOPIC[k]);
+}
+
+/** 그 주제로 읽히는 topic 토큰 전부(지금 키 + 옛 키) — 방 행 필터가 쓴다. */
+export function topicTokensOf(topic: FanTopic): string[] {
+  const out: string[] = [topic];
+  for (const [legacy, mapped] of Object.entries(LEGACY_TOPIC)) if (mapped === topic) out.push(legacy);
+  return out;
+}
+
+/** 방 열쇠 — `KR-KPOP`. zone 칸 규약(32자)을 벗어나지 않는다. */
 export function roomIdOf(country: string, topic: string): string {
   const c = normalizeFanCountry(country);
   const t = normalizeFanTopic(topic);
@@ -87,20 +105,183 @@ export function normalizeFanCountry(value: string | null | undefined): FanCountr
 export interface RoomRef {
   key: string;
   country: FanCountry;
-  topic: FanTopic;
+  /** 화면이 쓰는 주제 — 커스텀 방은 `custom` */
+  topic: RoomTopic;
+  /** 방 열쇠의 주제 토큰 그대로(커스텀 방 주소·옛 키 보존) */
+  topicRaw: string;
+  /** 커스텀(개설자가 이름을 정한) 방인가 */
+  custom: boolean;
 }
 
-/** 방 열쇠를 국가·주제로 푼다. 옛 글(zone='ALL')은 글로벌 방으로 읽는다. */
+/** 방 열쇠 형식 — `국가-토큰`. 토큰은 주제(7종·옛 키) 또는 커스텀 방 주소(A-Z0-9). */
+const ROOM_KEY_RE = /^([A-Z]{2,6})-([A-Z0-9]{1,10})$/;
+
+/**
+ * 방 열쇠를 국가·주제로 푼다. 옛 글(zone='ALL')은 글로벌 방으로 읽는다.
+ *  · 아는 주제면 열쇠를 정규화한다(KR-IDOL → KR-KPOP) — 옛 글도 지금 방으로 모인다.
+ *  · 모르는 토큰은 커스텀 방 주소로 보고 **열쇠를 그대로 둔다**(KR-MYBAND).
+ */
 export function parseRoom(value: string | null | undefined, topicFallback?: string): RoomRef {
   const raw = (value ?? '').trim().toUpperCase();
-  const m = /^([A-Z]+)-([A-Z]+)$/.exec(raw);
+  const m = ROOM_KEY_RE.exec(raw);
   if (m) {
     const country = normalizeFanCountry(m[1]);
-    const topic = normalizeFanTopic(m[2]);
-    return { key: roomIdOf(country, topic), country, topic };
+    const token = m[2];
+    if (knownTopicToken(token)) {
+      const topic = normalizeFanTopic(token);
+      return { key: roomIdOf(country, topic), country, topic, topicRaw: topic.toUpperCase(), custom: false };
+    }
+    return { key: `${country}-${token}`, country, topic: CUSTOM_TOPIC, topicRaw: token, custom: true };
   }
   const topic = normalizeFanTopic(topicFallback);
-  return { key: roomIdOf('GLOBAL', topic), country: 'GLOBAL', topic };
+  return { key: roomIdOf('GLOBAL', topic), country: 'GLOBAL', topic, topicRaw: topic.toUpperCase(), custom: false };
+}
+
+/* ── 커스텀 방 열쇠·방 정보 ─────────────────────────────────────────
+ *  · 커스텀 방 = 개설자가 이름을 정한 방. 열쇠는 `국가-방주소`(예: KR-MYBAND).
+ *  · 방 정보(이름·개설자·프리미엄 기한)는 hidden 행 하나에 담는다: zone='R:<방 열쇠>'.
+ *    글·댓글·공지와 구역이 달라 목록·집계에 섞이지 않는다.
+ *  · 개설은 등급(무료) 또는 1 π 결제로 열리고, 그 방은 30일 동안 '프리미엄 방'이다.
+ * ------------------------------------------------------------------ */
+
+/** zone 칸 자체 규약 — 넘지 않게 막는다(옛 스키마 16자, 지금 text). */
+export const ROOM_ZONE_MAX = 32;
+/** 방 이름 길이 */
+export const ROOM_NAME_MAX = 40;
+/** 커스텀 방 주소 — 영문 대문자·숫자 2~10자 */
+export const ROOM_SLUG_RE = /^[A-Z0-9]{2,10}$/;
+
+/** 목록 요약과 방 안 조회가 함께 쓰는 행 상한 — 두 화면의 글 수가 같은 근거 */
+export const ROOM_ROWS_LIMIT = 1000;
+/** 방 안에서 한 번에 그리는 글 수(넘으면 최근 글부터) */
+export const ROOM_POSTS_PAGE = 100;
+
+/** 커스텀 방 열쇠. 형식이 틀리면 빈 문자열. */
+export function customRoomKey(country: string | null | undefined, slug: string): string {
+  const c = normalizeFanCountry(country);
+  const s = (slug ?? '').trim().toUpperCase();
+  if (!ROOM_SLUG_RE.test(s)) return '';
+  if (knownTopicToken(s) || s === CUSTOM_TOPIC.toUpperCase()) return '';
+  const key = `${c}-${s}`;
+  return key.length + 2 <= ROOM_ZONE_MAX ? key : '';
+}
+
+/** 방 이름 → 방 주소 후보(A-Z0-9 만 남긴다). 남는 글자가 없으면 빈 문자열. */
+export function slugFromName(name: string | null | undefined): string {
+  return (name ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 10);
+}
+
+export interface RoomMeta {
+  name: string;
+  topic: RoomTopic;
+  hostUid: string;
+  hostName: string;
+  openedAt: string;
+  /** 프리미엄 유지 기한(ISO) */
+  until: string;
+  via: 'grade' | 'pi';
+}
+
+/** 방 정보 행의 zone — 'R:<방 열쇠>'. */
+export function roomMetaZone(key: string): string {
+  return `R:${key}`;
+}
+
+/** 방 정보 행 본문 — 'ROOM|{json}'. */
+export function encodeRoomMeta(meta: RoomMeta): string {
+  return `ROOM|${JSON.stringify({ n: meta.name, t: meta.topic, h: meta.hostUid, u: meta.hostName, a: meta.openedAt, d: meta.until, v: meta.via })}`;
+}
+
+export function decodeRoomMeta(body: string | null | undefined): RoomMeta | null {
+  const raw = body ?? '';
+  if (!raw.startsWith('ROOM|')) return null;
+  try {
+    const p = JSON.parse(raw.slice(5)) as Record<string, unknown>;
+    const name = typeof p.n === 'string' ? p.n.trim() : '';
+    const hostUid = typeof p.h === 'string' ? p.h : '';
+    const until = typeof p.d === 'string' ? p.d : '';
+    if (!name || !hostUid || !until) return null;
+    return {
+      name: name.slice(0, ROOM_NAME_MAX),
+      topic: p.t === CUSTOM_TOPIC ? CUSTOM_TOPIC : normalizeFanTopic(typeof p.t === 'string' ? p.t : ''),
+      hostUid,
+      hostName: typeof p.u === 'string' ? p.u : '',
+      openedAt: typeof p.a === 'string' ? p.a : '',
+      until,
+      via: p.v === 'pi' ? 'pi' : 'grade'
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 지금 프리미엄 방인가(개설 후 30일). */
+export function isPremiumRoom(meta: RoomMeta | null | undefined, now = Date.now()): boolean {
+  if (!meta) return false;
+  const t = Date.parse(meta.until);
+  return Number.isFinite(t) && t > now;
+}
+
+/* ── 방 행 고르기 (목록·방 안 공통) ─────────────────────────────────
+ *  예전에는 목록이 `parseRoom(zone, topic)` 으로 글을 방에 묶고 방 안 조회는
+ *  `zone=eq.<열쇠>` 로만 찾아서, 옛 형식(zone='ALL' + topic='idol') 글이
+ *  목록에는 세어지고 방 안에는 없었다. 이제 두 경로가 아래 두 함수만 쓴다.
+ * ------------------------------------------------------------------ */
+
+export interface RoomRowKey {
+  zone: string | null;
+  topic: string | null;
+}
+
+/**
+ * 방 글이 아닌 행의 구역 — 댓글('C:'), 공지('N:'), 방 정보('R:'), 사진 올백('MEDIA').
+ * 이 행들은 글 목록·집계에 섮이지 않으며, 옛 zone 에서 방을 읽을 때도 방으로 오해하면 안 된다.
+ */
+const RESERVED_ZONE = /^(?:[CNRM]:|MEDIA$)/;
+
+export function isReservedZone(zone: string | null | undefined): boolean {
+  return RESERVED_ZONE.test((zone ?? '').trim().toUpperCase());
+}
+
+/** 글 행이 속한 방 열쇠 — 목록 요약·보기 권한·방장 판정이 모두 이 함수를 쓴다. */
+export function roomKeyOf(row: RoomRowKey): string {
+  const zone = (row.zone ?? '').trim();
+  /* 댓글·공지·방 정보·사진 행은 어떤 방의 글도 아니다 — 자기 구역 이름을 그대로 돌려 방 열쇠와 겹치지 않게 한다. */
+  if (isReservedZone(zone)) return zone.toUpperCase();
+  return parseRoom(zone, row.topic ?? undefined).key;
+}
+
+/** 이 행이 그 방의 글인가. */
+export function rowInRoom(ref: RoomRef, row: RoomRowKey): boolean {
+  return roomKeyOf(row) === ref.key;
+}
+
+/**
+ * 방 하나의 글 행을 DB 에서 고르는 조건(PostgREST).
+ *   · 새 형식   zone = 'KR-KPOP'
+ *   · 옛 주제   zone = 'KR-IDOL' 처럼 옛 주제 토큰을 쓴 행(같은 방으로 읽힌다)
+ *   · 옛 형식   zone 에 '-' 가 없는 행('ALL' 등) + topic 이 그 주제(옛 키 포함) — 글로벌 방만
+ * DB 는 넉넉하게(상위 집합) 고르고, 라우트가 `rowInRoom` 으로 한 번 더 거른다.
+ * 그래서 목록의 글 수와 방 안의 글 수가 같은 규칙에서 나온다.
+ */
+export function roomRowFilter(ref: RoomRef): string {
+  const zones: string[] = [ref.key];
+  if (!ref.custom) {
+    for (const token of topicTokensOf(ref.topic as FanTopic)) {
+      const zone = `${ref.country}-${token.toUpperCase()}`;
+      if (!zones.includes(zone)) zones.push(zone);
+    }
+  }
+  const parts: string[] = [`zone.in.(${zones.join(',')})`];
+  if (!ref.custom && ref.country === 'GLOBAL') {
+    const topics: string[] = [];
+    for (const token of topicTokensOf(ref.topic as FanTopic)) topics.push(token, token.toUpperCase());
+    parts.push(`and(zone.not.like.*-*,topic.in.(${topics.join(',')}))`);
+  }
+  return `or=(${parts.join(',')})`;
 }
 
 /* ── 글·댓글·사진·영상 (DB 스키마 변경 없이 기존 칸에 담는다) ──────────

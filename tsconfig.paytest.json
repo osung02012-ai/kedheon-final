@@ -12,5 +12,14 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["app/lib/payments/**/*.ts", "app/lib/registry/**/*.ts", "app/lib/paySettle.ts"]
+  "include": [
+    "app/lib/payments/**/*.ts",
+    "app/lib/registry/**/*.ts",
+    "app/lib/paySettle.ts",
+    "app/hangang/lib/fanroom.ts",
+    "app/hangang/lib/fanroomAccess.ts",
+    "app/hangang/lib/fanroomSummary.ts",
+    "app/hangang/lib/fanroomAccessI18n.ts",
+    "app/hangang/lib/i18n.ts"
+  ]
 }

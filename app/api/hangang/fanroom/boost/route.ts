@@ -70,8 +70,9 @@ export async function POST(req: Request) {
   if (!limited.ok) return json({ ok: false, error: 'too_many_requests', retry: limited.retryAfterSeconds }, 429);
 
   const input = await readJson(req);
-  const ref = parseRoom(cleanText(input.room, 16), cleanText(input.topic, 16));
-  if (!TOPICS.has(ref.topic)) return json({ ok: false, error: 'topic_invalid' }, 400);
+  const ref = parseRoom(cleanText(input.room, 32), cleanText(input.topic, 16));
+  /* 7개 주제(옛 키 포함)와 커스텀 방(개설된 방) 모두 부스트할 수 있다. */
+  if (!ref.custom && !TOPICS.has(ref.topic as string)) return json({ ok: false, error: 'topic_invalid' }, 400);
 
   const paymentId = input.paymentId;
   if (!isValidPaymentId(paymentId)) return json({ ok: false, error: 'paymentId_invalid' }, 400);
