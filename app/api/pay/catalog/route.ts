@@ -23,7 +23,10 @@ export async function GET(req: Request) {
   const stageParam = Number(url.searchParams.get('stage') || '');
   const stage = Number.isFinite(stageParam) && stageParam > 0 ? stageParam : null;
 
-  const items = catalogFor(app).filter(item => !stage || item.stage === stage);
+  const items = catalogFor(app)
+    .filter(item => !stage || item.stage === stage)
+    // 이 앱에서 실결제가 안 되면(서버 키·sandbox) 어떤 상품도 "지금 살 수 있음"이 아니다.
+    .map(item => ({ ...item, sellable: item.sellable && paymentsReadyFor(app) }));
 
   return NextResponse.json(
     {
