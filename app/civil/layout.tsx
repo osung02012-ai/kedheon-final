@@ -28,8 +28,16 @@ export const metadata: Metadata = {
     siteName: 'Civil',
     locale: 'ko_KR',
     type: 'website',
-    // 링크 공유 카드에도 앱의 얼굴(암행어사 범)이 뜨게 한다 — 512² 정사각 WebP.
+    // 링크 공유 카드에도 앱의 얼굴(암행어사 범)이 뜨게 한다.
+    // 카카오톡·페이스북 같은 크롤러는 WebP 썸네일을 읽지 못하는 경우가 있어
+    // 같은 그림의 PNG를 먼저 두고(다른 앱의 og.png 관례와 동일) WebP를 함께 둔다.
     images: [
+      {
+        url: `${SITE_URL}/civil-hero-og.png`,
+        width: 512,
+        height: 512,
+        alt: 'Civil · 케데헌 KYC 1인 1표 거버넌스',
+      },
       {
         url: `${SITE_URL}/civil-hero.webp`,
         width: 512,
@@ -42,7 +50,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: OG_TITLE,
     description: OG_DESCRIPTION,
-    images: [`${SITE_URL}/civil-hero.webp`],
+    images: [`${SITE_URL}/civil-hero-og.png`, `${SITE_URL}/civil-hero.webp`],
   },
   robots: { index: true, follow: true },
 };
