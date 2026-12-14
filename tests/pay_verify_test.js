@@ -128,9 +128,9 @@ test('metadata 의 app 이 요청 앱과 다르면 app_metadata_mismatch', () =>
 });
 
 test('판매 준비 전 상품(active:false)은 승인 단계에서 거부된다', () => {
-  // 2·3단계는 판매를 켰으므로, 아직 잠긴 4단계 상품으로 검사한다.
-  const payment = paymentOf({ amount: 2, metadata: { product: 'factfilter_report', reportId: 'r1' } });
-  expectFail(decide(ctx({ app: 'factfilter', stage: 'approve', payment })), 'inactive_product', 400);
+  // 2~4단계는 판매를 켰으므로, 아직 잠긴 5단계 상품으로 검사한다.
+  const payment = paymentOf({ amount: 1, metadata: { product: 'wnb_growth' }, app: 'xaea12' });
+  expectFail(decide(ctx({ app: 'xaea12', stage: 'approve', payment })), 'inactive_product', 400);
 });
 
 test('필수 metadata(방 id)가 없으면 metadata_missing', () => {
@@ -426,7 +426,7 @@ async function main() {
     }
   });
 
-  test('2~3단계 상품(마패 1·3·5 π · 팬방 0.5/1 π)은 판매 중이고, 4~5단계 상품은 잠겨 있다', () => {
+  test('2~4단계 상품(마패 1·3·5 π · 팬방 0.5/1 π · FactFilter 2/0.5 π)은 판매 중이고, 5단계만 잠겨 있다', () => {
     for (const [id, price] of [['mapae_1', 1], ['mapae_3', 3], ['mapae_5', 5]]) {
       const product = productOf(id);
       assert.equal(product.active, true, `${id} must be on sale in stage 2`);
@@ -439,11 +439,16 @@ async function main() {
       assert.equal(product.pricePi, price, `${id} price`);
       assert.equal(productSellable(product), true, `${id} must be sellable`);
     }
-    for (const id of ['factfilter_report', 'factfilter_seal', 'factfilter_priority', 'wnb_growth']) {
+    for (const [id, price] of [['factfilter_report', 2], ['factfilter_seal', 0.5], ['factfilter_priority', 0.5]]) {
       const product = productOf(id);
-      assert.equal(product.active, false, `${id} must stay inactive until its stage ships`);
-      assert.equal(productSellable(product), false, `${id} must not be sellable yet`);
+      assert.equal(product.active, true, `${id} must be on sale in stage 4`);
+      assert.equal(product.pricePi, price, `${id} price`);
+      assert.equal(productSellable(product), true, `${id} must be sellable`);
     }
+    // 5단계(월남뽕)는 계속 잠긴다.
+    const wnb = productOf('wnb_growth');
+    assert.equal(wnb.active, false, 'wnb_growth must stay inactive until stage 5 ships');
+    assert.equal(productSellable(wnb), false, 'wnb_growth must not be sellable yet');
   });
 
   test('권한 정의의 앱 소속과 상품의 앱 소속이 일치한다', () => {

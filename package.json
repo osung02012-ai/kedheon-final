@@ -10,6 +10,7 @@
     "check:pass": "node tests/pass_copy_enforcement_test.js",
     "test:pay": "tsc -p tsconfig.paytest.json && node tests/pay_verify_test.js",
     "test:fanroom": "tsc -p tsconfig.paytest.json && node tests/fanroom_access_test.js",
+    "test:factfilter": "tsc -p tsconfig.paytest.json && node tests/factfilter_pay_test.js",
     "test:lang": "node tests/first_visit_lang_test.js"
   },
   "dependencies": {

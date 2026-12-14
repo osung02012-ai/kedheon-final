@@ -11,7 +11,7 @@
  *     ② 방장 통제 — 방장·작성자·첫 글 규칙
  *     ③ 입장 판정 — 등급 무료 경로(마패·Pass·BEOM)와 유료 경로, 잠김
  *     ④ 상품 정합성 — hangang_fanroom(0.5 π·7일)·hangang_fanroom_open(1 π·30일) 판매 중,
- *        4~5단계 상품은 계속 잠김, 단가·기간이 fanroom 상수와 같음
+ *        5단계 상품만 계속 잠김(4단계는 판매 중), 단가·기간이 fanroom 상수와 같음
  *     ⑤ 커스텀 방 — 열쇠 규칙·방 정보 저장/해석·프리미엄 기한
  *     ⑥ 10개국어 문구 — 모든 문구가 10개 언어를 채웠는가
  */
@@ -234,7 +234,7 @@ test('등급 임계는 fanroom 상수 하나에서 온다', () => {
 });
 
 /* ④ 상품 정합성 */
-test('3단계 상품이 판매 중이고 4~5단계는 계속 잠겨 있다', () => {
+test('3단계 상품이 판매 중이고 5단계만 잠겨 있다(4단계는 판매 중)', () => {
   const entry = productOf('hangang_fanroom');
   const open = productOf('hangang_fanroom_open');
   assert.ok(entry && open);
@@ -247,9 +247,11 @@ test('3단계 상품이 판매 중이고 4~5단계는 계속 잠겨 있다', () 
   assert.equal(entry.grant.scopeFrom, 'room');
   assert.equal(open.grant.scopeFrom, 'room');
   assert.deepEqual(entry.metadata.required, ['product', 'room']);
-  for (const id of ['factfilter_report', 'factfilter_seal', 'factfilter_priority', 'wnb_growth']) {
-    assert.equal(productOf(id).active, false, `${id} 는 4~5단계 상품이다 — 지금 팔면 안 된다`);
+  // 4단계(FactFilter)는 판매를 켰다 — 5단계(월남뽕)만 계속 잠긴다.
+  for (const id of ['factfilter_report', 'factfilter_seal', 'factfilter_priority']) {
+    assert.equal(productOf(id).active, true, `${id} 는 4단계에서 판매를 켰다`);
   }
+  assert.equal(productOf('wnb_growth').active, false, 'wnb_growth 는 5단계 상품이다 — 지금 팔면 안 된다');
 });
 
 test('상품 id 가 겹치지 않고 커스텀 방 주소(대문자)는 주제로 오해되지 않는다', () => {

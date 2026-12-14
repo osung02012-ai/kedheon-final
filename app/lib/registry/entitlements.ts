@@ -65,25 +65,25 @@ export const ENTITLEMENTS: EntitlementDef[] = [
     mode: 'boolean',
     scoped: true,
     defaultDays: null,
-    note: '리포트 단위(scope=reportId). 가격·개통은 4단계 결정.'
+    note: '2 π · 제보 1건 단위(scope=reportId) · 영구. 같은 제보를 다시 사도 행은 하나다(4단계).'
   },
   {
     key: 'factfilter.seal',
     appId: 'factfilter',
-    label: '증거 봉인',
+    label: '증거 봉인 1건(한도 초과분)',
     mode: 'boolean',
-    scoped: false,
-    defaultDays: null,
-    note: '현재 봉인은 무료·한도제 — 유료화 여부 결정 전에는 상품을 열지 않는다.'
+    scoped: true,
+    defaultDays: 30,
+    note: '0.5 π · 무료 하루 한도(100건)를 넘긴 봉인 1건. scope=구매 때 만든 열쇠 — 쓰면 status=expired(4단계).'
   },
   {
     key: 'factfilter.priority',
     appId: 'factfilter',
-    label: '우선 검증',
+    label: '우선 검증 1건(비Pass)',
     mode: 'boolean',
-    scoped: false,
+    scoped: true,
     defaultDays: 30,
-    note: '패스 혜택(우선순위)과 겹치지 않게 조정 후 개통.'
+    note: '0.5 π · 비Pass 이용자의 요청 1건 우선 큐. scope=구매 열쇠. Pass 보유자는 무료라 팔지 않는다(4단계).'
   },
   {
     key: 'wnb.growth',

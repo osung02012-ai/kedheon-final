@@ -158,7 +158,12 @@ export const PRODUCTS: ProductDef[] = [
   },
 
   // ── 4단계 FactFilter: 리포트·봉인·우선 검증 ──────────────────────────────
-  //   가격은 아직 주군 확정 전이다 → active:false 로 잠가 둔다(결제 불가).
+  //   2026-12-15 4단계 — 세 상품 모두 판매 개시(active:true).
+  //   이중 과금 방지의 정본은 `app/factfilter/lib/factPay.ts` 다(무료 한도·Pass 혜택을 먼저 쓴다).
+  //   · 봉인: 무료 하루 100건을 **먼저** 쓰고, 넘긴 1건에만 이 크레딧을 쓴다(scope=구매 때 만든 열쇠).
+  //   · 우선 검증: Pass 보유자는 무료 — Pass 사용자에게는 이 상품을 팔지 않고, 서버도 크레딧을 소모하지 않는다.
+  //   · 리포트: 제보 1건 단위(scope=reportId). 같은 제보를 두 번 사도 원장 행은 하나다.
+  //   기존 2 π 에스크로 상품(fact_report_escrow_2pi)과는 별개다 — 그쪽은 제보 접수 보증금이다.
   {
     id: 'factfilter_report',
     appId: 'factfilter',
@@ -167,10 +172,10 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product', 'reportId'], optional: ['topic', 'app'] },
     requiresKyc: true,
-    active: false,
+    active: true,
     grant: { key: 'factfilter.report', level: 1, scopeFrom: 'reportId' },
     stage: 4,
-    note: '가격(잠정 2 π)·열람 범위는 4단계 착수 때 주군 확인 후 active:true. 기존 2 π 에스크로 상품과 별개다.'
+    note: '2 π · 제보 1건 심층 리포트 영구 열람(scope=reportId). 확정 판정이 아니라 원장 근거 묶음이다.'
   },
   {
     id: 'factfilter_seal',
@@ -178,12 +183,12 @@ export const PRODUCTS: ProductDef[] = [
     kind: 'entitlement',
     pricePi: 0.5,
     settlement: 'platform',
-    metadata: { required: ['product'], optional: ['country', 'app'] },
+    metadata: { required: ['product', 'seal'], optional: ['country', 'app'] },
     requiresKyc: true,
-    active: false,
-    grant: { key: 'factfilter.seal', level: 1 },
+    active: true,
+    grant: { key: 'factfilter.seal', level: 1, scopeFrom: 'seal', days: 30 },
     stage: 4,
-    note: '잠정 0.5 π. 현재 봉인(/api/fact/seal)은 무료·한도제이므로 유료화 여부부터 결정해야 한다.'
+    note: '0.5 π · 무료 하루 한도(100건) 초과분 1건. 1회분 크레딧(scope=구매 열쇠, 30일) — 한도가 남아 있으면 팔지 않는다.'
   },
   {
     id: 'factfilter_priority',
@@ -191,12 +196,12 @@ export const PRODUCTS: ProductDef[] = [
     kind: 'entitlement',
     pricePi: 0.5,
     settlement: 'platform',
-    metadata: { required: ['product'], optional: ['app'] },
+    metadata: { required: ['product', 'request'], optional: ['app'] },
     requiresKyc: true,
-    active: false,
-    grant: { key: 'factfilter.priority', level: 1, days: 30 },
+    active: true,
+    grant: { key: 'factfilter.priority', level: 1, scopeFrom: 'request', days: 30 },
     stage: 4,
-    note: '잠정 0.5 π · 30일. 현재 우선순위는 패스 혜택이라 이중 과금이 되지 않게 조정 후 켠다.'
+    note: '0.5 π · 비Pass 이용자의 검증 요청 1건 우선 큐 등록. 1회분 크레딧(scope=구매 열쇠, 30일) — Pass 보유자에게는 팔지 않는다.'
   },
 
   // ── 5단계 월남뽕: 캐릭터 성장 가속(조각 적립은 무료, 가속만 결제) ─────────

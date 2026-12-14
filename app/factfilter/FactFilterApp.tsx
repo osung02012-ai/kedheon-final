@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { COUNTRIES, COUNTRY_MAP, GLOBAL_COUNTRY, type Country } from '../civil/countries';
 import PiBadge from '../components/PiBadge';
 import PassBadge from '../components/PassBadge';
@@ -11,6 +11,10 @@ import { PaywallHost, usePaywall, type PaywallEntitlement } from '../components/
 import { usePass } from '../components/passStore';
 import PiPayButton from '../components/PiPayButton';
 import { usePi } from '../components/PiProvider';
+import { usePiPayment } from '../components/usePiPayment';
+import type { PayOutcome } from '../lib/piPaymentClient';
+import DeepReportPanel from './DeepReportPanel';
+import { FACT_ENTITLEMENT, FACT_PRICE_PI, FACT_PRODUCT, newCreditKey, priorityRouteOf, sealRouteOf, SEAL_FREE_DAILY_CAP } from './lib/factPay';
 import PiReadOnlyBanner from '../components/PiReadOnlyBanner';
 import PiBrowserHintBanner from '../components/PiBrowserHintBanner';
 import AppDock from '../components/AppDock';
@@ -31,6 +35,8 @@ import SectionHead from '../components/SectionHead';
 
 interface ReportItem {
   id: string;
+  /** 서버 원장(fact_reports) 행 id — 심층 리포트를 열 수 있는 제보만 갖는다(시드는 없다). */
+  serverId?: number;
   country: string;
   type: string;
   name: string;
@@ -92,6 +98,7 @@ const toLedgerItem = (r: ServerReport): ReportItem => {
   const ticket = r.ticket ? ` (${r.ticket})` : '';
   return {
     id: `ff-${r.id}`,
+    serverId: r.id,
     country: r.country || 'GLOBAL',
     type: label.ko,
     typeEn: label.en,
@@ -2631,6 +2638,8 @@ export default function FactFilterPage({
 } = {}) {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const passSnap = usePass();
+  /** 4단계 공통 결제 훅 — 카탈로그(서버 상수)·권한·결제를 한 경로로. 금액은 여기서 만들지 않는다. */
+  const pay = usePiPayment('factfilter');
   const { show: showPaywall } = usePaywall();
   /** 첫 HTML 부터 펼칠 카드 — 앱이 아는 슬러그만 받는다(서버·클라이언트 첫 렌더가 같은 값이어야 하이드레이션이 어긋나지 않는다). */
   const serverFocusSlug = resolveTopicSlug(initialTopicSlug);
@@ -2815,7 +2824,7 @@ export default function FactFilterPage({
     return () => { alive = false; };
   }, [reportsReload]);
 
-  // 검증 대기열 규모 — 로그인 전에도 공개 숫자만 읽어 “지금 몇 건이 대가 중인지” 보여 준다.
+  // 검증 대기열 규모 — 로그인 전에도 공개 숫자만 읽어 “지금 몇 건이 대기 중인지” 보여 준다.
   useEffect(() => {
     let alive = true;
     fetch('/api/fact/request', { cache: 'no-store' })
@@ -2880,8 +2889,62 @@ export default function FactFilterPage({
     country: string;
     size: number;
     at: string | null;
+    /** 한도 초과분을 0.5 π 크레딧으로 봉인했는가 */
+    paid?: boolean;
   } | null>(null);
   const [sealMsg, setSealMsg] = useState<string | null>(null);
+  /** 4단계 — 다 사용한 무료 한도·보유 추가 봉인 크레딧을 다시 읽는 트리거 */
+  const [sealReload, setSealReload] = useState(0);
+  /** 4단계 — 오늘 무료 봉인 사용량·남은 수·보유 추가 봉인 크레딧(/api/fact/seal GET) */
+  const [sealQuota, setSealQuota] = useState<{
+    used: number | null;
+    remaining: number | null;
+    cap: number;
+    credits: number | null;
+  } | null>(null);
+  /** 4단계 — 결제한 우선 검증 크레딧 열쇠(접수가 실패하면 같은 열쇠로 다시 접수한다) */
+  const [priorityKey, setPriorityKey] = useState<string | null>(null);
+  const [priorityBusy, setPriorityBusy] = useState(false);
+  const [priorityMsg, setPriorityMsg] = useState<string | null>(null);
+  /** 4단계 — 펼친 심층 리포트(서버 제보 id) */
+  const [deepReportId, setDeepReportId] = useState<number | null>(null);
+
+  /**
+   * 4단계 — 오늘 무료 봉인 한도·보유 크레딧을 서버에서 읽는다(`GET /api/fact/seal`).
+   *  화면이 오래된 값으로 결제를 열지 않도록, 결제 직전에도 이 함수로 한 번 더 확인한다.
+   */
+  const loadSealQuota = useCallback(async () => {
+    if (!accessToken) return null;
+    try {
+      const res = await fetch('/api/fact/seal', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store'
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        used?: number | null;
+        remaining?: number | null;
+        cap?: number;
+        credits?: number | null;
+      } | null;
+      if (!res.ok || !data?.ok) return null;
+      const quota = {
+        used: typeof data.used === 'number' ? data.used : null,
+        remaining: typeof data.remaining === 'number' ? data.remaining : null,
+        cap: Number(data.cap ?? SEAL_FREE_DAILY_CAP) || SEAL_FREE_DAILY_CAP,
+        credits: typeof data.credits === 'number' ? data.credits : null
+      };
+      setSealQuota(quota);
+      return quota;
+    } catch {
+      return null;
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    void loadSealQuota();
+  }, [loadSealQuota, sealReload]);
+
 
   const ko = lang === 'KO';
 
@@ -2913,6 +2976,62 @@ export default function FactFilterPage({
     upgrade: { productId: 'pass_30d', amountPi: passSnap.pass?.priceNextPi ?? 1 }
   });
   const openPassSheet = () => setPassOpen(true);
+
+  /* ── 4단계 — 유료 지점의 결제 게이트 (판정은 카탈로그=서버 상수만 따른다) ─────────
+      Pi Browser 밖 · 원장 미적용 · 미판매 상품이면 결제창을 열지 않고 이유를 사실대로 말한다.
+      “누르면 실패하는 버튼”도 “되지도 않는 결제를 약속하는 문구”도 만들지 않는다. */
+  const payBlocked = (productId: string): 'web' | 'payments' | 'catalog' | 'ledger' | 'not_open' | null => {
+    const item = pay.catalog.find(c => c.id === productId);
+    if (!pay.inPiBrowser) return 'web';
+    if (!pay.paymentsReady) return 'payments';
+    if (!item) return 'catalog';
+    if (!item.sellable) return item.blockedReason === 'ledger_not_ready' ? 'ledger' : 'not_open';
+    return null;
+  };
+
+  const payBlockedText = (why: 'web' | 'payments' | 'catalog' | 'ledger' | 'not_open') =>
+    why === 'web'
+      ? ko
+        ? '결제는 Pi Browser 앱 안에서만 됩니다. 지금은 결제창을 열지 않았고, 돈은 나가지 않습니다.'
+        : 'Payment only works inside the Pi Browser app. No checkout was opened and no Pi moved.'
+      : ko
+        ? '준비 중 — 서버 원장이 준비되면 열립니다. 지금은 결제창을 열지 않았고, 돈은 나가지 않습니다.'
+        : 'Preparing — it opens once the server ledger is ready. No checkout was opened and no Pi moved.';
+
+  /** 결제 결과 → 화면 문구. 성공 표시는 서버 검증(`pay.buy` 의 ok)일 때만 한다. */
+  const payOutcomeText = (outcome: PayOutcome, doneKo: string, doneEn: string): { ok: boolean; text: string } => {
+    if (outcome.ok) return { ok: true, text: ko ? doneKo : doneEn };
+    if (outcome.status === 'cancelled') return { ok: false, text: ko ? '결제를 취소했습니다.' : 'Payment cancelled.' };
+    if (outcome.status === 'login_required') return { ok: false, text: ko ? 'π KYC 로그인이 필요합니다.' : 'Sign in with Pi first.' };
+    if (outcome.status === 'not_pi_browser') return { ok: false, text: payBlockedText('web') };
+    if (outcome.status === 'not_open') return { ok: false, text: payBlockedText('ledger') };
+    if (outcome.status === 'unverified')
+      return {
+        ok: false,
+        text: ko
+          ? '결제는 끝났지만 서버 확인이 아직입니다. 잠시 뒤 다시 시도해 주세요 — 같은 결제로 다시 내지 않습니다.'
+          : 'Payment went through but the server has not confirmed yet. Retry shortly — you will not be charged twice.'
+      };
+    return { ok: false, text: outcome.message || (ko ? '결제가 완료되지 않았습니다.' : 'Payment did not complete.') };
+  };
+
+  /** 이 권한 키로 지금 살아 있는 크레딧 수(화면 표시용 — 실제 소모는 서버가 판정). */
+  const creditsOf = (key: string) => pay.entitlements.filter(e => e.key === key && e.active).length;
+  /** 남아 있는 크레딧 1건의 열쇠(scope) — 결제를 다시 하지 않고 그대로 쓴다. */
+  const creditScopeOf = (key: string) => pay.entitlements.find(e => e.key === key && e.active)?.scope || '';
+
+  const sealCredits = creditsOf(FACT_ENTITLEMENT.seal);
+  const priorityCredits = creditsOf(FACT_ENTITLEMENT.priority);
+  /** 무료 한도가 남아 있으면 'free' — 결제도 크레딧 소모도 없다(이중 과금 방지). */
+  const sealRoute = sealRouteOf({
+    used: sealQuota?.used ?? 0,
+    cap: sealQuota?.cap ?? SEAL_FREE_DAILY_CAP,
+    credits: sealCredits
+  });
+  /** Pass 보유자는 무료('pass') — 비Pass 만 0.5 π 크레딧을 쓴다. */
+  const priorityRoute = priorityRouteOf({ passActive, credits: priorityCredits });
+  /** 한도 초과분을 사야 하는 상태에서, 결제를 열 수 없는 이유(null 이면 열 수 있다). */
+  const sealPayBlocked = sealRoute === 'payment_required' ? payBlocked(FACT_PRODUCT.seal) : null;
   const isVerifiedItem = (item: ReportItem) =>
     /검증 완료|Verified/i.test(`${item.status} ${item.statusEn || ''}`);
   const filteredLedgerItems = ledgerItems.filter(item => {
@@ -2978,7 +3097,26 @@ export default function FactFilterPage({
       text_too_long: ['증거 내용이 너무 깁니다(20,000자 이내).', 'Evidence text is too long (max 20,000 characters).'],
       network: ['서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not reach the server. Please try again.'],
       submit_failed: ['접수에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Submission failed. Please try again shortly.'],
-      seal_failed: ['봉인 기록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Could not record the seal. Please try again shortly.']
+      seal_failed: ['봉인 기록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'Could not record the seal. Please try again shortly.'],
+      ledger_not_ready: [
+        '준비 중 — 서버 원장이 준비되면 열립니다. 지금은 결제창을 열지 않았고, 돈은 나가지 않습니다.',
+        'Preparing — it opens once the server ledger is ready. No checkout was opened and no Pi moved.'
+      ],
+      priority_credit_missing: [
+        '결제 확인이 아직입니다. 잠시 뒤 다시 접수해 주세요 — 같은 결제로 다시 내지 않습니다.',
+        'Payment confirmation is pending. Retry shortly — you will not be charged twice.'
+      ],
+      credit_already_used: [
+        '이미 사용한 크레딧입니다. 새 크레딧이 필요하면 다시 결제해 주세요.',
+        'This credit was already used. Buy another one if you need one.'
+      ],
+      credit_missing: [
+        '결제한 크레딧을 찾지 못했습니다. 화면을 새로고침한 뒤 다시 시도해 주세요.',
+        'Could not find the paid credit. Refresh the page and try again.'
+      ],
+      report_locked: ['이 리포트는 열람 권한이 필요합니다.', 'This report needs access.'],
+      report_not_found: ['서버 원장에서 이 제보를 찾지 못했습니다.', 'This report is not in the server ledger.'],
+      report_id_invalid: ['제보 번호가 올바르지 않습니다.', 'Invalid report id.'],
     };
     const hit = map[error];
     if (hit) return ko ? hit[0] : hit[1];
@@ -2990,13 +3128,54 @@ export default function FactFilterPage({
   /**
    * 검증 요청 — 목업 판정(score 31+ h%22)을 없애고 /api/fact/request 큐에 정식 접수한다.
    *  화면에는 실제 접수 여부·대기 순번·Kedheon.pi Pass 우선 순위만 보여 준다.
+   *
+   *  4단계 `paid=true`: 우선 큐 접수. Pass 보유자는 무료 혜택으로 그냥 들어가고(크레딧 안 쓴다),
+   *  비Pass 는 `factfilter_priority` 0.5 π 크레딧 1건을 산 뒤 **그 열쇠로** 접수한다.
+   *   결제가 성공했는데 접수만 실패하면 열쇠를 들고 있다가 같은 열쇠로 다시 접수한다(다시 내지 않는다).
    */
-  const runFactCheck = async () => {
+  const runFactCheck = async (paid = false) => {
     if (!requireAuth(ko ? '검증 요청' : 'Request verification')) return;
     const text = query.trim();
     if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해 주세요.' : 'Please enter a news URL or statement.');
     if (!accessToken) {
       return alert(ko ? 'π KYC 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
+    }
+
+    /* ① 우선 접수면 크레딧 열쇠를 먼저 확보한다 — 보유 크레딧 → 이미 결제한 열쇠 → 새 결제 순서. */
+    let requestKey = '';
+    if (paid) {
+      setPriorityMsg(null);
+      if (passActive) {
+        requestKey = ''; // Pass 는 무료 혜택 — 결제창도 크레딧도 필요 없다
+      } else if (priorityCredits > 0) {
+        requestKey = creditScopeOf(FACT_ENTITLEMENT.priority);
+      } else if (priorityKey) {
+        requestKey = priorityKey;
+      } else {
+        const blocked = payBlocked(FACT_PRODUCT.priority);
+        if (blocked) {
+          setPriorityMsg(payBlockedText(blocked));
+          return;
+        }
+        setPriorityBusy(true);
+        try {
+          const key = newCreditKey('req');
+          const outcome = await pay.buy(
+            FACT_PRODUCT.priority,
+            { request: key },
+            `FactFilter priority review · ${key}`
+          );
+          const note = payOutcomeText(outcome, '', '');
+          if (!outcome.ok) {
+            setPriorityMsg(note.text);
+            return;
+          }
+          setPriorityKey(key);
+          requestKey = key;
+        } finally {
+          setPriorityBusy(false);
+        }
+      }
     }
 
     setChecking(true);
@@ -3005,10 +3184,18 @@ export default function FactFilterPage({
       const res = await fetch('/api/fact/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify({ query: text, country: viewCountry })
+        body: JSON.stringify({ query: text, country: viewCountry, ...(requestKey ? { request: requestKey } : {}) })
       });
       const data = (await res.json().catch(() => null)) as
-        | { ok?: boolean; recorded?: boolean; id?: string | null; priority?: number; queue?: number | null; error?: string }
+        | {
+            ok?: boolean;
+            recorded?: boolean;
+            id?: string | null;
+            priority?: number;
+            source?: 'pass' | 'credit' | 'standard';
+            queue?: number | null;
+            error?: string;
+          }
         | null;
 
       if (res.ok && data?.ok && data.recorded) {
@@ -3023,9 +3210,19 @@ export default function FactFilterPage({
         if (typeof data.queue === 'number') {
           setQueueInfo(prev => ({ queued: data.queue as number, priorityQueued: prev?.priorityQueued ?? 0 }));
         }
+        if (requestKey) {
+          // 크레딧을 썼으므로 보유 수를 서버 원장에서 다시 읽는다.
+          setPriorityKey(null);
+          setPriorityMsg(ko ? '우선 큐에 접수되었습니다.' : 'Queued with priority.');
+          void pay.refreshEntitlements();
+        }
         void awardBeom('verify');
       } else if (res.ok && data?.ok) {
         setCheckResult({ ok: false, error: 'db_unconfigured', country: viewCountry });
+      } else if (requestKey && data?.error === 'priority_credit_missing') {
+        // 결제는 끝났고 접수만 못 붙은 경우 — 열쇠를 남겨 두고 다시 접수하게 한다.
+        setPriorityMsg(payOutcomeText({ ok: false, status: 'unverified', message: '', productId: FACT_PRODUCT.priority }, '', '').text);
+        setCheckResult({ ok: false, error: 'priority_credit_missing', country: viewCountry });
       } else {
         setCheckResult({ ok: false, error: data?.error || `http_${res.status}`, country: viewCountry });
       }
@@ -3033,6 +3230,7 @@ export default function FactFilterPage({
       setCheckResult({ ok: false, error: 'network', country: viewCountry });
     } finally {
       setChecking(false);
+      setPriorityBusy(false);
     }
   };
 
@@ -3165,13 +3363,56 @@ export default function FactFilterPage({
     }
   };
 
-  /** 증거 봉인 — Web Crypto로 실제 SHA-256을 계산하고 /api/fact/seal 에 지문·국가·접수번호를 남긴다. */
+  /**
+   * 증거 봉인 — Web Crypto로 실제 SHA-256을 계산하고 /api/fact/seal 에 지문·국가·접수번호를 남긴다.
+   *
+   *  4단계 이중 과금 방지: 무료 하루 한도가 남아 있으면 **결제 없이** 봉인하고(크레딧을 건드리지 않는다),
+   *  한도를 넘겼을 때만 0.5 π 크레딧 1건을 산다(이미 산 크레딧이 있으면 그 열쇠를 그대로 쓴다).
+   *  봉인 기록이 실패하면 서버가 크레딧을 되돌린다 — 돈을 낸 권한을 잃지 않는다.
+   */
   const handleSealEvidence = async () => {
     if (!requireAuth(ko ? '증거 봉인' : 'Seal Evidence')) return;
     const text = vaultText;
     if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해 주세요.' : 'Enter evidence details.');
     if (!accessToken) {
       return alert(ko ? 'π KYC 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
+    }
+
+    /* ① 한도를 넘겼을 때만 유료 1건 — 결제 전에 서버에서 지금 상태를 다시 확인한다.
+         (오래된 화면 값으로 결제창을 열면, 한도가 남아 있는데 돈을 내는 일이 생긴다) */
+    let creditKey = '';
+    let route = sealRoute;
+    if (route !== 'free') {
+      const live = await loadSealQuota();
+      if (live && live.used !== null) {
+        route = sealRouteOf({ used: live.used, cap: live.cap, credits: sealCredits });
+      }
+    }
+    if (route === 'payment_required') {
+      const blocked = payBlocked(FACT_PRODUCT.seal);
+      if (blocked) {
+        setSealMsg(payBlockedText(blocked));
+        return;
+      }
+      setSealing(true);
+      try {
+        const key = newCreditKey('seal');
+        const outcome = await pay.buy(
+          FACT_PRODUCT.seal,
+          { seal: key, country: viewCountry },
+          `FactFilter extra seal · ${key}`
+        );
+        const note = payOutcomeText(outcome, '', '');
+        if (!outcome.ok) {
+          setSealMsg(note.text);
+          return;
+        }
+        creditKey = key;
+      } finally {
+        setSealing(false);
+      }
+    } else if (route === 'credit') {
+      creditKey = creditScopeOf(FACT_ENTITLEMENT.seal);
     }
 
     setSealing(true);
@@ -3183,7 +3424,7 @@ export default function FactFilterPage({
       const res = await fetch('/api/fact/seal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify({ text, sha256: hash, country: viewCountry })
+        body: JSON.stringify({ text, sha256: hash, country: viewCountry, ...(creditKey ? { seal: creditKey } : {}) })
       });
       const data = (await res.json().catch(() => null)) as
         | {
@@ -3193,6 +3434,11 @@ export default function FactFilterPage({
             country?: string;
             size?: number;
             at?: string | null;
+            paid?: boolean;
+            used?: number;
+            cap?: number;
+            remaining?: number;
+            payable?: boolean;
             error?: string;
           }
         | null;
@@ -3205,9 +3451,38 @@ export default function FactFilterPage({
           ticket: data.ticket ?? null,
           country: data.country || viewCountry,
           size: Number(data.size ?? new TextEncoder().encode(text).length),
-          at: data.at ?? null
+          at: data.at ?? null,
+          paid: Boolean(data.paid)
         });
+        if (typeof data.used === 'number') {
+          setSealQuota(prev => ({
+            used: data.used as number,
+            remaining: typeof data.remaining === 'number' ? (data.remaining as number) : prev?.remaining ?? null,
+            cap: Number(data.cap ?? prev?.cap ?? SEAL_FREE_DAILY_CAP) || SEAL_FREE_DAILY_CAP,
+            credits: prev?.credits ?? null
+          }));
+        }
+        if (data.paid) void pay.refreshEntitlements();
+        setSealReload(n => n + 1);
         void awardBeom('seal');
+      } else if (res.status === 402 && data?.payable) {
+        // 서버가 "무료 한도 초과"라고 사실대로 답한 경우 — 화면을 유료 버튼으로 바꾼다.
+        if (typeof data.used === 'number') {
+          setSealQuota(prev => ({
+            used: data.used as number,
+            remaining: 0,
+            cap: Number(data.cap ?? prev?.cap ?? SEAL_FREE_DAILY_CAP) || SEAL_FREE_DAILY_CAP,
+            credits: prev?.credits ?? null
+          }));
+        }
+        setSealMsg(
+          data.error === 'daily_limit'
+            ? ko
+              ? `오늘 무료 봉인 ${data.cap ?? SEAL_FREE_DAILY_CAP}건을 다 썼습니다. ${FACT_PRICE_PI.seal} π로 1건 더 봉인할 수 있습니다 — 누르면 결제창이 열립니다.`
+              : `You used today's ${data.cap ?? SEAL_FREE_DAILY_CAP} free seals. You can seal one more for ${FACT_PRICE_PI.seal} π — the button below opens checkout.`
+            : serverErrorText(data.error || 'daily_limit')
+        );
+        setSealReload(n => n + 1);
       } else {
         setSealMsg(serverErrorText(data?.error || `http_${res.status}`));
       }
@@ -3624,7 +3899,7 @@ export default function FactFilterPage({
                   className="flex-1 bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#6b7684] outline-none transition-colors focus:border-[#191f28] px-3 py-2.5"
                 />
                 <button
-                  onClick={runFactCheck}
+                  onClick={() => void runFactCheck()}
                   disabled={checking}
                   className="bg-[#191f28] hover:bg-[#2b3340] text-white px-5 py-2.5 rounded-md t-btn transition-colors disabled:opacity-50 cursor-pointer active:scale-95 whitespace-nowrap"
                 >
@@ -3632,25 +3907,53 @@ export default function FactFilterPage({
                 </button>
               </div>
 
-              {/* Kedheon.pi Pass — 우선 순위는 서버가 계정 상태로 판정한다(예전의 켜기/끄기 토글은 없앴다). */}
-              {passSnap.available && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2">
-                  <button
-                    onClick={() => { if (!passActive) showPaywall(passLock('factfilter.priority'), { onUpgrade: openPassSheet }); }}
-                    className={`t-tag transition-colors ${
-                      passActive
-                        ? 'text-[#191f28] font-bold'
-                        : 'text-[#6b7684] hover:text-[#191f28]'
-                    }`}
-                  >
-                    ⚡ {pt('priorityLabel')} {passActive ? 'ON' : `· ${pt('passOnly')}`}
-                  </button>
-                  <p className="t-tag text-[#6b7684] min-w-0 flex-1 text-right">
-                    {passActive ? pt('priorityHintPass') : pt('priorityHintFree')}
-                    {queueInfo ? ` · ${ko ? '현재 대기' : 'queued'} ${queueInfo.queued}` : ''}
-                  </p>
+              {/* 우선 검증 — Pass 는 무료 혜택, 비Pass 는 0.5 π 크레딧 1건(이중 과금 없음) */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e8eb] pb-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span className={`t-tag ${passActive ? 'text-[#191f28] font-bold' : 'text-[#191f28]'}`}>
+                    ⚡ {ko ? '우선 검증' : 'Priority review'}
+                    {passActive ? ' · Pass' : priorityCredits > 0 ? ` · ${ko ? `보유 ${priorityCredits}건` : `${priorityCredits} credit`}` : ` · ${FACT_PRICE_PI.priority} π`}
+                  </span>
+                  {!passActive && (
+                    <button
+                      onClick={() => void runFactCheck(true)}
+                      disabled={checking || priorityBusy}
+                      className="t-tag px-2 py-0.5 rounded-md border border-[#191f28] text-[#191f28] hover:bg-[#191f28] hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {priorityBusy
+                        ? ko
+                          ? '결제·서버 확인 중…'
+                          : 'Paying…'
+                        : priorityCredits > 0
+                          ? ko
+                            ? '우선 접수 (보유 크레딧)'
+                            : 'Priority (use credit)'
+                          : ko
+                            ? `우선 접수 ${FACT_PRICE_PI.priority} π`
+                            : `Priority ${FACT_PRICE_PI.priority} π`}
+                      {!authenticated && ' 🔒'}
+                    </button>
+                  )}
                 </div>
+                <p className="t-tag text-[#6b7684] min-w-0 flex-1 text-right">
+                  {passActive ? pt('priorityHintPass') : pt('priorityHintFree')}
+                  {queueInfo ? ` · ${ko ? '현재 대기' : 'queued'} ${queueInfo.queued}` : ''}
+                </p>
+              </div>
+
+              {/* 4단계 — 비Pass 유료 우선 검증의 사실 안내(결제 전에 무엇을 사는지 먼저 말한다) */}
+              {!passActive && (
+                <p className="t-tag text-[#6b7684]">
+                  {priorityRoute === 'credit'
+                    ? ko
+                      ? `이 요청 1건을 우선 큐에 올립니다. 이미 산 크레딧 ${priorityCredits}건이 있어 새로 결제하지 않습니다(크레딧은 1건을 쓰면 소진됩니다).`
+                      : `This request jumps to the priority queue. You already hold ${priorityCredits} credit(s), so nothing new is charged (one credit is used up).`
+                    : ko
+                      ? `${FACT_PRICE_PI.priority} π 결제 1건으로 이 요청 1건만 우선 큐에 올립니다. Pass 보유자는 이 결제가 필요 없습니다(무료).`
+                      : `One ${FACT_PRICE_PI.priority} π payment moves this single request to the priority queue. Pass holders never need this — it is free for them.`}
+                </p>
               )}
+              {priorityMsg && <p className="t-tag text-[#4e5968]">{priorityMsg}</p>}
 
               <p className="t-sub text-[#6b7684]">
                 {ko
@@ -4020,6 +4323,29 @@ export default function FactFilterPage({
                           : (ko ? '👍 검증에 동의' : '👍 Endorse Proof')}{!authenticated && ' 🔒'}
                       </button>
                     </div>
+
+                    {/* 4단계 — 서버 원장에 접수된 제보만 심층 리포트를 연다(시드·가짜 항목은 열 수 없다) */}
+                    {item.serverId !== undefined && (
+                      <div className="mt-1.5">
+                        <button
+                          onClick={() => setDeepReportId(prev => (prev === item.serverId ? null : (item.serverId ?? null)))}
+                          aria-expanded={deepReportId === item.serverId}
+                          className="t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors"
+                        >
+                          📄{' '}
+                          {deepReportId === item.serverId
+                            ? ko
+                              ? '심층 리포트 닫기'
+                              : 'Close deep report'
+                            : ko
+                              ? '심층 검증 리포트 열람'
+                              : 'Open deep verification report'}
+                        </button>
+                        {deepReportId === item.serverId && (
+                          <DeepReportPanel reportId={item.serverId} ko={ko} pay={pay} />
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -4096,16 +4422,48 @@ export default function FactFilterPage({
               className="w-full bg-white border border-[#d1d6db] rounded-md t-body text-[#191f28] placeholder-[#6b7684] outline-none transition-colors focus:border-[#191f28] p-3"
             />
 
+            {/* 4단계 — 무료 한도·보유 추가 봉인·결제 가능 여부를 먼저 사실대로 보여 준다 */}
+            <p className="t-tag text-[#6b7684]">
+              {sealQuota && sealQuota.used !== null
+                ? ko
+                  ? `오늘 무료 봉인 ${sealQuota.used}/${sealQuota.cap}건${
+                      sealQuota.remaining ? ` · 남은 ${sealQuota.remaining}건` : ' · 무료 한도 소진'
+                    }`
+                  : `Free seals today ${sealQuota.used}/${sealQuota.cap}${
+                      sealQuota.remaining ? ` · ${sealQuota.remaining} left` : ' · limit reached'
+                    }`
+                : ko
+                  ? `무료 봉인은 하루 ${SEAL_FREE_DAILY_CAP}건입니다`
+                  : `${SEAL_FREE_DAILY_CAP} free seals a day`}
+              {sealCredits > 0 &&
+                (ko ? ` · 한도 초과분 ${sealCredits}건 보유` : ` · ${sealCredits} extra credit(s) held`)}
+            </p>
+
             <button
               onClick={handleSealEvidence}
               disabled={sealing}
               className="w-full bg-[#191f28] hover:bg-[#2b3340] text-white py-3 rounded-md t-btn transition-colors active:scale-[0.99] cursor-pointer disabled:opacity-50"
             >
               {sealing
-                ? (ko ? 'SHA-256 계산·원장 접수 중…' : 'Hashing and sealing…')
-                : (ko ? 'SHA-256 지문으로 원장 봉인 (+5 BEOM)' : 'Seal SHA-256 fingerprint (+5 BEOM)')}
+                ? sealRoute === 'free'
+                  ? (ko ? 'SHA-256 계산·원장 접수 중…' : 'Hashing and sealing…')
+                  : (ko ? '결제·SHA-256 계산·원장 접수 중…' : 'Paying, hashing and sealing…')
+                : sealRoute === 'payment_required'
+                  ? (ko
+                      ? `추가 봉인 ${FACT_PRICE_PI.seal} π (무료 한도 초과분 1건)`
+                      : `Extra seal ${FACT_PRICE_PI.seal} π (beyond the free limit)`)
+                  : sealRoute === 'credit'
+                    ? (ko
+                        ? '보유한 추가 봉인으로 지금 봉인'
+                        : 'Seal now with a stored extra-seal credit')
+                    : (ko ? 'SHA-256 지문으로 원장 봉인 (+5 BEOM)' : 'Seal SHA-256 fingerprint (+5 BEOM)')}
               {!authenticated && ' 🔒'}
             </button>
+
+            {/* 결제를 열 수 없을 때 — 왜 지금 돈이 나가지 않는지 그대로 적는다 */}
+            {sealRoute === 'payment_required' && sealPayBlocked && (
+              <p className="t-tag text-[#6b7684]">{payBlockedText(sealPayBlocked)}</p>
+            )}
 
             {sealMsg && <p className="t-tag text-[#dc2626]">{sealMsg}</p>}
 
@@ -4125,6 +4483,9 @@ export default function FactFilterPage({
                       <span className="text-[#6b7684]"> · </span>
                       {sealInfo.size.toLocaleString('en-US')} bytes
                       {sealInfo.at && <span className="text-[#6b7684]"> · {sealInfo.at}</span>}
+                      {sealInfo.paid && (
+                        <span className="text-[#6b7684]"> · {ko ? `한도 초과분 ${FACT_PRICE_PI.seal} π` : `${FACT_PRICE_PI.seal} π extra seal`}</span>
+                      )}
                     </div>
                     <div className="text-[#4e5968]">
                       ✓ {ko

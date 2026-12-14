@@ -67,9 +67,9 @@ Pi는 complete 시점에 돈을 옮기므로, 권한을 줄 수 없는 상태에
 | 2 | `mapae_1` / `mapae_3` / `mapae_5` | 1 / 3 / 5 π | `kedheon.mapae` level 1/3/5 (영구) | **판매 중(2단계)** |
 | 3 | `hangang_fanroom` | 0.5 π | `hangang.fanroom` (scope=room, 7일) | **대기** |
 | 3 | `hangang_fanroom_open` | 1 π | `hangang.fanroom.open` (scope=room, 30일) | **대기** |
-| 4 | `factfilter_report` | 잠정 2 π | `factfilter.report` (scope=reportId) | **대기** |
-| 4 | `factfilter_seal` | 잠정 0.5 π | `factfilter.seal` | **대기** |
-| 4 | `factfilter_priority` | 잠정 0.5 π | `factfilter.priority` (30일) | **대기** |
+| 4 | `factfilter_report` | 2 π | `factfilter.report` (scope=reportId) | **판매 중(4단계)** |
+| 4 | `factfilter_seal` | 0.5 π | `factfilter.seal` (scope=구매 열쇠, 30일) | **판매 중(4단계)** |
+| 4 | `factfilter_priority` | 0.5 π | `factfilter.priority` (scope=구매 열쇠, 30일) | **판매 중(4단계)** |
 | 5 | `wnb_growth` | 잠정 1 π | `wnb.growth` (30일) | **대기** |
 
 - **대기 = `active:false`** — 서버가 승인 단계에서 거부하므로 화면이 실수로 결제창을 띄워도 돈이 나가지 않는다.
@@ -123,7 +123,8 @@ npm run build
 
 1. **패스 가격 표기** — ~~현행 코드는 등급가(Genesis 0.5 / Early 0.7 / Standard 1)~~ → **2026-12-15 2단계에서 전 등급 1 π 단일가로 확정**
    (`passPlan.PASS_PRICE_PI`, 10개국어 문구·약관 포함 정리. 상세는 `docs/PI_UTILITY_STAGE2.md`).
-2. **4단계 가격** — `factfilter_report` 2 π · `seal` 0.5 π · `priority` 0.5 π 는 잠정값이다(판매 잠금).
-   특히 현재 봉인은 무료·한도제, 우선 검증은 패스 혜택이라 **이중 과금**이 되지 않게 조정해야 한다.
+2. **4단계 가격** — 2026-12-15 4단계에서 2 π / 0.5 π / 0.5 π 로 확정·판매 개시.
+   이중 과금은 `app/factfilter/lib/factPay.ts` 규칙으로 없앴다 — 봉인은 **무료 한도를 먼저**, 우선 검증은 **Pass 를 먼저**
+   (Pass 사용자에게는 팔지 않는다). 상세는 `docs/PI_UTILITY_STAGE4.md`.
 3. **5단계 가격** — `wnb_growth` 잠정 1 π · 30일. 조각 적립은 무료, 왕좌(실력)는 결제와 무관하게 유지.
 4. **Hangang 팬방 무료 경로** — "등급 또는 결제" 중 등급 기준(마패 3 이상? BEOM 몇 점?)은 3단계에서 정한다.

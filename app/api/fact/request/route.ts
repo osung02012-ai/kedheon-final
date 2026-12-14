@@ -2,18 +2,24 @@ import { NextResponse } from 'next/server';
 import { bearerToken, readJson, verifyPiAccessToken } from '../../../lib/piServerAuth';
 import { appIdFromRequest } from '../../../lib/piAppContext';
 import { lookupAccount, passEnabled } from '../../../lib/passServer';
-import { sbFetch, sbSelect, supabaseConfigured } from '../../../lib/supabaseAdmin';
+import { sbFetch, sbSelect, sbUpdate, supabaseConfigured } from '../../../lib/supabaseAdmin';
 import { summarizeAccount } from '../../../lib/passPlan';
 import { rateLimit } from '../../../lib/rateLimit';
+import { consumeCredit, findCredit, type CreditRow } from '../../../lib/factPayServer';
+import { FACT_ENTITLEMENT, FACT_PRICE_PI, FACT_PRODUCT, creditKeyValid } from '../../../factfilter/lib/factPay';
 
 /**
  * /api/fact/request — FactFilter 우선 검증 요청 큐
  *
- *  POST { query, country, note? } — Pi accessToken으로 확인한 uid의 요청을 큐에 넣는다.
- *    · 패스 사용자: priority = 1 (큐 상단·먼저 검증)
+ *  POST { query, country, note?, request? } — Pi accessToken으로 확인한 uid의 요청을 큐에 넣는다.
+ *    · 패스 사용자: priority = 1 (큐 상단·먼저 검증) — **무료 혜택이다. 크레딧을 건드리지 않는다.**
+ *    · 유료 크레딧(`factfilter_priority` 0.5 π): `request` 열쇠의 살아 있는 행을 소모하고 priority = 1
  *    · 무료 사용자: priority = 0 (접수는 그대로, 순번은 뒤)
- *    결제 없이도 접수된다 — 패스는 순서를 바꿀 뿐, 검증 요청 자체를 막지 않는다.
+ *    결제 없이도 접수된다 — 패스·크레딧은 순서를 바꿀 뿐, 검증 요청 자체를 막지 않는다.
  *  GET — 대기열 규모와 내 요청 수(개인정보 최소화: 내용은 돌려주지 않는다).
+ *
+ *  4단계 이중 과금 방지: Pass 판정을 **먼저** 한다. Pass 가 있으면 유료 크레딧을 소모하지도,
+ *  팔지도 않는다(화면도 Pass 보유자에게 결제 버튼을 그리지 않는다 — factfilter/lib/factPay.ts).
  *
  *  주의: FactFilter의 현행 검증은 해시 기반 목업이다. 이 큐는 "접수·우선순위"만 담당하고,
  *  유료 심층 리포트처럼 보이는 문구는 쓰지 않는다(감사 G7).
@@ -63,6 +69,7 @@ export async function POST(req: Request) {
   const query = typeof body.query === 'string' ? body.query.trim().slice(0, QUERY_MAX) : '';
   const note = typeof body.note === 'string' ? body.note.trim().slice(0, NOTE_MAX) : '';
   const country = typeof body.country === 'string' ? body.country.trim().toUpperCase().slice(0, 8) : 'GLOBAL';
+  const requestKey = creditKeyValid(body.request) ? String(body.request).trim() : '';
   if (query.length < 4) {
     return NextResponse.json({ ok: false, error: 'query too short' }, { status: 400 });
   }
@@ -80,11 +87,45 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, db: 'unconfigured', queued: false, priority: 0 });
   }
 
+  /* ① Pass 혜택이 먼저 — 무료다(크레딧을 쓰지 않는다). */
   let priority = 0;
+  let source: 'pass' | 'credit' | 'standard' = 'standard';
   if (passEnabled()) {
     const lookup = await lookupAccount(app, uid, username, false);
     const summary = summarizeAccount(lookup.account);
-    priority = lookup.available && summary.active ? 1 : 0;
+    if (lookup.available && summary.active) {
+      priority = 1;
+      source = 'pass';
+    }
+  }
+
+  /* ② Pass 가 없을 때만 유료 크레딧 1건 — 열쇠가 왔을 때 소모한다. */
+  let paidCredit: CreditRow | null = null;
+  if (priority === 0 && requestKey) {
+    const found = await findCredit(uid, FACT_ENTITLEMENT.priority, requestKey);
+    if (!found.available) {
+      return NextResponse.json({ ok: false, error: 'ledger_not_ready', payable: true }, { status: 503 });
+    }
+    if (!found.credit) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'priority_credit_missing',
+          payable: true,
+          credit: 'missing',
+          productId: FACT_PRODUCT.priority,
+          pricePi: FACT_PRICE_PI.priority
+        },
+        { status: 402 }
+      );
+    }
+    const consumed = await consumeCredit(found.credit, { action: 'priority_request', query: query.slice(0, 80) });
+    if (!consumed) {
+      return NextResponse.json({ ok: false, error: 'credit_already_used', productId: FACT_PRODUCT.priority }, { status: 409 });
+    }
+    paidCredit = found.credit;
+    priority = 1;
+    source = 'credit';
   }
 
   const inserted = await sbFetch<{ id: string; priority: number; created_at: string }[]>('fact_requests', {
@@ -103,6 +144,13 @@ export async function POST(req: Request) {
   });
 
   if (!inserted.ok) {
+    // 접수가 실패하면 방금 쓴 우선 크레딧을 되돌린다(돈을 낸 권한을 잃지 않게).
+    if (paidCredit) {
+      await sbUpdate('user_entitlements', `id=eq.${encodeURIComponent(paidCredit.id)}&status=eq.expired`, {
+        status: 'active',
+        metadata: paidCredit.metadata ?? {}
+      });
+    }
     return NextResponse.json({ ok: false, db: 'error', error: inserted.error }, { status: 200 });
   }
 
@@ -122,6 +170,7 @@ export async function POST(req: Request) {
     recorded: true,
     id: row?.id ?? null,
     priority,
+    source,
     queue: ahead.ok && Array.isArray(ahead.data) ? ahead.data.length : null,
     createdAt: row?.created_at ?? new Date().toISOString()
   });
