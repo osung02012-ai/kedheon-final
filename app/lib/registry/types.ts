@@ -32,8 +32,25 @@ export interface AppDef {
   publicUrl: string;
 }
 
-export type ProductKind = 'pass' | 'donation' | 'escrow' | 'boost' | 'qr' | 'p2p';
+export type ProductKind = 'pass' | 'donation' | 'escrow' | 'boost' | 'qr' | 'p2p' | 'entitlement';
 export type Settlement = 'platform' | 'recipient' | 'escrow';
+
+/**
+ * 결제 1건이 부여하는 권한(entitlement)의 정의.
+ *  - 실제 지급은 `app/lib/payments/entitlements.ts` 의 서버 함수만 한다(클라이언트 주장 불가).
+ *  - `scopeFrom` 은 결제 metadata 에서 범위 값(방 id·리포트 id)을 읽어 오는 키다.
+ *    권한이 범위 단위인데 값이 없으면 지급하지 않는다(전체 권한으로 승격되지 않게).
+ */
+export interface GrantDef {
+  /** `app/lib/registry/entitlements.ts` 의 key */
+  key: string;
+  /** 부여 단계(마패 1·3·5). 없으면 1 */
+  level?: number;
+  /** metadata 에서 범위 값을 읽을 키 — 없으면 범위 없는(전역) 권한 */
+  scopeFrom?: string;
+  /** 유효일수. 없으면 entitlement 정의의 기본값(영구면 null) */
+  days?: number | null;
+}
 
 export interface ProductDef {
   id: string;
@@ -42,7 +59,7 @@ export interface ProductDef {
   /** 판매 주체 앱 */
   appId: AppId;
   kind: ProductKind;
-  /** 고정가(서버 상수) · 'tiered'=패스 등급가 · 'dynamic'=QR/견적형 */
+  /** 고정가(서버 상수) · 'tiered'=패스 등급가 · 'dynamic'=QR(서명 토큰이 금액을 정한다) */
   pricePi: number | 'tiered' | 'dynamic';
   settlement: Settlement;
   /** approve에서 반드시 존재를 확인할 metadata 키 */
@@ -51,6 +68,12 @@ export interface ProductDef {
   /** 판매 중인가. false면 서버가 승인하지 않고 화면은 준비 중으로 표시한다. */
   active: boolean;
   passDiscountPct?: number;
+  /** 결제가 부여하는 권한 (없으면 권한 없는 결제) */
+  grant?: GrantDef;
+  /** 로드맵 단계(1 공통 모듈 · 2 Kedheon · 3 Hangang · 4 FactFilter · 5 월남뽕). 표시용. */
+  stage?: number;
+  /** 운영 메모 — 가격·개통이 아직 확정되지 않은 이유를 남긴다(화면에는 나가지 않는다). */
+  note?: string;
 }
 
 export interface CapabilityDef {

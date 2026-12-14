@@ -38,6 +38,11 @@ export interface PiPaymentResult {
   txid?: string;
   /** 서버가 PI_API_KEY 없이 sandbox-ready로 응답했는지 */
   sandboxReady?: boolean;
+  /**
+   * 서버(승인·완료) 응답 원문 — 화면이 권한(entitlement)·영수증을 그대로 반영한다.
+   * 상태 판정의 근거는 언제나 서버 응답이다(콜백만 믿지 않는다).
+   */
+  server?: Record<string, unknown> | null;
 }
 
 export interface PiContextValue {
@@ -181,6 +186,8 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
   const payingRef = useRef(false);
   /** 최신 accessToken — pay() 콜백이 오래된 state를 잡지 않도록 ref로도 보관한다. */
   const tokenRef = useRef<string | null>(null);
+  /** 인증 콜백이 토큰보다 먼저 도착한 미완료 결제 — 토큰이 생기면 정리한다. */
+  const pendingIncomplete = useRef<string | null>(null);
 
   /** 실행 권한: Pi.authenticate로 KYC user가 붙은 상태만 통과 */
   const authenticated = status === 'connected' && !!username;
@@ -215,11 +222,20 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
     }
   }, []);
 
-  /** 미완료 결제는 서버에서 정리한다. PI_API_KEY가 없으면 서버가 sandbox-ready로 응답한다. */
+  /**
+   * 미완료 결제는 서버에서 정리한다. PI_API_KEY가 없으면 서버가 sandbox-ready로 응답한다.
+   * 토큰이 아직 없으면(authenticate 콜백이 토큰보다 먼저 오는 경우) 보관했다가
+   * 인증이 끝난 뒤 보낸다 — 서버가 소유자 확인을 하므로 토큰 없이 보내지 않는다.
+   */
   const clearIncomplete = useCallback(async (payment: unknown) => {
     const id = (payment as { identifier?: string } | null)?.identifier;
     if (typeof id !== 'string' || !id) return;
-    await postPiServer('/api/pi/incomplete', { paymentId: id }, tokenRef.current);
+    const token = tokenRef.current;
+    if (!token) {
+      pendingIncomplete.current = id;
+      return;
+    }
+    await postPiServer('/api/pi/incomplete', { paymentId: id }, token);
   }, []);
 
   const authenticate = useCallback(async () => {
@@ -250,6 +266,12 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
         // 유입 채널(?src=cafe·x)까지 함께 남긴다 — Pi 심사·성과 집계용 한 줄 로그.
         if (shouldReportSession()) {
           void postPiServer('/api/pi/session', { src: captureSource() }, token).catch(() => undefined);
+        }
+        // 인증 전에 도착해 보류해 둔 미완료 결제가 있으면 이제 정리한다.
+        const pending = pendingIncomplete.current;
+        if (pending) {
+          pendingIncomplete.current = null;
+          void postPiServer('/api/pi/incomplete', { paymentId: pending }, token).catch(() => undefined);
         }
       }
     } catch (err) {
@@ -366,7 +388,8 @@ export default function PiProvider({ children }: { children: React.ReactNode }) 
                   mode: 'pi-browser',
                   message: res.ok ? 'Pi payment completed.' : res.error || 'Server completion failed.',
                   paymentId,
-                  txid
+                  txid,
+                  server: (res.data as Record<string, unknown> | null) ?? null
                 });
               },
               onCancel: (paymentId: string) => {

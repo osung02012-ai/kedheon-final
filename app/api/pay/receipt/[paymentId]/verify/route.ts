@@ -4,6 +4,7 @@ import { appIdFromRequest } from '../../../../../lib/piAppContext';
 import { isValidPaymentId } from '../../../../pi/lib';
 import { amountMatches, fetchPayment, isCancelled } from '../../../../../lib/piPayment';
 import { findPayEvent } from '../../../../../lib/paySettle';
+import { isEntitlementActive } from '../../../../../lib/payments';
 import { lookupAccount } from '../../../../../lib/passServer';
 import { sbSelect } from '../../../../../lib/supabaseAdmin';
 import type { AppId } from '../../../../../lib/registry/types';
@@ -84,7 +85,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ paymentId: stri
   );
 
   let grantOk = false;
-  let grantEffect: string = row.kind || 'none';
+  const grantEffect: string = row.kind || 'none';
   let grantDetail: string | null = null;
 
   if (row.kind === 'pass') {
@@ -108,6 +109,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ paymentId: stri
     const payeeUid = typeof row.metadata?.payeeUid === 'string' ? row.metadata.payeeUid : null;
     grantOk = Boolean(payeeUid) && row.status === 'completed';
     grantDetail = payeeUid ? 'recipient_attributed' : 'recipient_missing';
+  } else if (row.kind === 'entitlement') {
+    // 권한 상품 — 같은 payment_id로 지급된 권한 행이 살아 있어야 '부여됨'
+    const grantRows = await sbSelect<{ entitlement_key: string; scope: string | null; level: number | string | null; status: string | null; expires_at: string | null }>(
+      'user_entitlements',
+      `select=entitlement_key,scope,level,status,expires_at&payment_id=eq.${encodeURIComponent(paymentId)}&limit=5`
+    );
+    const grants = grantRows.ok ? grantRows.data ?? [] : [];
+    grantOk = grants.some(g => isEntitlementActive(g));
+    grantDetail = grants.length === 0 ? 'entitlement_missing' : grants.map(g => `${g.entitlement_key}${g.scope ? `:${g.scope}` : ''}`).join(',');
   } else if (row.kind === 'donation') {
     grantOk = row.status === 'completed';
     grantDetail = 'pool_recorded';

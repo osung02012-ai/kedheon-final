@@ -62,7 +62,7 @@ export function isMissingPayEvents(status: number, error: string | null): boolea
   );
 }
 
-export type SettleEffect = 'pass' | 'escrow' | 'boost' | 'qr' | 'donation' | 'none';
+export type SettleEffect = 'pass' | 'escrow' | 'boost' | 'qr' | 'donation' | 'entitlement' | 'none';
 
 export interface SettleInput {
   app: AppId;
@@ -96,6 +96,7 @@ function effectOf(kind: ProductKind): SettleEffect {
   if (kind === 'boost') return 'boost';
   if (kind === 'qr') return 'qr';
   if (kind === 'donation') return 'donation';
+  if (kind === 'entitlement') return 'entitlement';
   return 'none';
 }
 

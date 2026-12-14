@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "jsx": "react-jsx",
+    "outDir": ".paytest",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["app/lib/payments/**/*.ts", "app/lib/registry/**/*.ts", "app/lib/paySettle.ts"]
+}

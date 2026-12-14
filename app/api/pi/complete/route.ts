@@ -1,25 +1,28 @@
 import { NextResponse } from 'next/server';
 import { hasPiApiKey, isValidPaymentId, isValidTxid, readPaymentBody, requestAppId, sandboxPayload } from '../lib';
-import { completePayment, amountMatches, fetchPayment, isCancelled, paymentMetadataOf } from '../../../lib/piPayment';
+import { completePayment } from '../../../lib/piPayment';
 import { bearerToken, verifyPiAccessToken } from '../../../lib/piServerAuth';
-import { loadCounter, lookupAccount, passEnabled, passPayload, redeemPass } from '../../../lib/passServer';
+import { loadCounter, passEnabled, passPayload, redeemPass } from '../../../lib/passServer';
 import { sbSelect } from '../../../lib/supabaseAdmin';
 import { PASS_PRODUCT, summarizeAccount } from '../../../lib/passPlan';
 import { passAppIdOf } from '../../../lib/piAppContext';
 import { pay_settle } from '../../../lib/paySettle';
-import { metadataComplete, productOf, productOfMeta } from '../../../lib/registry';
-import { verifyQrPayment } from '../../../lib/qrPayment';
+import { entitlementsReady, grantAllowed, grantForPayment, verifyPayment } from '../../../lib/payments';
 
 /**
  * POST /api/pi/complete — 결제 완료 + 상품 효과 (전 앱 공통)
  *
- *  1. Bearer accessToken → uid (본문 uid 불신)
- *  2. GET /payments/{id} — 소유자·취소 여부 재확인
- *  3. POST /payments/{id}/complete — 이 호출이 성공해야 파이가 우리 앱 지갑으로 이동한다
- *  4. status.transaction_verified === true 일 때만 효과 부여
- *     · pass  : pass_redeem(+30일, payment_id UNIQUE 멱등)
- *     · 단건  : pay_events 1행(에스크로는 status=held) — approve를 거치지 않은 complete도 스스로 검증한다
- *  5. 부여 직후의 만료일·배지·창립 잔여 자리를 그대로 돌려준다(화면 즉시 갱신).
+ *  검증은 approve와 같은 파이프라인(`lib/payments/verify.ts`)을 탄다.
+ *   1. Bearer accessToken → uid (본문 uid 불신)
+ *   2. Pi 결제 원본 재확인 — 소유자·미취소·금액·상품·앱·견적
+ *   3. **권한을 주는 상품은 원장 준비를 먼저 확인한다** — 원장이 없는데 complete를 부르면
+ *      Pi가 우리 지갑으로 옮겨 가고도 권한을 못 주는 상태가 된다. 그래서 먼저 503으로 멈춘다.
+ *   4. POST /payments/{id}/complete — 이 호출이 성공해야 파이가 우리 앱 지갑으로 이동한다
+ *   5. status.transaction_verified === true 일 때만 효과 부여
+ *     · pass        : pass_redeem(+30일, payment_id UNIQUE 멱등)
+ *     · entitlement : user_entitlements 1행(마패·팬방·리포트 …) — payment_id 멱등
+ *     · 그 밖       : pay_events 1행(에스크로는 status=held)
+ *   6. 부여 직후의 만료일·배지·권한을 그대로 돌려준다(화면 즉시 갱신).
  */
 
 export const runtime = 'nodejs';
@@ -61,34 +64,53 @@ export async function POST(req: Request) {
     return NextResponse.json(sandboxPayload('complete', { app, paymentId, txid, completed: false }), { status: 200 });
   }
 
-  const lookup = await fetchPayment(app, paymentId);
-  if (!lookup.ok || !lookup.payment) {
+  // 소유자·미취소·금액·상품·앱·견적 — approve와 같은 규칙
+  const checked = await verifyPayment({ app, paymentId, uid, username, stage: 'complete' });
+  if (!checked.ok) {
+    console.error('[pi/complete] verification failed', { app, paymentId, code: checked.code, error: checked.error });
     return NextResponse.json(
-      { ok: false, action: 'complete', app, paymentId, error: lookup.error || 'payment not found', piStatus: lookup.status },
-      { status: 502 }
+      { ok: false, action: 'complete', app, paymentId, code: checked.code, error: checked.error, ...(checked.detail ?? {}) },
+      { status: checked.status }
     );
   }
-  const payment = lookup.payment;
 
-  if (payment.user_uid !== uid) {
-    return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'payment does not belong to this user' }, { status: 403 });
-  }
-  if (isCancelled(payment)) {
-    return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'payment was cancelled' }, { status: 409 });
+  const product = checked.product;
+  if (!product) {
+    return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'unknown product in payment metadata' }, { status: 400 });
   }
 
-  const meta = paymentMetadataOf(payment);
-  const isPass = meta.product === PASS_PRODUCT.id;
-  const quoteId = typeof meta.quoteId === 'string' ? meta.quoteId.trim() : null;
-  const network = (payment.network || 'mainnet').toLowerCase();
+  const network = checked.network;
+  const meta = checked.meta;
 
   // 이미 처리된 결제 — Pi에 complete를 다시 보내지 않고 현재 상태만 돌려준다.
-  const doneRows = await sbSelect<{ status: string }>('pass_orders', `select=status&payment_id=eq.${encodeURIComponent(paymentId)}&limit=1`);
-  const passCompleted = doneRows.ok && Array.isArray(doneRows.data) && doneRows.data[0]?.status === 'completed';
-  const alreadyCompleted = passCompleted || payment.status?.developer_completed === true;
+  const doneRows = await sbSelect<{ status: string }>(
+    'pass_orders',
+    `select=status&payment_id=eq.${encodeURIComponent(paymentId)}&limit=1`
+  );
+  const passCompleted = product.kind === 'pass' && doneRows.ok && Array.isArray(doneRows.data) && doneRows.data[0]?.status === 'completed';
+  const alreadyCompleted = passCompleted || checked.alreadyCompleted;
+
+  // 권한 상품은 **돈이 움직이기 전에** 원장 준비를 확인한다.
+  if (!alreadyCompleted && product.grant) {
+    const ready = await entitlementsReady();
+    if (ready.state !== 'ready') {
+      console.error('[pi/complete] entitlement ledger not ready', { app, paymentId, state: ready.state, error: ready.error });
+      return NextResponse.json(
+        {
+          ok: false,
+          action: 'complete',
+          app,
+          paymentId,
+          code: 'ledger_not_ready',
+          error: 'Entitlement ledger is not ready. The payment was not completed — no Pi moved.',
+          ledger: ready.state
+        },
+        { status: 503 }
+      );
+    }
+  }
 
   let transactionVerified: boolean | null = null;
-
   if (!alreadyCompleted) {
     const completed = await completePayment(app, paymentId, txid);
     if (!completed.ok) {
@@ -103,66 +125,71 @@ export async function POST(req: Request) {
     transactionVerified = true;
   }
 
-  // ── 단건 결제(후원·에스크로·부스트·QR) — 패스가 아닌 모든 상품 ──────────────
-  if (!isPass) {
-    const product = productOfMeta(meta.product);
-
-    if (product) {
-      // approve를 거치지 않은 complete도 스스로 막는다.
-      if (product.appId !== app) {
-        return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'product does not belong to this app' }, { status: 403 });
-      }
-      if (!metadataComplete(product, meta)) {
-        return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'required metadata missing' }, { status: 400 });
-      }
-      if (typeof product.pricePi === 'number' && !amountMatches(payment.amount, product.pricePi)) {
-        return NextResponse.json(
-          { ok: false, action: 'complete', app, paymentId, error: 'amount does not match the product price', expected: product.pricePi, received: payment.amount },
-          { status: 400 }
-        );
-      }
-      if (product.kind === 'qr') {
-        const qr = verifyQrPayment(meta, payment);
-        if (!qr.ok) {
-          return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: qr.error ?? 'qr verification failed' }, { status: 400 });
-        }
-      }
+  // ── 패스(30일 이용권) ────────────────────────────────────────────────
+  if (product.kind === 'pass') {
+    const passApp = passAppIdOf(app);
+    if (!passApp) {
+      return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'pass is not available for this app' }, { status: 404 });
+    }
+    if (!passEnabled()) {
+      return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'pass is not available' }, { status: 404 });
     }
 
-    if (transactionVerified !== true) {
+    const counter = await loadCounter();
+    const pass = checked.account;
+    const currentPass = passPayload(app, pass, counter.counter);
+
+    if (!pass) {
+      return NextResponse.json({ ...currentPass, ok: false, action: 'complete', error: 'pass account not found' });
+    }
+
+    if (!grantAllowed(transactionVerified)) {
+      // 파이 전송이 아직 검증되지 않았다 — 부여하지 않고 상태만 알린다(재시도 가능).
       return NextResponse.json(
-        { ok: false, action: 'complete', app, paymentId, txid, transactionVerified, product: product?.id ?? null, error: 'transaction not verified yet' },
+        { ...currentPass, ok: false, action: 'complete', app, paymentId, transactionVerified, error: 'transaction not verified yet' },
         { status: 202 }
       );
     }
 
-    let receiptNo: number | null = null;
-    let ledger: string = product ? 'skipped' : 'unknown_product';
-    if (product) {
-      const settled = await pay_settle({
-        app,
-        product,
-        paymentId,
-        txid,
-        uid,
-        username,
-        amountPi: payment.amount,
-        network,
-        stage: 'complete',
-        metadata: {
-          ...(typeof meta.payeeUid === 'string' ? { payeeUid: meta.payeeUid } : {}),
-          ...(typeof meta.payeeUsername === 'string' ? { payeeUsername: meta.payeeUsername } : {}),
-          ...(typeof meta.qrJti === 'string' ? { qrJti: meta.qrJti } : {}),
-          ...(typeof meta.qrLabel === 'string' ? { qrLabel: meta.qrLabel } : {}),
-          ...(typeof meta.room === 'string' ? { room: meta.room } : {}),
-          settleStatus: product.kind === 'escrow' ? 'held' : 'completed'
-        }
-      });
-      receiptNo = settled.receiptNo;
-      ledger = settled.ok ? 'recorded' : settled.tableMissing ? 'not_ready' : 'failed';
+    const redeem = await redeemPass({
+      accountId: pass.id,
+      app: passApp,
+      paymentId,
+      txid,
+      amountPi: checked.amountPi,
+      quoteId: checked.quoteId,
+      network
+    });
+
+    if (!redeem.ok) {
+      return NextResponse.json(
+        { ...currentPass, ok: false, action: 'complete', app, paymentId, error: redeem.error ?? 'grant failed' },
+        { status: 502 }
+      );
     }
 
+    // 결제 사실도 같은 원장에 남긴다(효과=pass). 원장이 없어도 부여는 그대로 유효하다.
+    let receiptNo: number | null = null;
+    const settled = await pay_settle({
+      app,
+      product,
+      paymentId,
+      txid,
+      uid,
+      username,
+      amountPi: checked.amountPi,
+      network,
+      quoteId: checked.quoteId,
+      accountId: pass.id,
+      stage: 'complete',
+      metadata: { daysAdded: PASS_PRODUCT.days }
+    });
+    receiptNo = settled.receiptNo;
+
+    const updated = passPayload(app, redeem.account ?? pass, (await loadCounter()).counter);
+    const summary = summarizeAccount(redeem.account ?? pass);
     return NextResponse.json({
+      ...updated,
       ok: true,
       mode: 'live',
       action: 'complete',
@@ -170,106 +197,69 @@ export async function POST(req: Request) {
       paymentId,
       txid,
       transactionVerified,
-      product: product?.id ?? null,
-      ledger,
+      daysAdded: PASS_PRODUCT.days,
+      passExpiresAt: summary.passExpiresAt,
+      badge: summary.badge,
+      granted: !alreadyCompleted,
       receiptNo
     });
   }
 
-  // ── 패스(30일 이용권) ────────────────────────────────────────────────
-  const passApp = passAppIdOf(app);
-  if (!passApp) {
-    return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'pass is not available for this app' }, { status: 404 });
-  }
-  if (!passEnabled()) {
-    return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'pass is not available' }, { status: 404 });
-  }
-
-  const accountLookup = await lookupAccount(app, uid, username, false);
-  const counter = await loadCounter();
-  const currentPass = passPayload(app, accountLookup.account, counter.counter);
-  const pass = accountLookup.account;
-
-  if (!pass) {
-    return NextResponse.json({ ...currentPass, ok: false, action: 'complete', error: 'pass account not found' });
-  }
-
-  // 견적 재검증 — approve를 거치지 않은 complete도 스스로 막는다.
-  if (!alreadyCompleted && quoteId) {
-    const quote = await sbSelect<{ amount_pi: number | string; account_id: string; app_id: string; used_payment_id: string | null }>(
-      'pass_quotes',
-      `select=amount_pi,account_id,app_id,used_payment_id&id=eq.${encodeURIComponent(quoteId)}&limit=1`
-    );
-    const row = quote.ok && Array.isArray(quote.data) ? quote.data[0] : null;
-    const valid =
-      row &&
-      row.app_id === app &&
-      row.account_id === pass.id &&
-      (!row.used_payment_id || row.used_payment_id === paymentId) &&
-      amountMatches(payment.amount, Number(row.amount_pi));
-    if (!valid) {
-      return NextResponse.json({ ok: false, action: 'complete', app, paymentId, error: 'quote validation failed' }, { status: 400 });
-    }
-  }
-
-  if (transactionVerified !== true) {
-    // 파이 전송이 아직 검증되지 않았다 — 부여하지 않고 상태만 알린다(재시도 가능).
+  // ── 단건 결제(후원·에스크로·부스트·QR·권한) ─────────────────────────────
+  if (!grantAllowed(transactionVerified)) {
     return NextResponse.json(
-      {
-        ...currentPass,
-        ok: false,
-        action: 'complete',
-        app,
-        paymentId,
-        transactionVerified,
-        error: 'transaction not verified yet'
-      },
+      { ok: false, action: 'complete', app, paymentId, txid, transactionVerified, product: product.id, error: 'transaction not verified yet' },
       { status: 202 }
     );
   }
 
-  const redeem = await redeemPass({
-    accountId: pass.id,
-    app: passApp,
-    paymentId,
-    txid,
-    amountPi: payment.amount,
-    quoteId,
-    network
-  });
-
-  if (!redeem.ok) {
-    return NextResponse.json(
-      { ...currentPass, ok: false, action: 'complete', app, paymentId, error: redeem.error ?? 'grant failed' },
-      { status: 502 }
-    );
-  }
-
-  // 결제 사실도 같은 원장에 남긴다(효과=pass). 원장이 없어도 부여는 그대로 유효하다.
-  let receiptNo: number | null = null;
-  const passProduct = productOf(PASS_PRODUCT.id);
-  if (passProduct) {
-    const settled = await pay_settle({
+  // 권한 부여 — 원장 준비는 위에서 확인했다. 같은 payment_id는 다시 부여되지 않는다.
+  let grant: Awaited<ReturnType<typeof grantForPayment>> | null = null;
+  if (product.grant) {
+    grant = await grantForPayment({
       app,
-      product: passProduct,
-      paymentId,
-      txid,
       uid,
       username,
-      amountPi: payment.amount,
-      network,
-      quoteId,
-      accountId: pass.id,
-      stage: 'complete',
-      metadata: { daysAdded: PASS_PRODUCT.days }
+      product,
+      paymentId,
+      amountPi: checked.amountPi,
+      meta
     });
-    receiptNo = settled.receiptNo;
+    if (!grant.ok) {
+      console.error('[pi/complete] entitlement grant failed after completion', {
+        app,
+        paymentId,
+        keys: grant.granted.map(g => g.key),
+        error: grant.error
+      });
+    }
   }
 
-  const updated = passPayload(app, redeem.account ?? pass, (await loadCounter()).counter);
-  const summary = summarizeAccount(redeem.account ?? pass);
+  const settled = await pay_settle({
+    app,
+    product,
+    paymentId,
+    txid,
+    uid,
+    username,
+    amountPi: checked.amountPi,
+    network,
+    stage: 'complete',
+    metadata: {
+      ...(typeof meta.payeeUid === 'string' ? { payeeUid: meta.payeeUid } : {}),
+      ...(typeof meta.payeeUsername === 'string' ? { payeeUsername: meta.payeeUsername } : {}),
+      ...(typeof meta.qrJti === 'string' ? { qrJti: meta.qrJti } : {}),
+      ...(typeof meta.qrLabel === 'string' ? { qrLabel: meta.qrLabel } : {}),
+      ...(typeof meta.room === 'string' ? { room: meta.room } : {}),
+      ...(typeof meta.reportId === 'string' ? { reportId: meta.reportId } : {}),
+      ...(grant && grant.granted.length > 0
+        ? { entitlements: grant.granted.map(g => ({ key: g.key, scope: g.scope, level: g.level, expiresAt: g.expiresAt })) }
+        : {}),
+      settleStatus: product.kind === 'escrow' ? 'held' : 'completed'
+    }
+  });
+
   return NextResponse.json({
-    ...updated,
     ok: true,
     mode: 'live',
     action: 'complete',
@@ -277,10 +267,18 @@ export async function POST(req: Request) {
     paymentId,
     txid,
     transactionVerified,
-    daysAdded: PASS_PRODUCT.days,
-    passExpiresAt: summary.passExpiresAt,
-    badge: summary.badge,
+    product: product.id,
+    ledger: settled.ok ? 'recorded' : settled.tableMissing ? 'not_ready' : 'failed',
+    receiptNo: settled.receiptNo,
     granted: !alreadyCompleted,
-    receiptNo
+    // 권한 상품이면 화면이 바로 쓸 수 있는 부여 결과 — 실패도 숨기지 않는다.
+    entitlement: grant
+      ? {
+          ok: grant.ok,
+          available: grant.available,
+          granted: grant.granted.map(g => ({ key: g.key, scope: g.scope, level: g.level, expiresAt: g.expiresAt })),
+          error: grant.error
+        }
+      : null
   });
 }

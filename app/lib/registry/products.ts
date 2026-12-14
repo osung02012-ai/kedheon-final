@@ -1,11 +1,22 @@
 /**
- * 상품 레지스트리 — 단건 결제(Action)와 패스(Subscription)의 정본
+ * 상품 카탈로그 — 단건 결제(Action)와 패스(Subscription)의 정본
  *
  *  한 문장 규칙: 돈이 우리 밖으로 나가거나, 상대가 생기거나, 되돌릴 수 없는 사건이면 **단건 결제**.
  *  우리 앱 안에서 "쓸 수 있는 범위"가 넓어지는 것이면 **패스**.
  *
- *  - 가격은 서버만 안다. 고정가 상품도 approve 가 이 표의 금액과 Pi 결제 원본을 대조한다.
+ *  - 가격은 서버만 안다. 고정가 상품도 `app/lib/payments/verify.ts` 가 이 표의 금액과
+ *    Pi 결제 원본(GET /v2/payments/{id})을 대조한 뒤에만 승인·완료·권한 부여로 넘어간다.
  *  - `metadata.required` 키가 결제 metadata 에 없으면 승인하지 않는다(다른 상품·다른 방 결제 차단).
+ *  - `grant` 가 있으면 완료 시 `user_entitlements` 에 권한 1행이 남는다(payment_id 멱등).
+ *  - `active:false` 는 **팔지 않는 상품**이다. 서버가 approve 단계에서 거부하므로
+ *    화면이 실수로 결제창을 띄워도 돈이 나가지 않는다. 단계별로 UI와 같은 커밋에서 켠다.
+ *
+ *  로드맵(1~5단계) 연결
+ *    1단계(이 모듈)   : 상품 등록·검증·원장·권한 기반
+ *    2단계 Kedheon   : mapae_1 · mapae_3 · mapae_5 (+ 기존 pass_30d)
+ *    3단계 Hangang   : hangang_fanroom(0.5 π) · hangang_fanroom_open(1 π)
+ *    4단계 FactFilter: factfilter_report · factfilter_seal · factfilter_priority
+ *    5단계 월남뽕    : wnb_growth
  */
 
 import type { ProductDef } from './types';
@@ -19,7 +30,11 @@ export const PRODUCTS: ProductDef[] = [
     settlement: 'platform',
     metadata: { required: ['product', 'quoteId'], optional: ['app'] },
     requiresKyc: true,
-    active: true
+    active: true,
+    stage: 2,
+    // 등급가: Genesis 0.5 · Early 0.7 · Standard 1 π (passPlan.ts). 견적(pass_quotes)이 금액을 확정한다.
+    // pass_30d 는 Kedheon·FactFilter·Hangang 세 앱에서 공용으로 판다(검증 모듈이 예외로 허용).
+    note: '3대 앱 공용 — appId 는 대표 앱(kedheon)으로 두고 검증에서 passApp 여부로 판단한다.'
   },
   {
     id: 'civil_pool_1pi',
@@ -64,6 +79,135 @@ export const PRODUCTS: ProductDef[] = [
     },
     requiresKyc: true,
     active: true
+  },
+
+  // ── 2단계 Kedheon: 마패 등급(1 / 3 / 5 π) ────────────────────────────────
+  //   등급은 오르기만 한다(서버가 greatest 로 합친다). 같은 결제로 두 번 부여되지 않는다.
+  {
+    id: 'mapae_1',
+    appId: 'kedheon',
+    kind: 'entitlement',
+    pricePi: 1,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'kedheon.mapae', level: 1 },
+    stage: 2,
+    note: '2단계 UI와 같은 커밋에서 active:true 로 켠다(주군 확정가 1 π).'
+  },
+  {
+    id: 'mapae_3',
+    appId: 'kedheon',
+    kind: 'entitlement',
+    pricePi: 3,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'kedheon.mapae', level: 3 },
+    stage: 2,
+    note: '주군 확정가 3 π · active 는 2단계에서 켠다.'
+  },
+  {
+    id: 'mapae_5',
+    appId: 'kedheon',
+    kind: 'entitlement',
+    pricePi: 5,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'kedheon.mapae', level: 5 },
+    stage: 2,
+    note: '주군 확정가 5 π · active 는 2단계에서 켠다.'
+  },
+
+  // ── 3단계 Hangang: 팬방 권한(0.5 ~ 1 π) ─────────────────────────────────
+  //   금액은 서버 고정가 두 단계로 둔다(클라이언트가 금액을 못 고른다).
+  //   0.5 π = 7일 입장·발언 / 1 π = 30일 방 개설. scope 는 metadata.room.
+  {
+    id: 'hangang_fanroom',
+    appId: 'hangang',
+    kind: 'entitlement',
+    pricePi: 0.5,
+    settlement: 'platform',
+    metadata: { required: ['product', 'room'], optional: ['topic', 'app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'hangang.fanroom', level: 1, scopeFrom: 'room', days: 7 },
+    stage: 3,
+    note: '3단계 UI와 같은 커밋에서 active:true 로 켠다(0.5 π · 7일).'
+  },
+  {
+    id: 'hangang_fanroom_open',
+    appId: 'hangang',
+    kind: 'entitlement',
+    pricePi: 1,
+    settlement: 'platform',
+    metadata: { required: ['product', 'room'], optional: ['topic', 'app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'hangang.fanroom.open', level: 1, scopeFrom: 'room', days: 30 },
+    stage: 3,
+    note: '1 π · 30일 개설. active 는 3단계에서 켠다.'
+  },
+
+  // ── 4단계 FactFilter: 리포트·봉인·우선 검증 ──────────────────────────────
+  //   가격은 아직 주군 확정 전이다 → active:false 로 잠가 둔다(결제 불가).
+  {
+    id: 'factfilter_report',
+    appId: 'factfilter',
+    kind: 'entitlement',
+    pricePi: 2,
+    settlement: 'platform',
+    metadata: { required: ['product', 'reportId'], optional: ['topic', 'app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'factfilter.report', level: 1, scopeFrom: 'reportId' },
+    stage: 4,
+    note: '가격(잠정 2 π)·열람 범위는 4단계 착수 때 주군 확인 후 active:true. 기존 2 π 에스크로 상품과 별개다.'
+  },
+  {
+    id: 'factfilter_seal',
+    appId: 'factfilter',
+    kind: 'entitlement',
+    pricePi: 0.5,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['country', 'app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'factfilter.seal', level: 1 },
+    stage: 4,
+    note: '잠정 0.5 π. 현재 봉인(/api/fact/seal)은 무료·한도제이므로 유료화 여부부터 결정해야 한다.'
+  },
+  {
+    id: 'factfilter_priority',
+    appId: 'factfilter',
+    kind: 'entitlement',
+    pricePi: 0.5,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'factfilter.priority', level: 1, days: 30 },
+    stage: 4,
+    note: '잠정 0.5 π · 30일. 현재 우선순위는 패스 혜택이라 이중 과금이 되지 않게 조정 후 켠다.'
+  },
+
+  // ── 5단계 월남뽕: 캐릭터 성장 가속(조각 적립은 무료, 가속만 결제) ─────────
+  {
+    id: 'wnb_growth',
+    appId: 'xaea12',
+    kind: 'entitlement',
+    pricePi: 1,
+    settlement: 'platform',
+    metadata: { required: ['product'], optional: ['characterId', 'app'] },
+    requiresKyc: true,
+    active: false,
+    grant: { key: 'wnb.growth', level: 1, days: 30 },
+    stage: 5,
+    note: '잠정 1 π · 30일. 왕좌(실력)는 결제와 무관하고 수집·성장 축만 가속한다.'
   }
 ];
 
@@ -73,6 +217,13 @@ export function productOfMeta(value: unknown): ProductDef | null {
   const key = value.trim();
   return PRODUCTS.find(p => p.id === key || (p.aliases ?? []).includes(key)) ?? null;
 }
+
+/** 단계(1~5)별 상품 — 화면이 자기 단계 상품만 그릴 때 쓴다. */
+export function productsOfStage(stage: number): ProductDef[] {
+  return PRODUCTS.filter(p => p.stage === stage);
+}
+
+
 
 export function productOf(id: string): ProductDef | null {
   return PRODUCTS.find(p => p.id === id) ?? null;

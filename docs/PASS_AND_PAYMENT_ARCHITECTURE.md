@@ -767,3 +767,17 @@ app/robots.ts, app/sitemap.ts  (/pass 제외)
 - 커밋·푸시(사용자 확인 후).
 - 가격 변경(현행 0.5/0.7/1 Pi 유지).
 - Pi 코어팀과의 요건 협의(리스팅 심사 결과에 따름).
+
+### 6.5 1단계 구현 메모 (2026-12-15 — Pi 유틸리티 실체화)
+
+§2~§3 의 검증·원장·권한 설계가 코드로 올라갔다. 이 문서의 상세 계약은
+**`docs/PI_UTILITY_STAGE1.md`** 가 정본이며, 여기서는 연결만 적는다.
+
+- 검증은 `app/lib/payments/verify.ts` 한 곳으로 모였다(approve · complete · incomplete 공통).
+  클라이언트 신고가 아니라 Pi Platform 원본 `GET /v2/payments/{id}` 로 판정하고,
+  효과 부여는 `transaction_verified === true` 일 때만 한다.
+- 권한은 `user_entitlements`(마이그레이션 `20261215_pi_utility_entitlements.sql`)에 남는다.
+  `pay_events` 는 결제의 사실, `user_entitlements` 는 그 결제가 연 범위 — 둘을 섞지 않는다.
+- 상품 카탈로그는 `app/lib/registry/products.ts` 하나이며, 2~5단계 상품은 `active:false` 로
+  잠가 두고 각 단계 UI와 같은 커밋에서 켠다. 화면은 `GET /api/pay/catalog` 만 읽는다.
+- 보류: 패스 평면 1 π 전환 여부(현행 등급가 0.5/0.7/1 유지), 4~5단계 가격 확정.
