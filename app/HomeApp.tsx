@@ -16,6 +16,7 @@ import MapaeRewards, { type RewardNotice } from './components/MapaeRewards';
 import MapaeGrade from './components/MapaeGrade';
 import BeomStory from './components/BeomStory';
 import HackathonNote from './components/HackathonNote';
+import SoonBadge from './components/SoonBadge';
 import { BeomValueNote, BeomRules } from './components/BeomPoints';
 import WolnambbongSection from './components/WolnambbongSection';
 import { usePass } from './components/passStore';
@@ -216,6 +217,15 @@ const HUB_LINKS = {
  */
 const HUB_ORDER: readonly string[] = [HUB_LINKS.hangang, HUB_LINKS.factfilter, HUB_LINKS.xaea12, HUB_LINKS.civil, HUB_LINKS.vendor];
 
+/**
+ * 허브 목록에서 '준비 중' 배지를 다는 앱 — Pi Next 해커톤 **심사에 제출하지 않은** 앱이다.
+ *   2026-12-15 주군 지시: "앱 심사 안 들어갈 것들은 준비 중이라고 표시라도 해둬야 되는 거 아닌가?"
+ *   → 본체 3앱(Kedheon · FactFilter · Hangang)만 배지가 없고, 나머지 확장 앱은 전부 배지를 단다.
+ *   월남뽕은 허브 목록의 앱이 아니라 06 K-놀이 섹션이므로 그 머리글에 같은 배지를 단다
+ *   (월남뽕과 XAEA12 는 이름·설명을 붙이지 않는다 — 2026-12-15 주군 지시).
+ */
+const HUB_SOON_URLS: readonly string[] = [HUB_LINKS.civil, HUB_LINKS.xaea12, HUB_LINKS.vendor];
+
 const DICT: Record<Lang, Dictionary> = {
   KR: {
     rookie: "ROOKIE", pioneer: "PIONEER",
@@ -223,7 +233,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다.",
     rookieBanner: "파이 네트워크가 처음이신가요? 8단계 가입 가이드 & 초대코드",
     hubTitle: "Kedheon.pi 연계 앱", hubDesc: "Kedheon을 포함한 6대 앱 — 하나의 π 계정으로 이어집니다.",
-    hubNote: "Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱입니다. Civil · XAEA12 · Vendor는 같은 π 계정으로 이어지는 연계 확장 앱입니다.",
+    hubNote: "Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱입니다. Civil · Vendor · XAEA12는 심사에 제출하지 않은 연계 확장 앱이고, 월남뽕 K-놀이도 제출 대상이 아니어서 모두 ‘준비 중’으로 표시합니다.",
     apps: [
       { name: "Civil", role: "π KYC 1인 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
@@ -288,7 +298,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Sign in with π KYC to see your BEOM balance from the server ledger.",
     rookieBanner: "New to Pi Network? 8-step sign-up guide & invite code",
     hubTitle: "Kedheon.pi Linked Apps", hubDesc: "Six apps with Kedheon — one π account carries across all of them.",
-    hubNote: "The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, XAEA12 and Vendor are linked extension apps carried by the same π account.",
+    hubNote: "The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, Vendor and XAEA12 are linked extension apps that were not submitted for review, and the Wolnambbong K-play is not part of the submission either — all of them are marked ‘Coming soon’.",
     apps: [
       { name: "Civil", role: "1 person, 1 vote with π KYC · 238 nations", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
@@ -353,6 +363,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "通过 π KYC 登录后显示服务器账本中的 BEOM 余额。",
     rookieBanner: "初次接触 Pi Network？8 步注册指南与邀请码",
     hubTitle: "Kedheon.pi 关联应用", hubDesc: "包含 Kedheon 的 6 大应用 — 一个 π 账号全部通用。",
+    hubNote: "提交至 Pi Next 黑客松的主体是 Kedheon · FactFilter · Hangang 三个应用。Civil · Vendor · XAEA12 是未提交审核的关联扩展应用，月南朋 K-游戏也不在提交范围内，因此统一标注为‘即将推出’。",
     apps: [
       { name: "Civil", role: "π KYC 一人一票 · 238 国主权投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
@@ -417,6 +428,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "π KYC ログイン後にサーバー台帳の BEOM 残高が表示されます。",
     rookieBanner: "Pi Network は初めてですか？8ステップ登録ガイド＆招待コード",
     hubTitle: "Kedheon.pi 連携アプリ", hubDesc: "Kedheon を含む 6 アプリ — ひとつの π アカウントでつながります。",
+    hubNote: "Pi Next ハッカソンに提出した本体は Kedheon · FactFilter · Hangang の3アプリです。Civil · Vendor · XAEA12 は提出していない連携拡張アプリで、月南朋の K-花札ゲームも提出対象外のため、いずれも「準備中」と表示します。",
     apps: [
       { name: "Civil", role: "π KYC で 1人1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
@@ -481,6 +493,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Inicia sesión con π KYC para ver tu saldo BEOM del libro mayor del servidor.",
     rookieBanner: "¿Nuevo en Pi Network? Guía de registro en 8 pasos y código de invitación",
     hubTitle: "Apps vinculadas a Kedheon.pi", hubDesc: "Seis apps con Kedheon — una sola cuenta π las conecta.",
+    hubNote: "Las apps presentadas al hackathon Pi Next son Kedheon, FactFilter y Hangang. Civil, Vendor y XAEA12 son apps de extensión vinculadas que no se presentaron, y el juego K Wolnambbong tampoco forma parte de la presentación: todas se marcan como «Próximamente».",
     apps: [
       { name: "Civil", role: "1 persona, 1 voto con π KYC · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Verificación de datos con IA · registro de medios distorsionados", url: HUB_LINKS.factfilter },
@@ -545,6 +558,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Đăng nhập bằng π KYC để xem số dư BEOM từ sổ cái máy chủ.",
     rookieBanner: "Lần đầu dùng Pi Network? Hướng dẫn đăng ký 8 bước & mã mời",
     hubTitle: "Ứng dụng liên kết Kedheon.pi", hubDesc: "Sáu ứng dụng cùng Kedheon — một tài khoản π dùng chung.",
+    hubNote: "Ba ứng dụng nộp cho hackathon Pi Next là Kedheon, FactFilter và Hangang. Civil, Vendor và XAEA12 là ứng dụng mở rộng liên kết chưa nộp, và trò chơi K Wolnambbong cũng không nằm trong hồ sơ dự thi — tất cả được ghi là ‘Sắp ra mắt’.",
     apps: [
       { name: "Civil", role: "1 người 1 phiếu với π KYC · 238 quốc gia", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Kiểm chứng bằng AI · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
@@ -609,6 +623,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Connectez-vous avec π KYC pour voir votre solde BEOM du registre serveur.",
     rookieBanner: "Nouveau sur Pi Network ? Guide d'inscription en 8 étapes et code d'invitation",
     hubTitle: "Applications liées à Kedheon.pi", hubDesc: "Six applications avec Kedheon — un seul compte π les relie.",
+    hubNote: "Les applications soumises au hackathon Pi Next sont Kedheon, FactFilter et Hangang. Civil, Vendor et XAEA12 sont des applications d’extension liées qui n’ont pas été soumises, et le jeu K Wolnambbong ne fait pas non plus partie de la soumission : toutes portent la mention « Bientôt disponible ».",
     apps: [
       { name: "Civil", role: "1 personne, 1 vote avec π KYC · 238 pays", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Vérification par IA · registre des médias déformés", url: HUB_LINKS.factfilter },
@@ -673,6 +688,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Entre com π KYC para ver seu saldo BEOM do livro-razão do servidor.",
     rookieBanner: "Novo no Pi Network? Guia de cadastro em 8 passos e código de convite",
     hubTitle: "Apps vinculados ao Kedheon.pi", hubDesc: "Seis apps com Kedheon — uma conta π conecta todas.",
+    hubNote: "As apps enviadas ao hackathon Pi Next são Kedheon, FactFilter e Hangang. Civil, Vendor e XAEA12 são apps de extensão vinculadas que não foram enviadas, e o jogo K Wolnambbong também não faz parte do envio — todas aparecem como ‘Em breve’.",
     apps: [
       { name: "Civil", role: "1 pessoa, 1 voto com π KYC · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Checagem por IA · registro de mídia distorcida", url: HUB_LINKS.factfilter },
@@ -737,6 +753,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Войдите через π KYC, чтобы увидеть баланс BEOM из серверного реестра.",
     rookieBanner: "Впервые в Pi Network? Пошаговая инструкция из 8 шагов и код приглашения",
     hubTitle: "Приложения Kedheon.pi", hubDesc: "Шесть приложений с Kedheon — один аккаунт π связывает все.",
+    hubNote: "В хакатон Pi Next поданы три приложения: Kedheon, FactFilter и Hangang. Civil, Vendor и XAEA12 — связанные расширения, которые не подавались, а игра Wolnambbong тоже не входит в заявку; все они отмечены как «Скоро».",
     apps: [
       { name: "Civil", role: "1 человек — 1 голос с π KYC · 238 стран", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "ИИ-проверка фактов · реестр искажений", url: HUB_LINKS.factfilter },
@@ -801,6 +818,7 @@ const DICT: Record<Lang, Dictionary> = {
     accountHint: "Masuk dengan π KYC untuk melihat saldo BEOM dari buku besar server.",
     rookieBanner: "Baru di Pi Network? Panduan daftar 8 langkah & kode undangan",
     hubTitle: "Aplikasi Terhubung Kedheon.pi", hubDesc: "Enam aplikasi bersama Kedheon — satu akun π menghubungkan semuanya.",
+    hubNote: "Aplikasi yang diajukan ke hackathon Pi Next adalah Kedheon, FactFilter, dan Hangang. Civil, Vendor, dan XAEA12 adalah aplikasi ekstensi tertaut yang tidak diajukan, dan permainan K Wolnambbong juga bukan bagian dari pengajuan — semuanya ditandai ‘Segera hadir’.",
     apps: [
       { name: "Civil", role: "1 orang, 1 suara dengan π KYC · 238 negara", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Cek fakta AI · catatan media menyimpang", url: HUB_LINKS.factfilter },
@@ -1664,7 +1682,11 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
                     className="flex items-center justify-between gap-3 py-3.5 group"
                   >
                     <div className="min-w-0">
-                      <h3 className="t-card text-[#191f28] uppercase leading-snug tracking-tight"><SafeText text={a.name} /></h3>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h3 className="t-card text-[#191f28] uppercase leading-snug tracking-tight"><SafeText text={a.name} /></h3>
+                        {/* 심사 미제출 앱 표시 — 본체 3앱(Kedheon·FactFilter·Hangang)과 즉시 구분 */}
+                        {HUB_SOON_URLS.includes(a.url) && <SoonBadge lang={lang} />}
+                      </div>
                       <p className="t-sub text-[#4e5968] mt-1 leading-[1.55] break-keep"><SafeText text={a.role} /></p>
                     </div>
                     <span aria-hidden="true" className="shrink-0 t-tag text-[#6b7684] group-hover:text-[#191f28] group-hover:translate-x-0.5 transition-all">↗</span>
@@ -1707,7 +1729,13 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               variant="editorial"
               no="06"
               id="wolna-head"
-              title={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
+              title={
+                <>
+                  {WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].title}
+                  {/* 월남뽕도 심사 제출 대상이 아니다 — XAEA12 와 붙이지 않고 자기 자리에서만 표시 */}
+                  <SoonBadge lang={lang} className="ml-2 align-middle" />
+                </>
+              }
               desc={WNB_HEAD[lang === 'KR' ? 'KR' : 'EN'].desc}
             />
             <WolnambbongSection lang={lang} />

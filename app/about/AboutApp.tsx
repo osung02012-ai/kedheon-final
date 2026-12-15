@@ -87,7 +87,7 @@ const COPY: Record<AboutLang, AboutCopy> = {
         name: '04 Wolnambbong',
         role: 'Play — the reason to come back',
         note: '48 Korean hwatu cards, one round in thirty seconds, no install and no sign-in. Chips are free activity points, never cash.',
-        href: 'https://xaea12.kedheon.com'
+        href: 'https://kedheon.com/wolnambbong.html'
       }
     ],
     rulesTitle: 'What we stand for',
@@ -163,7 +163,8 @@ const COPY: Record<AboutLang, AboutCopy> = {
         name: '04 월남뽕 Wolnambbong',
         role: '재미 — 다시 오게 하는 이유',
         note: '한국 숫자 화투 48장으로 30초에 한 판, 설치도 로그인도 없이. 칩은 무료 활동 점수이며 현금이 아닙니다.',
-        href: 'https://xaea12.kedheon.com'
+        /* 월남뽕은 게임 화면으로 바로 연결한다 — XAEA12 허브로 보내면 둘이 한 앱처럼 읽힌다(2026-12-15 주군 지시). */
+        href: 'https://kedheon.com/wolnambbong.html'
       }
     ],
     rulesTitle: '지키는 원칙',

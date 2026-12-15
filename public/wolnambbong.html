@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#08251c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>월남뽕 · K-Hwatu Between</title>
-<meta name="description" content="금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 — 두 패 사이를 맞히는 룰. A 30-second Korean traditional card game by XAEA12." />
+<meta name="description" content="금박 숫자(1~12) 전통 화투로 30초 만에 즐기는 심리전 카드 게임 — 두 패 사이를 맞히는 룰. A 30-second Korean traditional card game with 48 numbered hwatu cards." />
 <style>
 :root{
   /* 기준 패 한 장의 폭 — 화면 높이에서 머리(상태바·쌓인머니·좌석·메시지·버튼)를 뺀
@@ -933,7 +933,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
   <header class="top">
     <div class="brand"><b id="brandTitle">월남뽕</b><span id="brandSub">K-HWATU BETWEEN · 48 HANAFUDA</span></div>
     <div class="tools">
-      <a class="tbtn back" href="/xaea12" title="XAEA12" aria-label="XAEA12"><span aria-hidden="true">&#8592;</span><span class="lbl">XAEA12</span></a>
+      <a class="tbtn back" href="/xaea12" title="허브" aria-label="허브"><span aria-hidden="true">&#8592;</span><span class="lbl">허브</span></a>
       <button class="tbtn thr" id="throneBtn" aria-label="왕좌" title="내 왕좌"><span aria-hidden="true">👑</span> <b id="thrBadgeN">–</b></button>
       <button class="tbtn cpn zero" id="cpnBtn" title="충전 쿠폰" aria-label="충전 쿠폰">🎟️ <b data-cpn>0</b></button>
       <button class="tbtn" id="sfxBtn" aria-label="sound" title="소리">🔊</button>
@@ -6660,6 +6660,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#heroOfficial').textContent = ui.lang === 'en' ? '(WOLNAMBONG)' : 'K-HWATU BETWEEN';
     $('#brandTitle').textContent = ui.lang === 'en' ? 'K-HWATU BETWEEN' : '월남뽕';
     $('#brandSub').textContent = ui.lang === 'en' ? 'WOLNAMBONG · 48 HANAFUDA' : 'K-HWATU BETWEEN · 48 HANAFUDA';
+    /* 상단 ← 링크 — 게임에서 허브로 돌아간다. 앱 이름(XAEA12)을 붙이지 않고 '허브'로만 적는다
+       (2026-12-15 주군 지시: 월남뽕과 XAEA12 는 이름·설명을 붙이지 않는다).
+       · 본진 임베드(?embed=1)는 아래 임베드 스크립트가 '✕ KEDHEON' 으로 바꾸므로 손대지 않는다. */
+    if (!/[?&]embed=1/.test(location.search || '')) {
+      var backA = document.querySelector('header.top a.back');
+      if (backA) {
+        var backTxt = ui.lang === 'en' ? 'Hub' : '허브';
+        backA.setAttribute('title', backTxt);
+        backA.setAttribute('aria-label', backTxt);
+        var backLbl = backA.querySelector('.lbl');
+        if (backLbl) backLbl.textContent = ui.lang === 'en' ? 'HUB' : '허브';
+      }
+    }
     $('#startMain').textContent = t('start');
     paintStartSub();
     $('#rules').textContent = t('rulesText');
@@ -9407,7 +9420,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#plus').onclick = function () { ui.count = Math.min(6, ui.count + 1); applyStatic(); };
     $('#startBtn').onclick = startGame;
 
-    /* ← 뒤로가기 — 게임 중이면 로비(#scr-setup)로, 로비에서는 허브(XAEA12)로.
+    /* ← 뒤로가기 — 게임 중이면 로비(#scr-setup)로, 로비에서는 허브(/xaea12)로.
        2026-12-13(P0-4): 게임 중 ← 한 번에 허브로 나가 버리던 것을 화면 단계로 나눈다.
        · 본진 임베드(?embed=1)는 본진 스크립트가 닫기를 맡으므로 손대지 않는다. */
     var backLink = document.querySelector('header.top a.back');
@@ -9638,7 +9651,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
 </script>
 <script>
 /* 🃏 케데헌 본진 임베드(?embed=1) — 본진의 전체 화면 게임 틀 안에서 열렸을 때
-   상단 '← XAEA12' 링크를 '✕ KEDHEON'(본진으로 나가기)으로 바꾼다.
+   상단 '← 허브' 링크를 '✕ KEDHEON'(본진으로 나가기)으로 바꾼다.
    누르면 본진 부모 창에 'wnb:exit' 를 보내 게임 화면만 닫게 한다(페이지 이동 없음). */
 (function () {
   try {

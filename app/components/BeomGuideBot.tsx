@@ -56,8 +56,8 @@ const FAQS: Faq[] = [
     app: 'kedheon',
     q: { ko: '6대 앱에는 무엇이 있나요?', en: 'What are the six apps?' },
     a: {
-      ko: 'Kedheon(포털·계정·K-놀이) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(게임 포인트·선물하기 허브) · Vendor(인력·중고·B2B 실물거래)입니다. 이 중 Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · XAEA12 · Vendor 는 같은 π 계정으로 이어지는 연계 확장 앱입니다. 하나의 π 계정으로 이어지고, 월남뽕 화투 게임은 Kedheon의 K-놀이 체험(/wolnambbong.html)에서 즐깁니다.',
-      en: 'Kedheon (portal, account and K-play), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the game-point and gifting hub) and Vendor (work, local and B2B trade) — all carried by one π account, with the Wolnambbong hwatu game played in Kedheon\'s K-play section (/wolnambbong.html). The three apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang; Civil, XAEA12 and Vendor are linked extension apps.'
+      ko: 'Kedheon(포털·계정·K-놀이) · Civil(KYC 1인 1표 투표) · FactFilter(팩트체크·언론 책임 원장) · Hangang(방한 K-실물 경제) · XAEA12(게임 포인트·선물하기 허브) · Vendor(인력·중고·B2B 실물거래)입니다. 이 중 Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · Vendor · XAEA12 는 심사에 제출하지 않은 연계 확장 앱이며, 월남뽕 K-놀이도 제출 대상이 아니어서 이들은 화면에 ‘준비 중’으로 표시됩니다. 월남뽕 화투 게임은 Kedheon의 K-놀이 체험(/wolnambbong.html)에서 즐깁니다.',
+      en: 'Kedheon (portal, account and K-play), Civil (KYC one-person-one-vote), FactFilter (fact-check and press accountability ledger), Hangang (the K-real economy for visitors), XAEA12 (the game-point and gifting hub) and Vendor (work, local and B2B trade) — all carried by one π account, with the Wolnambbong hwatu game played in Kedheon\'s K-play section (/wolnambbong.html). The three apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang; Civil, Vendor and XAEA12 are linked extension apps that were not submitted for review, the Wolnambbong K-play is not part of the submission either, and all of them are marked ‘Coming soon’.'
     },
     kw: ['6대', '앱', '소개', '연계', '허브', '어떤', '종류', 'apps', 'six', 'hub', 'kedheon', 'portfolio'],
     anchor: 'hub'
@@ -158,8 +158,8 @@ const FAQS: Faq[] = [
     app: 'civil',
     q: { ko: 'Civil은 해커톤 3대 앱에 들어가나요?', en: 'Is Civil one of the three hackathon apps?' },
     a: {
-      ko: '아닙니다. Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · Vendor · XAEA12 는 같은 π 계정으로 이어지는 연계 확장 앱입니다. Civil 은 그 3대 앱의 투표·제보를 맡는 확장으로, 본체 3앱의 구조와 디자인은 그대로입니다.',
-      en: 'No. The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, Vendor and XAEA12 are linked extension apps carried by the same π account. Civil extends the three with voting and citizen reports; the three core apps keep their structure and design.'
+      ko: '아닙니다. Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱이고, Civil · Vendor · XAEA12 는 심사에 제출하지 않은 연계 확장 앱이라 이 화면에도 ‘준비 중’ 배지가 붙어 있습니다. Civil 은 그 3대 앱의 투표·제보를 맡는 확장으로, 본체 3앱의 구조와 디자인은 그대로입니다.',
+      en: 'No. The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, Vendor and XAEA12 are linked extension apps that were not submitted for review, which is why this screen carries a ‘Coming soon’ badge. Civil extends the three with voting and citizen reports; the three core apps keep their structure and design.'
     },
     kw: ['해커톤', '본체', '확장', '연계', '3대', 'hackathon', 'core', 'extension', 'kedheon', 'factfilter', 'hangang'],
     anchor: 'top'

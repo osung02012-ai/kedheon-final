@@ -13,6 +13,7 @@ import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
+import SoonBadge from '../components/SoonBadge';
 
 /**
  * CIVIL — KYC 실명 1인 1표 거버넌스 DApp (전 세계 238개국 지원)
@@ -924,7 +925,11 @@ export default function CivilPage() {
               className="shrink-0 w-8 h-8 md:w-11 md:h-11 rounded-lg border border-[#e5e8eb]"
             />
             <div className="text-left leading-tight font-bold min-w-0">
-              <p translate="no" className="notranslate t-brand text-[#191f28] italic uppercase">Civil</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p translate="no" className="notranslate t-brand text-[#191f28] italic uppercase">Civil</p>
+                {/* 심사 미제출 연계 확장 앱 — 방문자가 들어오자마자 본체 3앱과 구분된다 (2026-12-15) */}
+                <SoonBadge lang={ko ? 'ko' : 'en'} />
+              </div>
               <span translate="no" className="notranslate block text-[#6b7684] t-tag font-mono uppercase whitespace-nowrap">KYC VOTING</span>
             </div>
           </div>

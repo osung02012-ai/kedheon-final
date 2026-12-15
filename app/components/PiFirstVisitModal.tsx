@@ -23,7 +23,9 @@ import {
  * 🚪 PiFirstVisitModal — 5개 앱 첫 진입 Pi 로그인 팝업 (2026-12-15)
  *
  * 적용 범위
- *  · Kedheon(kedheon.com /) · FactFilter · Hangang · Civil · 월남뽕(XAEA12)
+ *  · Kedheon(kedheon.com /) · FactFilter · Hangang · Civil · XAEA12
+ *    (월남뽕은 public/wolnambbong.html 의 게임 화면이라 이 팝업을 띄우지 않는다 — XAEA12 와 이름을 붙이지 않는
+ *     2026-12-15 주군 지시에 따라 둘은 서로 다른 화면으로 둔다)
  *  · 레이아웃(app/layout.tsx)에서 한 번만 마운트하고, 호스트(서브도메인)와 경로로 앱을 판별한다.
  *    (hangang.kedheon.com 은 미들웨어가 /hangang 으로 리라이트하므로 호스트 판별이 먼저다 — BeomGuideBot 과 같은 규칙)
  *  · Vendor 는 이번 승인 범위가 아니라 일부러 빼 두었다(넣고 싶으면 MODAL_APPS 에 한 줄 추가).

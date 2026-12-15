@@ -8,6 +8,7 @@ import AppDock from '../components/AppDock';
 import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
+import SoonBadge from '../components/SoonBadge';
 import LangSelect from '../components/LangSelect';
 import AccRow, { useAccordion } from './components/Accordion';
 import CountryPicker from './components/CountryPicker';
@@ -436,7 +437,11 @@ export default function VendorPage() {
               <span translate="no" className="notranslate text-white t-card">V</span>
             </div>
             <div className="text-left leading-tight font-bold min-w-0">
-              <h1 translate="no" className="notranslate t-brand text-black italic uppercase truncate">Vendor</h1>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h1 translate="no" className="notranslate t-brand text-black italic uppercase truncate">Vendor</h1>
+                {/* 심사 미제출 연계 확장 앱 — 본체 3앱과 즉시 구분 (2026-12-15) */}
+                <SoonBadge lang={lang} />
+              </div>
               <span className="block text-gray-400 t-tag font-mono uppercase whitespace-nowrap">REAL-ECONOMY EXCHANGE</span>
             </div>
           </div>
