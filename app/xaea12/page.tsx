@@ -10,6 +10,7 @@ import LegalLinks from '../components/LegalLinks';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SoonBadge from '../components/SoonBadge';
+import HackathonNote from '../components/HackathonNote';
 import LangSelect from '../components/LangSelect';
 import {
   LANGS, LANG_TAG, detectLang, tr, ui,
@@ -933,6 +934,8 @@ export default function Xaea12Page() {
         <p className="text-center text-gray-300 t-tag mt-6 mb-2">
           <span translate="no" className="notranslate">XAEA12</span> · <span translate="no" className="notranslate">xaea12.pi</span> · {T('footerTag')}
         </p>
+        {/* 심사 미제출 앱이라는 설명 — 헤더의 '준비 중' 배지가 무엇인지 이 자리에서 밝힌다 */}
+        <HackathonNote ko={lang === 'KR'} className="mt-4" />
         <LegalLinks className="mt-1 mb-2" />
       </main>
 

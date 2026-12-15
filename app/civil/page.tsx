@@ -773,8 +773,8 @@ export default function CivilPage() {
       : `Search any of the ${COUNTRIES.length} countries to open its room. Major countries run in pilot now; an empty room takes the first proposal.`,
     citizen: ko ? '시민 제안' : 'Citizen Proposal',
     hackathonNote: ko
-      ? 'Civil은 Pi Next 해커톤 제출 본체 3앱(Kedheon · FactFilter · Hangang)에 이어지는 연계 확장 앱입니다.'
-      : 'Civil is a linked extension app that follows the three apps submitted to the Pi Next hackathon — Kedheon, FactFilter and Hangang.',
+      ? 'Civil은 Pi Next 해커톤 제출 본체 3앱(Kedheon · FactFilter · Hangang)에 이어지는 연계 확장 앱이며, 심사에 제출하지 않아 화면에 ‘준비 중’으로 표시합니다.'
+      : 'Civil is a linked extension app that follows the three apps submitted to the Pi Next hackathon — Kedheon, FactFilter and Hangang — and is marked ‘Coming soon’ because it was not submitted for review.',
     skip: ko ? '본문으로 건너뛰기' : 'Skip to content'
   };
 
