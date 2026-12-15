@@ -670,7 +670,7 @@ export default function TermsDoc() {
   return (
     <div className="flex flex-col items-center bg-white min-h-screen text-black font-sans w-full pb-10 selection:bg-red-50 overflow-x-hidden break-keep">
       {/* ── 상단 바 ─────────────────────────────────────────── */}
-      <nav className="w-full max-w-3xl sticky top-0 bg-white/95 backdrop-blur-md z-[500] border-b border-[#E5E7EB]">
+      <nav className="kd-safe-top w-full max-w-3xl sticky top-0 bg-white/95 backdrop-blur-md z-[500] border-b border-[#E5E7EB]">
         <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-black bg-black flex items-center justify-center shrink-0">

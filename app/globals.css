@@ -489,6 +489,12 @@ body {
   }
 }
 
+/* 상단 고정 헤더 — viewport-fit=cover 로 화면이 상태 표시줄·노치 밑까지 내려가므로
+ * 위쪽 안전 여백을 헤더가 직접 받는다(값이 없는 기기에서는 0px 이라 화면은 그대로). */
+.kd-safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
 /* 범 도우미 런처 — 독(z-1000) 위에 떠서 독을 덮지 않는다(종전 6rem + 안전 여백). */
 .kd-dock-fab-bottom {
   bottom: calc(6rem + max(env(safe-area-inset-bottom), var(--pi-nav-inset)));
