@@ -35,13 +35,13 @@ function normalizeLang(raw?: string): PiCategoryLang {
 /** 1줄 접힌 버튼 라벨 */
 const TOGGLE: L10 = [
   'Pi 앱·브라우저 카테고리 & 기능 가이드',
-  'Pi app & Browser categories — 7-part guide',
+  'Pi app & Browser — 7 categories',
   'Pi 应用与浏览器 7 大类别功能指南',
-  'Pi アプリ・ブラウザ 7カテゴリ機能ガイド',
-  'Guía de 7 categorías de Pi app y navegador',
-  'Hướng dẫn 7 hạng mục Pi app & trình duyệt',
-  'Guide des 7 catégories Pi app & navigateur',
-  'Guia das 7 categorias do app Pi e navegador',
+  'Pi ブラウザ 7カテゴリ機能ガイド',
+  '7 categorías de Pi app y navegador',
+  '7 hạng mục Pi app & trình duyệt',
+  '7 catégories Pi app & navigateur',
+  '7 categorias do app Pi e navegador',
   'Гид по 7 разделам Pi и браузера Pi',
   'Panduan 7 kategori Pi app & browser'
 ];
