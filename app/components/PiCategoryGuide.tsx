@@ -88,7 +88,7 @@ interface GuideCategory {
 const CATEGORIES: readonly GuideCategory[] = [
   {
     name: 'Wallet',
-    tag: ['지갑', 'Wallet', '钱包', 'ウォレット', 'Cartera', 'Ví', 'Portefeuille', 'Carteira', 'Кошелёк', 'Dompet'],
+    tag: ['지갑', 'Keys & transfers', '钱包', 'ウォレット', 'Cartera', 'Ví', 'Portefeuille', 'Carteira', 'Кошелёк', 'Dompet'],
     desc: [
       '메인넷·테스트넷 전환, 24단어 비밀구절(Passphrase) 보관, Pi 송수신과 락업(Lockup) 비율 확인.',
       'Switch between Mainnet and Testnet, keep your 24-word passphrase, send and receive Pi, and check your lockup ratio.',
@@ -245,7 +245,7 @@ const CATEGORIES: readonly GuideCategory[] = [
       '낙찰만으로 내 것이 되지 않습니다 — 앱 체크리스트 완료와 KYC 인증 사용자 5명의 이용을 확인해야 최종 클레임됩니다.',
       'Winning the auction is not the last step — you must complete the app checklist and have five KYC-verified users before the domain is finally claimed.',
       '竞拍成功不是终点——需完成应用检查清单，并有 5 名 KYC 认证用户使用，才能最终认领域名。',
-      '落札しただけでは終わりません——アプリチェックリストの完了と、KYC 認証ユーザー5名の利用を満たして初めて請求できます。',
+      '落札しただけでは終わりません——アプリチェックリストの完了と、KYC 認証ユーザー5名の利用が必要です。',
       'Ganar la subasta no es el último paso: necesitas completar la lista de la app y que cinco usuarios verificados por KYC la usen para reclamar el dominio.',
       'Thắng đấu giá chưa phải bước cuối — bạn cần hoàn tất danh sách kiểm tra ứng dụng và có 5 người dùng đã KYC sử dụng thì mới nhận được tên miền.',
       'Remporter l’enchère n’est pas la dernière étape : il faut compléter la liste de l’application et avoir cinq utilisateurs vérifiés KYC pour réclamer enfin le domaine.',
