@@ -5,11 +5,12 @@ import React, { useId, useState } from 'react';
 /**
  * 🧭 Pi 앱·브라우저 카테고리 & 기능 가이드 — kedheon.com 홈(ROOKIE · Pi Network 시작하기) 상단
  * ------------------------------------------------------------------
- *  · 평소에는 **1줄짜리 접힌 버튼** 하나만 놓는다(무박스 · 1px 헤어라인 · 미니멀 모노크롬).
- *    버튼을 누르면 아래로 7개 카테고리가 펼쳐지고, 다시 누르면 접힌다(`aria-expanded`).
- *  · 7개 카테고리(WALLET · KYC · ECOSYSTEM · FIRESIDE · BRAINSTORM & APP STUDIO ·
- *    DOMAINS · MINE & NODE)마다 "무엇을 하는 곳인지(desc)" + "기존 파이오니어도 놓치는 핵심(tip)"을
- *    한눈에 읽히게 둔다. 카테고리 이름은 Pi Browser 실제 탭 이름 그대로 영문으로 둔다.
+ *  · **2단 접힘(아코디언)** —
+ *    1단: 평소에는 **1줄짜리 접힌 버튼** 하나만 놓는다(무박스 · 1px 헤어라인 · 미니멀 모노크롬).
+ *    2단: 버튼을 누르면 7개 카테고리가 **번호 · 이름 · 한 줄 요약(desc)** 만으로 7줄에 깔끔하게 펼쳐진다.
+ *    3단: 행을 누르면 그 아래로 "기존 파이오니어도 놓치는 핵심(tip)"이 부드럽게 펼쳐지고, 다시 누르면 접힌다.
+ *    두 단 모두 `aria-expanded` + `aria-controls` 로 상태를 노출한다.
+ *  · 카테고리 이름은 Pi Browser 실제 탭 이름 그대로 영문으로 둔다.
  *  · 10개국어(KR · EN · CN · JP · ES · VN · FR · PT · RU · ID) — 고정 10-튜플이라
  *    언어가 빠지면 타입 검사에서 걸린다(pass-i18n · pi-gate-i18n 과 같은 규칙).
  *  · 내부 은어·시세·가격 언급은 쓰지 않는다. 색은 먹색 #191f28 · 쿨그레이 · 1px #e5e8eb 만.
@@ -294,8 +295,13 @@ export default function PiCategoryGuide({
 }) {
   const g = normalizeLang(lang);
   const [open, setOpen] = useState(false);
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  /** 3단 — 핵심 포인트가 펼쳐진 행(여러 행 동시 펼침 허용) */
+  const [openRows, setOpenRows] = useState<Record<number, boolean>>({});
+  const uidRaw = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const uid = uidRaw || 'x';
   const panelId = `pi-category-guide-${uid}`;
+
+  const toggleRow = (i: number) => setOpenRows(prev => ({ ...prev, [i]: !prev[i] }));
 
   return (
     <section className={`border-t border-[#e5e8eb] text-left ${className}`}>
@@ -322,24 +328,54 @@ export default function PiCategoryGuide({
       <div id={panelId} hidden={!open} className="pb-1">
         <p className="t-tag text-[#6b7684] leading-[1.65] break-keep pb-3">{pick(LEAD, g)}</p>
         <ol className="border-t border-[#e5e8eb] divide-y divide-[#e5e8eb]">
-          {CATEGORIES.map((c, i) => (
-            <li key={c.name} className="py-3">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span translate="no" className="notranslate shrink-0 font-mono font-bold t-tag text-[#6b7684] leading-none">
-                  0{i + 1}
-                </span>
-                <h3 translate="no" className="notranslate t-card font-bold text-[#191f28] leading-snug">
-                  {c.name}
-                </h3>
-                <span className="t-tag text-[#6b7684] break-keep">{pick(c.tag, g)}</span>
-              </div>
-              <p className="t-body text-[#4e5968] leading-[1.65] mt-1 break-keep">{pick(c.desc, g)}</p>
-              <div className="mt-1.5 border-l-2 border-[#191f28] pl-2.5">
-                <p className="t-tag font-bold text-[#6b7684] leading-none">{pick(TIP_LABEL, g)}</p>
-                <p className="t-sub text-[#191f28] leading-[1.6] mt-1 break-keep">{pick(c.tip, g)}</p>
-              </div>
-            </li>
-          ))}
+          {CATEGORIES.map((c, i) => {
+            const rowOpen = Boolean(openRows[i]);
+            const tipId = `${panelId}-tip-${i}`;
+            return (
+              <li key={c.name}>
+                <button
+                  type="button"
+                  aria-expanded={rowOpen}
+                  aria-controls={tipId}
+                  onClick={() => toggleRow(i)}
+                  className="w-full min-h-[44px] flex flex-col gap-1 py-3 text-left group cursor-pointer"
+                >
+                  <span className="relative w-full flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pr-5">
+                    <span translate="no" className="notranslate shrink-0 font-mono font-bold t-tag text-[#6b7684] leading-none">
+                      0{i + 1}
+                    </span>
+                    <span translate="no" className="notranslate t-card font-bold text-[#191f28] leading-snug break-keep">
+                      {c.name}
+                    </span>
+                    <span className="t-tag text-[#6b7684] break-keep">{pick(c.tag, g)}</span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-0 top-0 t-tag text-[#6b7684] group-hover:text-[#191f28] transition-colors"
+                    >
+                      {rowOpen ? '▴' : '▾'}
+                    </span>
+                  </span>
+                  <span className="w-full t-body text-[#4e5968] leading-[1.65] break-keep">
+                    {pick(c.desc, g)}
+                  </span>
+                </button>
+                <div
+                  id={tipId}
+                  aria-hidden={!rowOpen}
+                  className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                    rowOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                  }`}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <div className="border-l-2 border-[#191f28] pl-2.5 mb-3">
+                      <p className="t-tag font-bold text-[#6b7684] leading-none">{pick(TIP_LABEL, g)}</p>
+                      <p className="t-sub text-[#191f28] leading-[1.6] mt-1 break-keep">{pick(c.tip, g)}</p>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
