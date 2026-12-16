@@ -19,6 +19,7 @@ import HackathonNote from './components/HackathonNote';
 import SoonBadge from './components/SoonBadge';
 import { BeomValueNote, BeomRules } from './components/BeomPoints';
 import WolnambbongSection from './components/WolnambbongSection';
+import PiCategoryGuide from './components/PiCategoryGuide';
 import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
 import { homeLangFromParam, HOME_LANG_TAG } from './lib/homeLang';
@@ -1334,6 +1335,9 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
                 <p className="t-sub text-[#4e5968] mt-1.5 leading-[1.65]"><SafeText text={L.piJoinDesc} /></p>
               </div>
             </div>
+
+            {/* Pi 앱·브라우저 카테고리 & 기능 가이드 — 평소엔 1줄, 누르면 7개 카테고리 펼침 (2026-12-16 주군 승인) */}
+            <PiCategoryGuide lang={lang} />
 
             {/* 8단계 — 박스 대신 얇은 구분선의 열린 목록 */}
             <ol className="border-t border-[#e5e8eb] divide-y divide-[#e5e8eb]">
