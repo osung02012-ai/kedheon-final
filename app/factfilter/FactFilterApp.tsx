@@ -1653,7 +1653,193 @@ const PI_NODE_RELAY_CHECK: CheckBlock = {
 };
 
 /**
- * 2026-12-14 — $PI +20% 급등: 기업 유틸리티 vs 미확인 루머 (최상단)
+ * 2026-12-17 — 인스타 릴스 “파이코인의 진짜 실체” 팩트체크 (최상단)
+ *  · 릴스가 묶어 놓은 10개 주장을 1차 원문과 대조: 2021 베트남 17GB · 2022 한국 신분증 보도 ·
+ *    2023 베트남 조사/2025 하노이 경고 · 결제 요청 440만 Pi · 미국 1,000만 달러 소송/2026-01 명령 ·
+ *    “진짜 채굴 아니다”(SCP) · 상장 첫날 고점 대비 70% · 노인·연금 사칭 경고 원문 · 바이낸스 86%·바이비트·OKX·크라켄.
+ *  · 결론: 사건·발언은 실재하나 ① 17GB 출처는 미확정 ② 440만 Pi는 커뮤니티 집계(4,402,201.77)
+ *    ③ 소송의 도난·비밀 매도는 원고 주장이며 법원은 증권·내부고발 청구를 수정 기회 없이 기각.
+ *    → “전부 거짓”이 아니라 “실제 사건을 확정 판정처럼 묶었다”가 반박 포인트.
+ *  · 비노출: 원본 인스타 릴스 URL·작성자 핸들은 싣지 않는다(상대 조회수 유입 방지, 주군 2026-12-17 결정).
+ *  · 출처는 전부 앱 안에서 바로 눌러 열리는 링크(sources) — 1차 보도·공지·법원 명령·공식 FAQ·백서.
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기만, 결론 우선, 미확정은 미확정으로 적는다. 시세 전망 없음.
+ */
+const PI_REEL_TRUTH_CHECK: CheckBlock = {
+  slug: 'pi-reel-truth-2026',
+  country: 'GLOBAL',
+  date: '2026.12.17',
+  title: '인스타 릴스 “파이코인의 진짜 실체” 팩트체크 — 사건은 실제, 확정 판정은 아니다',
+  titleEn: 'Fact-Check: The Viral “What Pi Coin Really Is” Reel — Real Events, Not Settled Verdicts',
+  sub: '결론부터: 릴스에 나오는 사건과 발언은 대부분 실제 기록에 있습니다. 2021년 베트남 신분증 17GB 판매 글, 2022년 전자신문의 검증자 신분증 노출 보도, 2023년 베트남 경찰 조사와 2025년 하노이 경찰 경고, OKX(2025-02-20)·크라켄(2026-03-13) 상장, 2025년 10월 제기된 미국 1,000만 달러 소송과 2026년 1월 15일 법원 명령까지 확인됩니다. 문제는 그 사건들을 확정 판정처럼 묶은 방식입니다. 2021년 17GB의 출처가 파이라는 점은 판매자 주장과 파이·Yoti의 부인이 맞선 채 조사 결과로 확정되지 않았고, 440만 Pi는 공식 피해 집계가 아니라 커뮤니티가 특정 주소 유입량을 합산한 값이며, 미국 소송의 도난·비밀 매도는 원고 주장이고 법원은 증권 관련 청구를 수정 기회 없이 기각했습니다. “진짜 채굴이 아니다”는 작업증명이 아니라는 뜻일 뿐 처음부터 공개된 SCP 신뢰 그래프 설계이고, 70% 급락은 상장 첫날 고점(2.10달러) 대비 계산이며, 노인·연금 얘기의 원문은 중국 지방 경찰의 사칭 범죄 경고이지 파이 본사가 노인을 겨냥했다는 판정이 아닙니다. 경고는 필요하지만 의혹·경고·소송 제기를 유죄 판결처럼 묶는 순간 그 경고는 팩트가 아니게 됩니다.',
+  subEn: 'Bottom line: almost everything in the reel happened, and most of the quotes were really said. The 17GB sale of Vietnamese ID data in 2021, the 2022 ETNews report that Korean validators could see other users’ IDs, Vietnam’s 2023 police investigation and Hanoi police’s 2025 warning, the OKX listing on 20 February 2025 and Kraken’s on 13 March 2026, the $10 million US suit filed in October 2025 and the court order of 15 January 2026 — all of it is on the record. The problem is the way the reel bundles those events into settled verdicts. Whether the 17GB came from Pi is still a seller’s claim against denials by Pi and Yoti, with no investigation result confirming it; the 4.4 million Pi is a community sum of inflows to one address, not an official loss figure; and the theft and secret-selling allegations in the US suit are the plaintiff’s, with the court dismissing the securities claims without leave to amend. “It is not real mining” only means it is not proof-of-work — the SCP trust-graph design was published from the start; the 70% drop is measured from the first-day high of $2.10; and the elderly-and-pensions story traces to a Chinese local police warning about impersonation scams, not a finding that Pi targeted the elderly. The warning is warranted, but bundling suspicion, warnings and a filing into a guilty verdict is the moment it stops being a fact-check.',
+  lead: '릴스의 사건·발언은 대부분 실재합니다. 다만 2021년 17GB 출처는 미확정, 440만 Pi는 커뮤니티 집계, 미국 소송의 도난 주장은 원고 측 주장이고 법원은 증권 청구를 기각했습니다.',
+  leadEn: 'Most of the events and quotes in the reel are real. But the 17GB source is unconfirmed, the 4.4 million Pi is a community tally, and the US lawsuit’s theft claims are the plaintiff’s — the court dismissed the securities claims.',
+  rumors: [
+    '“2021년 17GB 신분증 유출은 파이가 저지른 것이고, 440만 Pi 피해와 노인 연금 사기까지 전부 파이 본사의 범죄다”',
+    '“진짜 채굴도 아니고 상장 하루 만에 70% 폭락 — 미국 법원도 사기로 판결했고, 바이낸스 투표 86% 찬성은 배신당한 것이다”'
+  ],
+  rumorsEn: [
+    '“The 17GB ID leak in 2021 was Pi’s own doing, and the 4.4 million Pi losses and the elderly pension scams are all crimes by Pi’s company.”',
+    '“It is not even real mining, it crashed 70% on day one, a US court ruled it a scam, and the 86% Binance vote was betrayed.”'
+  ],
+  facts: [
+    {
+      tag: '2021년 17GB — 의혹과 부인 모두 사실, 출처는 미확정',
+      tagEn: 'The 2021 17GB leak — claim and denial are both real; the source is not',
+      text: '2021년 5월 VnExpress는 베트남 신분증과 개인정보 17GB가 판매 글에 올라왔고, 판매자가 “파이에서 가져왔다”고 주장했다고 보도했습니다. 파이 측은 베트남 신분증을 서버에 보관한 적이 없고 내부 점검에서도 유출 증거가 없었다고 했으며, 당시 KYC 업체였던 Yoti도 책임을 부인했습니다. 베트남 공안부의 조사 착수는 보도됐지만 파이가 출처로 확정됐다는 1차 결론은 확인되지 않았습니다. 정확한 문장은 “파이에서 유출됐다”가 아니라 “판매자가 파이에서 가져왔다고 주장했고 파이와 Yoti가 부인했다”입니다.',
+      textEn: 'In May 2021 VnExpress reported that 17GB of Vietnamese ID documents and personal data was offered for sale and that the seller claimed it came from Pi. Pi said it never stored Vietnamese ID documents on its servers and that an internal review found no evidence of a leak, and Yoti, the KYC provider at the time, also denied responsibility. Vietnamese public security opening an investigation was reported, but no primary finding confirms Pi as the source. The accurate sentence is not “it leaked from Pi” but “the seller claimed it came from Pi, and Pi and Yoti denied it.”'
+    },
+    {
+      tag: '2022년 한국 신분증 — 보도는 사실, 책임 확정은 아님',
+      tagEn: 'Korean ID exposure in 2022 — the report is real; liability is not settled',
+      text: '전자신문은 2022년 4월 13일 검증자 시스템에서 다른 이용자의 신분증·사진·영상을 대조했고 마스킹이 불완전해 주민등록번호 뒷자리까지 보였다는 복수의 검증자 주장을 보도했습니다. 옹호 측은 제출자 확인을 소홀히 한 결과라는 취지로 반박했습니다. 다만 기사만으로 유출 규모나 법적 책임이 확정되지는 않습니다 — 보도된 주장 단계이고, 이 사안에 대한 법원 판단이나 당국 결론은 확인되지 않았습니다.',
+      textEn: 'On 13 April 2022 ETNews reported that validators in the verification system were comparing other users’ ID cards, photos and video clips, and that incomplete masking left the last digits of Korean resident numbers visible — multiple validators said so. Supporters of Pi countered that it reflected lax checking of who submitted the documents. The article alone does not establish the scale of any exposure or legal liability: these are reported allegations, and no court ruling or regulator conclusion on the matter has been confirmed.'
+    },
+    {
+      tag: '베트남 경찰 — 조사·경고는 사실, 유죄 판정은 없다',
+      tagEn: 'Vietnam police — investigation and warnings are real; there is no conviction',
+      text: '2023년 6월 30일 VnExpress는 사이버보안·첨단범죄예방 부서가 지방 경찰과 함께 파이 관련 활동을 조사하고 다단계형 모집 정황을 경고했다고 전했습니다. 2025년 3월 3일 VietNamNet은 하노이 경찰이 실용적 응용 부족, 자체 부여한 가치, 베트남법상 법적 자산이 아니라는 점, 결제 수단으로 쓰면 처벌될 수 있다는 점을 경고했다고 보도했습니다. 이후 기소·유죄·종결 결론은 확인되지 않았습니다. “조사받았다”와 “사기로 확정됐다”는 다르고, “실사용이 없다”도 기술적 측정값이 아니라 경찰의 평가입니다.',
+      textEn: 'On 30 June 2023 VnExpress reported that the cybersecurity and high-tech crime department was working with provincial police to look into Pi-related activity and warned of multi-level recruitment patterns. On 3 March 2025 VietNamNet reported Hanoi police warning that Pi lacks practical applications and relies on a self-assigned value, that it is not a legal asset under Vietnamese law, and that using it for payment can be punished. No indictment, conviction or closing conclusion has been confirmed since. “It was investigated” is not “it was found to be a scam,” and “nobody uses it” is a police assessment, not a measured figure.'
+    },
+    {
+      tag: '결제 요청 440만 Pi — 수법은 사실, 총액은 커뮤니티 집계',
+      tagEn: 'The 4.4 million Pi payment-request scam — real method, community total',
+      text: '잔액이 큰 지갑을 찾아 가짜 결제 요청을 보내고 상대가 승인하면 즉시 전송돼 되돌릴 수 없는 사회공학 수법이 보도됐습니다. 프로토콜을 뚫은 해킹이 아니라 본인이 승인해야 빠져나가는 구조입니다. 4,402,201.77 Pi는 커뮤니티 계정이 특정 주소의 유입량을 2025년 7월부터 12월까지 월별로 합산한 값이며 공식 피해 집계가 아닙니다. 2025년 12월 30~31일 커뮤니티 공지와 이를 인용한 보도로 결제 요청 보내기 기능이 임시 중단됐지만, 코어팀의 공식 1차 공지와 총피해액, 재개 여부는 확인되지 않았습니다. 지금 지침은 하나입니다 — 모르는 결제 요청은 승인하지 않습니다.',
+      textEn: 'A social-engineering method has been reported: find a wallet with a large balance, send it a fake payment request, and the moment the owner approves, the funds move and cannot be recovered. This is not a protocol hack — it only works if the owner approves. The figure 4,402,201.77 Pi is what a community account summed from monthly inflows to one address between July and December 2025; it is not an official loss tally. Community notices on 30–31 December 2025 and coverage citing them say the send-a-payment-request feature was suspended, but the Core Team’s own notice, a total loss figure and whether the feature is back are unconfirmed. The rule today is simple: never approve a payment request you did not expect.'
+    },
+    {
+      tag: '미국 소송 — 제기는 사실, 내용은 원고 주장, 법원은 대부분 각하',
+      tagEn: 'The US lawsuit — filed for real; allegations are the plaintiff’s; most claims dismissed',
+      text: '하로 모엔(Harro Moen)이 2025년 10월 24일 캘리포니아 북부 연방지방법원에 SocialChain 등과 설립자들을 상대로 1,000만 달러를 청구하는 소송을 냈다는 보도가 있습니다. 무단 전송된 5,137 Pi와 비밀 매도 주장은 원고 측 주장이고 파이 측은 강하게 부인했습니다. 2026년 1월 15일 법원은 돈이 아닌 시간·데이터 투입만으로는 하위(Howey) 기준의 투자계약 요건을 채우지 못한다며 증권 관련 1·2번 청구를 수정 기회 없이 기각했고, 내부고발 청구도 수정 없이 기각했습니다. 사기·부당이득·캘리포니아 불공정경쟁 등 일부 청구만 보완 기회를 받았습니다. “법원이 사기로 판결했다”가 아니라 “청구 대부분이 문턱에서 잘리고 일부만 남았다”가 정확합니다.',
+      textEn: 'Harro Moen is reported to have sued SocialChain, its founders and others in the US District Court for the Northern District of California on 24 October 2025, seeking $10 million. The alleged unauthorised transfer of 5,137 Pi and secret selling are the plaintiff’s allegations, and Pi strongly denies them. On 15 January 2026 the court dismissed the first and second securities claims without leave to amend, holding that contributing time and data rather than money does not satisfy the Howey investment-contract test, and dismissed the whistleblower claim without leave as well. Only some claims — fraud, unjust enrichment and California unfair competition among them — were given a chance to be amended. The accurate reading is not “a court ruled it a scam” but “most claims were cut at the threshold and a few survive for now.”'
+    },
+    {
+      tag: '“진짜 채굴이 아니다” — 맞는 말이지만 숨긴 설계는 아니다',
+      tagEn: '“It is not real mining” — true, but the design was never hidden',
+      text: '파이 공식 FAQ는 파이가 비트코인식 작업증명이 아니라 스텔라 합의 프로토콜(SCP)과 연합비잔틴합의(FBA)를 응용한 합의를 쓴다고 설명합니다. 노드가 보안 서클의 합집합인 신뢰 그래프로 쿼럼을 만들어 합의하고, 휴대폰에서 누르는 버튼은 연산이 아니라 인간 확인과 신뢰 관계에 대한 보상입니다. 실제 합의 연산은 컴퓨터 노드가 합니다. 2025년 10월 MiCA 백서 v1.1도 SCP 포크 기반 합의, 최대 공급 1,000억, 모바일 기여 보상 구조를 명시하고 역할을 파이오니어·컨트리뷰터·앰버서더·노드로 나눕니다. “버튼만 누른다”는 묘사는 맞지만 그걸 숨겨 온 것처럼 말하면 틀립니다 — 처음부터 공개된 다른 방식이고, 남은 쟁점은 신뢰 그래프 방식의 실제 보안성과 노드 탈중앙화 수준입니다.',
+      textEn: 'Pi’s official FAQ says Pi does not use Bitcoin-style proof-of-work but a consensus adapted from the Stellar Consensus Protocol (SCP) and Federated Byzantine Agreement: nodes form quorums over a trust graph — the union of security circles — and the tap on the phone rewards human confirmation and trust relationships rather than computation, while the actual consensus work runs on computer nodes. The MiCA whitepaper v1.1 (October 2025) likewise sets out SCP-fork consensus, a maximum supply of 100 billion and the mobile-contribution reward structure, and separates the roles of Pioneer, Contributor, Ambassador and Node. “You only press a button” is a fair description; presenting it as something Pi hid is not — it is a different design that was published from the start, and the open questions are how secure the trust-graph approach really is and how decentralised the node set is.'
+    },
+    {
+      tag: '상장 첫날 70% — 고점 대비 계산이다',
+      tagEn: 'The 70% first-day drop — measured from the high',
+      text: '2025년 2월 20일 오픈 네트워크가 열리고 OKX 등에 상장했습니다. 블록미디어는 다음 날 코인마켓캡 기준 전일 대비 59.08% 내린 0.6955달러, 최고가 2.10달러 대비 70% 가까운 하락을 보도했습니다. 즉 70%는 고점 대비 수치이고, 개장 전 IOU 가격은 실제 토큰 가격이 아니므로 IOU 대비 하락과 섞으면 안 됩니다. 같은 달 말에는 2.99달러 고점도 있었습니다. 급락은 사실이지만 “사기라서 무너졌다”는 인과는 기사 제목의 프레이밍입니다.',
+      textEn: 'The Open Network went live and listed on OKX and others on 20 February 2025. The next day BlockMedia reported a 59.08% drop to $0.6955 from the previous day and a fall of nearly 70% from the $2.10 high, on CoinMarketCap data. So the 70% is measured from the peak, and pre-launch IOU prices were not the real token’s price — a drop against the IOU is a different number. There was also a $2.99 high later that month. The fall happened; the causal framing that it collapsed “because it is a scam” is the headline’s framing, not the record.'
+    },
+    {
+      tag: '노인·연금 — 원문은 중국 지방 경찰의 사칭 범죄 경고다',
+      tagEn: 'The elderly-and-pensions line — a Chinese local police warning about impersonation scams',
+      text: '2023년 7월 5일 헝양시 정부 사이트에 실린 경찰 경고(원 출처는 우시 경찰)는 “범죄자들이 파이를 이용해 무료 채굴과 선물을 미끼로 노인을 끌어들이고, 하선 모집 보상으로 피해자를 늘리며, 개인정보를 되팔고 연금을 편취한다”고 경고했습니다. 바이비트 CEO 벤 저우가 2025년 2월 20일 X에서 이 경고를 인용했고, 블록미디어가 그 인용을 기사로 옮겼고, 릴스는 그 기사 화면을 썼습니다. 파이 측은 경찰 경고와 무관하고 승인한 적이 없으며 중국 경찰 연락을 받은 적도 없다고, 사칭범 소행이라고 반박했습니다. 경고가 존재한다는 것은 사실이고, 파이 본사가 노인을 겨냥했다는 것은 미확정입니다.',
+      textEn: 'A police warning posted on the Hengyang city government site on 5 July 2023 — originally from Wuxi police — said criminals were using Pi to lure elderly people with promises of free mining and gifts, growing the pool of victims through referral rewards, reselling their personal data and defrauding them of pensions. Bybit CEO Ben Zhou quoted that warning on X on 20 February 2025, BlockMedia turned the quote into an article, and the reel showed that article on screen. Pi responded that it has nothing to do with the warning, never approved anything of the kind, was never contacted by Chinese police, and that impersonators are to blame. That the warning exists is a fact; that Pi’s company targeted the elderly is unconfirmed.'
+    },
+    {
+      tag: '바이낸스 86%·바이비트·상장 — 인기와 판정은 다른 문제다',
+      tagEn: 'Binance’s 86%, Bybit’s CEO and the listings — popularity is not a verdict',
+      text: '2025년 2월 17~27일 바이낸스 커뮤니티 투표에서 약 294,957표 중 86%가 상장에 찬성했다고 보도됐지만, 바이낸스는 결과가 참고용이고 상장 결정을 보장하지 않으며 공식 심사 절차로 평가한다고 밝혔습니다 — 미상장은 약속 위반이 아닙니다. 벤 저우는 2025년 2월 20일 “여전히 사기라고 생각한다, 바이비트는 사기를 상장하지 않는다”고 쓰고 상장을 거부했고, 파이 측은 문제의 계정과 무관하고 경찰 경고는 사칭범 관련이며 경찰 연락을 받은 적 없다고 반박했습니다. 발언과 반박 모두 사실이지만 거래소 대표의 판단은 법적 판정이 아닙니다. 같은 날 OKX가 PI/USDT 현물을 열었고, 크라켄은 2026년 3월 13일 거래를 시작했습니다.',
+      textEn: 'In the Binance community vote of 17–27 February 2025, about 86% of roughly 294,957 votes backed a listing, according to coverage — but Binance said the result is advisory, does not decide a listing and is weighed through its formal review, so not being listed is not a broken promise. Ben Zhou wrote on 20 February 2025 that he still considers Pi a scam and that Bybit does not list scams, and refused the listing; Pi replied that it had no connection to the account that triggered the exchange, that the police warning concerns impersonators, and that it had never been contacted by police. The statement and the rebuttal both happened, but an exchange CEO’s judgment is not a legal finding. OKX opened PI/USDT spot trading the same day, and Kraken began trading Pi on 13 March 2026.'
+    },
+    {
+      tag: '판정 — 경고는 필요하다, 확정 판정처럼 묶으면 팩트가 아니다',
+      tagEn: 'Verdict — the warning is warranted; bundling it into a verdict is not fact-checking',
+      text: '확인해야 할 것은 셋입니다. 첫째, 17GB 조사 결과 문서가 있는지 — 지금은 판매자의 주장과 파이·Yoti의 부인만 있습니다. 둘째, 결제 요청 피해의 공식 집계가 있는지 — 지금은 커뮤니티 합산뿐입니다. 셋째, 미국 법원에서 살아남은 청구가 무엇인지 — 증권·내부고발 청구는 수정 기회 없이 기각되고 일부만 보완 기회를 받았습니다. 파이의 위험은 실재합니다. 승인 유도 사기, 베트남의 결제 사용 제재, 노드 탈중앙화 논쟁, 상장 첫날의 가격 변동성은 모두 실제입니다. 그러나 그 위험을 “법원이 사기로 판결했다”로 바꿔 말하면 경고의 효력도 함께 잃습니다. 릴스는 실제 사건을 모아 놓고 그 사이에 없던 확정 판정을 끼워 넣었습니다.',
+      textEn: 'Three things would settle it. First, a document showing the outcome of the 17GB investigation — today there is only the seller’s claim and the denials from Pi and Yoti. Second, an official tally of payment-request losses — today there is only a community sum. Third, which claims survived in the US court — the securities and whistleblower claims were dismissed without leave, and only some others may be amended. The risks around Pi are real: approval-driven scams, Vietnam’s ban on using crypto for payment, the argument over node decentralisation and the price swings of the first trading day all happened. But translating those risks into “a court ruled it a scam” costs the warning its force. The reel gathered real events and inserted a settled verdict that was never among them.'
+    }
+  ],
+  sources: [
+    {
+      label: 'VnExpress — 2021년 17GB 판매 글(5-17)',
+      labelEn: 'VnExpress — the 17GB listing (17 May 2021)',
+      url: 'https://e.vnexpress.net/news/news/personal-data-leak-affects-thousands-of-vietnamese-4279503.html'
+    },
+    {
+      label: 'Cointelegraph — 파이·Yoti 부인',
+      labelEn: 'Cointelegraph — Pi and Yoti deny the leak',
+      url: 'https://cointelegraph.com/news/mobile-crypto-mining-app-possibly-connected-to-personal-data-leak'
+    },
+    {
+      label: '전자신문 — 검증자 신분증 노출 보도(2022-04-13)',
+      labelEn: 'ETNews — validator ID exposure report (13 Apr 2022)',
+      url: 'https://m.etnews.com/20220413000142'
+    },
+    {
+      label: 'VnExpress — 베트남 경찰 조사(2023-06-30)',
+      labelEn: 'VnExpress — Vietnam police investigation (30 Jun 2023)',
+      url: 'https://e.vnexpress.net/news/news/vietnam-launches-investigation-into-cryptocurrency-pi-4623837.html'
+    },
+    {
+      label: 'VietNamNet — 하노이 경찰 경고(2025-03-03)',
+      labelEn: 'VietNamNet — Hanoi police warning (3 Mar 2025)',
+      url: 'https://vietnamnet.vn/en/hanoi-police-warn-of-risks-in-pi-network-cryptocurrency-trading-2376809.html'
+    },
+    {
+      label: '블록미디어 — 첫날 59%·고점 대비 70%(2025-02-21)',
+      labelEn: 'BlockMedia — -59% on day one, 70% off the high (21 Feb 2025)',
+      url: 'https://www.blockmedia.co.kr/archives/862197'
+    },
+    {
+      label: '헝양 경찰 경고 원문 아카이브(2023-07-05)',
+      labelEn: 'Hengyang police warning, archived (5 Jul 2023)',
+      url: 'https://web.archive.org/web/20250221204435/https://www.hengyang.gov.cn/gaj/jqts/20230705/i3046572.html'
+    },
+    {
+      label: 'CoinDesk — 바이비트 대표 발언(2025-02-21)',
+      labelEn: 'CoinDesk — the Bybit CEO’s claim (21 Feb 2025)',
+      url: 'https://www.coindesk.com/business/2025/02/21/bybit-ceo-labels-pi-network-a-scam-citing-official-police-warning'
+    },
+    {
+      label: 'Cointelegraph — 파이 측 반박',
+      labelEn: 'Cointelegraph — Pi’s response',
+      url: 'https://cointelegraph.com/news/pi-network-responds-bybit-scam-claims'
+    },
+    {
+      label: '바이낸스 투표 86% 보도',
+      labelEn: 'Report on the Binance vote (86%)',
+      url: 'https://en.spaziocrypto.com/crypto/binance-86-of-users-want-pi-network-listed/'
+    },
+    {
+      label: 'OKX — PI/USDT 현물 상장 공지(2025-02-20)',
+      labelEn: 'OKX — PI/USDT spot listing notice (20 Feb 2025)',
+      url: 'https://www.okx.com/en-us/help/okx-to-list-pi-pi-network-for-spot-trading'
+    },
+    {
+      label: 'Kraken — 파이 거래 개시(2026-03-13)',
+      labelEn: 'Kraken — Pi trading opens (13 Mar 2026)',
+      url: 'https://blog.kraken.com/product/asset-listings/pi-is-available-for-trading'
+    },
+    {
+      label: 'CoinLaw — 결제 요청 사기 수법',
+      labelEn: 'CoinLaw — the payment-request scam',
+      url: 'https://coinlaw.io/pi-network-scam-payment-requests-disabled/'
+    },
+    {
+      label: 'crypto.news — 결제 요청 기능 중단(2025-12)',
+      labelEn: 'crypto.news — payment requests suspended (Dec 2025)',
+      url: 'https://crypto.news/pi-network-suspends-payment-requests-scam-2025/'
+    },
+    {
+      label: 'BeInCrypto — 1,000만 달러 소송',
+      labelEn: 'BeInCrypto — the $10 million lawsuit',
+      url: 'https://beincrypto.com/pi-network-securities-fraud-lawsuit/'
+    },
+    {
+      label: '법원 명령 요약 — Moen v. SocialChain(2026-01-15)',
+      labelEn: 'Court order summary — Moen v. SocialChain (15 Jan 2026)',
+      url: 'https://app.midpage.ai/document/moen-v-socialchain-inc--694872b4-a66e-41cb-8323-7bdaace9ab94'
+    },
+    {
+      label: 'Pi 공식 FAQ — SCP 합의',
+      labelEn: 'Pi official FAQ — SCP consensus',
+      url: 'https://minepi.com/faqs/how-can-pi-be-mined-on-mobile-phones-without-energy-consumption-typically-known-in-crypto-mining/'
+    },
+    {
+      label: 'Pi MiCA 백서 v1.1(2025-11)',
+      labelEn: 'Pi MiCA whitepaper v1.1 (Nov 2025)',
+      url: 'https://minepi.com/wp-content/uploads/2025/11/MiCA-Whitepaper-Pi-1.pdf'
+    }
+  ]
+};
+
+/**
+ * 2026-12-14 — $PI +20% 급등: 기업 유틸리티 vs 미확인 루머 (12-17 카드 아래)
  *  · 주군 12-14 승인으로 이 카드에 한해 거래소 시세를 싣는다. 단 '조회 시점의 기록'으로만 적고
  *    목표가·전망은 쓰지 않는다(앱 공통 원칙은 그대로 — 시세 전망 없음).
  *  · 시세: OKX 현물 PI-USDT ticker 2026-12-13 18:38 UTC(=12-14 03:38 KST)
@@ -1772,7 +1958,7 @@ const PI_SURGE_ENTERPRISE_CHECK: CheckBlock = {
 };
 
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -1833,6 +2019,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'pi-reel-truth-2026': {
+    category: { ko: '파이 · 논란', en: 'Pi · Claims' },
+    verdict: { ko: '부분 사실', en: 'Partly true' },
+    tone: 'black'
+  },
   'pi-surge-enterprise-2026': {
     category: { ko: '파이 · 시장', en: 'Pi · Market' },
     verdict: { ko: '부분 사실', en: 'Partly true' },

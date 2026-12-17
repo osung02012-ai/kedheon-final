@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'pi-reel-truth-2026',
+    date: '2026.12.17',
+    titleKo: '인스타 릴스 “파이코인의 진짜 실체” 팩트체크 — 사건은 실제, 확정 판정은 아니다',
+    titleEn: 'Fact-Check: The Viral “What Pi Coin Really Is” Reel — Real Events, Not Settled Verdicts',
+    descKo:
+      '릴스가 묶은 2021년 17GB 유출, 440만 Pi 결제 요청 사기, 미국 1,000만 달러 소송을 1차 원문과 대조했습니다. 사건은 대부분 실재하지만 17GB 출처는 미확정, 440만 Pi는 커뮤니티 집계, 소송의 도난 주장은 원고 측이고 법원은 2026년 1월 증권 청구를 기각했습니다.',
+    descEn:
+      'We checked the claims a viral reel bundles together — the 2021 17GB leak, the 4.4 million Pi payment-request scam and a $10 million US lawsuit — against primary sources. Most of it happened, but the 17GB source is unconfirmed, the Pi total is a community figure, and the court dismissed the securities claims in January 2026.',
+  },
+  {
     slug: 'pi-surge-enterprise-2026',
     date: '2026.12.14',
     titleKo: '$PI +20% 급등 배경: 기업 유틸리티 vs 미확인 루머',
