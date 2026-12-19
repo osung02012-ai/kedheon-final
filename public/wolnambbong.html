@@ -973,7 +973,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
   <header class="top">
     <div class="brand"><b id="brandTitle">월남뽕</b><span id="brandSub">K-HWATU BETWEEN · 48 HANAFUDA</span></div>
     <div class="tools">
-      <a class="tbtn back" href="/xaea12" title="허브" aria-label="허브"><span aria-hidden="true">&#8592;</span><span class="lbl">허브</span></a>
+      <a class="tbtn back" href="/#wolna" title="허브" aria-label="허브"><span aria-hidden="true">&#8592;</span><span class="lbl">허브</span></a>
       <button class="tbtn thr" id="throneBtn" aria-label="왕좌" title="내 왕좌"><span aria-hidden="true">👑</span> <b id="thrBadgeN">–</b></button>
       <button class="tbtn cpn zero" id="cpnBtn" title="충전 쿠폰" aria-label="충전 쿠폰">🎟️ <b data-cpn>0</b></button>
       <button class="tbtn" id="sfxBtn" aria-label="sound" title="소리">🔊</button>
@@ -5427,8 +5427,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   var DEV_KEY = 'wnb_device_v1', REF_KEY = 'wnb_ref_v1', SEAT_KEY = 'wnb_seats_v1', MONEY_KEY = 'wnb_best_money_v1', PI_KEY = 'wnb_pi_v1';
 
   /* ------------------------------------------------------------
-     🌐 오리진 공유 — kedheon.com 본진과 xaea12.kedheon.com 단독판은
-       같은 앱의 두 문이다. 그런데 localStorage 는 오리진마다 따로라
+     🌐 오리진 공유 — 2026-12-19 주소를 kedheon.com 하나로 통일하기 전에는
+       kedheon.com 본진과 xaea12.kedheon.com 단독판이 같은 앱의 두 문이었다
+       (이제 xaea12 쪽 /wolnambbong*.html 은 middleware 가 kedheon.com 으로 308 이동).
+       그런데 localStorage 는 오리진마다 따로라
        같은 사람이 문에 따라 다른 기기ID·지갑·전당 기록을 갖고 있었다(감사 M5).
      · 두 호스트는 같은 상위 도메인(kedheon.com)이므로 **도메인 쿠키** 하나를
        두 문이 함께 읽고 쓴다. 기기ID 는 하나로, 지갑은 큰 값으로 합친다(잃지 않음).
@@ -5787,7 +5789,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       (pi ? '' : '<div class="hmline" style="font-size:9px;color:#8fa79b;line-height:1.5">' + hx(t('hallPiHint')) + '</div>') +
       '<div class="hmline">' +
         '<button class="mini" id="hallInvite">' + hx(t('hallInvite')) + '</button>' +
-        '<a class="mini" href="/xaea12">' + hx(t('hallPiGuide')) + '</a>' +
+        '<a class="mini" href="/">' + hx(t('hallPiGuide')) + '</a>' +
       '</div>';
 
     var inv = $('#hallInvite');
@@ -9742,7 +9744,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#plus').onclick = function () { ui.count = Math.min(6, ui.count + 1); applyStatic(); };
     $('#startBtn').onclick = startGame;
 
-    /* ← 뒤로가기 — 게임 중이면 로비(#scr-setup)로, 로비에서는 허브(/xaea12)로.
+    /* ← 뒤로가기 — 게임 중이면 로비(#scr-setup)로, 로비에서는 허브(본진 /#wolna)로.
        2026-12-13(P0-4): 게임 중 ← 한 번에 허브로 나가 버리던 것을 화면 단계로 나눈다.
        · 본진 임베드(?embed=1)는 본진 스크립트가 닫기를 맡으므로 손대지 않는다. */
     var backLink = document.querySelector('header.top a.back');

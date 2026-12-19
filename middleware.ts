@@ -40,6 +40,27 @@ const COMMON_EXACT = new Set([
 const STATIC_FILE = /\.[a-z0-9]{2,5}$/i;
 
 /**
+ * 월남뽕 단일 주소 (2026-12-19 주군 결정).
+ *   월남뽕은 이제 `https://kedheon.com/wolnambbong.html` 하나로만 연다.
+ *   옛 XAEA12 단독 주소(xaea12.kedheon.com/wolnambbong.html · /wolnambbong-about.html)로
+ *   들어오는 링크·북마크는 쿼리(?room= · ?ref= · ?lang= · ?embed=1 …)까지 그대로 살려
+ *   https://kedheon.com/<같은 경로> 로 308 영구 이동한다.
+ *   → 두 오리진에 브라우저 저장소(칩 지갑)가 갈라지던 과도기 문제를 끝내고,
+ *     '월남뽕 ↔ XAEA12 분리' 원칙에도 맞춘다. XAEA12 허브(xaea12.kedheon.com/)·API 는 그대로 둔다.
+ */
+const WOLNAMBONG_LEGACY_HOSTS = new Set(['xaea12.kedheon.com']);
+const WOLNAMBONG_PATHS = new Set(['/wolnambbong.html', '/wolnambbong-about.html']);
+const WOLNAMBONG_CANONICAL_ORIGIN = 'https://kedheon.com';
+
+function legacyWolnambbongRedirect(hosts: string[], pathname: string, search: string): NextResponse | null {
+  if (!hosts.some(h => WOLNAMBONG_LEGACY_HOSTS.has(h))) return null;
+  if (!WOLNAMBONG_PATHS.has(pathname)) return null;
+  const target = new URL(pathname, WOLNAMBONG_CANONICAL_ORIGIN);
+  target.search = search;
+  return NextResponse.redirect(target, 308);
+}
+
+/**
  * 화면 언어를 `?lang=` 으로 바꾸는 앱 — 이 경로·호스트에서만 <html lang> 을 요청 언어로 내려보낸다.
  *
  * 왜: 2026-12-10 감사(H-1)에서 `?lang=en` 공유 링크의 서버 HTML 이 `<html lang="ko">` 이고
@@ -94,8 +115,15 @@ export function middleware(req: NextRequest) {
   // 매핑된 앱 서브도메인이 하나도 없으면(= kedheon.com 본도메인, *.pinet.com 프록시 경로,
   // 미리보기 도메인 등) 아무것도 리라이트하지 않고 그대로 서빙한다. 여기서 절대 막지 않는다.
   const hosts = candidateHosts(req);
+  const { pathname, search } = req.nextUrl;
+
+  /* 월남뽕 옛 주소(xaea12.kedheon.com/wolnambbong*.html) → kedheon.com 본진으로 308 영구 이동.
+     아래 '정적 파일 통과'(STATIC_FILE)보다 먼저 처리해야 한다 — .html 은 확장자만으로 통과되어
+     지금까지 그대로 서빙됐기 때문이다. */
+  const legacyRedirect = legacyWolnambbongRedirect(hosts, pathname, search);
+  if (legacyRedirect) return legacyRedirect;
+
   const host = hosts.find(h => HOST_PREFIX[h]);
-  const { pathname } = req.nextUrl;
 
   /* 요청 언어를 헤더로 실어 보낸다 — 루트 <html lang> 이 첫 페인트부터 맞게 그려진다.
      대문(`/`)·소개(`/about`)는 파라미터가 없어도 영어가 기본이다(앱 서브도메인은 해당 없음). */
