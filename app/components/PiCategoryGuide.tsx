@@ -314,7 +314,7 @@ export default function PiCategoryGuide({
       >
         <span className="flex items-center gap-2 min-w-0">
           <span translate="no" className="notranslate shrink-0 font-mono t-tag font-bold text-[#6b7684] leading-none">
-            GUIDE
+            {g === 'KR' ? '가이드' : 'GUIDE'}
           </span>
           <span className="min-w-0 t-card font-semibold leading-snug text-[#191f28] break-keep">
             {pick(TOGGLE, g)}

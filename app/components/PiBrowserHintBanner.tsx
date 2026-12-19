@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePi } from './PiProvider';
+import { GATE } from './pi-gate-i18n';
 
 /**
  * PiBrowserHintBanner — **일반 브라우저**로 들어온 방문자에게 "Pi Browser 로 열면 Pi 로그인이 된다"를
@@ -144,6 +145,11 @@ export default function PiBrowserHintBanner({
                 earning BEOM.
               </>
             )}
+          </p>
+
+          {/* 안심 문구 — 실제 Pi.authenticate 스코프(username·payments)와 100% 일치 (2026-12-19) */}
+          <p className="mt-1 pr-7 text-[length:calc(10.5px*var(--pi-scale))] leading-[1.45] text-[#6b7684] break-keep">
+            {ko ? GATE.reassure[0] : GATE.reassure[1]}
           </p>
 
           <div className="mt-1 flex items-center gap-x-2 flex-wrap">

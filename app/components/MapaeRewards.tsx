@@ -28,7 +28,7 @@ const MAPAE_IMAGES = [
 
 const T = {
   KR: {
-    eyebrow: 'MY CONTRIBUTION',
+    eyebrow: '기여 · 보상',
     title: '내 기여',
     attendance: '출석 +50 BEOM',
     attendanceNote: '하루 1회 · Kedheon.pi Pass 사용자는 ×1.5',
@@ -52,7 +52,7 @@ const T = {
     moreToggle: '패스 등급 · BEOM 사용처 자세히 보기',
     mapaeEyebrow: 'BEOM MAPAE · 디지털 기념 배지 4종',
     mapae: [
-      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', quota: '3,141', cond: '입문 — 내 앱(ROOKIE) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
+      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', quota: '3,141', cond: '입문 — 내 앱(초보자) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
       { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', quota: '3,141', cond: '중급 — Pi KYC 로그인 + 연계 앱 3곳 이상 활동', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
       { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '금빛', quota: '1,000', cond: '숙련 — 월남뽕 참여 + 실결제 또는 팩트체크 제보 등 생태계 기여 완수', alt: '금빛으로 빛나는 범 마패 — HONOR 최고의 영예' },
       { en: 'PLATINUM', ko: '최상위 수호자', short: '수호자', mat: '백금', quota: '314', cond: '최상위 — 연계 앱 전종 활동 + 장기 누적 기여 + 핵심 커뮤니티 수호자', alt: '백금빛 범 마패 — PLATINUM 최상위 수호자' }

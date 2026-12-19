@@ -366,7 +366,7 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
           </a>
         </div>
 
-        <LegalLinks className="mt-5 mb-2" />
+        <LegalLinks lang={lang} className="mt-5 mb-2" />
       </main>
 
       <AppDock active="KEDHEON" />

@@ -6,7 +6,7 @@
      ("Pi Browser에서 열어야 π 인증이 됩니다" · [링크 복사하기] · 2단계 안내 · 링크 복사 → "복사됨!")
      Pi Browser(UA·SDK)에서는 곧바로 piAuth() 실행(모달 없음)
   C. 안심 문구 — 로비 rnBox(#rnAssure) · 모달(#piuxAssure)
-     "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)" / "Username only — no wallet or asset access"
+     "닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구" / "Username & bonus chips only — never asks for password or passphrase"
   A-수정. 첫 승리/파산 유도 모달 — 미인증·실전일 때만 · 연습(🧪)·인증 완료·"다시 보지 않기"면 안 뜸
   레이아웃(390×844): 화면 밖 넘침 0 · 시트 안 스크롤 없음 · 글자 잘림 0 · 버튼 겹침 0 · 터치 높이 44px±
 
@@ -223,7 +223,7 @@ def main():
             page.wait_for_timeout(150)
             m = page.evaluate(MEASURE)
             ok(m['detailsOpen'], '세부 설정 펼침')
-            ok(m['rnAssureVisible'] and m['assure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)',
+            ok(m['rnAssureVisible'] and m['assure'] == '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구',
                '로비 rnBox 안심 문구(C)', m['rnAssure'])
             ok(m['rnAssureInside'] and not m['rnAssureClipped'], '안심 문구가 박스 안에서 잘리지 않는다',
                [m['rnAssureBox'], m['rnBox']])
@@ -245,7 +245,7 @@ def main():
             ok(m['manualVis'] is True, '명예의 전당 직접 입력 대체 동선 표시')
             ok(m['muteVis'] is False, '수동 열기에서는 "다시 보지 않기" 숨김')
             ok(m['later'] == '닫기', '수동 열기 닫기 라벨 = 닫기', m['later'])
-            ok(m['assure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', '모달 안심 문구(C)', m['assure'])
+            ok(m['assure'] == '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구', '모달 안심 문구(C)', m['assure'])
             layout_checks(m, w, h, f'{w}px guide')
             if shot:
                 page.wait_for_timeout(120)
@@ -290,7 +290,7 @@ def main():
                 open_details(page)
                 page.evaluate("() => document.getElementById('rnAssure').scrollIntoView({block:'center'})")
                 m = page.evaluate(MEASURE)
-                ok(m['assure'] == 'Username only — no wallet or asset access', '영문 안심 문구(C)', m['assure'])
+                ok(m['assure'] == 'Username & bonus chips only — never asks for password or passphrase', '영문 안심 문구(C)', m['assure'])
                 page.evaluate("() => document.getElementById('rnLogin').scrollIntoView({block:'center'})")
                 page.click('#rnLogin')
                 page.wait_for_timeout(250)
@@ -299,7 +299,7 @@ def main():
                 ok(m['copy'] == 'Copy link', '영문 복사 버튼', m['copy'])
                 ok(m['step1'] == 'Copy the link above' and m['step2'] == 'Paste it into the address bar at the top of Pi Browser',
                    '영문 2단계 안내', [m['step1'], m['step2']])
-                ok(m['assure'] == 'Username only — no wallet or asset access', '영문 모달 안심 문구', m['assure'])
+                ok(m['assure'] == 'Username & bonus chips only — never asks for password or passphrase', '영문 모달 안심 문구', m['assure'])
                 layout_checks(m, w, h, '390px EN guide')
                 if shot:
                     page.screenshot(path=os.path.join(SHOT, f'guide_modal_en_{w}x{h}.png'))
@@ -330,7 +330,7 @@ def main():
             ok(m['go'] == 'π 로그인하고 +25,000칩 & 랭킹 기록 지키기', 'CTA 문구', m['go'])
             ok(m['goVis'] is True and m['guideVis'] is False, 'offer: CTA 표시 · 이동 가이드 숨김',
                [m['goVis'], m['guideVis']])
-            ok(m['assure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', 'offer 모달 안심 문구', m['assure'])
+            ok(m['assure'] == '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구', 'offer 모달 안심 문구', m['assure'])
             ok(m['later'] == '나중에' and m['muteVis'] is True, '나중에 · 다시 보지 않기 노출', m['later'])
             layout_checks(m, w, h, f'{w}px offer')
             if shot:

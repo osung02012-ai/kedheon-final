@@ -90,7 +90,7 @@ interface Copy {
   pi: string;
   guest: string;
   hide7: string;
-  /** 지갑 권한 없음 안심 문구 — 닉네임 연동용, 지갑·자산 접근 없음 */
+  /** 안심 문구 — 실제 Pi.authenticate 스코프(username·payments)와 일치 (2026-12-19) */
   reassure: string;
   privacy: string;
   terms: string;
@@ -104,7 +104,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi 로그인',
     guest: '일반 화면 보기',
     hide7: '7일간 다시 보지 않기',
-    reassure: '닉네임 연동용 · 지갑·자산 접근 없음',
+    reassure: '닉네임·결제 요청용 · 비밀번호·비밀구절(24단어) 미요구 · 결제는 직접 승인할 때만 진행',
     privacy: '개인정보처리방침',
     terms: '이용약관',
     close: '닫기'
@@ -115,7 +115,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi Sign-In',
     guest: 'Browse as Guest',
     hide7: "Don't show for 7 days",
-    reassure: 'Username only — no wallet or asset access',
+    reassure: 'Username & payment approval only — never asks for password or passphrase; payments run only when you approve',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     close: 'Close'
@@ -126,7 +126,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi 登录',
     guest: '以访客身份浏览',
     hide7: '7 天内不再显示',
-    reassure: '仅用于关联用户名 · 不访问钱包或资产',
+    reassure: '仅用于用户名与支付授权 · 不索取密码或 24 词密码短语 · 仅在本人批准时才进行支付',
     privacy: '隐私政策',
     terms: '服务条款',
     close: '关闭'
@@ -137,7 +137,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi ログイン',
     guest: 'ゲストとして見る',
     hide7: '7 日間表示しない',
-    reassure: 'ユーザー名の連携のみ · ウォレット・資産へのアクセスなし',
+    reassure: 'ユーザー名と支払い承認のみ · パスワード・24語のパスフレーズは要求しません · 支払いは本人が承認したときだけ実行',
     privacy: 'プライバシーポリシー',
     terms: '利用規約',
     close: '閉じる'
@@ -148,7 +148,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Iniciar sesión con Pi',
     guest: 'Ver como invitado',
     hide7: 'No mostrar durante 7 días',
-    reassure: 'Solo nombre de usuario · sin acceso a monedero ni activos',
+    reassure: 'Solo nombre de usuario y aprobación de pagos · nunca pide contraseña ni frase de 24 palabras · los pagos solo se ejecutan cuando tú los apruebas',
     privacy: 'Política de privacidad',
     terms: 'Términos del servicio',
     close: 'Cerrar'
@@ -159,7 +159,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Đăng nhập Pi',
     guest: 'Xem với tư cách khách',
     hide7: 'Không hiện lại trong 7 ngày',
-    reassure: 'Chỉ liên kết tên người dùng · không truy cập ví hay tài sản',
+    reassure: 'Chỉ dùng tên người dùng và phê duyệt thanh toán · không bao giờ hỏi mật khẩu hay cụm từ 24 từ · giao dịch chỉ chạy khi bạn tự duyệt',
     privacy: 'Chính sách quyền riêng tư',
     terms: 'Điều khoản dịch vụ',
     close: 'Đóng'
@@ -170,7 +170,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Connexion Pi',
     guest: 'Parcourir en invité',
     hide7: 'Ne plus afficher pendant 7 jours',
-    reassure: 'Nom d’utilisateur uniquement — aucun accès au portefeuille ni aux actifs',
+    reassure: 'Nom d’utilisateur et approbation des paiements uniquement · ne demande jamais de mot de passe ni de phrase de 24 mots · les paiements ne s’exécutent que lorsque vous les approuvez',
     privacy: 'Politique de confidentialité',
     terms: "Conditions d'utilisation",
     close: 'Fermer'
@@ -181,7 +181,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Entrar com Pi',
     guest: 'Ver como visitante',
     hide7: 'Não mostrar durante 7 dias',
-    reassure: 'Apenas nome de usuário — sem acesso a carteira ou ativos',
+    reassure: 'Apenas nome de usuário e aprovação de pagamentos · nunca pede senha nem frase de 24 palavras · os pagamentos só ocorrem quando você aprova',
     privacy: 'Política de Privacidade',
     terms: 'Termos de Serviço',
     close: 'Fechar'
@@ -192,7 +192,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Вход с Pi',
     guest: 'Смотреть как гость',
     hide7: 'Не показывать 7 дней',
-    reassure: 'Только имя пользователя — без доступа к кошельку и активам',
+    reassure: 'Только имя пользователя и подтверждение платежей · пароль и фразу из 24 слов не запрашиваем · платёж проходит только после вашего подтверждения',
     privacy: 'Политика конфиденциальности',
     terms: 'Условия использования',
     close: 'Закрыть'
@@ -203,7 +203,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Masuk Pi',
     guest: 'Lihat sebagai tamu',
     hide7: 'Jangan tampilkan 7 hari',
-    reassure: 'Hanya nama pengguna — tanpa akses ke dompet atau aset',
+    reassure: 'Hanya nama pengguna dan persetujuan pembayaran · tidak pernah meminta kata sandi atau frasa 24 kata · pembayaran hanya berjalan saat Anda menyetujuinya',
     privacy: 'Kebijakan Privasi',
     terms: 'Ketentuan Layanan',
     close: 'Tutup'

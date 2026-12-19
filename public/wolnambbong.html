@@ -1055,7 +1055,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
         <button class="rnbtn" id="rnLogin" type="button" style="display:none">π 로그인</button>
         <button class="rnbtn" id="rnClaim" type="button" style="display:none">출석 +15,000</button>
         <p class="rnmsg" id="rnMsg" role="status" aria-live="polite"></p>
-        <p class="rnassure" id="rnAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용(지갑·자산 접근 없음)</p>
+        <p class="rnassure" id="rnAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구</p>
         <p class="rnnocash" id="rnNoCash">칩은 현금화·양도할 수 없습니다</p>
       </div>
       <div class="pracrow" id="pracRow">
@@ -1316,7 +1316,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
       <!-- Pi Browser 전용 CTA(A-수정): 누르면 곧바로 piAuth() -->
       <button class="go wide piuxgo" id="piuxGo" type="button">π 로그인하고 +25,000칩 &amp; 랭킹 기록 지키기</button>
 
-      <p class="piuxassure" id="piuxAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용(지갑·자산 접근 없음)</p>
+      <p class="piuxassure" id="piuxAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구</p>
       <p class="piuxmsg" id="piuxMsg" role="status" aria-live="polite"></p>
 
       <div class="piuxfoot">
@@ -3568,7 +3568,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       rnNoCash: '칩은 현금화·양도할 수 없습니다',
       rnSeedHint: 'Pi 로그인 전용 · 한국 시간 하루 1회 · 계정(π) 기준',
       rnSeedHintGuest: '보너스는 Pi 로그인 후 받을 수 있습니다 · 연습 모드(🧪)는 그대로 무료',
-      rnAssure: '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)',
+      rnAssure: '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구',
       piuxGuideTitle: 'Pi Browser에서 열어야 π 인증이 됩니다',
       piuxGuideSub: 'Pi Browser 앱에서 이 페이지를 열면 π 계정으로 바로 로그인됩니다. 아래 두 단계면 충분해요.',
       piuxCopy: '링크 복사하기', piuxCopied: '복사됨!',
@@ -3767,7 +3767,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       rnNoCash: 'Chips cannot be cashed out or transferred',
       rnSeedHint: 'Pi sign-in only · once a day (KST) · once per account',
       rnSeedHintGuest: 'Bonuses need a Pi sign-in · practice mode (🧪) stays free',
-      rnAssure: 'Username only — no wallet or asset access',
+      rnAssure: 'Username & bonus chips only — never asks for password or passphrase',
       piuxGuideTitle: 'Open in Pi Browser to verify with π',
       piuxGuideSub: 'Open this page in the Pi Browser app to sign in with your Pi account — two quick steps below.',
       piuxCopy: 'Copy link', piuxCopied: 'Copied!',
@@ -6562,8 +6562,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
        · 게스트(미인증)가 첫 승리를 하거나 보유 칩을 다 쓰면 1회성 유도 모달을 띄운다.
          π 실인증(rnVerifiedNow) · 연습 모드(PRAC.on) · 온라인 방에서는 절대 뜨지 않는다.
        · '나중에' = 이번 상황만 닫기 / '다시 보지 않기' = 이 기기에서 유도 모달 영구 끄기.
-       · 안심 문구(C): "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)"
-         / "Username only — no wallet or asset access"
+       · 안심 문구(C): "닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구"
+         / "Username & bonus chips only — never asks for password or passphrase"
      ------------------------------------------------------------ */
   var PIUX_KEY = 'wnb.piux.v1';
   var PIUX = { open: false, kind: '', reason: '', muted: false, firstWinDone: false, brokeShown: false, copyTimer: 0 };

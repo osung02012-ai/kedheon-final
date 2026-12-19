@@ -47,7 +47,7 @@ const T = {
   KR: {
     identity: 'AI 2~4인 · 오프라인 2~6인 · 기록은 이 브라우저에만',
     cardNote: 'AI 2~4인 · 오프라인 2~6인 · 기록은 이 브라우저에만',
-    reassure: '닉네임 연동용 · 지갑·자산 접근 없음',
+    reassure: '닉네임 연동 전용 · 비밀번호·비밀구절(24단어) 미요구 · 무료 체험(결제 없음)',
     chipLabel: '내 칩',
     chipNote: '게임과 같은 지갑',
     lowBadge: '칩 부족',
@@ -105,7 +105,7 @@ const T = {
   EN: {
     identity: 'AI 2–4 players · pass-and-play 2–6 · records stay in this browser',
     cardNote: 'AI 2–4 players · pass-and-play 2–6 · records stay in this browser',
-    reassure: 'Username only — no wallet or asset access',
+    reassure: 'Username only — never asks for password or passphrase · free play (no payments)',
     chipLabel: 'MY CHIPS',
     chipNote: 'same wallet as the game',
     lowBadge: 'LOW',
@@ -540,7 +540,7 @@ export default function WolnambbongSection({ lang }: { lang: string }) {
           )}
         </div>
         <p className="t-tag text-[#6b7684] mt-1.5">{L.identity}</p>
-        {/* 지갑 권한 없음 안심 — 무박스 1줄, 390px에서도 한 줄로 읽힌다 */}
+        {/* 안심 문구 — 무료 체험은 Pi.authenticate(['username'])만 쓴다(2026-12-19): 지갑 권한·결제 없음 */}
         <p className="t-tag text-[#6b7684] mt-1 leading-[1.5] break-keep">{L.reassure}</p>
       </div>
 

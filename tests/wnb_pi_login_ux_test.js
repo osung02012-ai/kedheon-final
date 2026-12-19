@@ -8,7 +8,7 @@
  *       · 실패/미지원 → textarea + execCommand('copy') 폴백 · 복사 완료 시 "복사됨!"
  *  C. 안심 문구
  *     · 로비 rnBox(#rnAssure)와 모달(#piuxAssure)에
- *       "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)" / "Username only — no wallet or asset access"
+ *       "닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구" / "Username & bonus chips only — never asks for password or passphrase"
  *  A-수정. 첫 승리 직후 / 파산(칩 소진) 시점 유도 모달
  *     · 스크립트에서 PIUX 블록을 그대로 떼어 가짜 DOM에서 실행한다(같은 코드를 두 번 쓰지 않는다)
  *     · rnVerifiedNow()(π 실인증) · PRAC.on(연습) · 온라인 방 · '다시 보지 않기' → 절대 안 뜬다
@@ -155,12 +155,12 @@ function resetFlags(w) {
   /* ============================================================ */
   console.log('\n[1] 안심 문구(C) — 로비 rnBox + 모달, 국/영 문구');
   {
-    ok(/id="rnAssure"[^>]*data-i18n="rnAssure"[^>]*>닉네임 연동·보너스 지급용\(지갑·자산 접근 없음\)</.test(src),
+    ok(/id="rnAssure"[^>]*data-i18n="rnAssure"[^>]*>닉네임 연동·보너스 지급용 · 비밀번호·비밀구절\(24단어\) 미요구</.test(src),
       '로비 rnBox 에 안심 문구(#rnAssure) 추가');
-    ok(/id="piuxAssure"[^>]*data-i18n="rnAssure"[^>]*>닉네임 연동·보너스 지급용\(지갑·자산 접근 없음\)</.test(src),
+    ok(/id="piuxAssure"[^>]*data-i18n="rnAssure"[^>]*>닉네임 연동·보너스 지급용 · 비밀번호·비밀구절\(24단어\) 미요구</.test(src),
       'Pi 로그인 모달에도 같은 안심 문구(#piuxAssure)');
-    eq(I18N.kr.rnAssure, '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', '국문 안심 문구');
-    eq(I18N.en.rnAssure, 'Username only — no wallet or asset access', '영문 안심 문구');
+    eq(I18N.kr.rnAssure, '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구', '국문 안심 문구');
+    eq(I18N.en.rnAssure, 'Username & bonus chips only — never asks for password or passphrase', '영문 안심 문구');
   }
 
   /* ============================================================ */
@@ -309,7 +309,7 @@ function resetFlags(w) {
     eq(w.__els.piuxLater.textContent, '나중에', '나중에 버튼');
     eq(w.__els.piuxMute.style.display, '', '"다시 보지 않기" 버튼 표시');
     eq(w.__els.piuxManual.style.display, '', '직접 입력 대체 동선 표시');
-    eq(w.__els.piuxAssure.textContent, '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', '모달 안심 문구');
+    eq(w.__els.piuxAssure.textContent, '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구', '모달 안심 문구');
     eq(w.__els.piuxTitle.textContent === '🏆 첫 승리, 축하합니다!' && w.PIUX.firstWinDone, true, '첫 승리 유도 1회 기록');
     const saved = JSON.parse(w.__store['wnb.piux.v1'] || '{}');
     eq(saved.firstWinDone, 1, '첫 승리 유도를 기기에 기록');

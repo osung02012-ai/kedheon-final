@@ -38,18 +38,22 @@ export default function PiReadOnlyBanner({
 
   if (variant === 'editorial') {
     return (
-      <div className={`w-full max-w-full flex items-center justify-between gap-2 border-b border-[#e5e8eb] py-2 ${className}`}>
-        <p className="min-w-0 flex-1 text-[length:calc(13px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
-          <span aria-hidden="true" className="mr-1 text-[0.9em] text-[#6b7684]">🔒</span>
-          {gate(GATE.banner, gateLang)}
-        </p>
-        <button
-          type="button"
-          onClick={openAuthSheet}
-          className="relative shrink-0 whitespace-nowrap text-[length:calc(12px*var(--pi-scale))] font-semibold text-[#191f28] underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors cursor-pointer touch-manipulation before:absolute before:content-[''] before:-inset-y-2 before:inset-x-0"
-        >
-          {gate(GATE.bannerBtn, gateLang)}
-        </button>
+      <div className={`w-full max-w-full border-b border-[#e5e8eb] py-2 ${className}`}>
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 flex-1 text-[length:calc(13px*var(--pi-scale))] leading-[1.5] text-[#4e5968] break-keep">
+            <span aria-hidden="true" className="mr-1 text-[0.9em] text-[#6b7684]">🔒</span>
+            {gate(GATE.banner, gateLang)}
+          </p>
+          <button
+            type="button"
+            onClick={openAuthSheet}
+            className="relative shrink-0 whitespace-nowrap text-[length:calc(12px*var(--pi-scale))] font-semibold text-[#191f28] underline decoration-[#191f28]/30 underline-offset-[3px] hover:decoration-[#191f28] transition-colors cursor-pointer touch-manipulation before:absolute before:content-[''] before:-inset-y-2 before:inset-x-0"
+          >
+            {gate(GATE.bannerBtn, gateLang)}
+          </button>
+        </div>
+        {/* 안심 문구 — 실제 Pi.authenticate 스코프(username·payments)와 100% 일치 (2026-12-19) */}
+        <p className="mt-1 t-tag text-[#6b7684] leading-[1.5] break-keep">{gate(GATE.reassure, gateLang)}</p>
       </div>
     );
   }

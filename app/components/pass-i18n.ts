@@ -97,7 +97,7 @@ export const PASS_TEXT = {
     'Nomor anggota tertunda'
   ],
   humanVerified: [
-    'Human-Verified · Pi KYC',
+    '본인 확인 · Pi KYC',
     'Human-Verified · Pi KYC',
     '真人已验证 · Pi KYC',
     '本人確認済み · Pi KYC',

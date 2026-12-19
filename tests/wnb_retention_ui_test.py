@@ -260,8 +260,8 @@ def main():
             ok(m['seedClaimVisible'] is False, '익명·실전에서는 옛 시드 버튼도 숨긴다', m['seedClaimVisible'])
             ok(m['loginVisible'] and m['loginText'] == 'π 로그인', 'π 로그인 버튼이 보인다', m['loginText'])
             ok(m['noCash'] == '칩은 현금화·양도할 수 없습니다', '비환금성 안내 유지', m['noCash'])
-            ok(m['assure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)',
-               '안심 문구(C) — rnBox 에 "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)"', m['assure'])
+            ok(m['assure'] == '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구',
+               '안심 문구(C) — rnBox 에 "닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구"', m['assure'])
             ok(m['overflowX'] <= 0, '가로 넘침 0px', m['overflowX'])
             ok(not m['boxOverTools'], '보너스 줄이 헤더 버튼 행을 덮지 않는다', [m['box'], m['tools']])
             ok(not m['boxOverSeed'], '보너스 줄이 보유 칩 줄을 덮지 않는다', [m['box'], m['seedRow']])
@@ -287,7 +287,7 @@ def main():
             ok((m['piuxLink'] or '').endswith('/wolnambbong.html'), '복사 대상 링크 표시', m['piuxLink'])
             ok(m['piuxGuideVisible'] is True and m['piuxGoVisible'] is False,
                '일반 브라우저: 가이드 블록 표시 · 인증 CTA 숨김', [m['piuxGuideVisible'], m['piuxGoVisible']])
-            ok(m['piuxAssure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', '모달 안심 문구', m['piuxAssure'])
+            ok(m['piuxAssure'] == '닉네임 연동·보너스 지급용 · 비밀번호·비밀구절(24단어) 미요구', '모달 안심 문구', m['piuxAssure'])
             if shot:
                 page.wait_for_timeout(150)
                 page.screenshot(path=os.path.join(SHOT, f'anon_login_sheet_{w}x{h}.png'))
@@ -411,7 +411,7 @@ def main():
                    '영문 익명 안내', m['noteText'])
                 ok(m['noCash'] == 'Chips cannot be cashed out or transferred',
                    '영문 비환금성 안내', m['noCash'])
-                ok(m['assure'] == 'Username only — no wallet or asset access',
+                ok(m['assure'] == 'Username & bonus chips only — never asks for password or passphrase',
                    '영문 안심 문구(C)', m['assure'])
                 if shot:
                     page.evaluate("() => document.getElementById('rnBox').scrollIntoView({block:'center'})")

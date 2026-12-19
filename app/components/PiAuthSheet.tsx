@@ -115,6 +115,11 @@ export default function PiAuthSheet({
           {gate(GATE.body, lang)}
         </p>
 
+        {/* 안심 문구 — 실제 Pi.authenticate 스코프(username·payments)와 100% 일치 (2026-12-19) */}
+        <p className="text-[#6b7684] text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug break-keep">
+          {gate(GATE.reassure, lang)}
+        </p>
+
         {inPiBrowser ? (
           <>
             <p className="text-neutral-500 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug">

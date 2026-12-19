@@ -99,10 +99,26 @@ test('HackathonNote · BeomGuideBot 도 월남뽕 무료 체험으로 맞춘다'
   ok(!bot.includes('the Wolnambbong K-play is not part of the submission either, and all of them are marked'), 'BeomGuideBot 옛 EN 문구');
 });
 
-console.log('\n[2] 지갑 권한 없음 안심 문구');
-const KO = '닉네임 연동용 · 지갑·자산 접근 없음';
-const EN = 'Username only — no wallet or asset access';
-test('PiFirstVisitModal — 한/영 및 지원 10개 언어에 안심 문구 + 실제 렌더', () => {
+console.log('\n[2] 안심 문구 — 실제 Pi.authenticate 스코프(username·payments)와 일치');
+const KO = '닉네임·결제 요청용 · 비밀번호·비밀구절(24단어) 미요구 · 결제는 직접 승인할 때만 진행';
+const EN = 'Username & payment approval only — never asks for password or passphrase; payments run only when you approve';
+const WNB_KO = '닉네임 연동 전용 · 비밀번호·비밀구절(24단어) 미요구 · 무료 체험(결제 없음)';
+const WNB_EN = 'Username only — never asks for password or passphrase · free play (no payments)';
+test('실제 스코프 확인 — PiProvider 는 username+payments, 월남뽕 게임은 username 만', () => {
+  const provider = read('app/components/PiProvider.tsx');
+  ok(provider.includes("Pi.authenticate(['username', 'payments']"), 'PiProvider 스코프가 username·payments 가 아님');
+  const wnbHtml = read('public/wolnambbong.html');
+  ok(wnbHtml.includes("window.Pi.authenticate(['username']"), '월남뽕은 username 스코프가 아님');
+  ok(!wnbHtml.includes('createPayment'), '월남뽕에 결제 호출이 생겼다');
+});
+test('옛 "지갑·자산 접근 없음" 문구가 3대 앱·월남뽕에 남아 있지 않다', () => {
+  for (const rel of ['app/HomeApp.tsx', 'app/components/PiFirstVisitModal.tsx', 'app/components/WolnambbongSection.tsx', 'app/components/pi-gate-i18n.ts', 'public/wolnambbong.html']) {
+    const src = read(rel);
+    ok(!src.includes('지갑·자산 접근 없음'), `${rel} 에 옛 국문 문구 잔존`);
+    ok(!src.includes('no wallet or asset access'), `${rel} 에 옛 영문 문구 잔존`);
+  }
+});
+test('PiFirstVisitModal — 10개 언어 reassure + 실제 렌더', () => {
   const copyBlock = modal.slice(modal.indexOf('const COPY:'), modal.indexOf('/** 인증이 불가능한 환경'));
   const count = (copyBlock.match(/reassure:/g) || []).length;
   eq(count, 10, 'COPY reassure 개수');
@@ -110,19 +126,35 @@ test('PiFirstVisitModal — 한/영 및 지원 10개 언어에 안심 문구 + �
   ok(copyBlock.includes(`reassure: '${EN}'`), '영어 안심 문구');
   ok(modal.includes('{t.reassure}'), '팝업 렌더에 reassure 없음');
 });
-test('WolnambbongSection — 한/영 안심 문구 + 렌더', () => {
+test('WolnambbongSection — 무료 체험 스코프(username 만) 문구 + 렌더', () => {
   const tBlock = wnb.slice(wnb.indexOf('const T = {'), wnb.indexOf('/** 안내 문장은'));
-  ok(tBlock.includes(`reassure: '${KO}'`), 'KR reassure');
-  ok(tBlock.includes(`reassure: '${EN}'`), 'EN reassure');
+  ok(tBlock.includes(`reassure: '${WNB_KO}'`), 'KR reassure');
+  ok(tBlock.includes(`reassure: '${WNB_EN}'`), 'EN reassure');
   ok(wnb.includes('{L.reassure}'), '섹션 렌더에 reassure 없음');
 });
-test('HomeApp — Dictionary.piReassure 10개 언어 + 02 섹션 렌더', () => {
+test('HomeApp — Dictionary.piReassure 10개 언어(실제 스코프 문구) + 02 섹션 렌더', () => {
   const dictBlock = home.slice(home.indexOf('const DICT:'), home.indexOf('// Keep <html lang>'));
   const count = (dictBlock.match(/^\s*piReassure:/gm) || []).length;
   eq(count, 10, 'piReassure 개수');
   ok(dictBlock.includes(`piReassure: "${KO}"`), 'KR piReassure');
   ok(dictBlock.includes(`piReassure: "${EN}"`), 'EN piReassure');
   ok(home.includes('<SafeText text={L.piReassure} />'), 'HomeApp 렌더에 piReassure 없음');
+});
+test('공통 인증 안내 — GATE.reassure 10개국어 · PiAuthSheet · PiReadOnlyBanner(editorial) · PiBrowserHintBanner', () => {
+  const gateSrc = read('app/components/pi-gate-i18n.ts');
+  const g0 = gateSrc.indexOf('reassure: [');
+  ok(g0 > 0, 'GATE.reassure 없음');
+  const gateBlock = gateSrc.slice(g0, gateSrc.indexOf('] as L10', g0));
+  const lines = gateBlock.split('\n').filter(l => /^\s*'/.test(l));
+  eq(lines.length, 10, 'GATE.reassure 항목 수');
+  ok(gateBlock.includes(KO), 'GATE.reassure 국문');
+  ok(gateBlock.includes(EN), 'GATE.reassure 영문');
+  const sheet = read('app/components/PiAuthSheet.tsx');
+  ok(sheet.includes('gate(GATE.reassure, lang)'), 'PiAuthSheet 안심 문구 없음');
+  const ro = read('app/components/PiReadOnlyBanner.tsx');
+  ok(ro.includes('gate(GATE.reassure, gateLang)'), 'PiReadOnlyBanner 안심 문구 없음');
+  const hint = read('app/components/PiBrowserHintBanner.tsx');
+  ok(hint.includes('GATE.reassure[0]') && hint.includes('GATE.reassure[1]'), 'PiBrowserHintBanner 안심 문구 없음');
 });
 
 console.log('\n[3] 새로고침 시 선택 언어 유지');
@@ -163,6 +195,43 @@ test('EN 사전(HERO EN·DICT EN)에 한글이 남아 있지 않다', () => {
 test('WolnambbongSection EN 사전에 한글이 남아 있지 않다', () => {
   const tEn = wnb.slice(wnb.indexOf('  EN: {'), wnb.indexOf('} as const;'));
   ok(!/[\uAC00-\uD7A3]/.test(tEn), 'WNB EN 에 한글 잔존: ' + (tEn.match(/[\uAC00-\uD7A3]+/) || [''])[0]);
+});
+
+console.log('\n[5] Kedheon KR 영어 라벨 정리');
+test('HERO KR — About Kedheon · powered by Pi 를 한국어로', () => {
+  const heroKr = home.slice(home.indexOf('const HERO'), home.indexOf('  EN: {', home.indexOf('const HERO')));
+  ok(!heroKr.includes("'About Kedheon'"), 'About Kedheon 잔존');
+  ok(!heroKr.includes("'powered by Pi'"), 'powered by Pi 잔존');
+  ok(heroKr.includes("about: 'Kedheon 소개'"), 'KR about 문구');
+  ok(heroKr.includes("poweredBy: 'Pi Network 기반'"), 'KR poweredBy 문구');
+});
+test('KR 탭·배지 — ROOKIE/PIONEER 를 초보자/파이오니어로, 하드코딩 영문 제거', () => {
+  const dictKr = home.slice(home.indexOf('const DICT'), home.indexOf('  EN: {', home.indexOf('const DICT')));
+  ok(dictKr.includes('rookie: "초보자", pioneer: "파이오니어"'), 'KR 탭 라벨');
+  ok(home.includes('{L.pioneer} →'), 'PIONEER 전환 버튼이 L.pioneer 가 아님');
+  ok(!/^\s*PIONEER →\s*$/m.test(home), '하드코딩 PIONEER → 잔존');
+  ok(home.includes("heroLang === 'KR'") || home.includes("lang !== 'KR'"), 'KR 가이드 버튼 ROOKIE 토큰 분기 없음');
+  ok(home.includes('liveBadge: "실제 QR"'), 'KR liveBadge 한국어');
+});
+test('PiCategoryGuide GUIDE 토큰 — KR 은 가이드', () => {
+  const guide = read('app/components/PiCategoryGuide.tsx');
+  ok(guide.includes("{g === 'KR' ? '가이드' : 'GUIDE'}"), 'GUIDE 토큰 분기 없음');
+});
+test('LegalLinks — lang 이 KR 이면 개인정보처리방침 / 이용약관만, EN 이면 영문만', () => {
+  const links = read('app/components/LegalLinks.tsx');
+  ok(links.includes("'개인정보처리방침'") && links.includes("'이용약관'"), 'KR 법적 문서 이름 없음');
+  ok(links.includes("'Privacy Policy'") && links.includes("'Terms of Service'"), 'EN 법적 문서 이름 없음');
+  ok(home.includes('<LegalLinks lang={lang}'), 'HomeApp 이 lang 을 넘기지 않음');
+});
+test('주요 컴포넌트 KR 라벨 — 후원 등급 · 기여 · 보상 · 본인 확인', () => {
+  const rewards = read('app/components/MapaeRewards.tsx');
+  const grade = read('app/components/MapaeGrade.tsx');
+  const pass = read('app/components/pass-i18n.ts');
+  ok(rewards.includes("eyebrow: '기여 · 보상'"), 'MapaeRewards KR eyebrow');
+  ok(!rewards.includes("eyebrow: 'MY CONTRIBUTION',\n    title: '내 기여'") , 'MapaeRewards KR 에 MY CONTRIBUTION 잔존');
+  ok(grade.includes("eyebrow: '후원 등급'"), 'MapaeGrade KR eyebrow');
+  ok(grade.includes("title: '마패 등급'"), 'MapaeGrade KR title 유지');
+  ok(pass.includes("'본인 확인 · Pi KYC'"), 'pass-i18n KR humanVerified');
 });
 
 if (failures.length > 0) {

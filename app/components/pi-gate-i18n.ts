@@ -209,6 +209,21 @@ export const GATE = {
     'Cara verifikasi'
   ] as L10,
 
+  /** 안심 문구 — 3대 앱의 Pi.authenticate 스코프(username·payments)와 100% 일치 (2026-12-19)
+   *  payments 권한을 요청하므로 옛 '지갑 권한 없음' 표현은 쓰지 않는다. */
+  reassure: [
+    '닉네임·결제 요청용 · 비밀번호·비밀구절(24단어) 미요구 · 결제는 직접 승인할 때만 진행',
+    'Username & payment approval only — never asks for password or passphrase; payments run only when you approve',
+    '仅用于用户名与支付授权 · 不索取密码或 24 词密码短语 · 仅在本人批准时才进行支付',
+    'ユーザー名と支払い承認のみ · パスワード・24語のパスフレーズは要求しません · 支払いは本人が承認したときだけ実行',
+    'Solo nombre de usuario y aprobación de pagos · nunca pide contraseña ni frase de 24 palabras · los pagos solo se ejecutan cuando tú los apruebas',
+    'Chỉ dùng tên người dùng và phê duyệt thanh toán · không bao giờ hỏi mật khẩu hay cụm từ 24 từ · giao dịch chỉ chạy khi bạn tự duyệt',
+    'Nom d’utilisateur et approbation des paiements uniquement · ne demande jamais de mot de passe ni de phrase de 24 mots · les paiements ne s’exécutent que lorsque vous les approuvez',
+    'Apenas nome de usuário e aprovação de pagamentos · nunca pede senha nem frase de 24 palavras · os pagamentos só ocorrem quando você aprova',
+    'Только имя пользователя и подтверждение платежей · пароль и фразу из 24 слов не запрашиваем · платёж проходит только после вашего подтверждения',
+    'Hanya nama pengguna dan persetujuan pembayaran · tidak pernah meminta kata sandi atau frasa 24 kata · pembayaran hanya berjalan saat Anda menyetujuinya'
+  ] as L10,
+
   /** 인증 완료 상태 문구 (배지·안내 공용) */
   verified: [
     'Pi KYC 인증 연결됨',

@@ -23,7 +23,7 @@ type L2 = 'KR' | 'EN';
 
 const T = {
   KR: {
-    eyebrow: 'MAPAE GRADE',
+    eyebrow: '후원 등급',
     title: '마패 등급',
     lead: 'Pi 결제로 서버 원장에 남는 후원 등급입니다. 등급은 내려가지 않습니다.',
     note: '활동으로 주어지는 기념 배지 4종(ORIGIN·HUNTER·HONOR·PLATINUM)과는 별개입니다.',
