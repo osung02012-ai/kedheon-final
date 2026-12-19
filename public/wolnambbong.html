@@ -828,6 +828,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
   font-weight:900;cursor:pointer;white-space:nowrap;letter-spacing:0}
 .rnbtn:disabled{opacity:.5;background:rgba(255,255,255,.08);color:#cfe0d7;border-color:rgba(255,255,255,.16);cursor:default}
 .rnnocash{flex:1 1 100%;margin:0;font-size:8.5px;line-height:1.4;color:#8fa79b}
+.rnassure{flex:1 1 100%;margin:0;font-size:9px;line-height:1.45;color:#b7c9c0;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .rnmsg{flex:1 1 100%;margin:0;font-size:9.5px;line-height:1.45;color:#ffe9b6;font-weight:800}
 .rnmsg:empty{display:none}
 /* ---------- 🧪 연습 모드 (테스트 시드 · 실전과 완전 분리) ---------- */
@@ -925,6 +926,45 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
 .barkbox .bav{font-size:12.5px;line-height:1}
 @keyframes barkPop{from{transform:translateY(4px) scale(.84)}to{transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.barkbox.on{animation:none}}
+/* ---------- 🔐 π 로그인 안내 모달 — Pi Browser 이동 가이드(B) · 첫 승리/파산 유도(A-수정) ----------
+   · 무박스 톤: 1px 금선 구분선과 여백만으로 나눈다. 모든 줄은 줄바꿈되고(nowrap 없음),
+     390px 폭에서 고정 px 폭을 쓰지 않는다(전부 flex:1 / width:100%).
+   · 88dvh 를 넘으면 시트 안에서만 세로로 스크롤한다 — 화면 밖으로 넘치지 않는다. */
+.sheet.piux{z-index:88}
+.piuxbox{gap:9px;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  border-top:1px solid rgba(230,195,124,.42);border-radius:20px 20px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.piuxbox::-webkit-scrollbar{display:none}
+.piuxhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.piuxhead h3{flex:1 1 auto;min-width:0;margin:0;font-size:14px;line-height:1.4;letter-spacing:.4px;
+  color:#ffeec4;font-weight:900;word-break:keep-all;overflow-wrap:anywhere}
+.piuxx{flex:0 0 auto;min-width:30px;min-height:30px;padding:0 6px}
+.piuxlead{margin:0;font-size:12px;line-height:1.5;color:#ffe9b6;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.piuxsub{margin:0;font-size:10.5px;line-height:1.55;color:#c9d8ce;word-break:keep-all;overflow-wrap:anywhere}
+.piuxguide{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.piuxgtitle{margin:0;padding-top:8px;border-top:1px solid rgba(230,195,124,.2);
+  font-size:12px;line-height:1.45;font-weight:900;color:#ffeec4;letter-spacing:.2px;word-break:keep-all;overflow-wrap:anywhere}
+.piuxcopy{min-height:44px;font-size:12.5px;letter-spacing:.3px}
+.piuxcopy.done{background:linear-gradient(180deg,#c9f0d5,#7fc79a);color:#0f2a1c}
+.piuxlink{margin:0;padding:6px 2px;border-top:1px solid rgba(230,195,124,.16);border-bottom:1px solid rgba(230,195,124,.16);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;color:#bcd0c6;
+  word-break:break-all;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.piuxsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.piuxsteps li{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.5;color:#e9dfc6;
+  word-break:keep-all;overflow-wrap:anywhere}
+.piuxsteps li b{flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:1px solid rgba(230,195,124,.6);
+  display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:#ffeec4;
+  background:rgba(230,195,124,.12);line-height:1}
+.piuxgo{min-height:46px;font-size:12.5px;letter-spacing:.2px;line-height:1.35;white-space:normal}
+.piuxassure{margin:0;padding-top:8px;border-top:1px solid rgba(230,195,124,.16);font-size:10px;line-height:1.45;
+  color:#a9c0b5;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.piuxmsg{margin:0;font-size:10px;line-height:1.45;color:#ffe9b6;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.piuxmsg:empty{display:none}
+.piuxfoot{display:flex;gap:7px}
+.piuxfoot .ghost{flex:1;min-height:42px;padding:9px 6px;font-size:11.5px;line-height:1.3}
+.piuxmanual{align-self:center;border:none;background:none;padding:6px 8px;color:#9fb5aa;font-family:inherit;
+  font-size:10px;font-weight:800;line-height:1.4;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+  word-break:keep-all;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1015,6 +1055,7 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
         <button class="rnbtn" id="rnLogin" type="button" style="display:none">π 로그인</button>
         <button class="rnbtn" id="rnClaim" type="button" style="display:none">출석 +15,000</button>
         <p class="rnmsg" id="rnMsg" role="status" aria-live="polite"></p>
+        <p class="rnassure" id="rnAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용(지갑·자산 접근 없음)</p>
         <p class="rnnocash" id="rnNoCash">칩은 현금화·양도할 수 없습니다</p>
       </div>
       <div class="pracrow" id="pracRow">
@@ -1248,6 +1289,41 @@ details.setupmore .morebody .rules{margin-top:3px;text-align:left}
         <button class="ghost" id="fbAgain" type="button" data-i18n="fbAgain">하나 더 쓰기</button>
         <button class="go wide" id="fbDoneClose" type="button" data-i18n="close">닫기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 🔐 π 로그인 안내 — Pi Browser 이동 가이드(B) · 첫 승리/파산 유도(A-수정) · 안심 문구(C) -->
+  <div class="sheet piux" id="piuxSheet" role="dialog" aria-modal="true" aria-labelledby="piuxTitle">
+    <div class="sheetbox piuxbox">
+      <div class="piuxhead">
+        <h3 id="piuxTitle">Pi Browser에서 열어야 π 인증이 됩니다</h3>
+        <button class="tbtn piuxx" id="piuxClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="piuxlead" id="piuxLead"></p>
+      <p class="piuxsub" id="piuxSub"></p>
+
+      <!-- 일반 브라우저 → Pi Browser 이동 동선(B): 원탭 복사 · 링크 · 2단계 안내 -->
+      <div class="piuxguide" id="piuxGuide">
+        <p class="piuxgtitle" id="piuxGtitle">Pi Browser에서 열어야 π 인증이 됩니다</p>
+        <button class="go wide piuxcopy" id="piuxCopy" type="button">링크 복사하기</button>
+        <p class="piuxlink" id="piuxLink"></p>
+        <ol class="piuxsteps">
+          <li><b aria-hidden="true">1</b><span id="piuxStep1">위 링크 복사</span></li>
+          <li><b aria-hidden="true">2</b><span id="piuxStep2">Pi Browser 앱 상단 주소창에 붙여넣기</span></li>
+        </ol>
+      </div>
+
+      <!-- Pi Browser 전용 CTA(A-수정): 누르면 곧바로 piAuth() -->
+      <button class="go wide piuxgo" id="piuxGo" type="button">π 로그인하고 +25,000칩 &amp; 랭킹 기록 지키기</button>
+
+      <p class="piuxassure" id="piuxAssure" data-i18n="rnAssure">닉네임 연동·보너스 지급용(지갑·자산 접근 없음)</p>
+      <p class="piuxmsg" id="piuxMsg" role="status" aria-live="polite"></p>
+
+      <div class="piuxfoot">
+        <button class="ghost" id="piuxLater" type="button">나중에</button>
+        <button class="ghost" id="piuxMute" type="button">다시 보지 않기</button>
+      </div>
+      <button class="piuxmanual" id="piuxManual" type="button">명예의 전당에서 π 유저명 직접 입력</button>
     </div>
   </div>
 </div>
@@ -3492,6 +3568,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       rnNoCash: '칩은 현금화·양도할 수 없습니다',
       rnSeedHint: 'Pi 로그인 전용 · 한국 시간 하루 1회 · 계정(π) 기준',
       rnSeedHintGuest: '보너스는 Pi 로그인 후 받을 수 있습니다 · 연습 모드(🧪)는 그대로 무료',
+      rnAssure: '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)',
+      piuxGuideTitle: 'Pi Browser에서 열어야 π 인증이 됩니다',
+      piuxGuideSub: 'Pi Browser 앱에서 이 페이지를 열면 π 계정으로 바로 로그인됩니다. 아래 두 단계면 충분해요.',
+      piuxCopy: '링크 복사하기', piuxCopied: '복사됨!',
+      piuxCopiedMsg: '링크를 복사했어요 — Pi Browser 앱 상단 주소창에 붙여넣으세요',
+      piuxCopyFail: '복사하지 못했어요 — 아래 주소를 길게 눌러 직접 복사해 주세요',
+      piuxStep1: '위 링크 복사', piuxStep2: 'Pi Browser 앱 상단 주소창에 붙여넣기',
+      piuxWinTitle: '🏆 첫 승리, 축하합니다!', piuxBrokeTitle: '칩을 다 썼어요',
+      piuxOfferTitle: 'π 로그인하고 +{v}칩 & 랭킹 기록 지키기',
+      piuxLeadGuide: 'π 로그인하면 최초 1회 보너스 +{v}칩과 명예의 전당 기록이 이어집니다',
+      piuxWinLead: 'π 로그인하면 최초 1회 보너스 +{v}칩과 함께 명예의 전당 기록이 이어집니다',
+      piuxBrokeLead: 'π 로그인하면 최초 1회 보너스 +{v}칩으로 바로 다시 시작할 수 있어요',
+      piuxWinSub: '첫 승리 기록은 지금 이 기기에만 묶여 있어요. π 로그인으로 계정에 이어 두면 기기를 바꿔도 기록이 남습니다.',
+      piuxBrokeSub: '보유 칩을 모두 잃었어요. 연습 모드(🧪)는 그대로 무료이고, π 로그인 보너스는 계정당 최초 1회입니다.',
+      piuxCta: 'π 로그인하고 +{v}칩 & 랭킹 기록 지키기', piuxWaitPi: 'Pi 로그인을 진행하고 있어요…',
+      piuxLater: '나중에', piuxMute: '다시 보지 않기',
+      piuxManual: '명예의 전당에서 π 유저명 직접 입력',
       pracEnter: '🧪 연습 모드', pracBadge: '연습 모드 <i>(랭킹·실전 머니 미반영)</i>', pracExit: '연습 모드 종료',
       pracNote: '실전 머니·쿠폰·랭킹과 분리해 마음껏 테스트', pracNoteOn: '연습 중 · 테스트 시드로 무제한 플레이',
       pracChipGrade: '🧪 연습 칩', pracChipLbl: '연습 칩',
@@ -3674,6 +3767,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       rnNoCash: 'Chips cannot be cashed out or transferred',
       rnSeedHint: 'Pi sign-in only · once a day (KST) · once per account',
       rnSeedHintGuest: 'Bonuses need a Pi sign-in · practice mode (🧪) stays free',
+      rnAssure: 'Username only — no wallet or asset access',
+      piuxGuideTitle: 'Open in Pi Browser to verify with π',
+      piuxGuideSub: 'Open this page in the Pi Browser app to sign in with your Pi account — two quick steps below.',
+      piuxCopy: 'Copy link', piuxCopied: 'Copied!',
+      piuxCopiedMsg: 'Link copied — paste it into the address bar at the top of Pi Browser',
+      piuxCopyFail: 'Could not copy — press and hold the address below to copy it',
+      piuxStep1: 'Copy the link above', piuxStep2: 'Paste it into the address bar at the top of Pi Browser',
+      piuxWinTitle: '🏆 First win — congratulations!', piuxBrokeTitle: 'Out of chips',
+      piuxOfferTitle: 'Sign in with π — +{v} chips & keep your ranking record',
+      piuxLeadGuide: 'Signing in with π gives a one-time +{v} chip bonus and links your Hall of Fame record',
+      piuxWinLead: 'Sign in with π for a one-time +{v} chip bonus and to carry your Hall of Fame record with your account',
+      piuxBrokeLead: 'Sign in with π and get a one-time +{v} chip bonus to jump right back in',
+      piuxWinSub: 'Your first win is tied to this device only. Sign in with π to keep it with your account, even if you switch devices.',
+      piuxBrokeSub: 'You have used all your chips. Practice mode (🧪) stays free — the π sign-in bonus is granted once per account.',
+      piuxCta: 'Sign in with π — +{v} chips & keep your ranking record', piuxWaitPi: 'Opening Pi sign-in…',
+      piuxLater: 'Later', piuxMute: 'Don\u2019t show again',
+      piuxManual: 'Enter a Pi username manually in the Hall of Fame',
       pracEnter: '🧪 Practice mode', pracBadge: 'Practice mode <i>(no ranking · no real money)</i>', pracExit: 'Exit practice',
       pracNote: 'Test freely — separate from real money, coupons and ranking', pracNoteOn: 'Practice on · unlimited test seed',
       pracChipGrade: '🧪 Practice chips', pracChipLbl: 'practice chips',
@@ -5195,7 +5305,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         pendingSeat: function () { return pendingSeat; },
         paused: function () { return gamePaused; },
         openSettings: function () { refreshCoupons(); document.getElementById('sheet').classList.add('on'); },
-        closeSettings: function () { document.getElementById('sheet').classList.remove('on'); }
+        closeSettings: function () { document.getElementById('sheet').classList.remove('on'); },
+        /* 🔐 π 로그인 UX 모달 — UI 검수용(첫 승리/파산 트리거를 서버·게임 없이 재현) */
+        piUxTrigger: piUxTrigger, piUxOpen: openPiUx, piUxClose: closePiUx,
+        piUxState: function () {
+          return { open: PIUX.open, kind: PIUX.kind, reason: PIUX.reason, muted: PIUX.muted,
+            firstWinDone: PIUX.firstWinDone, brokeShown: PIUX.brokeShown };
+        }
       };
     } catch (e) {}
   }
@@ -5921,7 +6037,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       boardGet(function () { renderHall(); paintHallBar(); });
       toast('π', (j.merged ? t('hallPiMerged') : t('hallPiSaved')), j.merged ? 2800 : 1800);
       /* π 실인증이 확인되면 최초 로그인 보너스 상태를 서버에 묻는다(이미 받았으면 지급 없음) */
-      if (verified) { RN.verified = true; RN.pi = name; refreshSeedState(); }
+      if (verified) { RN.verified = true; RN.pi = name; refreshSeedState(); if (typeof PIUX !== 'undefined' && PIUX.open) closePiUx(); }
     });
   }
   function piAuth() {
@@ -6265,18 +6381,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       rnMsg(t('rnWait'));   /* 서버 미연결 — 대체 지급 없음 */
     });
   }
-  /* π 로그인 안내 버튼 — Pi Browser면 바로 인증, 아니면 명예의 전당 π 칸을 열어 준다 */
+  /* π 로그인 안내 버튼 — Pi Browser면 바로 인증, 일반 브라우저면 Pi Browser 이동 가이드 모달(B) */
   function rnLoginClick() {
     rnMsg('');
     if (piAuth()) return;
-    rnMsg(t('rnLoginNeedPi'));
-    try {
-      openHall();
-      hall.tab = 'top';
-      hall.piEdit = true;
-      hall.piFocus = true;
-      renderHall();
-    } catch (e) {}
+    openPiUx('guide', 'manual');
   }
 
   function renderSeed() {
@@ -6441,6 +6550,214 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (PRAC.on) { pracRefill(); return; }               /* 연습: 서버 청구 없이 테스트 시드만 */
     if (!rnVerifiedNow()) { rnLoginClick(); return; }    /* 익명 — 지급 대신 π 로그인 안내 */
     rnClaimDaily();
+  }
+
+  /* ------------------------------------------------------------
+     🔐 π 로그인 UX — B(일반 브라우저 → Pi Browser 이동) · C(안심 문구) · A-수정(첫 승리/파산 유도)
+       · 일반 브라우저에서 [π 로그인]을 누르면 "Pi Browser에서 열어야 π 인증이 됩니다" 안내와
+         [링크 복사하기](원탭 복사 → "복사됨!") · 2단계 이동 안내를 모달 안에서 바로 보여 준다.
+       · Pi Browser 안에서는 기존처럼 piAuth() 를 즉시 실행한다.
+       · 게스트(미인증)가 첫 승리를 하거나 보유 칩을 다 쓰면 1회성 유도 모달을 띄운다.
+         π 실인증(rnVerifiedNow) · 연습 모드(PRAC.on) · 온라인 방에서는 절대 뜨지 않는다.
+       · '나중에' = 이번 상황만 닫기 / '다시 보지 않기' = 이 기기에서 유도 모달 영구 끄기.
+       · 안심 문구(C): "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)"
+         / "Username only — no wallet or asset access"
+     ------------------------------------------------------------ */
+  var PIUX_KEY = 'wnb.piux.v1';
+  var PIUX = { open: false, kind: '', reason: '', muted: false, firstWinDone: false, brokeShown: false, copyTimer: 0 };
+
+  function piUxLoad() {
+    try {
+      var o = JSON.parse(lsGet(PIUX_KEY) || 'null') || {};
+      PIUX.muted = !!o.muted;
+      PIUX.firstWinDone = !!o.firstWinDone;
+    } catch (e) {}
+  }
+  function piUxSave() {
+    lsSet(PIUX_KEY, JSON.stringify({ muted: PIUX.muted ? 1 : 0, firstWinDone: PIUX.firstWinDone ? 1 : 0 }));
+  }
+  /* Pi 인증을 지금 바로 실행할 수 있는 환경인가 — Pi SDK 가 이미 있거나 Pi Browser(UA) */
+  function piUxBrowser() {
+    try {
+      if (window.Pi && typeof window.Pi.init === 'function') return true;
+      return /PiBrowser/i.test(navigator.userAgent || '');
+    } catch (e) { return false; }
+  }
+  /* 유도 모달을 띄워도 되는가 — 순수 판단(단위 테스트가 이 함수를 직접 본다)
+     · 이미 π 실인증(verified) · 연습 모드(practice) · 온라인 방(online) · '다시 보지 않기'(muted) → 절대 안 뜬다.
+     · 첫 승리(win)는 기기당 1회 · 파산/리필(broke)은 세션당 1회. */
+  function piUxAllow(kind, st) {
+    st = st || {};
+    if (st.practice || st.online || st.verified || st.muted) return false;
+    if (kind === 'win') return !st.firstWinDone;
+    if (kind === 'broke') return !st.brokeShown;
+    if (kind === 'guide') return true;
+    return false;
+  }
+  function piUxLink() {
+    var o = (location.origin && location.origin !== 'null') ? location.origin : '';
+    return o + '/wolnambbong.html';
+  }
+  /* 구형 브라우저 폴백 — textarea + execCommand('copy') */
+  function piUxCopyFallback(link) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = link;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, link.length); } catch (e) {}
+      try { ok = document.execCommand('copy') !== false; } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    return ok;
+  }
+  /* 원탭 복사 — navigator.clipboard.writeText 우선, 실패·미지원이면 execCommand 폴백 */
+  function piUxCopyLink(cb) {
+    var link = piUxLink();
+    function done(ok) { if (cb) cb(!!ok); }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(link).then(function () { done(true); }, function () {
+          done(piUxCopyFallback(link));
+        });
+        return;
+      }
+    } catch (e) {}
+    done(piUxCopyFallback(link));
+  }
+  function piUxMsg(text) {
+    var el = $('#piuxMsg');
+    if (el) el.textContent = text || '';
+  }
+  function renderPiUx() {
+    var sh = $('#piuxSheet');
+    if (!sh) return;
+    var guide = PIUX.kind === 'guide';
+    var offer = PIUX.kind === 'offer';
+    var reason = PIUX.reason || 'manual';
+    var v = fmt(RN.AMT.login);
+    function set(id, text) { var el = $('#' + id); if (el) el.textContent = text; }
+    function vis(id, on) { var el = $('#' + id); if (el) el.style.display = on ? '' : 'none'; }
+
+    set('piuxTitle', reason === 'win' ? t('piuxWinTitle')
+      : reason === 'broke' ? t('piuxBrokeTitle')
+      : (guide ? t('piuxGuideTitle') : t('piuxOfferTitle')));
+    set('piuxLead', reason === 'win' ? tf('piuxWinLead', { v: v })
+      : reason === 'broke' ? tf('piuxBrokeLead', { v: v }) : tf('piuxLeadGuide', { v: v }));
+    set('piuxSub', reason === 'win' ? t('piuxWinSub')
+      : reason === 'broke' ? t('piuxBrokeSub') : t('piuxGuideSub'));
+
+    /* B — 일반 브라우저 이동 가이드: 제목이 사유 문구(첫 승리/파산)일 때만 안내 문구를 다시 보인다 */
+    vis('piuxGuide', guide);
+    vis('piuxGtitle', guide && reason !== 'manual');
+    set('piuxGtitle', t('piuxGuideTitle'));
+    set('piuxLink', piUxLink());
+    set('piuxStep1', t('piuxStep1'));
+    set('piuxStep2', t('piuxStep2'));
+    var copy = $('#piuxCopy');
+    if (copy) { copy.textContent = t('piuxCopy'); copy.classList.remove('done'); }
+
+    /* A-수정 — Pi Browser 안에서만 CTA 노출(누르면 piAuth 즉시 실행) */
+    var go = $('#piuxGo');
+    if (go) { go.style.display = offer ? '' : 'none'; go.textContent = tf('piuxCta', { v: v }); }
+
+    var later = $('#piuxLater'); if (later) later.textContent = reason === 'manual' ? t('close') : t('piuxLater');
+    var mute = $('#piuxMute'); if (mute) { mute.style.display = reason === 'manual' ? 'none' : ''; mute.textContent = t('piuxMute'); }
+    var man = $('#piuxManual'); if (man) { man.style.display = guide ? '' : 'none'; man.textContent = t('piuxManual'); }
+    var asr = $('#piuxAssure'); if (asr) asr.textContent = t('rnAssure');
+    var x = $('#piuxClose'); if (x) x.setAttribute('aria-label', t('close'));
+    piUxMsg('');
+  }
+  function openPiUx(kind, reason) {
+    PIUX.open = true;
+    PIUX.kind = kind === 'offer' ? 'offer' : 'guide';
+    PIUX.reason = reason || 'manual';
+    renderPiUx();
+    var sh = $('#piuxSheet');
+    if (sh) sh.classList.add('on');
+  }
+  function closePiUx() {
+    PIUX.open = false;
+    if (PIUX.copyTimer) { clearTimeout(PIUX.copyTimer); PIUX.copyTimer = 0; }
+    var sh = $('#piuxSheet');
+    if (sh) sh.classList.remove('on');
+  }
+  /* [링크 복사하기] — 원탭 복사 후 버튼이 "복사됨!" 으로 바뀐다 */
+  function piUxCopyClick() {
+    var b = $('#piuxCopy');
+    piUxMsg('');
+    piUxCopyLink(function (ok) {
+      if (b) {
+        b.textContent = ok ? t('piuxCopied') : t('piuxCopy');
+        b.classList.toggle('done', !!ok);
+      }
+      piUxMsg(ok ? t('piuxCopiedMsg') : t('piuxCopyFail'));
+      if (ok && PIUX.open) {
+        try { vibrate([12, 30, 12]); } catch (e) {}
+        if (PIUX.copyTimer) clearTimeout(PIUX.copyTimer);
+        PIUX.copyTimer = setTimeout(function () {
+          PIUX.copyTimer = 0;
+          if (!PIUX.open) return;
+          var bb = $('#piuxCopy');
+          if (bb) { bb.textContent = t('piuxCopy'); bb.classList.remove('done'); }
+        }, 2600);
+      }
+    });
+  }
+  /* CTA — Pi Browser 안에서는 곧바로 piAuth() */
+  function piUxGo() {
+    if (PIUX.kind !== 'offer') return;
+    piUxMsg('');
+    if (piAuth()) { piUxMsg(t('piuxWaitPi')); return; }
+    /* Pi Browser 판정이었는데 인증 호출이 안 되면 이동 가이드로 바꿔 보여 준다 */
+    PIUX.kind = 'guide';
+    renderPiUx();
+  }
+  /* 명예의 전당의 π 유저명 입력란으로 — Pi Browser 없이도 배지만 먼저 연결하는 기존 동선 */
+  function piUxManual() {
+    closePiUx();
+    try {
+      openHall();
+      hall.tab = 'top';
+      hall.piEdit = true;
+      hall.piFocus = true;
+      renderHall();
+    } catch (e) {}
+  }
+  /* 게스트가 첫 승리/보유 칩 소진에 닿았을 때 1회성 유도 — 조건 미달이면 아무 일도 없다 */
+  function piUxTrigger(kind) {
+    if (kind !== 'win' && kind !== 'broke') return false;
+    if (PIUX.open) return false;
+    var online = false;
+    try { online = !!(typeof ON !== 'undefined' && ON && ON.isOn && ON.isOn()); } catch (e) {}
+    var st = {
+      practice: !!PRAC.on, online: online, verified: rnVerifiedNow(),
+      muted: PIUX.muted, firstWinDone: PIUX.firstWinDone, brokeShown: PIUX.brokeShown
+    };
+    if (!piUxAllow(kind, st)) return false;
+    /* 다른 시트(설정·전당·제보·좌석)가 열려 있으면 겹쳐 띄우지 않는다 */
+    try { if (document.querySelector('.sheet.on, .votesheet.on')) return false; } catch (e) {}
+    if (kind === 'win') { PIUX.firstWinDone = true; piUxSave(); }
+    else { PIUX.brokeShown = true; }
+    openPiUx(piUxBrowser() ? 'offer' : 'guide', kind);
+    return true;
+  }
+  /* 판 결과 직후 — 내 자리(0번)가 이겼으면 '첫 승리', 내 칩이 앤티 미만/파산이면 '리필 필요' */
+  function piUxAfterReveal(res, win) {
+    if (!S || ON.isOn()) return;
+    if (win && res && res.turn === 0) piUxTrigger('win');
+    var me = S.players && S.players[0];
+    if (!me) return;
+    if (me.bankrupt || (Number(me.chips) || 0) < (Number(S.ante) || 1)) piUxTrigger('broke');
+  }
+  /* 로비로 돌아왔을 때 지갑이 비어 있으면(파산·리필 필요) 유도 */
+  function piUxWalletCheck() {
+    try {
+      if (PRAC.on || ON.isOn()) return;
+      if (walletChips() < 1) piUxTrigger('broke');
+    } catch (e) {}
   }
 
   /* ------------------------------------------------------------
@@ -6680,6 +6997,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     var ab = $('#aboutLink');
     if (ab) ab.setAttribute('href', '/wolnambbong-about.html?lang=' + (ui.lang === 'en' ? 'en' : 'ko'));
     var rnc = $('#rnNoCash'); if (rnc) rnc.textContent = t('rnNoCash');   /* 언어 변경 시 비환금성 안내도 함께 */
+    if (PIUX.open) renderPiUx();                                          /* 🔐 π 로그인 모달이 열려 있으면 문구도 새 언어로 */
     var rnm = $('#rnMsg'); if (rnm) rnm.textContent = '';                  /* 언어가 바뀌면 지난 안내는 지운다 */
     $('#sheetTitle').textContent = ui.lang === 'en' ? 'Settings' : '설정';
     $('#langBtn').textContent = ui.lang === 'en' ? 'KR' : 'EN';
@@ -8036,6 +8354,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     $('#peekHint').style.display = 'none';
     claimCoupons();
     renderActions();
+    /* 🔐 파산으로 판이 끝났으면(내 자리 bankrupt) π 로그인 유도 — 미인증·실전·비연습일 때만 */
+    if (S.players[0] && S.players[0].bankrupt && !ON.isOn()) piUxTrigger('broke');
   }
 
   function backToSetup() {
@@ -8047,6 +8367,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     S = null;
     show('setup');
     applyStatic();
+    piUxWalletCheck();     /* 🔐 지갑이 바닥이면(파산) 로비에서 π 로그인 유도 */
   }
 
   /* ------------------------------------------------------------
@@ -8189,6 +8510,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       renderActions();
       busy = false;
       if (S.mode === 'solo' && win) claimCoupons();     /* 연습 3승 목표 */
+      piUxAfterReveal(res, win);                        /* 🔐 첫 승리/보유 칩 소진 → 게스트 π 로그인 유도(A-수정) */
     }, 420);
     if (res.autotop) {
       toast('🪙 ' + t('autoTopupTitle'), t('autoTopupSub') + ' +' + fmt(res.autotop.amt));
@@ -8213,7 +8535,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
       ui.useCouponNext = false;
       refreshCoupons();
     }
-    if (stake < 1) { toast('💰 ' + t('seedWallet'), t('seedEmpty'), 2800); return; }
+    if (stake < 1) { toast('💰 ' + t('seedWallet'), t('seedEmpty'), 2800); piUxTrigger('broke'); return; }
     var boost = 0;
     if (ui.useCouponNext) {
       var cu = W.couponUse(store());
@@ -9498,6 +9820,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (a && a.isContentEditable) return;
         var plan = [
+          ['#piuxSheet', closePiUx],
           ['#blingSheet', closeBling], ['#seatSheet', closeSeat], ['#fbSheet', closeFeedback],
           ['#hallSheet', closeHall], ['#throneSheet', closeThrone],
           ['#raiseSheet', null], ['#voteSheet', null], ['#sheet', null]
@@ -9538,6 +9861,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     if (rcb) rcb.onclick = claimSeed;
     var rlb = $('#rnLogin');
     if (rlb) rlb.onclick = rnLoginClick;
+
+    /* 🔐 π 로그인 안내 모달(B+C+A-수정) — 닫기 · 나중에 · 다시 보지 않기 · 복사 · CTA · 직접 입력 */
+    var px1 = $('#piuxClose'); if (px1) px1.onclick = closePiUx;
+    var px2 = $('#piuxLater'); if (px2) px2.onclick = closePiUx;
+    var px3 = $('#piuxMute'); if (px3) px3.onclick = function () { PIUX.muted = true; piUxSave(); closePiUx(); };
+    var px4 = $('#piuxCopy'); if (px4) px4.onclick = piUxCopyClick;
+    var px5 = $('#piuxGo'); if (px5) px5.onclick = piUxGo;
+    var px6 = $('#piuxManual'); if (px6) px6.onclick = piUxManual;
+    var px7 = $('#piuxSheet'); if (px7) px7.onclick = function (e) { if (e.target === px7) closePiUx(); };
 
     /* 💬 오류·개선 제보 */
     var fbo = $('#fbOpen');
@@ -9632,6 +9964,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
   bind();
   watchGamePause();
   PRAC.on = pracFlagRead();   /* 새로고침해도 연습 상태가 유지된다(실전 값은 별도 공간에 보관) */
+  piUxLoad();                 /* 🔐 '다시 보지 않기' · 첫 승리 유도 1회 여부 */
   var bootBank = bankInit();  /* 지갑 · 시드 기준(기존 보유가 있으면 그대로) */
   /* 첫 방문 — 받은 적 없는 시드를 '완료'로 보이던 대신, 시작 머니를 분명히 알린다. */
   try {

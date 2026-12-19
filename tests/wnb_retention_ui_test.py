@@ -56,7 +56,11 @@ MEASURE = r"""
     seedClaimVisible: vis('#seedClaim'),
     claimDisabled: !!(claim && claim.disabled),
     login: R('#rnLogin'), loginText: txt('#rnLogin'), loginVisible: vis('#rnLogin'),
-    noCash: txt('#rnNoCash'), msg: txt('#rnMsg'),
+    noCash: txt('#rnNoCash'), msg: txt('#rnMsg'), assure: txt('#rnAssure'),
+    piuxOn: (() => { const s = document.getElementById('piuxSheet'); return !!(s && s.classList.contains('on')); })(),
+    piuxTitle: txt('#piuxTitle'), piuxCopy: txt('#piuxCopy'), piuxStep1: txt('#piuxStep1'),
+    piuxStep2: txt('#piuxStep2'), piuxLink: txt('#piuxLink'), piuxGoVisible: vis('#piuxGo'),
+    piuxAssure: txt('#piuxAssure'), piuxGuideVisible: vis('#piuxGuide'),
     seedRow: R('#seedRow'), seedVal: txt('#seedVal'),
     seedValHit: over ? (over.id || over.tagName) : '',
     tools: R('.tools'), header: R('header.top'), prac: R('#pracRow'),
@@ -235,7 +239,17 @@ def main():
                     [chips, seed_day])
                 page.reload(wait_until='load')
                 page.wait_for_timeout(700)     # 시드 상태 GET + 렌더
+                # 2026-12-19: 세부 설정(모드·앤티·보너스 줄)은 접이식(#setupMore) 안에 있다 — 펼쳐 놓고 잰다
+                if not page.evaluate("() => document.querySelector('#setupMore').open"):
+                    page.click('#setupMoreSum')
+                    page.wait_for_timeout(250)
                 return ctx, page
+
+            def ensure_details(pg):
+                # reload 뒤에는 접이식(#setupMore)이 닫혀 있다 — 보너스 줄을 재기 전에 펼친다
+                if not pg.evaluate("() => document.querySelector('#setupMore').open"):
+                    pg.click('#setupMoreSum')
+                    pg.wait_for_timeout(250)
 
             # ── ① 익명 — 수령 버튼 대신 로그인 안내 ──────────────────────────
             ctx, page = new_page()
@@ -246,6 +260,8 @@ def main():
             ok(m['seedClaimVisible'] is False, '익명·실전에서는 옛 시드 버튼도 숨긴다', m['seedClaimVisible'])
             ok(m['loginVisible'] and m['loginText'] == 'π 로그인', 'π 로그인 버튼이 보인다', m['loginText'])
             ok(m['noCash'] == '칩은 현금화·양도할 수 없습니다', '비환금성 안내 유지', m['noCash'])
+            ok(m['assure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)',
+               '안심 문구(C) — rnBox 에 "닉네임 연동·보너스 지급용(지갑·자산 접근 없음)"', m['assure'])
             ok(m['overflowX'] <= 0, '가로 넘침 0px', m['overflowX'])
             ok(not m['boxOverTools'], '보너스 줄이 헤더 버튼 행을 덮지 않는다', [m['box'], m['tools']])
             ok(not m['boxOverSeed'], '보너스 줄이 보유 칩 줄을 덮지 않는다', [m['box'], m['seedRow']])
@@ -261,8 +277,17 @@ def main():
             page.wait_for_timeout(400)
             ok(len([b for b in S['posts'] if b.get('kind') in (None, '', 'daily')]) == 0,
                '익명이 로그인 안내를 눌러도 지급 요청이 가지 않는다', S['posts'])
-            ok(page.evaluate("() => document.getElementById('hallSheet').classList.contains('on')"),
-               '일반 브라우저에서는 명예의 전당 π 칸을 열어 준다')
+            # 2026-12-19 B — 일반 브라우저에서는 Pi Browser 이동 가이드 모달을 연다
+            m = page.evaluate(MEASURE)
+            ok(m['piuxOn'] is True, '일반 브라우저에서는 Pi Browser 이동 가이드 모달이 열린다')
+            ok(m['piuxTitle'] == 'Pi Browser에서 열어야 π 인증이 됩니다', '모달 제목 = Pi Browser 안내', m['piuxTitle'])
+            ok(m['piuxCopy'] == '링크 복사하기', '[링크 복사하기] 버튼', m['piuxCopy'])
+            ok(m['piuxStep1'] == '위 링크 복사' and m['piuxStep2'] == 'Pi Browser 앱 상단 주소창에 붙여넣기',
+               '2단계 이동 가이드', [m['piuxStep1'], m['piuxStep2']])
+            ok((m['piuxLink'] or '').endswith('/wolnambbong.html'), '복사 대상 링크 표시', m['piuxLink'])
+            ok(m['piuxGuideVisible'] is True and m['piuxGoVisible'] is False,
+               '일반 브라우저: 가이드 블록 표시 · 인증 CTA 숨김', [m['piuxGuideVisible'], m['piuxGoVisible']])
+            ok(m['piuxAssure'] == '닉네임 연동·보너스 지급용(지갑·자산 접근 없음)', '모달 안심 문구', m['piuxAssure'])
             if shot:
                 page.wait_for_timeout(150)
                 page.screenshot(path=os.path.join(SHOT, f'anon_login_sheet_{w}x{h}.png'))
@@ -275,6 +300,7 @@ def main():
             page.evaluate(SLOW_FETCH)
             page.reload(wait_until='load')
             page.wait_for_timeout(700)
+            ensure_details(page)
             m = page.evaluate(MEASURE)
             ok(m['noteText'] == '오늘의 출석 보너스를 받으세요', '출석 보너스 문구', m['noteText'])
             ok(m['claimVisible'] and '출석 +15,000' in (m['claimText'] or ''), '버튼 라벨 = 출석 +15,000',
@@ -319,6 +345,7 @@ def main():
             S['pi'] = 'ohsangjo'
             page.reload(wait_until='load')
             page.wait_for_timeout(700)
+            ensure_details(page)
             m = page.evaluate(MEASURE)
             ok(m['noteText'] == '칩이 부족합니다. 오늘의 부활 칩을 받으세요', '부활 칩 문구', m['noteText'])
             ok('부활 +15,000' in (m['claimText'] or ''), '버튼 라벨 = 부활 +15,000', m['claimText'])
@@ -339,6 +366,7 @@ def main():
                 S['loginClaimed'] = False
                 page.reload(wait_until='load')
                 page.wait_for_timeout(1400)
+                ensure_details(page)
                 kinds = [b.get('kind') for b in S['posts']]
                 ok('login' in kinds, '최초 로그인 보너스를 자동으로 1회 청구', kinds)
                 m = page.evaluate(MEASURE)
@@ -363,10 +391,12 @@ def main():
                 }""")
                 page.reload(wait_until='load')
                 page.wait_for_timeout(800)
+                ensure_details(page)
                 m = page.evaluate(MEASURE)
                 ok(m['chips'] == START_CHIPS + 15000, '닫힌 화면의 지급을 다음 접속에 반영(중복 없음)', m['chips'])
                 page.reload(wait_until='load')
                 page.wait_for_timeout(800)
+                ensure_details(page)
                 m2 = page.evaluate(MEASURE)
                 ok(m2['chips'] == START_CHIPS + 15000, '두 번 접속해도 한 번만 더한다', m2['chips'])
                 ctx.close()
@@ -377,10 +407,12 @@ def main():
                 page.click('#langBtn')
                 page.wait_for_timeout(400)
                 m = page.evaluate(MEASURE)
-                ok(m['noteText'] == 'Sign in with Pi to get bonus chips (25,000) and an honor seat',
+                ok(m['noteText'] == 'Sign in with Pi for a one-time bonus of 25,000 chips and an honor seat',
                    '영문 익명 안내', m['noteText'])
                 ok(m['noCash'] == 'Chips cannot be cashed out or transferred',
                    '영문 비환금성 안내', m['noCash'])
+                ok(m['assure'] == 'Username only — no wallet or asset access',
+                   '영문 안심 문구(C)', m['assure'])
                 if shot:
                     page.evaluate("() => document.getElementById('rnBox').scrollIntoView({block:'center'})")
                     page.wait_for_timeout(200)
@@ -404,6 +436,9 @@ def main():
                               " } catch (e) {} }")
                 page.reload(wait_until='load')
                 page.wait_for_timeout(700)
+                if not page.evaluate("() => document.querySelector('#setupMore').open"):
+                    page.click('#setupMoreSum')
+                    page.wait_for_timeout(250)
                 page.screenshot(path=os.path.join(SHOT, f'tall_{w}x1200.png'))
                 ctx.close()
 
