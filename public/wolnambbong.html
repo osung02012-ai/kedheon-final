@@ -4499,7 +4499,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WNB;
     function playClip(kind, at, fallbackText) {
       if (ui.lang === 'en' || typeof Audio !== 'function' || !CLIP_KINDS[kind]) return false;
       var persona = personaOf(at);
-      var src = '/audio/wnb/' + persona + '_' + kind + '.mp3?v=1213v2';
+      var src = '/audio/wnb/' + persona + '_' + kind + '.mp3?v=1219';
       try {
         stopClip();
         var a = clipCache[src] ? clipCache[src].cloneNode(true) : new Audio(src);

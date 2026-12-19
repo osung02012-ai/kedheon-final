@@ -133,7 +133,7 @@ ok("'wnb_board'" in ROUTE_SRC and 'me: boardMe ? { ...d, ...boardMe } : d' in RO
 ok("if (av.indexOf('\\ud83d\\udc2f') >= 0) return 'tiger';" in SRC, "🐯 좌석은 'tiger' 음색")
 ok("var PERSONA_POOL = ['cat', 'owl', 'tiger'];" in SRC, "아바타 없는 좌석까지 네 음색을 겹치지 않게 배분")
 ok('if (i === mine) return \'me\';' in SRC, '내 자리는 언제나 me 음색')
-ok("?v=1213v2" in SRC, '클립 캐시 버스트 v=1213v2')
+ok("?v=1219" in SRC, '클립 캐시 버스트 v=1219')
 
 # 2026-12-13 — 화면: 좌석/누적 등록 순서 표기, 닉네임 즉시 반영, 하트비트·복귀 재동기화
 ok("seatRank: '{g}등급 좌석'" in SRC and "seatRank: 'Rank {g} Seat'" in SRC,
