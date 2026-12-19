@@ -13,11 +13,7 @@ import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { usePi } from './PiProvider';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
-import {
-  chooseFirstVisitLang,
-  SAVED_LANG_KEYS,
-  type FirstVisitLang
-} from '../lib/firstVisitLang';
+import { chooseFirstVisitLang, type FirstVisitLang } from '../lib/firstVisitLang';
 
 /* ------------------------------------------------------------------
  * 🚪 PiFirstVisitModal — 5개 앱 첫 진입 Pi 로그인 팝업 (2026-12-15)
@@ -52,11 +48,12 @@ import {
  *    포커스 트랩(useDialogFocusTrap) · 배경 클릭 닫기 · 스크린리더용 제목·설명 연결.
  *
  * 문구
- *  · 언어는 **사용자를 따라간다**: ① `?lang=` 공유 링크 ② 앱 안에서 직접 고른 언어(저장값·방금 바뀐
- *    <html lang>) ③ 브라우저 언어(navigator.languages · navigator.language) ④ <html lang> 기본값
+ *  · 언어는 **배경 화면과 같아야 한다**: ① `?lang=` 공유 링크 ② 이 앱에서 직접 고른 언어
+ *    (localStorage, 예: kedheon:lang) ③ 지금 문서의 <html lang> — 배경 페이지(HomeApp 등)와 같은 언어
+ *    ④ 지원하지 않는 문서 언어면 영어 ⑤ 문서 언어가 없을 때만 브라우저 언어
  *    (ko/en/zh/ja/es/vi/fr/pt/ru/id). 그 밖의 언어는 영어로.
- *  · 문서 기본 언어(`<html lang="en">`)를 브라우저 언어보다 먼저 읽지 않는다 — 한국어 기기(ko-KR)가
- *    영어 대문에 들어와도 팝업은 한국어로 떠야 한다(2026-12-15 주군 지적).
+ *  · 2026-12-19 주군 지적: 팝업이 배경과 다른 언어로 떠서 한영이 섞여 보인다 → 문서 언어를
+ *    기기 언어보다 먼저 읽어 배경과 팝업이 같은 언어로 보이게 한다.
  * ------------------------------------------------------------------ */
 
 type ModalApp = 'kedheon' | 'civil' | 'factfilter' | 'hangang' | 'xaea12';
@@ -93,6 +90,8 @@ interface Copy {
   pi: string;
   guest: string;
   hide7: string;
+  /** 지갑 권한 없음 안심 문구 — 닉네임 연동용, 지갑·자산 접근 없음 */
+  reassure: string;
   privacy: string;
   terms: string;
   close: string;
@@ -105,6 +104,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi 로그인',
     guest: '일반 화면 보기',
     hide7: '7일간 다시 보지 않기',
+    reassure: '닉네임 연동용 · 지갑·자산 접근 없음',
     privacy: '개인정보처리방침',
     terms: '이용약관',
     close: '닫기'
@@ -115,6 +115,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi Sign-In',
     guest: 'Browse as Guest',
     hide7: "Don't show for 7 days",
+    reassure: 'Username only — no wallet or asset access',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     close: 'Close'
@@ -125,6 +126,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi 登录',
     guest: '以访客身份浏览',
     hide7: '7 天内不再显示',
+    reassure: '仅用于关联用户名 · 不访问钱包或资产',
     privacy: '隐私政策',
     terms: '服务条款',
     close: '关闭'
@@ -135,6 +137,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Pi ログイン',
     guest: 'ゲストとして見る',
     hide7: '7 日間表示しない',
+    reassure: 'ユーザー名の連携のみ · ウォレット・資産へのアクセスなし',
     privacy: 'プライバシーポリシー',
     terms: '利用規約',
     close: '閉じる'
@@ -145,6 +148,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Iniciar sesión con Pi',
     guest: 'Ver como invitado',
     hide7: 'No mostrar durante 7 días',
+    reassure: 'Solo nombre de usuario · sin acceso a monedero ni activos',
     privacy: 'Política de privacidad',
     terms: 'Términos del servicio',
     close: 'Cerrar'
@@ -155,6 +159,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Đăng nhập Pi',
     guest: 'Xem với tư cách khách',
     hide7: 'Không hiện lại trong 7 ngày',
+    reassure: 'Chỉ liên kết tên người dùng · không truy cập ví hay tài sản',
     privacy: 'Chính sách quyền riêng tư',
     terms: 'Điều khoản dịch vụ',
     close: 'Đóng'
@@ -165,6 +170,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Connexion Pi',
     guest: 'Parcourir en invité',
     hide7: 'Ne plus afficher pendant 7 jours',
+    reassure: 'Nom d’utilisateur uniquement — aucun accès au portefeuille ni aux actifs',
     privacy: 'Politique de confidentialité',
     terms: "Conditions d'utilisation",
     close: 'Fermer'
@@ -175,6 +181,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Entrar com Pi',
     guest: 'Ver como visitante',
     hide7: 'Não mostrar durante 7 dias',
+    reassure: 'Apenas nome de usuário — sem acesso a carteira ou ativos',
     privacy: 'Política de Privacidade',
     terms: 'Termos de Serviço',
     close: 'Fechar'
@@ -185,6 +192,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Вход с Pi',
     guest: 'Смотреть как гость',
     hide7: 'Не показывать 7 дней',
+    reassure: 'Только имя пользователя — без доступа к кошельку и активам',
     privacy: 'Политика конфиденциальности',
     terms: 'Условия использования',
     close: 'Закрыть'
@@ -195,6 +203,7 @@ const COPY: Record<LangCode, Copy> = {
     pi: 'Masuk Pi',
     guest: 'Lihat sebagai tamu',
     hide7: 'Jangan tampilkan 7 hari',
+    reassure: 'Hanya nama pengguna — tanpa akses ke dompet atau aset',
     privacy: 'Kebijakan Privasi',
     terms: 'Ketentuan Layanan',
     close: 'Tutup'
@@ -225,27 +234,30 @@ const NOTE: Record<'ko' | 'en', Record<NoteKind | 'copy' | 'copied' | 'connectin
 
 /* ── 언어·앱 판별 ──────────────────────────────────────────────── */
 
-/**
- * 언어를 읽기 시작한 시점의 <html lang> — 이 값과 달라졌다면 **앱이 사용자의 선택으로 바꿔 쓴 것**이라
- * 기기 언어보다 우선한다(판단 규칙은 `app/lib/firstVisitLang.ts`).
- */
-let baselineDocLang: FirstVisitLang | null = null;
+/** 이 앱이 사용자가 직접 고른 언어를 남기는 localStorage 키 — 앱마다 자기 것만 읽는다. */
+const APP_LANG_KEY: Record<ModalApp, string> = {
+  kedheon: 'kedheon:lang',
+  civil: 'civil:lang',
+  factfilter: 'factfilter:lang',
+  hangang: 'hangang:lang',
+  xaea12: 'xaea12:lang'
+};
 
-/** 앱 안에서 직접 고른 언어(localStorage) — 없으면 null */
-function readSavedLang(): string | null {
-  for (const key of SAVED_LANG_KEYS) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (raw) return raw;
-    } catch {
-      /* 저장소가 막히면 다음 키로 */
-    }
+/**
+ * 이 앱에서 직접 고른 언어(localStorage) — 없으면 null.
+ * 다른 앱의 저장값(예: kedheon:lang)은 이 앱 배경과 다를 수 있으므로 읽지 않는다.
+ * (배경이 영어인데 지난번 다른 앱에서 고른 한국어 팝업이 뜨면 다시 한영이 섞인다)
+ */
+function readSavedLang(app: ModalApp): string | null {
+  try {
+    return window.localStorage.getItem(APP_LANG_KEY[app]);
+  } catch {
+    return null;
   }
-  return null;
 }
 
 /** 지금 화면의 언어 — 순수 판정은 lib 에 있고, 여기서는 브라우저 값만 모아 넘긴다. */
-function readDocLang(): LangCode {
+function readDocLang(app: ModalApp): LangCode {
   if (typeof window === 'undefined') return 'en';
   let urlLang: string | null = null;
   try {
@@ -260,15 +272,12 @@ function readDocLang(): LangCode {
         ? [navigator.language]
         : [];
 
-  const picked = chooseFirstVisitLang({
+  return chooseFirstVisitLang({
     urlLang,
-    savedLang: readSavedLang(),
+    savedLang: readSavedLang(app),
     docLang: document.documentElement.lang,
-    navLangs,
-    baselineDocLang
+    navLangs
   });
-  baselineDocLang = picked.baselineDocLang;
-  return picked.lang;
 }
 
 /**
@@ -399,7 +408,7 @@ function FirstVisitDialog({ app }: { app: ModalApp }) {
 
     // 첫 페인트가 끝난 뒤 한 박자 쉬고 띄운다(히어로·이미지 로딩과 겹치지 않게).
     const timer = window.setTimeout(() => {
-      setLang(readDocLang());
+      setLang(readDocLang(app));
       try {
         setAddress(window.location.href);
       } catch {
@@ -414,12 +423,12 @@ function FirstVisitDialog({ app }: { app: ModalApp }) {
   /* 앱이 언어를 바꾸면(Hangang·FactFilter 언어 선택) 팝업도 따라간다. */
   useEffect(() => {
     if (!open) return;
-    const sync = () => setLang(readDocLang());
+    const sync = () => setLang(readDocLang(app));
     sync();
     const obs = new MutationObserver(sync);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     return () => obs.disconnect();
-  }, [open]);
+  }, [open, app]);
 
   /* [Pi 로그인] 뒤 결과 — 성공하면 사라지고(렌더에서 닫힘), 끝내 안 되면 정직하게 안내한다. */
   useEffect(() => {
@@ -529,6 +538,11 @@ function FirstVisitDialog({ app }: { app: ModalApp }) {
           className="mt-1.5 text-[length:calc(13px*var(--pi-scale))] leading-[1.6] text-[#4e5968] break-keep"
         >
           {phase === 'ask' ? t.body : noteText}
+        </p>
+
+        {/* 지갑 권한 없음 안심 — 무박스 1줄, 회색 글자 */}
+        <p className="mt-1.5 text-[length:calc(11.5px*var(--pi-scale))] leading-[1.5] text-[#6b7684] break-keep">
+          {t.reassure}
         </p>
 
         {/* Pi Browser 밖이면 주소를 복사해 갈 수 있게 (정직한 안내 + 다음 행동) */}

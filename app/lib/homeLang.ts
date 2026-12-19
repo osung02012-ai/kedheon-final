@@ -30,6 +30,13 @@ export const HOME_LANG_PARAM: Record<string, HomeLang> = {
 /** 언어를 정하지 못했을 때의 기본값 — 영어. */
 export const HOME_DEFAULT_LANG: HomeLang = 'EN';
 
+/**
+ * 사용자가 언어 드롭다운에서 고른 언어를 남기는 저장 키 (2026-12-19).
+ * 첫 접속 기본값은 영어 그대로, `?lang=` 없이 새로고침하면 이 값을 복원한다.
+ * PiFirstVisitModal 도 같은 키를 읽어 팝업이 배경과 같은 언어로 뜬다.
+ */
+export const HOME_LANG_STORAGE_KEY = 'kedheon:lang';
+
 /** `?lang=` 값(문자열·문자열 배열·undefined)을 화면 언어로. 모르는 값이면 null. */
 export function homeLangFromParam(raw: string | string[] | null | undefined): HomeLang | null {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -41,6 +48,18 @@ export function homeLangFromParam(raw: string | string[] | null | undefined): Ho
 /** `?lang=` 이 없거나 모르는 값이면 영어 — 서버·클라이언트 공통 기본값 계산. */
 export function homeLangOrDefault(raw: string | string[] | null | undefined): HomeLang {
   return homeLangFromParam(raw) ?? HOME_DEFAULT_LANG;
+}
+
+/**
+ * 마운트 시 언어 결정 — `?lang=` 이 있으면 그 값, 없으면(또는 모르는 값이면) 저장된 선택.
+ * 둘 다 없으면 null(호출부는 서버가 넘긴 기본값·영어를 유지한다).
+ * 저장값은 드롭다운이 남기는 화면 코드(`KR`·`EN`)와 `ko`·`en` 표기 둘 다 받는다.
+ */
+export function resolveHomeLang(
+  urlLang: string | string[] | null | undefined,
+  savedLang: string | string[] | null | undefined
+): HomeLang | null {
+  return homeLangFromParam(urlLang) ?? homeLangFromParam(savedLang);
 }
 
 /** 문서 언어(`<html lang>`) 코드. */

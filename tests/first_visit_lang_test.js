@@ -2,11 +2,13 @@
 /**
  * 첫 진입 팝업 언어 판별 — 단위 검사 (`npm run test:lang`)
  *
- *  2026-12-15 주군 지적의 회귀 방지: 한국어 폰(ko-KR)이 `<html lang="en">` 인 케데헌 대문에
- *  들어왔는데 팝업이 영어로 뜨면 안 된다. 판단 규칙은 `app/lib/firstVisitLang.ts` 한 곳에 있고,
- *  이 검사가 그 우선순위를 고정한다.
+ *  2026-12-19 주군 지적의 회귀 방지: 팝업이 배경 페이지와 다른 언어로 떠서 한영이 섞여 보이면 안 된다.
+ *  → 팝업은 배경 화면이 쓰는 문서 언어(`<html lang>`)와 같아야 하고, `?lang=` 과 이 앱에서 직접
+ *    고른 저장값이 그 앞에 선다. 브라우저 기기 언어는 문서가 자기 언어를 정하지 못했을 때만 쓴다.
+ *  판단 규칙은 `app/lib/firstVisitLang.ts` 한 곳에 있고, 이 검사가 그 우선순위를 고정한다.
  *
- *  우선순위 ① ?lang= ② 앱에서 직접 고른 언어(저장값·방금 바뀐 <html lang>) ③ navigator ④ <html lang> ⑤ en
+ *  우선순위 ① ?lang= ② 이 앱의 저장값(예: kedheon:lang) ③ 현재 <html lang> ④ 지원 안 하는 문서 언어 → en
+ *           ⑤ 문서 언어가 없을 때만 navigator ⑥ en
  */
 
 const fs = require('fs');
@@ -27,7 +29,7 @@ function loadTs(rel) {
   return mod.exports;
 }
 
-const { chooseFirstVisitLang, toFirstVisitLang } = loadTs('app/lib/firstVisitLang.ts');
+const { chooseFirstVisitLang, toFirstVisitLang, SAVED_LANG_KEYS } = loadTs('app/lib/firstVisitLang.ts');
 
 let passed = 0;
 const failures = [];
@@ -62,54 +64,44 @@ test('지원하지 않는 언어(de-DE)와 빈 값은 null', () => {
   expectLang(toFirstVisitLang(''), null, 'empty');
   expectLang(toFirstVisitLang(null), null, 'null');
 });
-
-console.log('\n[2] 주군 지적 회귀 — 기기 언어가 문서 기본값보다 먼저');
-test('ko-KR 기기 + <html lang="en"> → 한국어 (영어로 뜨면 실패)', () => {
-  const { lang } = chooseFirstVisitLang({ docLang: 'en', navLangs: ['ko-KR', 'ko'], baselineDocLang: null });
-  expectLang(lang, 'ko', 'ko-KR / html lang=en');
-});
-test('navigator.language 만 있는 경우에도 한국어', () => {
-  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['ko-KR'] }).lang, 'ko', 'navigator.language');
-});
-test('en-US 기기 + <html lang="en"> → 영어', () => {
-  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['en-US', 'en'] }).lang, 'en', 'en-US');
-});
-test('일본어 기기(ja-JP) → 일본어', () => {
-  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['ja-JP', 'ja'] }).lang, 'ja', 'ja-JP');
-});
-test('지원하지 않는 기기 언어(de-DE) → 문서 기본값(영어)', () => {
-  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['de-DE'] }).lang, 'en', 'de-DE');
-});
-test('기기 언어 목록은 앞에서부터 지원되는 첫 언어를 쓴다', () => {
-  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['de-DE', 'ko-KR', 'en'] }).lang, 'ko', 'list');
+test('kedheon:lang 저장 키가 목록에 있다', () => {
+  if (!SAVED_LANG_KEYS.includes('kedheon:lang')) throw new Error('kedheon:lang 키 없음');
 });
 
-console.log('\n[3] ?lang= · 저장된 선택 · 앱 언어 변경');
-test('?lang=ko 는 기기 언어(en-US)보다 먼저다', () => {
-  expectLang(chooseFirstVisitLang({ urlLang: 'ko', docLang: 'en', navLangs: ['en-US'] }).lang, 'ko', 'url ko');
+console.log('\n[2] 배경 문서(<html lang>)가 기기 언어보다 먼저 — 2026-12-19 회귀');
+test('html lang=en 배경 + ko-KR 기기 → 영어 (한국어 팝업이 뜨면 한영 혼합)', () => {
+  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['ko-KR', 'ko'] }), 'en', 'ko-KR / html lang=en');
+});
+test('html lang=ko 배경 + en-US 기기 → 한국어', () => {
+  expectLang(chooseFirstVisitLang({ docLang: 'ko', navLangs: ['en-US', 'en'] }), 'ko', 'en-US / html lang=ko');
+});
+test('html lang=ja 배경 + ko-KR 기기 → 일본어', () => {
+  expectLang(chooseFirstVisitLang({ docLang: 'ja', navLangs: ['ko-KR'] }), 'ja', 'ja-JP');
+});
+test('배경이 지원하지 않는 언어(de)면 영어로 폴백(배경 앱도 영어)', () => {
+  expectLang(chooseFirstVisitLang({ docLang: 'de', navLangs: ['ko-KR'] }), 'en', 'de doc');
+});
+test('문서 언어가 아예 없을 때만 기기 언어를 쓴다', () => {
+  expectLang(chooseFirstVisitLang({ docLang: '', navLangs: ['ko-KR'] }), 'ko', 'no doc');
+  expectLang(chooseFirstVisitLang({ navLangs: ['de-DE', 'ko-KR', 'en'] }), 'ko', 'list');
+});
+test('문서 언어도 기기 언어도 없으면 영어', () => {
+  expectLang(chooseFirstVisitLang({}), 'en', 'empty');
+  expectLang(chooseFirstVisitLang({ docLang: 'en', navLangs: ['de-DE'] }), 'en', 'unsupported nav');
+});
+
+console.log('\n[3] ?lang= · 저장된 선택 — 문서 언어보다 먼저');
+test('?lang=ko 는 문서 언어(en)·기기 언어보다 먼저다', () => {
+  expectLang(chooseFirstVisitLang({ urlLang: 'ko', docLang: 'en', navLangs: ['en-US'] }), 'ko', 'url ko');
 });
 test('?lang=es 는 저장된 한국어 선택보다 먼저다(공유 링크 우선)', () => {
-  expectLang(chooseFirstVisitLang({ urlLang: 'es', savedLang: 'KR', docLang: 'ko', navLangs: ['ko-KR'] }).lang, 'es', 'url es');
+  expectLang(chooseFirstVisitLang({ urlLang: 'es', savedLang: 'KR', docLang: 'ko', navLangs: ['ko-KR'] }), 'es', 'url es');
 });
-test('저장된 선택(hangang:lang=KR)은 기기 언어(en-US)보다 먼저다', () => {
-  expectLang(chooseFirstVisitLang({ savedLang: 'KR', docLang: 'en', navLangs: ['en-US'] }).lang, 'ko', 'saved KR');
+test('저장된 선택(kedheon:lang=KR)은 문서 언어(en)보다 먼저다', () => {
+  expectLang(chooseFirstVisitLang({ savedLang: 'KR', docLang: 'en', navLangs: ['en-US'] }), 'ko', 'saved KR');
 });
-test('앱이 <html lang> 을 바꿔 쓰면(기준값과 다름) 그 언어를 따른다', () => {
-  const picked = chooseFirstVisitLang({ docLang: 'ja', baselineDocLang: 'en', navLangs: ['ko-KR'] });
-  expectLang(picked.lang, 'ja', 'doc changed');
-});
-test('기준값과 같은 <html lang> 은 기기 언어를 이기지 못한다', () => {
-  const picked = chooseFirstVisitLang({ docLang: 'en', baselineDocLang: 'en', navLangs: ['ko-KR'] });
-  expectLang(picked.lang, 'ko', 'baseline en');
-});
-test('첫 호출은 기준값을 문서 언어로 잡아 돌려준다', () => {
-  const picked = chooseFirstVisitLang({ docLang: 'en', navLangs: ['ko-KR'], baselineDocLang: null });
-  expectLang(picked.baselineDocLang, 'en', 'baseline');
-});
-
-console.log('\n[4] 아무 값도 없을 때');
-test('전부 비면 영어', () => {
-  expectLang(chooseFirstVisitLang({}).lang, 'en', 'empty');
+test('저장된 선택이 없으면 문서 언어를 따른다', () => {
+  expectLang(chooseFirstVisitLang({ savedLang: null, docLang: 'ko', navLangs: ['en-US'] }), 'ko', 'doc ko');
 });
 
 if (failures.length > 0) {

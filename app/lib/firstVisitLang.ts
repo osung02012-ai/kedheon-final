@@ -1,16 +1,17 @@
 /**
  * 첫 진입 팝업(PiFirstVisitModal)의 언어 판별 — 화면 밖에서도 검증할 수 있게 순수 함수로 분리
  *
- *  2026-12-15 주군 지적: 한국어 폰(삼성 브라우저, navigator.language = ko-KR)으로 `kedheon.com`에
- *  들어갔는데 팝업이 영어로 떴다. 원인은 `<html lang="en">`(케데헌 대문의 기본값)을 브라우저 언어보다
- *  먼저 읽은 것이다. 기기 언어는 사용자의 것이고 문서 기본값은 앱의 기본값이므로, 사용자 쪽이 먼저다.
+ *  2026-12-19 주군 지적: 팝업이 배경 페이지와 다른 언어로 떠서 한영이 섞여 보인다.
+ *  → 팝업은 **지금 보고 있는 화면의 언어(문서의 `<html lang>`)** 와 같아야 한다.
+ *    브라우저 기기 언어(navigator.language)는 문서가 자기 언어를 정하지 못했을 때만 쓴다.
  *
  *  우선순위
  *    ① `?lang=` 공유 링크 (명시적으로 보낸 언어)
- *    ② 앱 안에서 직접 고른 언어 — 저장값(localStorage), 또는 열린 뒤 앱이 `<html lang>` 을 바꿔 쓴 경우
- *    ③ 브라우저 언어 — navigator.languages 순서대로, 없으면 navigator.language
- *    ④ 문서 기본 언어(`<html lang>`)
- *    ⑤ 영어
+ *    ② 이 앱에서 직접 고른 언어 — 저장값(localStorage, 예: kedheon:lang)
+ *    ③ 지금 문서의 `<html lang>` — 배경 페이지(HomeApp 등)가 쓰는 언어와 똑같아진다
+ *    ④ 지원하지 않는 문서 언어면 영어 (앱이 영어로 폴백하므로 배경과 일치)
+ *    ⑤ 문서 언어가 아예 없을 때만 브라우저 언어
+ *    ⑥ 영어
  */
 
 export type FirstVisitLang = 'ko' | 'en' | 'zh' | 'ja' | 'es' | 'vi' | 'fr' | 'pt' | 'ru' | 'id';
@@ -44,42 +45,30 @@ export interface LangChoices {
   urlLang?: string | null;
   /** 저장된 선택 언어(없으면 null/undefined) */
   savedLang?: string | null;
-  /** 지금 문서의 `<html lang>` */
+  /** 지금 문서의 `<html lang>` — 배경 페이지가 쓰는 언어 */
   docLang?: string | null;
-  /** navigator.languages (없으면 navigator.language 하나) */
+  /** navigator.languages (문서 언어가 아예 없을 때만 쓴다) */
   navLangs?: Array<string | null | undefined>;
-  /**
-   * 언어를 처음 읽은 시점의 `<html lang>` — 이 값과 달라졌다면 앱이 **사용자의 선택으로** 바꿔 쓴 것이라
-   * 기기 언어보다 우선한다. 처음 호출이면 null 을 넘기고 반환값으로 기억해 둔다.
-   */
-  baselineDocLang?: FirstVisitLang | null;
-}
-
-export interface LangChoice {
-  lang: FirstVisitLang;
-  /** 다음 호출에 넘길 기준값 */
-  baselineDocLang: FirstVisitLang | null;
 }
 
 /** 언어 결정(순수) — 화면 없이 그대로 단위 테스트할 수 있다. */
-export function chooseFirstVisitLang(input: LangChoices): LangChoice {
-  const doc = toFirstVisitLang(input.docLang);
-  const baseline = input.baselineDocLang ?? doc;
-
+export function chooseFirstVisitLang(input: LangChoices): FirstVisitLang {
   const fromUrl = toFirstVisitLang(input.urlLang);
-  if (fromUrl) return { lang: fromUrl, baselineDocLang: baseline };
+  if (fromUrl) return fromUrl;
 
   const saved = toFirstVisitLang(input.savedLang);
-  if (saved) return { lang: saved, baselineDocLang: baseline };
+  if (saved) return saved;
 
-  // 앱이 언어 선택으로 <html lang> 을 바꿔 썼으면 그것이 사용자의 최신 선택이다.
-  if (doc && baseline && doc !== baseline) return { lang: doc, baselineDocLang: baseline };
+  const doc = toFirstVisitLang(input.docLang);
+  if (doc) return doc;
+
+  // 문서가 언어를 정했는데 우리가 지원하지 않는 언어라면, 배경 앱도 영어로 폴백한다.
+  if (String(input.docLang ?? '').trim()) return 'en';
 
   for (const raw of input.navLangs ?? []) {
     const nav = toFirstVisitLang(raw);
-    if (nav) return { lang: nav, baselineDocLang: baseline };
+    if (nav) return nav;
   }
 
-  if (doc) return { lang: doc, baselineDocLang: baseline };
-  return { lang: 'en', baselineDocLang: baseline };
+  return 'en';
 }

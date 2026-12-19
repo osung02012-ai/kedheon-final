@@ -12,7 +12,8 @@
     "test:fanroom": "tsc -p tsconfig.paytest.json && node tests/fanroom_access_test.js",
     "test:factfilter": "tsc -p tsconfig.paytest.json && node tests/factfilter_pay_test.js",
     "test:lang": "node tests/first_visit_lang_test.js",
-    "test:beom": "tsc -p tsconfig.paytest.json && node tests/wnb_beom_dex_test.js"
+    "test:beom": "tsc -p tsconfig.paytest.json && node tests/wnb_beom_dex_test.js",
+    "test:homeux": "node tests/home_ux_1219_test.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
