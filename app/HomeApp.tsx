@@ -1214,6 +1214,22 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
     setPartnerNotice(L.propFailAlert);
   }, [requireAuth, L, accessToken, partner, lang]);
 
+  /* 문서 안 해시(#wolna 등) — 이 화면은 마운트 뒤에 본문을 그리므로 브라우저 기본 앵커 스크롤이
+     동작하지 않는다. 본문이 그려진 직후 한 번 직접 그 위치로 옮겨 준다.
+     예: 월남뽕 주소를 kedheon.com 하나로 통일(2026-12-19)하면서 게임의 ← 허브 → /#wolna 가
+     케데헌 본진의 K-놀이(월남뽕) 섹션으로 바로 이어진다. */
+  useEffect(() => {
+    if (!hasMounted) return;
+    try {
+      const id = decodeURIComponent((window.location.hash || '').slice(1));
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView();
+    } catch (e) {
+      /* 해시를 읽지 못해도 화면은 그대로 뜬다 */
+    }
+  }, [hasMounted]);
+
   if (!hasMounted) return <div className="bg-white min-h-dvh" />;
 
   /*

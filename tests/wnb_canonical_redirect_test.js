@@ -112,6 +112,10 @@ function run() {
   ok(page.includes('href="https://kedheon.com/wolnambbong.html"'), '절대 주소 https://kedheon.com/wolnambbong.html');
   ok(!/href=["']\/wolnambbong\.html["']/.test(page), '상대 경로 /wolnambbong.html 잔여 없음');
 
+  console.log('\n[E] app/HomeApp.tsx — 본진 /#wolna 해시 스크롤');
+  const home = fs.readFileSync(path.join(ROOT, 'app', 'HomeApp.tsx'), 'utf8');
+  ok(home.includes("window.location.hash") && home.includes('scrollIntoView'), '마운트 뒤 해시 앵커로 직접 스크롤 (본진은 클라이언트 렌더링이라 기본 앵커 스크롤이 안 먹는다)');
+
   console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
   if (fail) process.exit(1);
 }
