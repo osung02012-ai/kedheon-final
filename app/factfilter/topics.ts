@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'pi-weekly-fees-730k-2026',
+    date: '2026.12.22',
+    titleKo: '파이 주간 수수료 730,407 PI “실사용 폭증”? — 수치는 사실, 원인은 대부분 실패 트랜잭션',
+    titleEn: 'Fact-Check: Pi Weekly Fees of 730,407 PI — the Number Is Real, the “Utility Surge” Is Not',
+    descKo:
+      '파이 주간 수수료가 730,407 PI로 늘어난 것은 사실입니다. 전주 대비 73%, 55주 평균의 약 4배입니다. 다만 991개 레저 표본에서 실패 트랜잭션 50건 이상인 레저가 수수료의 약 90%를 냈고, 기본 수수료는 0.01 PI 그대로입니다.',
+    descEn:
+      'Pi’s weekly fees really rose by 730,407 PI — up 73% on the week and about 4× the 55-week average. But in a 991-ledger sample, ledgers with 50+ failed transactions carried about 90% of the fees, and the base fee is unchanged at 0.01 PI.',
+  },
+  {
     slug: 'pi-reel-truth-2026',
     date: '2026.12.17',
     titleKo: '인스타 릴스 “파이코인의 진짜 실체” 팩트체크 — 사건은 실제, 확정 판정은 아니다',

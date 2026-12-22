@@ -1957,8 +1957,121 @@ const PI_SURGE_ENTERPRISE_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-22 — Pi 주간 수수료 730,407 PI “실사용 폭증”? (최상단)
+ *  · 원문: BSCN 2026-12-21 https://bsc.news/news/pi-network-fees-730000-pi-week
+ *  · 실측(Pi Horizon API /ledgers): ledger 30262446(2026-12-14 10:52:24 UTC) fee_pool 14,172,811.6127335 PI
+ *    → ledger 30383406(2026-12-21 10:52:24 UTC) 14,903,218.2991868 PI. 차이 730,406.69 PI(BSCN 반올림 730,407 PI).
+ *  · 비교: 직전 주 422,490 PI 대비 +73%, 직전 55주 주간 평균 184,658 PI의 약 4배(역대 최고 주간).
+ *  · 일별: 12-15~19 매일 100,000 PI 초과, 12-18 정점 119,676 PI, 12-20 88,212 PI, 12-21 첫 11시간 23,703 PI.
+ *  · 원인: 991레저 표본에서 실패 트랜잭션 50건 이상 레저가 수수료의 약 90%, 실패:성공 약 2.7:1.
+ *    스텔라 기반이라 실패 트랜잭션도 수수료 차감. 기본 수수료 0.01 PI 유지(fee_stats last_ledger_base_fee 100000).
+ *    예: ledger 30225622(12-12) 500건 중 499건 실패, 건당 1.0326582 PI, 총 516.33 PI — 1,726.75 PI 잔액 하나를 두고 경합.
+ *  · 코어팀 공식 수수료 발표 없음(12-21 기준 blog 최신: 12-17 DataLab 첫 과제·12-10 DataLab 베타·12-04 Developer Web Console).
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기만, 결론 우선, 시세 전망 없음, “실사용 급증” 단정 금지.
+ */
+const PI_WEEKLY_FEES_CHECK: CheckBlock = {
+  slug: 'pi-weekly-fees-730k-2026',
+  country: 'GLOBAL',
+  date: '2026.12.22',
+  title: '파이 주간 수수료 730,407 PI “실사용 폭증”? — 수치는 사실, 원인은 대부분 실패 트랜잭션',
+  titleEn: 'Fact-Check: Pi Weekly Fees of 730,407 PI — the Number Is Real, the “Utility Surge” Is Not',
+  sub: '결론부터: 수수료 급증은 사실입니다. 파이 메인넷 원장의 수수료 풀(fee_pool)은 2026-12-14 10:52 UTC(레저 30262446) 14,172,812 PI에서 2026-12-21 10:52 UTC(레저 30383406) 14,903,218 PI로 일주일 만에 730,407 PI 늘었습니다. 직전 주 422,490 PI보다 73% 많고, 직전 55주 주간 평균 184,658 PI의 약 4배로 BSCN이 집계한 기간의 최대 주간입니다. 다만 이 수수료를 “실사용(유틸리티) 급증”의 증거로 읽는 것은 과장입니다. BSCN이 뽑은 991개 레저 표본에서 실패 트랜잭션 50건 이상인 레저가 수수료의 약 90%를 냈고, 실패는 성공의 약 2.7배였습니다. 파이는 스텔라 기반이라 실패한 트랜잭션도 수수료를 냅니다. 기본 수수료는 0.01 PI 그대로이고, 코어팀이 수수료 인상이나 사용량 급증을 발표한 적도 없습니다. 수수료 소각 총량만으로 실사용 증가를 단정할 수 없으며, 성공 트랜잭션 수와 비중을 함께 봐야 합니다.',
+  subEn: 'Bottom line: the fee jump is real. The Pi Mainnet fee pool rose from 14,172,812 PI at ledger 30262446 (10:52 UTC on 14 December 2026) to 14,903,218 PI at ledger 30383406 (10:52 UTC on 21 December) — 730,407 PI in seven days. That is 73% more than the 422,490 PI of the week before and nearly four times the 184,658 PI average of the 55 preceding Monday-to-Monday weeks, the biggest week BSCN has recorded. Reading it as proof of a surge in real utility is an overstatement, though. In BSCN’s random sample of 991 ledgers, ledgers carrying 50 or more failed transactions accounted for about 90% of the fees, and failed transactions outnumbered successful ones by roughly 2.7 to 1. Pi runs on Stellar-based software, where a failed transaction still pays its fee. The base fee is unchanged at 0.01 PI, and the Core Team has made no announcement of a fee increase or a usage surge. Total fee burn cannot establish a rise in real use on its own; the number and share of successful transactions have to be read with it.',
+  lead: '파이 주간 수수료가 730,407 PI로 튄 것은 사실입니다. 전주보다 73%, 55주 평균의 약 4배입니다. 다만 표본에서는 실패 트랜잭션이 수수료의 약 90%를 냈고 기본 수수료는 0.01 PI 그대로입니다.',
+  leadEn: 'Pi’s weekly fees really jumped to 730,407 PI — up 73% on the week, about 4× the 55-week average. But failed transactions paid about 90% of the fees in BSCN’s sample, and the base fee is still 0.01 PI.',
+  rumors: [
+    '“파이 주간 수수료 730,407 PI 폭증 = 실사용(유틸리티) 급증 신호다”',
+    '“수수료가 이만큼 쌓였으니 기본 수수료가 올랐거나, 네트워크가 갑자기 바빠진 것이다”'
+  ],
+  rumorsEn: [
+    '“Pi’s weekly fees just hit 730,407 PI — proof that real utility is taking off.”',
+    '“With this much fee burn, the base fee must have gone up or the network suddenly got busy.”'
+  ],
+  facts: [
+    {
+      tag: '실측 — 수수료 풀 +730,407 PI, 측정 방법부터',
+      tagEn: 'The measurement — fee pool up 730,407 PI',
+      text: '파이의 모든 수수료는 메인넷 원장의 수수료 풀(fee_pool)에 누적되고, 레저마다 그 누적값이 기록됩니다. 공개 Pi Horizon API에서 2026-12-14 10:52:24 UTC에 닫힌 레저 30262446의 fee_pool은 14,172,811.61 PI, 정확히 7일 뒤인 2026-12-21 10:52:24 UTC에 닫힌 레저 30383406의 fee_pool은 14,903,218.30 PI였습니다. 차이는 730,406.69 PI로, BSCN이 반올림해 “730,407 PI”로 썼습니다(이 카드 작성 시 같은 레저 값을 API로 다시 대조). BSCN은 지난해 11월 24일부터 같은 방식으로 55개 주간을 비교해 주간 평균 184,658 PI, 직전 주 422,490 PI(+73%)를 계산했고, 이번 주가 그 표본의 최고치라고 밝혔습니다. 그 앞 최고는 11월 초 359,625 PI, 5월 중순 344,347 PI였고 가장 적은 6월 주는 약 44,000 PI였습니다. BSCN은 발행 시점 시세로 약 37,700달러에 해당한다고 환산했습니다.',
+      textEn: 'Every fee paid on Pi Mainnet is added to a network fee pool, and each ledger records the pool’s running total. On Pi’s public Horizon API, ledger 30262446 — closed at 10:52:24 UTC on 14 December 2026 — recorded a fee_pool of 14,172,811.61 PI, and ledger 30383406, closed exactly seven days later at 10:52:24 UTC on 21 December, recorded 14,903,218.30 PI. The difference is 730,406.69 PI, which BSCN rounded to “730,407 PI” (the ledger values were re-read from the same API for this card). Comparing 55 earlier Monday-to-Monday weeks back to 24 November 2025, BSCN put the average week at 184,658 PI and the previous week at 422,490 PI (+73%), and reported this as the highest week in that sample. Earlier peaks were 359,625 PI in early November and 344,347 PI in mid-May; the quietest weeks in June saw about 44,000 PI. BSCN converted the total to about $37,700 at its publication-time price.'
+    },
+    {
+      tag: '일별 흐름 — 매일 10만 PI 이상, 12-18 정점 119,676 PI',
+      tagEn: 'The daily path — over 100,000 PI a day, peaking at 119,676 PI on 18 Dec',
+      text: '한 번의 튐이 아니라 며칠 이어졌습니다. BSCN 집계로 2026-12-15부터 12-19까지 닷새 연속 하루 수수료가 100,000 PI를 넘었고, 12-18에 119,676 PI로 가장 많았습니다. 12-20 일요일에는 88,212 PI로 줄었고, 12-21 월요일 첫 11시간은 23,703 PI였습니다. 다만 하루 수수료는 그날 성공한 거래의 양만이 아니라 실패한 거래가 낸 몫을 함께 더한 값입니다.',
+      textEn: 'It was not one spike but several days in a row. By BSCN’s count, daily fees topped 100,000 PI on each day from 15 to 19 December 2026, peaking at 119,676 PI on 18 December. They eased to 88,212 PI on Sunday the 20th, and the first 11 hours of Monday the 21st saw 23,703 PI. Daily fees, however, add what failed transactions paid to what successful ones paid — they do not measure successful activity alone.'
+    },
+    {
+      tag: '원인 — 실패 트랜잭션이 수수료의 약 90% (표본 991 레저)',
+      tagEn: 'The cause — failed transactions carried about 90% of the fees (991-ledger sample)',
+      text: 'BSCN이 그 주의 레저 가운데 무작위로 991개를 뽑아 보니, 실패 트랜잭션이 50건 이상 들어 있는 레저가 수수료의 약 90%를 차지했습니다. 같은 표본에서 실패 트랜잭션 수는 성공의 약 2.7배였습니다. 파이는 스텔라를 기반으로 한 소프트웨어 위에서 돌기 때문에, 블록에 들어간 뒤 실패한 트랜잭션도 수수료를 그대로 냅니다. 한 예로 2026-12-12 07:43:44 UTC에 닫힌 레저 30225622는 1,726.75 PI짜리 청구 가능 잔액 하나를 두고 500건을 보낸 블록이었고, 그중 499건이 실패했는데도 건당 1.0326582 PI(그날 기본 수수료의 약 52배)를 냈습니다. 이 블록 하나는 그날 수수료의 1%도 안 됐지만, 실패 트랜잭션이 몰린 레저가 수수료를 끌어올린다는 패턴은 같은 주 표본에서 확인됩니다.',
+      textEn: 'In a random sample of 991 ledgers from the week, BSCN found that ledgers containing 50 or more failed transactions accounted for about 90% of the fees. In the same sample, failed transactions outnumbered successful ones by roughly 2.7 to 1. Pi runs on Stellar-based software, so a transaction that fails after entering a block still pays its fee. One example: ledger 30225622, closed at 07:43:44 UTC on 12 December 2026, was a block of 500 transactions competing for a single 1,726.75 PI claimable balance. Only one succeeded; the 499 that failed still paid 1.0326582 PI each — about 52 times the day’s 0.01 PI base fee. That one block was under 1% of the day’s fees, but the same week’s sample shows the pattern: ledgers crowded with failed transactions are what lift the total.'
+    },
+    {
+      tag: '기본 수수료는 0.01 PI 그대로',
+      tagEn: 'The base fee is still 0.01 PI',
+      text: '수수료 단가가 올라서가 아닙니다. 카드 작성 시점 Pi Horizon의 fee_stats에서 last_ledger_base_fee는 100,000 스트롭, 즉 0.01 PI로 기존과 같았습니다. BSCN도 기본 수수료가 오르지 않았고 달라진 것은 거래량이라고 적었습니다. 2026-12-21 기준 Pi 코어팀 블로그 최신 글은 12-17 Pi DataLab 첫 과제와 12-10 DataLab 베타, 12-04 개발자 웹 콘솔이며, 수수료 인상이나 수수료 제도 변경을 알리는 공식 발표는 확인되지 않았습니다.',
+      textEn: 'The price per fee did not change. At the time of writing, Pi Horizon’s fee_stats showed last_ledger_base_fee at 100,000 stroops — 0.01 PI, as before. BSCN likewise noted that the base fee has not moved and that what changed is volume. As of 21 December 2026 the latest posts on the Pi Core Team blog are Pi DataLab’s first task (17 Dec), the DataLab beta (10 Dec) and the Developer Web Console (4 Dec); no official announcement of a fee increase or a fee-schedule change was found.'
+    },
+    {
+      tag: '판정 — 수수료 소각 총량만으로 “실사용 급증”을 단정할 수 없다',
+      tagEn: 'Verdict — total fee burn cannot establish a utility surge',
+      text: '수수료 풀 증가는 네트워크가 처리한 활동의 양을 보여 주는 지표이지만, 성공한 거래와 실패한 거래가 같은 수수료를 내는 구조라서 그대로 “실사용”이 되지 않습니다. 실사용 증가를 주장하려면 ① 성공 트랜잭션 수와 전체에서 차지하는 비중 ② 활성 주소 수 ③ 결제·앱 호출 같은 실제 유틸리티 거래가 함께 늘었는지를 봐야 합니다. 지금 확인되는 것은 “수수료가 최근 몇 주 사이 크게 늘었다”이고, 그 원인의 대부분은 실패 트랜잭션의 반복 지출입니다. “유틸리티 급증 신호”라고 단정하는 것은 과장이고 오해를 부릅니다.',
+      textEn: 'A rising fee pool shows how much activity the network processed, but successful and failed transactions pay the same fee, so it is not by itself a measure of real use. To argue that real use is growing, three things have to be shown together: (1) the number of successful transactions and their share of the whole; (2) active addresses; and (3) real utility transactions — payments and app calls — rising alongside. What is confirmed today is that fees have risen sharply over recent weeks, with failed transactions’ repeated spending as most of the cause. Calling it a “surge in utility” is overstated and misleads.'
+    },
+    {
+      tag: '직접 확인하는 법 — 시세가 아니라 Horizon 원장을 본다',
+      tagEn: 'How to check it yourself — read the Horizon ledger, not the price',
+      text: '누구나 같은 숫자를 대조할 수 있습니다. Pi Horizon API의 /ledgers/{번호}에서 fee_pool 값을 읽어 두 시점의 차이를 계산하고, /fee_stats에서 last_ledger_base_fee로 기본 수수료를 확인하면 됩니다. 이 카드의 두 레저는 30262446(12-14 10:52 UTC)과 30383406(12-21 10:52 UTC)입니다. 거래소 시세나 개인 게시글의 주장이 아니라 원장 기록만으로 측정의 대부분이 재현됩니다.',
+      textEn: 'Anyone can reproduce the same numbers. Read fee_pool from Pi Horizon API’s /ledgers/{sequence} for two dates and take the difference, and read last_ledger_base_fee from /fee_stats for the base fee. The two ledgers this card uses are 30262446 (14 Dec, 10:52 UTC) and 30383406 (21 Dec, 10:52 UTC). Ledger records alone reproduce most of the measurement — no exchange price or personal post needed.'
+    }
+  ],
+  sources: [
+    {
+      label: 'BSCN — Pi 주간 수수료 730,000 PI 보도 (2026-12-21)',
+      labelEn: 'BSCN — Pi weekly fees hit 730,000 PI (21 Dec 2026)',
+      url: 'https://bsc.news/news/pi-network-fees-730000-pi-week'
+    },
+    {
+      label: 'BSCN X 글 (2026-12-21)',
+      labelEn: 'BSCN on X (21 Dec 2026)',
+      url: 'https://x.com/BSCNews/status/2134960067300790476'
+    },
+    {
+      label: 'Pi Horizon API — ledger 30383406 (12-21 10:52 UTC)',
+      labelEn: 'Pi Horizon API — ledger 30383406 (21 Dec, 10:52 UTC)',
+      url: 'https://api.mainnet.minepi.com/ledgers/30383406'
+    },
+    {
+      label: 'Pi Horizon API — ledger 30262446 (12-14 10:52 UTC)',
+      labelEn: 'Pi Horizon API — ledger 30262446 (14 Dec, 10:52 UTC)',
+      url: 'https://api.mainnet.minepi.com/ledgers/30262446'
+    },
+    {
+      label: 'Pi Horizon API — fee_stats (기본 수수료)',
+      labelEn: 'Pi Horizon API — fee_stats (base fee)',
+      url: 'https://api.mainnet.minepi.com/fee_stats'
+    },
+    {
+      label: 'Pi 공식 블로그 (최신 공지)',
+      labelEn: 'Official Pi blog (latest posts)',
+      url: 'https://minepi.com/blog/'
+    },
+    {
+      label: 'BSCN — 499 실패 트랜잭션 블록 (2026-12-14)',
+      labelEn: 'BSCN — the 499-failed-transaction block (14 Dec 2026)',
+      url: 'https://bsc.news/news/pi-network-fee-pool-14-million-pi'
+    },
+    {
+      label: 'BSCN — 주간 수수료 2배 초과 보도 (2026-12-14)',
+      labelEn: 'BSCN — weekly fees more than double the usual pace (14 Dec 2026)',
+      url: 'https://bsc.news/news/pi-network-weekly-fees-double'
+    }
+  ]
+};
+
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [PI_WEEKLY_FEES_CHECK, PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -2019,6 +2132,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'pi-weekly-fees-730k-2026': {
+    category: { ko: '파이 · 온체인', en: 'Pi · On-chain' },
+    verdict: { ko: '과장 · 오해', en: 'Overstated' },
+    tone: 'red'
+  },
   'pi-reel-truth-2026': {
     category: { ko: '파이 · 논란', en: 'Pi · Claims' },
     verdict: { ko: '부분 사실', en: 'Partly true' },
