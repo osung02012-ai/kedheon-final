@@ -28,6 +28,7 @@ export default function AccRow({
   titleNoTranslate = false,
   meta,
   accent = 'plain',
+  footer,
   children,
 }: {
   id: string;
@@ -39,6 +40,8 @@ export default function AccRow({
   meta?: React.ReactNode;
   /** red = "막히면 이렇게" 같은 주의 항목 */
   accent?: 'plain' | 'red';
+  /** 접힌 상태에서도 보이는 요약 하단 1줄 — 토글 버튼 밖에 그려 카드 열기·닫기와 겹치지 않는다(2026-12-23). */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const panelId = `acc-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
@@ -80,6 +83,9 @@ export default function AccRow({
           ▾
         </span>
       </button>
+
+      {/* 요약 하단 1줄 — 카드를 펼치지 않아도 보인다. 토글 버튼 바깥이라 링크 클릭이 카드 열기·닫기로 번지지 않는다. */}
+      {footer && <div className="-mt-2 pb-2.5">{footer}</div>}
 
       {/* 접혀 있어도 DOM에는 남기고 hidden 으로 가린다 — aria-controls가 가리키는 대상이 항상 존재한다. */}
       <div

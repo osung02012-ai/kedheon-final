@@ -2597,13 +2597,16 @@ const CheckCard = ({
   likeMsg,
   onLike,
   shareMsg,
-  onShare
+  onShare,
+  topBar
 }: {
   check: CheckBlock;
   ko: boolean;
   latest?: boolean;
   expanded?: boolean;
   onToggle: () => void;
+  /** 이 카드 맨 위 안쪽에 붙는 1줄(예: Hangang 복귀 문맥 바) — 펼친 카드에만 넘긴다(2026-12-23 후속). */
+  topBar?: React.ReactNode;
   /** Pi 로그인 여부 — false 면 펼친 카드의 전문(루머·팩트 근거)·동의 투표를 잠근다(요약·출처는 공개). */
   authenticated?: boolean;
   /** 잠금 패널의 'Pi로 로그인' — 기존 requireAuth 흐름을 연다. */
@@ -2623,6 +2626,8 @@ const CheckCard = ({
       /* 딥링크·클릭으로 펼칠 때 상단 헤더 + Pi Browser 안내 띠 아래에서 카드가 시작하도록 */
       style={{ scrollMarginTop: 'calc(6rem + var(--ff-notice-h, 0px))' }}
     >
+      {/* 문맥 바(Hangang 복귀) — 자동 스크롤되는 이 카드의 맨 위 안쪽에 붙어 첫 화면에서 바로 보인다. */}
+      {topBar}
       {/* ── 목록 행: 이 줄 전체가 '전문 보기' 버튼이다 ── */}
       <button
         type="button"
@@ -2895,6 +2900,7 @@ const CheckCard = ({
 const LatestFactCheck = ({
   ko,
   openSlug,
+  fromBar,
   onToggle,
   authenticated = false,
   onVerify,
@@ -2903,6 +2909,8 @@ const LatestFactCheck = ({
 }: {
   ko: boolean;
   openSlug?: string | null;
+  /** 펼쳐진 카드 맨 위 안쪽에 붙일 1줄(Hangang 복귀 문맥 바, 2026-12-23 후속). */
+  fromBar?: React.ReactNode;
   onToggle: (slug: string) => void;
   /** Pi 로그인 여부 — 미로그인이면 펼친 카드의 전문(루머·팩트 근거)을 잠근다. */
   authenticated?: boolean;
@@ -2929,6 +2937,7 @@ const LatestFactCheck = ({
         ko={ko}
         latest={i === 0}
         expanded={openSlug === c.slug}
+        topBar={openSlug === c.slug ? fromBar : null}
         onToggle={() => onToggle(c.slug)}
         authenticated={authenticated}
         {...(onVerify ? { onVerify } : {})}
@@ -3400,14 +3409,17 @@ export default function FactFilterPage({
   }, [openSlug]);
 
   // 펼친 카드가 헤더 아래에서 시작하도록 부드럽게 스크롤(클릭·딥링크 모두 같은 동작).
+  //  · Hangang 에서 온 문맥 바(`?from=`)가 있으면 카드가 아니라 그 바를 맨 위로 올린다 —
+  //    카드만 올리면 바가 화면 밖으로 밀려나기 때문(2026-12-23 후속).
   useEffect(() => {
     if (!openSlug) return;
     const timer = window.setTimeout(() => {
-      const el = document.getElementById(`topic-${openSlug}`);
+      const bar = fromContext ? document.getElementById('ff-from-bar') : null;
+      const el = bar ?? document.getElementById(`topic-${openSlug}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [openSlug]);
+  }, [openSlug, fromContext]);
 
   /** 주소창에 열린 주제를 남긴다 — 새로고침·주소 복사가 같은 카드를 연다. 방문 기록은 쌓지 않는다. */
   const writeTopicToUrl = (slug: string | null) => {
@@ -4415,6 +4427,24 @@ export default function FactFilterPage({
     alert(ko ? '검증 지지 투표가 완료되었습니다 (+1 BEOM)' : 'Verification vote cast (+1 BEOM)');
   };
 
+  /**
+   * 돌아가기 문맥 바 — Hangang 에서 `?from=hangang-arrival` 로 들어왔을 때만 그리는 1줄(1px 하단선).
+   *  · 2026-12-23 후속: `?topic=` 딥링크는 자동 스크롤로 <main> 맨 위가 화면 밖으로 밀리므로,
+   *    카드가 펼쳐진 경우(CHECK 탭)에는 자동 스크롤되는 그 카드의 상단 안쪽에 붙여 첫 화면에서 바로 보이게 한다.
+   */
+  const fromBar = fromContext ? (
+    <a
+      id="ff-from-bar"
+      href={ko ? fromContext.hrefKo : fromContext.hrefEn}
+      style={{ scrollMarginTop: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}
+      className="block border-b border-[#e5e8eb] py-1.5 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
+    >
+      {ko ? fromContext.ko : fromContext.en}
+    </a>
+  ) : null;
+  /** 문맥 바가 자동 스크롤되는 카드 안으로 들어가는 조건 — CHECK 탭에서 카드가 펼쳐져 있을 때만. */
+  const fromBarInCard = !!fromBar && activeTab === 'CHECK' && !!openSlug;
+
   return (
     <div className="flex flex-col items-center bg-white min-h-dvh text-[#191f28] font-sans w-full kd-dock-space selection:bg-[#e5e8eb] overflow-x-clip">
 
@@ -4443,15 +4473,9 @@ export default function FactFilterPage({
 
       <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl px-4 py-3 space-y-3">
 
-        {/* 돌아가기 문맥 바 — Hangang 에서 `?from=hangang-arrival` 로 들어왔을 때만, 1px 하단선 한 줄 */}
-        {fromContext && (
-          <a
-            href={ko ? fromContext.hrefKo : fromContext.hrefEn}
-            className="block border-b border-[#e5e8eb] pb-2 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
-          >
-            {ko ? fromContext.ko : fromContext.en}
-          </a>
-        )}
+        {/* 돌아가기 문맥 바 — Hangang 에서 `?from=hangang-arrival` 로 들어왔을 때만, 1px 하단선 한 줄.
+            카드가 펼쳐진 경우엔 그 카드 상단 안쪽(fromBarInCard)에 붙으므로 여기서는 그리지 않는다. */}
+        {fromBar && !fromBarInCard && fromBar}
 
         {/* Hero — 케데헌 기준 1호(무박스 편집 레이아웃): 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
@@ -4584,6 +4608,7 @@ export default function FactFilterPage({
             <LatestFactCheck
               ko={ko}
               openSlug={openSlug}
+              fromBar={fromBarInCard ? fromBar : null}
               onToggle={toggleTopic}
               authenticated={authenticated}
               onVerify={() => requireAuth(ko ? '전문 열람' : 'Full check')}

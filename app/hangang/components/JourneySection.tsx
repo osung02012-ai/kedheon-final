@@ -60,6 +60,20 @@ export default function JourneySection({
             onToggle={() => toggle(c.id)}
             icon={c.icon}
             title={tr(c.title, lang)}
+            /* FactFilter 출처·정정 링크 — 카드를 펼치지 않은 기본(접힘) 상태에서도 보이도록 요약 하단 1줄에 둔다(2026-12-23). */
+            footer={
+              c.factTopic ? (
+                <a
+                  href={`https://factfilter.kedheon.com/?topic=${encodeURIComponent(c.factTopic)}&lang=${lang === 'KR' ? 'ko' : 'en'}&from=hangang-arrival`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  className="inline-block t-tag font-semibold text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28]"
+                >
+                  {tr(JLABEL.factCheckLink, lang)}
+                </a>
+              ) : undefined
+            }
           >
             <Requirement kind={c.badge} lang={lang} />
             <p className="t-body text-neutral-600">{tr(c.body, lang)}</p>
@@ -82,17 +96,6 @@ export default function JourneySection({
                   </a>
                 )}
               </div>
-            )}
-            {/* FactFilter 출처·정정 링크 — 이 카드에 factTopic 이 있을 때만 1줄 (2026-12-23 P0-D) */}
-            {c.factTopic && (
-              <a
-                href={`https://factfilter.kedheon.com/?topic=${encodeURIComponent(c.factTopic)}&lang=${lang === 'KR' ? 'ko' : 'en'}&from=hangang-arrival`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block pt-0.5 t-tag font-semibold text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28]"
-              >
-                {tr(JLABEL.factCheckLink, lang)}
-              </a>
             )}
           </AccRow>
         ))}
