@@ -4534,7 +4534,7 @@ export default function FactFilterPage({
           </div>
           <button
             onClick={() => window.location.href = appHref('/', ko ? 'ko' : 'en')}
-            className="hidden min-[480px]:inline shrink-0 t-btn text-[#6b7684] hover:text-[#191f28] transition-colors whitespace-nowrap"
+            className="inline ml-auto shrink-0 t-btn text-[#6b7684] hover:text-[#191f28] transition-colors whitespace-nowrap"
           >
             {ko ? '케데헌 홈' : 'Kedheon'} →
           </button>

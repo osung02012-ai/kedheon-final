@@ -4,8 +4,9 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePi } from './PiProvider';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
-import { PASS_TEXT, passT, type PassLang } from './pass-i18n';
+import { PASS_TEXT, passT, PASS_LANG_CODE, type PassLang } from './pass-i18n';
 import { formatPassDate, PASS_PRODUCT } from '../lib/passPlan';
+import { appHref } from '../lib/appHref';
 import { loadPass, refreshCounter, usePass } from './passStore';
 
 /**
@@ -280,6 +281,14 @@ export default function PassSheet({
         )}
 
         {msg && <p className="t-tag text-[#dc2626] leading-relaxed">{msg}</p>}
+
+        {/* 본진(kedheon.com/pass) 통합 패스 허브 — 서브도메인에서도 본도메인 주소로 간다(P0-C appHref) */}
+        <a
+          href={appHref('/pass', PASS_LANG_CODE[lang])}
+          className="block w-full text-center border border-neutral-200 rounded-lg py-2 t-tag text-neutral-700 hover:border-neutral-900 hover:text-black transition-colors"
+        >
+          {t('hubLink')}
+        </a>
 
         <p className="t-tag text-neutral-500 leading-relaxed border-t border-neutral-100 pt-2">{t('note')}</p>
       </div>

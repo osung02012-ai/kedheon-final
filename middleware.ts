@@ -73,7 +73,7 @@ function legacyWolnambbongRedirect(hosts: string[], pathname: string, search: st
  * 2026-12-13 브랜드 1단계 — 대문(`/`)과 소개(`/about`)도 언어를 받는다.
  *   대문·소개는 **영어가 기본**이므로, 언어 파라미터가 없어도 `en` 을 실어 보낸다(EN_DEFAULT_PATHS).
  */
-const LANG_APPS = ['/about', '/factfilter', '/hangang'];
+const LANG_APPS = ['/about', '/factfilter', '/hangang', '/privacy', '/terms'];
 const LANG_HOSTS = new Set(['factfilter.kedheon.com', 'hangang.kedheon.com']);
 
 /** 언어 파라미터가 없으면 영어로 그리는 경로 — 본도메인 대문·소개 페이지. */

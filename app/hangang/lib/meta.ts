@@ -16,10 +16,17 @@ import { LANG_TAG, ui, type Lang } from './i18n';
 /** 표준 주소 — hangang.kedheon.com/ 와 kedheon.com/hangang 이 같은 화면이라 오리진 한 곳만 알린다. */
 export const HANGANG_ORIGIN = 'https://hangang.kedheon.com/';
 
-/** 대표 이미지(한강 호랑이 + 먹물 'H'). 언어와 무관하게 같은 그림을 쓴다. */
-const OG_IMAGE = '/hangang-hero-emerald.jpg';
+/**
+ * 대표 이미지 — 1200×630 전용 영문 OG(2026-12-23).
+ *  기존 1024×1024 정사각 아트를 그대로 쓰면 X·메신저 카드에서 좌우가 잘려 보이고
+ *  영문 공유 링크에도 국문·정사각 카드가 뜨던 문제를 없앤다.
+ *  원화(hangang-hero-emerald.jpg)는 앱 첫 화면 얼굴로 그대로 남기고, 공유 카드만 1.91:1 전용본이다.
+ */
+const OG_IMAGE = '/og/hangang-og-en.jpg';
+const OG_IMAGE_WIDTH = 1200;
+const OG_IMAGE_HEIGHT = 630;
 const OG_IMAGE_ALT =
-  'Hangang tiger guardian — classic Korean minhwa painting with emerald night river, full moon and hangang.pi nameplate';
+  'Hangang — K-culture travel guide, Seoul to Jeju. A tiger in hanbok and gat beneath a full moon over an emerald river; free in 10 languages.';
 
 /** Open Graph 의 locale 표기(언어_지역). */
 const OG_LOCALE: Record<Lang, string> = {
@@ -107,8 +114,9 @@ export function hangangMetadata(lang: Lang = 'KR'): Metadata {
       images: [
         {
           url: OG_IMAGE,
-          width: 1024,
-          height: 1024,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          type: 'image/jpeg',
           alt: OG_IMAGE_ALT
         }
       ]

@@ -15,6 +15,12 @@ export const PASS_LANG_INDEX: Record<PassLang, number> = {
   KR: 0, EN: 1, CN: 2, JP: 3, ES: 4, VN: 5, FR: 6, PT: 7, RU: 8, ID: 9
 };
 
+/** PassLang(대문자) → 공유 링크·앱 이동에 쓰는 `?lang=` 코드 */
+export const PASS_LANG_CODE: Record<PassLang, string> = {
+  KR: 'ko', EN: 'en', CN: 'zh', JP: 'ja', ES: 'es',
+  VN: 'vi', FR: 'fr', PT: 'pt', RU: 'ru', ID: 'id'
+};
+
 export const PASS_TEXT = {
   /** 헤더 배지 — 미로그인·로그인 전 */
   badgeIdle: ['π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS', 'π PASS'],
@@ -35,18 +41,18 @@ export const PASS_TEXT = {
     'Kedheon.pi Pass · 30 дней',
     'Kedheon.pi Pass · 30 hari'
   ],
-  /** 한 줄 범위 */
+  /** 한 줄 범위 — 같은 Pi 계정으로 3앱이 하나의 패스를 쓴다(2026-12-23 P0 보강) */
   subtitle: [
-    '한 번 결제로 Kedheon · FactFilter · Hangang',
-    'One payment covers Kedheon · FactFilter · Hangang',
-    '一次付费通行 Kedheon · FactFilter · Hangang',
-    '1回の支払いで Kedheon · FactFilter · Hangang',
-    'Un solo pago para Kedheon · FactFilter · Hangang',
-    'Một lần thanh toán cho Kedheon · FactFilter · Hangang',
-    'Un seul paiement pour Kedheon · FactFilter · Hangang',
-    'Um pagamento para Kedheon · FactFilter · Hangang',
-    'Одна оплата — Kedheon · FactFilter · Hangang',
-    'Sekali bayar untuk Kedheon · FactFilter · Hangang'
+    '한 번 결제로 Kedheon · FactFilter · Hangang (같은 Pi 계정)',
+    'One payment covers Kedheon · FactFilter · Hangang (same Pi account)',
+    '一次付费通行 Kedheon · FactFilter · Hangang（同一 Pi 账户）',
+    '1回の支払いで Kedheon · FactFilter · Hangang（同じ Pi アカウント）',
+    'Un solo pago para Kedheon · FactFilter · Hangang (misma cuenta Pi)',
+    'Một lần thanh toán cho Kedheon · FactFilter · Hangang (cùng tài khoản Pi)',
+    'Un seul paiement pour Kedheon · FactFilter · Hangang (même compte Pi)',
+    'Um pagamento para Kedheon · FactFilter · Hangang (mesma conta Pi)',
+    'Одна оплата — Kedheon · FactFilter · Hangang (один аккаунт Pi)',
+    'Sekali bayar untuk Kedheon · FactFilter · Hangang (akun Pi yang sama)'
   ],
   statusActive: [
     '{date}까지 · D-{d}',
@@ -96,18 +102,37 @@ export const PASS_TEXT = {
     'Номер участника ожидается',
     'Nomor anggota tertunda'
   ],
+  /**
+   * 상태 칩 — 코드는 KYC 결과를 조회하지 않는다(로그인 시 uid·username만 확인).
+   * 2026-12-23 P0-B: 'Human-Verified · Pi KYC' → 'Pi sign-in'. 비로그인 상태에도 뜨는 칩이라
+   * 인증한 것처럼 보이지 않게 실제 확인 사실(Pi 로그인)만 적는다.
+   */
   humanVerified: [
-    '본인 확인 · Pi KYC',
-    'Human-Verified · Pi KYC',
-    '真人已验证 · Pi KYC',
-    '本人確認済み · Pi KYC',
-    'Verificado · Pi KYC',
-    'Đã xác thực · Pi KYC',
-    'Vérifié · Pi KYC',
-    'Verificado · Pi KYC',
-    'Подтверждён · Pi KYC',
-    'Terverifikasi · Pi KYC'
+    'Pi 로그인',
+    'Pi sign-in',
+    'Pi 登录',
+    'Pi ログイン',
+    'Inicio de sesión Pi',
+    'Đăng nhập Pi',
+    'Connexion Pi',
+    'Login Pi',
+    'Вход через Pi',
+    'Masuk dengan Pi'
   ],
+  /** /pass 통합 허브로 이동 — 본진(kedheon.com/pass)에서 패스 상태·결제 내역을 본다 */
+  hubLink: [
+    'Kedheon 패스 허브에서 관리 →',
+    'Manage at the Kedheon pass hub →',
+    '前往 Kedheon 通行证中心管理 →',
+    'Kedheon パスハブで管理 →',
+    'Gestionar en el hub de pases de Kedheon →',
+    'Quản lý tại trung tâm Pass của Kedheon →',
+    'Gérer sur le hub Pass de Kedheon →',
+    'Gerenciar no hub de passes do Kedheon →',
+    'Управлять в хабе Pass Kedheon →',
+    'Kelola di hub Pass Kedheon →'
+  ],
+  hubShort: ['패스 허브', 'Pass hub', '通行证中心', 'パスハブ', 'Hub de pases', 'Trung tâm Pass', 'Hub Pass', 'Hub de passes', 'Хаб Pass', 'Hub Pass'],
   benefitKedheon: [
     'Kedheon — BEOM 적립 ×1.5 · 통합 패스 관리',
     'Kedheon — BEOM rewards ×1.5 · unified pass control',

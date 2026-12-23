@@ -92,7 +92,7 @@ const KO_SECTIONS: Section[] = [
       },
       {
         type: 'li',
-        text: '이용자는 자신의 Pi 계정으로 로그인하며 1인 1계정을 원칙으로 합니다. KYC가 필요한 투표·예약은 Pi Network가 확인한 1인 1계정 기준으로 처리됩니다.',
+        text: '이용자는 자신의 Pi 계정으로 로그인하며 1인 1계정을 원칙으로 합니다. 앱은 KYC 결과를 조회하지 않고, 로그인한 Pi 계정(uid) 기준으로 투표·예약을 처리합니다.',
       },
       {
         type: 'li',
@@ -221,7 +221,7 @@ const KO_SECTIONS: Section[] = [
       },
       {
         type: 'li',
-        text: 'Hangang의 예약·문의는 이용자의 요청을 접수하는 단계입니다. KYC로 확인된 호스트의 확인 후 실제 결제와 정산이 이루어지며, 요청이 접수되었다고 예약이 확정되는 것은 아닙니다.',
+        text: 'Hangang의 예약·문의는 이용자의 요청을 접수하는 단계입니다. 담당 운영자(호스트)의 확인 후 실제 결제와 정산이 이루어지며, 요청이 접수되었다고 예약이 확정되는 것은 아닙니다.',
       },
       {
         type: 'li',
@@ -398,7 +398,7 @@ const EN_SECTIONS: Section[] = [
       },
       {
         type: 'li',
-        text: 'You sign in with your own Pi account, one person to one account. Voting and booking that require KYC are processed on the one-person-one-account basis verified by Pi Network.',
+        text: 'You sign in with your own Pi account, one person to one account. The apps do not look up KYC results; voting and booking are handled per signed-in Pi account (uid).',
       },
       {
         type: 'li',
@@ -524,7 +524,7 @@ const EN_SECTIONS: Section[] = [
       { type: 'li', text: 'Approval, completion and refunds follow Pi Network’s policy and procedure.' },
       {
         type: 'li',
-        text: 'A Hangang booking or inquiry is a request from you. Actual payment and settlement take place after a KYC-verified host confirms it; a received request is not a confirmed booking.',
+        text: 'A Hangang booking or inquiry is a request from you. Actual payment and settlement take place after the operator (host) confirms it; a received request is not a confirmed booking.',
       },
       {
         type: 'li',
@@ -656,8 +656,21 @@ const EN_SECTIONS: Section[] = [
   },
 ];
 
-export default function TermsDoc() {
-  const [lang, setLang] = useState<Lang>('ko');
+export default function TermsDoc({ initialLang = 'ko' }: { initialLang?: Lang }) {
+  /* `?lang=en` 자동 전환 — 서버(page.tsx)가 searchParams 를 읽어 첫 렌더 언어를 넘긴다(SSR·하이드레이션 일치). */
+  const [lang, setLang] = useState<Lang>(initialLang);
+
+  const chooseLang = (next: Lang) => {
+    setLang(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === 'en') url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* URL 을 못 바꿔도 화면 언어는 바뀐다 */
+    }
+  };
 
   // 다른 앱들과 같이 문서 언어를 선택 언어에 맞춘다(브라우저 자동번역 오작동 방지).
   useEffect(() => {
@@ -682,7 +695,7 @@ export default function TermsDoc() {
             </div>
           </div>
           <a
-            href="/"
+            href={ko ? '/' : '/?lang=en'}
             className="shrink-0 t-tag px-2.5 py-1.5 rounded-lg border border-neutral-300 text-neutral-600 hover:text-black hover:border-black transition-colors cursor-pointer"
           >
             ← {ko ? '홈으로 돌아가기' : 'Back to home'}
@@ -711,7 +724,7 @@ export default function TermsDoc() {
             <div className="shrink-0 flex items-center gap-1 bg-neutral-100 rounded-lg p-0.5" role="group" aria-label="Language">
               <button
                 type="button"
-                onClick={() => setLang('ko')}
+                onClick={() => chooseLang('ko')}
                 className={`t-tag px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   ko ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
                 }`}
@@ -721,7 +734,7 @@ export default function TermsDoc() {
               <button
                 type="button"
                 translate="no"
-                onClick={() => setLang('en')}
+                onClick={() => chooseLang('en')}
                 className={`notranslate t-tag px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   !ko ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
                 }`}
@@ -815,13 +828,13 @@ export default function TermsDoc() {
 
         <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
           <a
-            href="/privacy"
+            href={ko ? '/privacy' : '/privacy?lang=en'}
             className="t-tag px-3 py-2 rounded-lg border border-neutral-300 text-neutral-600 hover:text-black hover:border-black transition-colors cursor-pointer"
           >
             {ko ? '개인정보 처리방침' : 'Privacy Policy'}
           </a>
           <a
-            href="/"
+            href={ko ? '/' : '/?lang=en'}
             className="t-tag px-3 py-2 rounded-lg border border-neutral-300 text-neutral-600 hover:text-black hover:border-black transition-colors cursor-pointer"
           >
             ← {ko ? '홈으로 돌아가기' : 'Back to home'}

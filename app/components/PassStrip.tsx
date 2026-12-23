@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import PassSheet from './PassSheet';
-import { passT, type PassLang } from './pass-i18n';
+import { passT, PASS_LANG_CODE, type PassLang } from './pass-i18n';
+import { appHref } from '../lib/appHref';
 import { usePass } from './passStore';
 
 /**
@@ -48,12 +49,21 @@ export default function PassStrip({
           )}
           {text}
         </p>
-        <button
-          onClick={() => setOpen(true)}
-          className="tap-target shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
-        >
-          {t('more')} →
-        </button>
+        <div className="shrink-0 flex items-center gap-2 whitespace-nowrap">
+          {/* 본진 통합 패스 허브(/pass) — 서브도메인에서도 kedheon.com/pass 로 간다 */}
+          <a
+            href={appHref('/pass', PASS_LANG_CODE[lang])}
+            className="tap-target t-tag text-[#6b7684] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors whitespace-nowrap"
+          >
+            {t('hubShort')} ↗
+          </a>
+          <button
+            onClick={() => setOpen(true)}
+            className="tap-target shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
+          >
+            {t('more')} →
+          </button>
+        </div>
       </div>
 
       <PassSheet open={open} onClose={() => setOpen(false)} lang={lang} app={app} />

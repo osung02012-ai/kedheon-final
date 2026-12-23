@@ -231,7 +231,7 @@ test('주요 컴포넌트 KR 라벨 — 후원 등급 · 기여 · 보상 · 본
   ok(!rewards.includes("eyebrow: 'MY CONTRIBUTION',\n    title: '내 기여'") , 'MapaeRewards KR 에 MY CONTRIBUTION 잔존');
   ok(grade.includes("eyebrow: '후원 등급'"), 'MapaeGrade KR eyebrow');
   ok(grade.includes("title: '마패 등급'"), 'MapaeGrade KR title 유지');
-  ok(pass.includes("'본인 확인 · Pi KYC'"), 'pass-i18n KR humanVerified');
+  ok(pass.includes("'Pi 로그인'") && !pass.includes('본인 확인 · Pi KYC'), 'pass-i18n KR humanVerified');
 });
 
 if (failures.length > 0) {

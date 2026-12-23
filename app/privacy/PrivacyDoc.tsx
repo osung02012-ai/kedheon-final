@@ -102,7 +102,7 @@ const KO_SECTIONS: Section[] = [
   {
     title: '3. 이용 목적',
     blocks: [
-      { type: 'li', text: '앱 기능 제공 — 로그인 상태 유지, KYC 국가 기준 투표·제보, 포인트(BEOM) 집계, 결제 확인.' },
+      { type: 'li', text: '앱 기능 제공 — 로그인 상태 유지, 국가별 원장 기준 투표·제보, 포인트(BEOM) 집계, 결제 확인.' },
       { type: 'li', text: '어뷰징 방지 — 중복 투표·다중 계정·비정상 요청 차단, 원장 무결성 유지.' },
       { type: 'li', text: '유틸리티 집계 — 국가별 참여 수, 방문 추이 등 개인을 식별하지 않는 통계 산출.' },
       { type: 'li', text: '문의 응대와 서비스 공지.' },
@@ -276,7 +276,7 @@ const EN_SECTIONS: Section[] = [
   {
     title: '3. Why we use it',
     blocks: [
-      { type: 'li', text: 'To provide the apps — keeping you signed in, country-based voting and reporting, BEOM point aggregation, payment confirmation.' },
+      { type: 'li', text: 'To provide the apps — keeping you signed in, voting and reporting on each country’s ledger, BEOM point aggregation, payment confirmation.' },
       { type: 'li', text: 'To prevent abuse — blocking duplicate votes, multi-account activity and abnormal requests, and keeping the ledgers intact.' },
       { type: 'li', text: 'To measure utility — participation counts by country and visit trends, in a form that does not identify anyone.' },
       { type: 'li', text: 'To answer your inquiries and post service notices.' },
@@ -381,8 +381,21 @@ const EN_SECTIONS: Section[] = [
   },
 ];
 
-export default function PrivacyDoc() {
-  const [lang, setLang] = useState<Lang>('ko');
+export default function PrivacyDoc({ initialLang = 'ko' }: { initialLang?: Lang }) {
+  /* `?lang=en` 자동 전환 — 서버(page.tsx)가 searchParams 를 읽어 첫 렌더 언어를 넘긴다(SSR·하이드레이션 일치). */
+  const [lang, setLang] = useState<Lang>(initialLang);
+
+  const chooseLang = (next: Lang) => {
+    setLang(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === 'en') url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* URL 을 못 바꿔도 화면 언어는 바뀐다 */
+    }
+  };
 
   // 다른 앱들과 같이 문서 언어를 선택 언어에 맞춘다(브라우저 자동번역 오작동 방지).
   useEffect(() => {
@@ -407,7 +420,7 @@ export default function PrivacyDoc() {
             </div>
           </div>
           <a
-            href="/"
+            href={ko ? '/' : '/?lang=en'}
             className="shrink-0 t-tag px-2.5 py-1.5 rounded-lg border border-neutral-300 text-neutral-600 hover:text-black hover:border-black transition-colors cursor-pointer"
           >
             ← {ko ? '홈으로 돌아가기' : 'Back to home'}
@@ -436,7 +449,7 @@ export default function PrivacyDoc() {
             <div className="shrink-0 flex items-center gap-1 bg-neutral-100 rounded-lg p-0.5" role="group" aria-label="Language">
               <button
                 type="button"
-                onClick={() => setLang('ko')}
+                onClick={() => chooseLang('ko')}
                 className={`t-tag px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   ko ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
                 }`}
@@ -446,7 +459,7 @@ export default function PrivacyDoc() {
               <button
                 type="button"
                 translate="no"
-                onClick={() => setLang('en')}
+                onClick={() => chooseLang('en')}
                 className={`notranslate t-tag px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   !ko ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
                 }`}
@@ -540,7 +553,7 @@ export default function PrivacyDoc() {
 
         <div className="flex justify-center mt-2">
           <a
-            href="/"
+            href={ko ? '/' : '/?lang=en'}
             className="t-tag px-3 py-2 rounded-lg border border-neutral-300 text-neutral-600 hover:text-black hover:border-black transition-colors cursor-pointer"
           >
             ← {ko ? '홈으로 돌아가기' : 'Back to home'}

@@ -9,6 +9,8 @@ import HackathonNote from '../components/HackathonNote';
 import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
+import PassBadge from '../components/PassBadge';
+import PassStrip from '../components/PassStrip';
 import LangSelect from '../components/LangSelect';
 import JourneySection from './components/JourneySection';
 import TicketsSection from './components/TicketsSection';
@@ -405,6 +407,7 @@ export default function HangangApp() {
         {/* 대표 타이틀 바로 아래 — 파이 연결 · 언어 (케데헌과 같은 밑줄 컨트롤 바) */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-[#e5e8eb] pb-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+            <PassBadge lang={lang} app="hangang" />
             <PiBadge en={lang !== 'KR'} />
             <LangSelect
               value={lang}
@@ -426,6 +429,9 @@ export default function HangangApp() {
           <BeomValueNote lang={lang === 'KR' ? 'KR' : 'EN'} />
           <BeomRules lang={lang === 'KR' ? 'KR' : 'EN'} app="hangang" className="mt-1" showHomeLink />
         </div>
+
+        {/* Kedheon.pi Pass 한 줄 — FactFilter 와 같은 자리·같은 규격(본진 통합 결제·3앱 공용) */}
+        <PassStrip app="hangang" lang={lang} className="mt-2" />
 
         {/* 만 18세 미만 안내 — Pi 연결 바로 아래, 무료 기능은 모두 열려 있음을 함께 밝힌다. */}
         <aside

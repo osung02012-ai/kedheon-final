@@ -30,6 +30,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PrivacyPage() {
-  return <PrivacyDoc />;
+export default async function PrivacyPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const raw = Array.isArray(params.lang) ? params.lang[0] : params.lang;
+  const code = String(raw ?? '').trim().toLowerCase().split('-')[0];
+  /* `?lang=en` 자동 영문 — 첫 렌더부터 영문으로 그려 SSR·하이드레이션이 일치한다. 나머지는 기존처럼 한국어. */
+  const initialLang = code === 'en' ? 'en' : 'ko';
+  return <PrivacyDoc initialLang={initialLang} />;
 }

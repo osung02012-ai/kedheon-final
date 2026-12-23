@@ -163,7 +163,7 @@ export interface PayProductInput {
 export async function payProduct(input: PayProductInput): Promise<PayOutcome> {
   const base = { productId: input.productId };
   if (!input.accessToken) {
-    return { ...base, ok: false, status: 'login_required', message: 'π KYC 로그인이 필요합니다.' };
+    return { ...base, ok: false, status: 'login_required', message: 'π 로그인이 필요합니다.' };
   }
 
   const catalog = input.catalog ?? (await loadCatalog()).items;
