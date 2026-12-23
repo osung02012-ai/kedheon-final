@@ -49,6 +49,9 @@ const DOCK_ITEMS: { name: string; path: string }[] = [
 export default function AppDock({ active }: { active: string }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [edge, setEdge] = useState({ left: false, right: false });
+  /** 하이드레이션 뒤에만 서브도메인·언어를 읽는다 — SSR 과 첫 클라이언트 렌더의 href 를 같게 맞추기 위해서다. */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const measure = useCallback(() => {
     const el = rowRef.current;
@@ -106,7 +109,7 @@ export default function AppDock({ active }: { active: string }) {
               <a
                 key={app.name}
                 translate="no"
-                href={appHrefOf(app.path, currentLangParam())}
+                href={mounted ? appHrefOf(app.path, currentLangParam()) : app.path}
                 data-active={isActive ? 'true' : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={e => {
