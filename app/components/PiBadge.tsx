@@ -7,9 +7,10 @@ import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 /**
  * 상단 상태 배지 + Pi 연결 안내 패널
- *  - Pi Browser + KYC 인증 완료: 🟢 π KYC @username
+ *  - Pi Browser + Pi 로그인 완료: 🟢 π Pi @username (2026-12-23 P0-B: KYC @ → Pi @)
  *  - 일반 웹 브라우저: ⚪ π Pi 연결 → 누르면 Pi Browser 안내(에러·팝업 없이 웹 체험 유지)
  *  - 안내 패널은 portal로 body에 붙여, sticky·blur 네비게이션 안에서도 화면 기준으로 뜬다.
+ *  - Pi 로그인은 닉네임·uid만 확인하고 KYC 결과는 받지 않는다 — 문구를 그 기준에 맞춘다.
  */
 export default function PiBadge({ en = false, className = '' }: { en?: boolean; className?: string }) {
   const { status, username, inPiBrowser, connect } = usePi();
@@ -39,7 +40,7 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
         : 'bg-gray-300';
 
   const label = connected
-    ? `KYC @${username}`
+    ? `Pi @${username}`
     : status === 'connecting'
       ? (en ? 'linking' : 'Pi 연결 중')
       : (en ? 'Pi connect' : 'Pi 연결');
@@ -72,15 +73,15 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
           <div className="min-w-0">
             <h3 id={titleId} className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black">
               {connected
-                ? (en ? 'Pi KYC identity connected' : 'Pi KYC 실명 인증 연결됨')
+                ? (en ? 'Signed in with Pi' : 'Pi 로그인됨')
                 : (en ? 'Connect your Pi account' : 'Pi 계정 연결')}
             </h3>
             <p className="text-neutral-500 text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-bold mt-0.5 break-all">
               {connected
                 ? `@${username}`
                 : inPiBrowser
-                  ? (en ? 'Pi Browser detected — authenticate with Pi to earn your vote.' : 'Pi Browser가 감지되었습니다. Pi 인증으로 1인 1표 권한을 받으세요.')
-                  : (en ? 'Pi identity connects only inside the Pi Browser app.' : 'Pi 인증은 Pi Browser 앱 안에서만 연결됩니다.')}
+                  ? (en ? 'Pi Browser detected — sign in with Pi to act.' : 'Pi Browser가 감지되었습니다. Pi로 로그인하면 실행 버튼이 열립니다.')
+                  : (en ? 'Pi sign-in connects only inside the Pi Browser app.' : 'Pi 로그인은 Pi Browser 앱 안에서만 연결됩니다.')}
             </p>
           </div>
           <button
@@ -95,12 +96,12 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
         {connected ? (
           <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3 space-y-1">
             <p className="text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-black text-black">
-              🟢 {en ? 'KYC verified' : 'KYC 인증됨'} <span translate="no" className="notranslate text-[#7d4698]">@{username}</span>
+              🟢 {en ? 'Signed in with Pi' : 'Pi 로그인됨'} <span translate="no" className="notranslate text-[#7d4698]">@{username}</span>
             </p>
             <p className="text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] text-gray-500 font-bold leading-relaxed">
               {en
-                ? 'Votes and media reports are tied to this verified identity — one person, one vote.'
-                : '투표와 언론 제보가 이 실명 계정에 귀속됩니다. 1인 1표 원칙이 적용됩니다.'}
+                ? 'Votes and reports are tied to this Pi account.'
+                : '투표와 제보가 이 Pi 계정에 기록됩니다.'}
             </p>
           </div>
         ) : inPiBrowser ? (
@@ -108,14 +109,14 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
             onClick={() => connect()}
             className="w-full bg-[#dc2626] hover:bg-black text-white font-black py-3 rounded-xl text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(13px*var(--pi-scale))] transition-all active:scale-95 cursor-pointer"
           >
-            {status === 'connecting' ? (en ? 'Connecting…' : 'Pi 인증 진행 중…') : (en ? 'Authenticate with Pi' : 'Pi로 KYC 인증하기')}
+            {status === 'connecting' ? (en ? 'Signing in…' : 'Pi 로그인 중…') : (en ? 'Sign in with Pi' : 'Pi로 로그인')}
           </button>
         ) : (
           <>
             <ol className="text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] text-gray-600 font-bold space-y-1 list-decimal list-inside">
               <li>{en ? 'Open the Pi Browser app on your phone.' : '폰에서 Pi Browser 앱을 엽니다.'}</li>
               <li>{en ? 'Enter the address below.' : '아래 주소를 입력합니다.'}</li>
-              <li>{en ? 'Sign in with Pi and allow the KYC connection.' : 'Pi 로그인 후 KYC 연결을 승인합니다.'}</li>
+              <li>{en ? 'Sign in with Pi.' : 'Pi로 로그인합니다.'}</li>
             </ol>
             <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <code translate="no" className="notranslate text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] font-mono text-black break-all">kedheon.com{path}</code>
@@ -128,8 +129,8 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
             </div>
             <p className="text-[length:calc(10px*var(--pi-scale))] md:text-[length:calc(12px*var(--pi-scale))] text-neutral-500 font-bold leading-relaxed">
               {en
-                ? 'Browsing, statistics and ledgers stay open to everyone. Voting, proposals, reports and payments unlock after Pi KYC verification.'
-                : '둘러보기·통계·원장 열람은 누구나 그대로 가능합니다. 투표·안건 제안·제보·결제는 Pi KYC 인증 후에 실행됩니다.'}
+                ? 'Browsing, statistics and ledgers stay open to everyone. Voting, proposals, reports and payments run only after you sign in with Pi.'
+                : '둘러보기·통계·원장 열람은 누구나 그대로 가능합니다. 투표·안건 제안·제보·결제는 Pi 로그인 후에 실행됩니다.'}
             </p>
           </>
         )}
@@ -145,7 +146,7 @@ export default function PiBadge({ en = false, className = '' }: { en?: boolean; 
           if (!connected && inPiBrowser) connect();
           setOpen(true);
         }}
-        aria-label={connected ? `Pi KYC ${username}` : 'Pi connect'}
+        aria-label={connected ? `Pi ${username}` : 'Pi connect'}
         className={`shrink-0 inline-flex items-center gap-1 min-h-[28px] bg-neutral-100 rounded-lg px-2 py-1.5 t-tag text-black hover:bg-neutral-200 transition-colors cursor-pointer ${className}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />

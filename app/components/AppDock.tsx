@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { appHref as appHrefOf, currentLangParam } from '../lib/appHref';
 
 /**
  * 앱 공통 하단 고정 독 — KEDHEON · FACTFILTER · HANGANG · CIVIL · XAEA12 · VENDOR
@@ -38,18 +39,12 @@ const DOCK_ITEMS: { name: string; path: string }[] = [
 ];
 
 /**
- * 다른 앱으로 이동할 주소.
+ * 다른 앱으로 이동할 주소 — 공용 헬퍼(app/lib/appHref.ts)를 쓴다.
  *  - Vendor처럼 오리진이 다른 앱은 절대 URL을 그대로 쓴다.
  *  - 경로 앱('/civil' 등)은 지금 호스트가 앱 서브도메인이면 본도메인(kedheon.com)으로
  *    보낸다. (hangang.kedheon.com/civil 은 미들웨어가 /hangang/civil 로 리라이트해 404가 된다.)
+ *  - 2026-12-23 P0-C: 지금 화면 언어를 `?lang=` 으로 함께 넘긴다.
  */
-function appHref(path: string) {
-  if (/^https?:\/\//.test(path)) return path;
-  if (typeof window === 'undefined') return path;
-  const host = window.location.hostname;
-  const onSubdomain = /^[a-z0-9-]+\.kedheon\.com$/.test(host);
-  return onSubdomain ? `https://kedheon.com${path}` : path;
-}
 
 export default function AppDock({ active }: { active: string }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
@@ -111,7 +106,7 @@ export default function AppDock({ active }: { active: string }) {
               <a
                 key={app.name}
                 translate="no"
-                href={appHref(app.path)}
+                href={appHrefOf(app.path, currentLangParam())}
                 data-active={isActive ? 'true' : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={e => {

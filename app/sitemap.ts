@@ -51,10 +51,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   });
 
-  // 1) FactFilter 서브도메인 — 앱 대문 + 실제 존재하는 팩트체크 토픽 전부
+  // 1) FactFilter 서브도메인 — 앱 대문 + 정정 기록 + 실제 존재하는 팩트체크 토픽 전부
   if (host === 'factfilter.kedheon.com') {
     return [
       entry(`${FACTFILTER_ORIGIN}/`, 1.0),
+      entry(`${FACTFILTER_ORIGIN}/corrections`, 0.6, 'weekly'),
       ...FACT_TOPICS.map(topic => entry(factTopicUrl(topic.slug), 0.8)),
     ];
   }

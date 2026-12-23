@@ -181,16 +181,16 @@ export const FOOD_LABEL = {
   visitor: ['방문객 등록', 'Visitor entry', '游客登记', '旅行者の登録', 'Aportado por viajero', 'Du khách đăng', 'Ajout d’un voyageur', 'Enviado por viajante', 'От путешественника', 'Dari pelancong'],
   delete: ['삭제', 'Delete', '删除', '削除', 'Eliminar', 'Xóa', 'Supprimer', 'Excluir', 'Удалить', 'Hapus'],
   saved: [
-    '모든 방문자가 함께 보는 서버 원장에 저장됩니다(π KYC 로그인 필요).',
-    'Saved to the shared server ledger every visitor sees (π KYC sign-in required).',
-    '保存到所有访客共享的服务器账本（需 π KYC 登录）。',
-    '全訪問者が共有するサーバー台帳に保存されます（π KYC ログインが必要）。',
-    'Se guarda en el registro compartido del servidor (requiere π KYC).',
-    'Lưu vào máy chủ dùng chung cho mọi người (cần đăng nhập π KYC).',
-    'Enregistré dans le registre partagé du serveur (connexion π KYC requise).',
-    'Salvo no registro compartilhado do servidor (requer π KYC).',
-    'Сохраняется в общем реестре на сервере (нужен вход π KYC).',
-    'Tersimpan di catatan server bersama (perlu masuk π KYC).'
+    '모든 방문자가 함께 보는 서버 원장에 저장됩니다(π 로그인 필요).',
+    'Saved to the shared server ledger every visitor sees (π sign-in required).',
+    '保存到所有访客共享的服务器账本（需 π 登录）。',
+    '全訪問者が共有するサーバー台帳に保存されます（π ログインが必要）。',
+    'Se guarda en el registro compartido del servidor (requiere sesión π).',
+    'Lưu vào máy chủ dùng chung cho mọi người (cần đăng nhập π).',
+    'Enregistré dans le registre partagé du serveur (connexion π requise).',
+    'Salvo no registro compartilhado do servidor (requer login π).',
+    'Сохраняется в общем реестре на сервере (нужен вход π).',
+    'Tersimpan di catatan server bersama (perlu masuk π).'
   ],
   empty: [
     '아직 이 지역에 등록된 곳이 없습니다. 첫 한 곳을 남겨 주세요.',

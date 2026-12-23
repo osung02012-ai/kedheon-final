@@ -67,8 +67,8 @@ const FAQS: Faq[] = [
     app: 'kedheon',
     q: { ko: 'Pi 로그인은 어떻게 하나요?', en: 'How do I sign in with Pi?' },
     a: {
-      ko: 'Pi Browser 안에서 이 앱을 열면 π 계정으로 자동 인증됩니다. KYC까지 끝난 파이오니어만 투표·결제 같은 실행 버튼이 열리고, 일반 브라우저에서는 읽기 전용으로 보입니다.',
-      en: 'Open the app inside Pi Browser and it authenticates your π account automatically. Only KYC-verified Pioneers get the action buttons (vote, pay); in a normal browser the app stays read-only.'
+      ko: 'Pi Browser 안에서 이 앱을 열면 Pi로 로그인해 π 계정(닉네임·uid)을 확인합니다. 로그인한 파이오니어만 투표·결제 같은 실행 버튼이 열리고, 일반 브라우저에서는 읽기 전용으로 보입니다.',
+      en: 'Open the app inside Pi Browser and it signs in with Pi, confirming your π username and uid. Signed-in Pioneers get the action buttons (vote, pay); in a normal browser the app stays read-only.'
     },
     kw: ['로그인', '인증', '파이', 'pi', 'kyc', 'login', 'sign in', 'connect', '지갑', 'wallet'],
     anchor: 'top'

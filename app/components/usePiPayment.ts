@@ -63,7 +63,7 @@ export function usePiPayment(app?: string) {
             ok: false,
             status: 'login_required',
             productId,
-            message: 'π KYC 로그인이 필요합니다.'
+            message: 'π 로그인이 필요합니다.'
           };
           setLast(denied);
           return denied;

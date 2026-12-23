@@ -23,6 +23,11 @@ import WolnambbongSection from './components/WolnambbongSection';
 import PiCategoryGuide from './components/PiCategoryGuide';
 import { usePass } from './components/passStore';
 import { trackEvent } from './components/analytics';
+import { appHref } from './lib/appHref';
+/** 허브 링크에 넘기는 `?lang=` 코드 — 대상 앱들이 아는 두 글자 코드만(2026-12-23 P0-D). */
+const HUB_LANG_PARAM: Record<Lang, string> = {
+  KR: 'ko', EN: 'en', CN: 'zh', JP: 'ja', ES: 'es', VN: 'vi', FR: 'fr', PT: 'pt', RU: 'ru', ID: 'id'
+};
 import { resolveHomeLang, HOME_LANG_STORAGE_KEY, HOME_LANG_TAG } from './lib/homeLang';
 
 /**
@@ -115,7 +120,7 @@ const HERO: Record<'KR' | 'EN', {
   KR: {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['지갑은 보안 QR로 지키고,', '6개 파이 앱을 하나로'],
-    sub: '하나의 π KYC 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
+    sub: '하나의 π 계정으로 Kedheon·FactFilter·Hangang·XAEA12·Civil·Vendor를 잇습니다. 지갑 주소는 화면에 드러나지 않습니다.',
     identity: '사람의 일상이 Pi로 이어지는 곳',
     summary: '한강이 문을 열고, 팩트필터가 사실을 확인하고, 월남뽕이 재미를 맡습니다 — 하나의 π 계정으로 이어집니다.',
     more: '자세히',
@@ -127,7 +132,7 @@ const HERO: Record<'KR' | 'EN', {
       title: '범(Beom) 이야기 — 곁에 있기 때문에 지킨다',
       desc: '호랑이·표범·시라소니·고양이를 한 식구로 아우르던 우리말, 사람 곁을 지키던 수호신, 까치호랑이의 해학 — 네 앱의 캐릭터가 왜 모두 범인지 이 자리에서 밝힙니다.'
     },
-    login: 'π KYC 로그인하면 내 BEOM과 배지가 표시됩니다',
+    login: 'π 로그인하면 내 BEOM과 배지가 표시됩니다',
     noBadge: '배지 발급 전',
     guide: '초보자 8단계 가이드',
     core: '핵심',
@@ -155,7 +160,7 @@ const HERO: Record<'KR' | 'EN', {
   EN: {
     kicker: 'KEDHEON.PI PORTAL · 6 APPS',
     title: ['Guard your wallet with a secure QR,', 'six Pi apps as one'],
-    sub: 'One π KYC account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
+    sub: 'One π account links Kedheon, FactFilter, Hangang, XAEA12, Civil and Vendor — your wallet address never appears on screen.',
     identity: 'Where everyday life meets Pi',
     summary: 'Hangang opens the door, FactFilter checks the facts, Wolnambbong keeps it playful — one π account carries across all of it.',
     more: 'More',
@@ -167,7 +172,7 @@ const HERO: Record<'KR' | 'EN', {
       title: 'The beom — it guards because it stays beside you',
       desc: 'One Korean word gathered tiger, leopard, lynx and cat into a single family; minhwa made it a guardian spirit and the magpie-and-tiger the humour beside it. Here is why every app face is a beom.'
     },
-    login: 'Sign in with π KYC to see your BEOM and badge',
+    login: 'Sign in with π to see your BEOM and badge',
     noBadge: 'Badge pending',
     guide: '8-step starter guide',
     core: 'CORE',
@@ -239,13 +244,13 @@ const DICT: Record<Lang, Dictionary> = {
   KR: {
     rookie: "초보자", pioneer: "파이오니어",
     assets: "보유 자산",
-    accountHint: "π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다.",
+    accountHint: "π 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다.",
     rookieBanner: "파이 네트워크가 처음이신가요? 8단계 가입 가이드 & 초대코드",
     hubTitle: "Kedheon.pi 연계 앱", hubDesc: "Kedheon을 포함한 6대 앱 — 하나의 π 계정으로 이어집니다.",
     hubNote: "Pi Next 해커톤 제출 본체는 Kedheon · FactFilter · Hangang 3개 앱입니다. Civil · Vendor · XAEA12는 심사에 제출하지 않은 연계 확장 앱이라 ‘준비 중’으로 표시합니다. 월남뽕 K-놀이도 제출 대상은 아니지만 06 K-놀이에서 지금 무료로 체험할 수 있습니다.",
     piReassure: "닉네임·결제 요청용 · 비밀번호·비밀구절(24단어) 미요구 · 결제는 직접 승인할 때만 진행",
     apps: [
-      { name: "Civil", role: "π KYC 1인 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
+      { name: "Civil", role: "같은 Pi 계정 기준 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-실물 경제 · 방한 파이 패스", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "생태계 게임 포인트 · 선물하기 허브", url: HUB_LINKS.xaea12 },
@@ -281,7 +286,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "금액은 0.01 ~ 10000 π 사이로 입력해 주세요.", bizError: "사업자명을 2자 이상 입력해 주세요.",
     issueFail: "QR을 발급하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     partnership: "글로벌 파트너십",
-    partnershipDesc: "해외 사업·제휴 제안을 접수합니다. π KYC 로그인 후 제출할 수 있습니다.",
+    partnershipDesc: "해외 사업·제휴 제안을 접수합니다. π 로그인 후 제출할 수 있습니다.",
     partnerLead: "제안은 서버에 접수되며, 접수번호로 진행 상황을 확인할 수 있습니다.",
     corpName: "기업/단체명", manager: "담당자명", email: "메일 주소", contact: "연락처",
     vision: "제안 내용 (상세)", submit: "제안 제출하기",
@@ -305,13 +310,13 @@ const DICT: Record<Lang, Dictionary> = {
   EN: {
     rookie: "ROOKIE", pioneer: "PIONEER",
     assets: "ASSETS",
-    accountHint: "Sign in with π KYC to see your BEOM balance from the server ledger.",
+    accountHint: "Sign in with π to see your BEOM balance from the server ledger.",
     rookieBanner: "New to Pi Network? 8-step sign-up guide & invite code",
     hubTitle: "Kedheon.pi Linked Apps", hubDesc: "Six apps with Kedheon — one π account carries across all of them.",
     hubNote: "The apps submitted to the Pi Next hackathon are Kedheon, FactFilter and Hangang. Civil, Vendor and XAEA12 are linked extension apps that were not submitted for review, so they are marked ‘Coming soon’. The Wolnambbong K-play is not part of the submission either, but it is open now as a free play in the K-play section 06.",
     piReassure: "Username & payment approval only — never asks for password or passphrase; payments run only when you approve",
     apps: [
-      { name: "Civil", role: "1 person, 1 vote with π KYC · 238 nations", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Same Pi account, one vote · 238 nations", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-real economy · Korea visit Pi pass", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Game points · gifting hub", url: HUB_LINKS.xaea12 },
@@ -347,7 +352,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Enter an amount between 0.01 and 10000 π.", bizError: "Enter a business name of at least 2 characters.",
     issueFail: "Could not issue the QR. Please try again shortly.",
     partnership: "GLOBAL PARTNERSHIP",
-    partnershipDesc: "Submit a business proposal for global partnership. Sign in with π KYC to submit.",
+    partnershipDesc: "Submit a business proposal for global partnership. Sign in with π to submit.",
     partnerLead: "Your proposal is stored on our server; use the receipt number to follow up.",
     corpName: "Company", manager: "Manager", email: "Email", contact: "Phone",
     vision: "Proposal details", submit: "SUBMIT PROPOSAL",
@@ -371,13 +376,13 @@ const DICT: Record<Lang, Dictionary> = {
   CN: {
     rookie: "新手", pioneer: "先锋",
     assets: "我的资产",
-    accountHint: "通过 π KYC 登录后显示服务器账本中的 BEOM 余额。",
+    accountHint: "通过 π 登录后显示服务器账本中的 BEOM 余额。",
     rookieBanner: "初次接触 Pi Network？8 步注册指南与邀请码",
     hubTitle: "Kedheon.pi 关联应用", hubDesc: "包含 Kedheon 的 6 大应用 — 一个 π 账号全部通用。",
     hubNote: "提交至 Pi Next 黑客松的主体是 Kedheon · FactFilter · Hangang 三个应用。Civil · Vendor · XAEA12 是未提交审核的关联扩展应用，因此标注为‘即将推出’。月南朋 K-游戏也不在提交范围内，但在本页 06 区域现在即可免费体验。",
     piReassure: "仅用于用户名与支付授权 · 不索取密码或 24 词密码短语 · 仅在本人批准时才进行支付",
     apps: [
-      { name: "Civil", role: "π KYC 一人一票 · 238 国主权投票", url: HUB_LINKS.civil },
+      { name: "Civil", role: "同一 Pi 账号一票 · 238 国主权投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI 事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-实体经济 · 访韩 Pi 通行证", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "游戏积分 · 礼物枢纽", url: HUB_LINKS.xaea12 },
@@ -413,7 +418,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "请输入 0.01 ~ 10000 π 之间的金额。", bizError: "商户名称至少输入 2 个字。",
     issueFail: "QR 生成失败，请稍后重试。",
     partnership: "全球合作伙伴",
-    partnershipDesc: "接收全球合作商业提案。通过 π KYC 登录后可提交。",
+    partnershipDesc: "接收全球合作商业提案。通过 π 登录后可提交。",
     partnerLead: "提案将保存到服务器，可用受理编号查询进度。",
     corpName: "公司名称", manager: "负责人", email: "电子邮件", contact: "联系方式",
     vision: "提案内容", submit: "提交提案",
@@ -437,13 +442,13 @@ const DICT: Record<Lang, Dictionary> = {
   JP: {
     rookie: "ルーキー", pioneer: "パイオニア",
     assets: "資産",
-    accountHint: "π KYC ログイン後にサーバー台帳の BEOM 残高が表示されます。",
+    accountHint: "π ログイン後にサーバー台帳の BEOM 残高が表示されます。",
     rookieBanner: "Pi Network は初めてですか？8ステップ登録ガイド＆招待コード",
     hubTitle: "Kedheon.pi 連携アプリ", hubDesc: "Kedheon を含む 6 アプリ — ひとつの π アカウントでつながります。",
     hubNote: "Pi Next ハッカソンに提出した本体は Kedheon · FactFilter · Hangang の3アプリです。Civil · Vendor · XAEA12 は提出していない連携拡張アプリのため「準備中」と表示します。月南朋の K-花札ゲームも提出対象外ですが、このページの 06 で今すぐ無料体験できます。",
     piReassure: "ユーザー名と支払い承認のみ · パスワード・24語のパスフレーズは要求しません · 支払いは本人が承認したときだけ実行",
     apps: [
-      { name: "Civil", role: "π KYC で 1人1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
+      { name: "Civil", role: "同じ Pi アカウント基準 1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "AI ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-リアル経済 · 訪韓 Pi パス", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "ゲームポイント · ギフトハブ", url: HUB_LINKS.xaea12 },
@@ -479,7 +484,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "金額は 0.01 〜 10000 π の範囲で入力してください。", bizError: "事業者名を 2 文字以上入力してください。",
     issueFail: "QR を発行できませんでした。しばらくしてから再度お試しください。",
     partnership: "グローバルパートナーシップ",
-    partnershipDesc: "グローバルパートナーシップのご提案を受け付けます。π KYC ログイン後に送信できます。",
+    partnershipDesc: "グローバルパートナーシップのご提案を受け付けます。π ログイン後に送信できます。",
     partnerLead: "提案はサーバーに保存され、受付番号で確認できます。",
     corpName: "会社名", manager: "担当者", email: "メールアドレス", contact: "連絡先",
     vision: "提案内容", submit: "提案を送信",
@@ -503,13 +508,13 @@ const DICT: Record<Lang, Dictionary> = {
   ES: {
     rookie: "NOVATO", pioneer: "PIONERO",
     assets: "ACTIVOS",
-    accountHint: "Inicia sesión con π KYC para ver tu saldo BEOM del libro mayor del servidor.",
+    accountHint: "Inicia sesión con π para ver tu saldo BEOM del libro mayor del servidor.",
     rookieBanner: "¿Nuevo en Pi Network? Guía de registro en 8 pasos y código de invitación",
     hubTitle: "Apps vinculadas a Kedheon.pi", hubDesc: "Seis apps con Kedheon — una sola cuenta π las conecta.",
     hubNote: "Las apps presentadas al hackathon Pi Next son Kedheon, FactFilter y Hangang. Civil, Vendor y XAEA12 son apps de extensión vinculadas que no se presentaron, por lo que se marcan como «Próximamente». El juego K Wolnambbong tampoco forma parte de la presentación, pero ya se puede probar gratis en la sección 06 de esta página.",
     piReassure: "Solo nombre de usuario y aprobación de pagos · nunca pide contraseña ni frase de 24 palabras · los pagos solo se ejecutan cuando tú los apruebas",
     apps: [
-      { name: "Civil", role: "1 persona, 1 voto con π KYC · 238 países", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Misma cuenta Pi, un voto · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Verificación de datos con IA · registro de medios distorsionados", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economía real K · pase Pi para visitar Corea", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Puntos de juego · regalos", url: HUB_LINKS.xaea12 },
@@ -545,7 +550,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Introduce un importe entre 0.01 y 10000 π.", bizError: "Introduce un nombre de empresa de al menos 2 caracteres.",
     issueFail: "No se pudo emitir el QR. Inténtalo de nuevo en un momento.",
     partnership: "ALIANZA GLOBAL",
-    partnershipDesc: "Envía una propuesta de negocio para alianzas globales. Inicia sesión con π KYC para enviarla.",
+    partnershipDesc: "Envía una propuesta de negocio para alianzas globales. Inicia sesión con π para enviarla.",
     partnerLead: "La propuesta se guarda en el servidor; usa el número de recibo para seguimiento.",
     corpName: "Empresa", manager: "Responsable", email: "Correo", contact: "Teléfono",
     vision: "Detalles de la propuesta", submit: "ENVIAR PROPUESTA",
@@ -569,13 +574,13 @@ const DICT: Record<Lang, Dictionary> = {
   VN: {
     rookie: "NGƯỜI MỚI", pioneer: "TIÊN PHONG",
     assets: "TÀI SẢN",
-    accountHint: "Đăng nhập bằng π KYC để xem số dư BEOM từ sổ cái máy chủ.",
+    accountHint: "Đăng nhập bằng π để xem số dư BEOM từ sổ cái máy chủ.",
     rookieBanner: "Lần đầu dùng Pi Network? Hướng dẫn đăng ký 8 bước & mã mời",
     hubTitle: "Ứng dụng liên kết Kedheon.pi", hubDesc: "Sáu ứng dụng cùng Kedheon — một tài khoản π dùng chung.",
     hubNote: "Ba ứng dụng nộp cho hackathon Pi Next là Kedheon, FactFilter và Hangang. Civil, Vendor và XAEA12 là ứng dụng mở rộng liên kết chưa nộp nên được ghi là ‘Sắp ra mắt’. Trò chơi K Wolnambbong cũng không nằm trong hồ sơ dự thi, nhưng bạn có thể chơi miễn phí ngay ở mục 06 trên trang này.",
     piReassure: "Chỉ dùng tên người dùng và phê duyệt thanh toán · không bao giờ hỏi mật khẩu hay cụm từ 24 từ · giao dịch chỉ chạy khi bạn tự duyệt",
     apps: [
-      { name: "Civil", role: "1 người 1 phiếu với π KYC · 238 quốc gia", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Cùng tài khoản Pi, 1 phiếu · 238 quốc gia", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Kiểm chứng bằng AI · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Kinh tế thực K · thẻ Pi du lịch Hàn", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Điểm game · tặng quà", url: HUB_LINKS.xaea12 },
@@ -611,7 +616,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Nhập số tiền từ 0.01 đến 10000 π.", bizError: "Nhập tên doanh nghiệp từ 2 ký tự.",
     issueFail: "Không thể phát hành QR. Vui lòng thử lại sau.",
     partnership: "ĐỐI TÁC TOÀN CẦU",
-    partnershipDesc: "Gửi đề xuất kinh doanh cho hợp tác toàn cầu. Đăng nhập bằng π KYC để gửi.",
+    partnershipDesc: "Gửi đề xuất kinh doanh cho hợp tác toàn cầu. Đăng nhập bằng π để gửi.",
     partnerLead: "Đề xuất được lưu trên máy chủ; dùng mã tiếp nhận để theo dõi.",
     corpName: "Công ty", manager: "Người phụ trách", email: "Email", contact: "Điện thoại",
     vision: "Nội dung đề xuất", submit: "GỬI ĐỀ XUẤT",
@@ -635,13 +640,13 @@ const DICT: Record<Lang, Dictionary> = {
   FR: {
     rookie: "NOVICE", pioneer: "PIONNIER",
     assets: "ACTIFS",
-    accountHint: "Connectez-vous avec π KYC pour voir votre solde BEOM du registre serveur.",
+    accountHint: "Connectez-vous avec π pour voir votre solde BEOM du registre serveur.",
     rookieBanner: "Nouveau sur Pi Network ? Guide d'inscription en 8 étapes et code d'invitation",
     hubTitle: "Applications liées à Kedheon.pi", hubDesc: "Six applications avec Kedheon — un seul compte π les relie.",
     hubNote: "Les applications soumises au hackathon Pi Next sont Kedheon, FactFilter et Hangang. Civil, Vendor et XAEA12 sont des applications d’extension liées qui n’ont pas été soumises, elles portent donc la mention « Bientôt disponible ». Le jeu K Wolnambbong ne fait pas non plus partie de la soumission, mais il est ouvert en essai gratuit dans la section 06 ci-dessous.",
     piReassure: "Nom d’utilisateur et approbation des paiements uniquement · ne demande jamais de mot de passe ni de phrase de 24 mots · les paiements ne s’exécutent que lorsque vous les approuvez",
     apps: [
-      { name: "Civil", role: "1 personne, 1 vote avec π KYC · 238 pays", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Même compte Pi, 1 vote · 238 pays", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Vérification par IA · registre des médias déformés", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Économie réelle K · pass Pi pour la Corée", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Points de jeu · cadeaux", url: HUB_LINKS.xaea12 },
@@ -677,7 +682,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Saisissez un montant entre 0,01 et 10 000 π.", bizError: "Saisissez un nom d’entreprise d’au moins 2 caractères.",
     issueFail: "Impossible d’émettre le QR. Réessayez dans un instant.",
     partnership: "PARTENARIAT MONDIAL",
-    partnershipDesc: "Déposez une proposition commerciale de partenariat mondial. Connectez-vous avec π KYC pour envoyer.",
+    partnershipDesc: "Déposez une proposition commerciale de partenariat mondial. Connectez-vous avec π pour envoyer.",
     partnerLead: "La proposition est enregistrée sur notre serveur ; gardez le numéro de reçu.",
     corpName: "Entreprise", manager: "Responsable", email: "E-mail", contact: "Téléphone",
     vision: "Détails de la proposition", submit: "SOUMETTRE",
@@ -701,13 +706,13 @@ const DICT: Record<Lang, Dictionary> = {
   PT: {
     rookie: "NOVATO", pioneer: "PIONEIRO",
     assets: "ATIVOS",
-    accountHint: "Entre com π KYC para ver seu saldo BEOM do livro-razão do servidor.",
+    accountHint: "Entre com π para ver seu saldo BEOM do livro-razão do servidor.",
     rookieBanner: "Novo no Pi Network? Guia de cadastro em 8 passos e código de convite",
     hubTitle: "Apps vinculados ao Kedheon.pi", hubDesc: "Seis apps com Kedheon — uma conta π conecta todas.",
     hubNote: "As apps enviadas ao hackathon Pi Next são Kedheon, FactFilter e Hangang. Civil, Vendor e XAEA12 são apps de extensão vinculadas que não foram enviadas, por isso aparecem como ‘Em breve’. O jogo K Wolnambbong também não faz parte do envio, mas já pode ser experimentado grátis na seção 06 abaixo.",
     piReassure: "Apenas nome de usuário e aprovação de pagamentos · nunca pede senha nem frase de 24 palavras · os pagamentos só ocorrem quando você aprova",
     apps: [
-      { name: "Civil", role: "1 pessoa, 1 voto com π KYC · 238 países", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Mesma conta Pi, 1 voto · 238 países", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Checagem por IA · registro de mídia distorcida", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economia real K · passe Pi para a Coreia", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Pontos de jogo · presentes", url: HUB_LINKS.xaea12 },
@@ -743,7 +748,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Informe um valor entre 0.01 e 10000 π.", bizError: "Informe um nome de empresa com pelo menos 2 caracteres.",
     issueFail: "Não foi possível emitir o QR. Tente novamente em instantes.",
     partnership: "PARCERIA GLOBAL",
-    partnershipDesc: "Envie uma proposta comercial de parceria global. Entre com π KYC para enviar.",
+    partnershipDesc: "Envie uma proposta comercial de parceria global. Entre com π para enviar.",
     partnerLead: "A proposta é guardada no servidor; use o número de recibo para acompanhar.",
     corpName: "Empresa", manager: "Responsável", email: "E-mail", contact: "Telefone",
     vision: "Detalhes da proposta", submit: "ENVIAR PROPOSTA",
@@ -767,13 +772,13 @@ const DICT: Record<Lang, Dictionary> = {
   RU: {
     rookie: "НОВИЧОК", pioneer: "ПИОНЕР",
     assets: "АКТИВЫ",
-    accountHint: "Войдите через π KYC, чтобы увидеть баланс BEOM из серверного реестра.",
+    accountHint: "Войдите через π, чтобы увидеть баланс BEOM из серверного реестра.",
     rookieBanner: "Впервые в Pi Network? Пошаговая инструкция из 8 шагов и код приглашения",
     hubTitle: "Приложения Kedheon.pi", hubDesc: "Шесть приложений с Kedheon — один аккаунт π связывает все.",
     hubNote: "В хакатон Pi Next поданы три приложения: Kedheon, FactFilter и Hangang. Civil, Vendor и XAEA12 — связанные расширения, которые не подавались, поэтому отмечены как «Скоро». Игра Wolnambbong тоже не входит в заявку, но уже доступна бесплатно в разделе 06 ниже.",
     piReassure: "Только имя пользователя и подтверждение платежей · пароль и фразу из 24 слов не запрашиваем · платёж проходит только после вашего подтверждения",
     apps: [
-      { name: "Civil", role: "1 человек — 1 голос с π KYC · 238 стран", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Один аккаунт Pi — один голос · 238 стран", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "ИИ-проверка фактов · реестр искажений", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Реальная экономика К · пропуск Pi в Корею", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Игровые баллы · подарки", url: HUB_LINKS.xaea12 },
@@ -809,7 +814,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Укажите сумму от 0,01 до 10 000 π.", bizError: "Введите название организации не короче 2 символов.",
     issueFail: "Не удалось выпустить QR. Повторите попытку позже.",
     partnership: "ГЛОБАЛЬНОЕ ПАРТНЁРСТВО",
-    partnershipDesc: "Отправьте деловое предложение о глобальном партнёрстве. Войдите через π KYC.",
+    partnershipDesc: "Отправьте деловое предложение о глобальном партнёрстве. Войдите через π.",
     partnerLead: "Предложение сохраняется на сервере; используйте номер для связи.",
     corpName: "Компания", manager: "Ответственный", email: "E-mail", contact: "Телефон",
     vision: "Детали предложения", submit: "ОТПРАВИТЬ",
@@ -833,13 +838,13 @@ const DICT: Record<Lang, Dictionary> = {
   ID: {
     rookie: "PEMULA", pioneer: "PELOPOR",
     assets: "ASET",
-    accountHint: "Masuk dengan π KYC untuk melihat saldo BEOM dari buku besar server.",
+    accountHint: "Masuk dengan π untuk melihat saldo BEOM dari buku besar server.",
     rookieBanner: "Baru di Pi Network? Panduan daftar 8 langkah & kode undangan",
     hubTitle: "Aplikasi Terhubung Kedheon.pi", hubDesc: "Enam aplikasi bersama Kedheon — satu akun π menghubungkan semuanya.",
     hubNote: "Aplikasi yang diajukan ke hackathon Pi Next adalah Kedheon, FactFilter, dan Hangang. Civil, Vendor, dan XAEA12 adalah aplikasi ekstensi tertaut yang tidak diajukan, sehingga ditandai ‘Segera hadir’. Permainan K Wolnambbong juga bukan bagian dari pengajuan, tetapi sudah bisa dimainkan gratis di bagian 06 di bawah.",
     piReassure: "Hanya nama pengguna dan persetujuan pembayaran · tidak pernah meminta kata sandi atau frasa 24 kata · pembayaran hanya berjalan saat Anda menyetujuinya",
     apps: [
-      { name: "Civil", role: "1 orang, 1 suara dengan π KYC · 238 negara", url: HUB_LINKS.civil },
+      { name: "Civil", role: "Akun Pi yang sama, 1 suara · 238 negara", url: HUB_LINKS.civil },
       { name: "FactFilter", role: "Cek fakta AI · catatan media menyimpang", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Ekonomi nyata K · pas Pi untuk Korea", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Poin game · hadiah", url: HUB_LINKS.xaea12 },
@@ -875,7 +880,7 @@ const DICT: Record<Lang, Dictionary> = {
     amountError: "Masukkan jumlah antara 0.01 dan 10000 π.", bizError: "Masukkan nama usaha minimal 2 karakter.",
     issueFail: "Gagal menerbitkan QR. Coba lagi sebentar lagi.",
     partnership: "KEMITRAAN GLOBAL",
-    partnershipDesc: "Kirim proposal bisnis untuk kemitraan global. Masuk dengan π KYC untuk mengirim.",
+    partnershipDesc: "Kirim proposal bisnis untuk kemitraan global. Masuk dengan π untuk mengirim.",
     partnerLead: "Proposal disimpan di server; gunakan nomor tanda terima untuk menindaklanjuti.",
     corpName: "Perusahaan", manager: "Penanggung jawab", email: "Email", contact: "Telepon",
     vision: "Detail proposal", submit: "KIRIM PROPOSAL",
@@ -1739,7 +1744,7 @@ export default function KedheonDesignSystemFinal({ initialLang }: { initialLang?
               {[...L.apps].sort((a, b) => HUB_ORDER.indexOf(a.url) - HUB_ORDER.indexOf(b.url)).map(a => (
                 <li key={a.url}>
                   <a
-                    href={a.url}
+                    href={appHref(a.url, HUB_LANG_PARAM[lang])}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackEvent('hub_click', { app: a.name, lang })}

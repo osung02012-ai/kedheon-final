@@ -36,86 +36,86 @@ export const GATE = {
     'Hanya baca'
   ] as L10,
 
-  /** 안내 패널 제목 */
+  /** 안내 패널 제목 (2026-12-23 P0-B: 실제 권한 username·payments — ‘로그인’으로 통일) */
   title: [
-    'Pi 지갑 인증이 필요합니다',
-    'Pi wallet verification required',
-    '需要 Pi 钱包认证',
-    'Piウォレット認証が必要です',
-    'Se requiere verificación de la billetera Pi',
-    'Cần xác thực ví Pi',
-    'Vérification du portefeuille Pi requise',
-    'Verificação da carteira Pi necessária',
-    'Требуется верификация кошелька Pi',
-    'Verifikasi dompet Pi diperlukan'
+    'Pi 로그인이 필요합니다',
+    'Sign in with Pi required',
+    '需要 Pi 登录',
+    'Pi ログインが必要です',
+    'Se requiere iniciar sesión con Pi',
+    'Cần đăng nhập bằng Pi',
+    'Connexion avec Pi requise',
+    'Login com Pi necessário',
+    'Требуется вход через Pi',
+    'Perlu masuk dengan Pi'
   ] as L10,
 
   /** 눌린 액션 안내 — {a} 자리에 액션 이름이 들어간다 */
   action: [
-    '‘{a}’은(는) Pi 지갑 인증 후에 실행됩니다.',
-    '“{a}” runs only after Pi wallet verification.',
-    '“{a}”需通过 Pi 钱包认证后才能执行。',
-    '「{a}」は Pi ウォレット認証後に実行できます。',
-    '«{a}» se ejecuta tras verificar la billetera Pi.',
-    '“{a}” chỉ chạy sau khi xác thực ví Pi.',
-    '« {a} » s’exécute après vérification du portefeuille Pi.',
-    '“{a}” só é executado após verificar a carteira Pi.',
-    '«{a}» выполняется после верификации кошелька Pi.',
-    '“{a}” hanya berjalan setelah verifikasi dompet Pi.'
+    '‘{a}’은(는) Pi 로그인 후에 실행됩니다.',
+    '“{a}” runs only after signing in with Pi.',
+    '“{a}”需登录 Pi 后才能执行。',
+    '「{a}」は Pi ログイン後に実行できます。',
+    '«{a}» se ejecuta tras iniciar sesión con Pi.',
+    '“{a}” chỉ chạy sau khi đăng nhập bằng Pi.',
+    '« {a} » s’exécute après connexion avec Pi.',
+    '“{a}” só é executado após login com Pi.',
+    '«{a}» выполняется после входа через Pi.',
+    '“{a}” hanya berjalan setelah masuk dengan Pi.'
   ] as L10,
 
   /** 무엇이 열려 있고 무엇이 잠기는지 */
   body: [
-    '둘러보기·통계·안건·원장·관광 정보는 지금도 자유롭게 열람할 수 있습니다. 투표, 안건 제안, 청원, 제보 등록, 결제·예약만 Pi KYC 인증이 있어야 원장에 기록됩니다.',
-    'Browsing, statistics, agendas, ledgers and travel guides stay open to everyone. Voting, proposals, petitions, reports and payments are recorded only with a Pi KYC identity.',
-    '浏览、统计、提案与账本始终开放；投票、提案、请愿、举报与支付需 Pi KYC 认证后才会记录。',
-    '閲覧・統計・議案・台帳・観光情報は誰でも自由に。投票・提案・請願・報告・決済のみ Pi KYC 認証が必要です。',
-    'La navegación, las estadísticas, las agendas y las guías siguen abiertas. Votar, proponer, firmar, reportar y pagar exigen identidad Pi KYC.',
-    'Duyệt, thống kê, đề mục và sổ cái luôn mở. Bỏ phiếu, đề xuất, kiến nghị, tố cáo và thanh toán cần danh tính Pi KYC.',
-    'La navigation, les statistiques et les registres restent ouverts. Voter, proposer, signer, signaler et payer exigent une identité Pi KYC.',
-    'A navegação, estatísticas e registros seguem abertos. Votar, propor, assinar, denunciar e pagar exigem identidade Pi KYC.',
-    'Просмотр, статистика и реестры открыты всем. Голосование, предложения, петиции, жалобы и платежи требуют Pi KYC.',
-    'Penelusuran, statistik, agenda, dan buku besar tetap terbuka. Voting, usulan, petisi, laporan, dan pembayaran butuh identitas Pi KYC.'
+    '둘러보기·통계·안건·원장·관광 정보는 지금도 자유롭게 열람할 수 있습니다. 투표, 안건 제안, 청원, 제보 등록, 결제·예약만 Pi 로그인이 있어야 원장에 기록됩니다.',
+    'Browsing, statistics, agendas, ledgers and travel guides stay open to everyone. Voting, proposals, petitions, reports and payments are recorded only when you are signed in with Pi.',
+    '浏览、统计、提案与账本始终开放；投票、提案、请愿、举报与支付需 Pi 登录后才会记录。',
+    '閲覧・統計・議案・台帳・観光情報は誰でも自由に。投票・提案・請願・報告・決済のみ Pi ログインが必要です。',
+    'La navegación, las estadísticas, las agendas y las guías siguen abiertas. Votar, proponer, firmar, reportar y pagar exigen iniciar sesión con Pi.',
+    'Duyệt, thống kê, đề mục và sổ cái luôn mở. Bỏ phiếu, đề xuất, kiến nghị, tố cáo và thanh toán cần đăng nhập bằng Pi.',
+    'La navigation, les statistiques et les registres restent ouverts. Voter, proposer, signer, signaler et payer exigent une connexion avec Pi.',
+    'A navegação, estatísticas e registros seguem abertos. Votar, propor, assinar, denunciar e pagar exigem login com Pi.',
+    'Просмотр, статистика и реестры открыты всем. Голосование, предложения, петиции, жалобы и платежи требуют входа через Pi.',
+    'Penelusuran, statistik, agenda, dan buku besar tetap terbuka. Voting, usulan, petisi, laporan, dan pembayaran butuh masuk dengan Pi.'
   ] as L10,
 
-  /** Pi Browser 안에서 인증이 아직 안 끝난 경우 */
+  /** Pi Browser 안에서 로그인이 아직 안 끝난 경우 */
   piBrowserHint: [
-    'Pi Browser가 감지되었습니다. 한 번 인증하면 모든 실행 권한이 열립니다.',
-    'Pi Browser detected. Authenticate once to unlock every action.',
-    '已检测到 Pi Browser。认证一次即可解锁全部操作。',
-    'Pi Browser を検出しました。一度認証すれば全ての操作が可能です。',
-    'Pi Browser detectado. Autentícate una vez para desbloquear todo.',
-    'Đã nhận diện Pi Browser. Xác thực một lần để mở mọi thao tác.',
-    'Pi Browser détecté. Authentifiez-vous une fois pour tout débloquer.',
-    'Pi Browser detectado. Autentique-se uma vez para liberar tudo.',
-    'Pi Browser обнаружен. Пройдите верификацию один раз.',
-    'Pi Browser terdeteksi. Verifikasi sekali untuk membuka semua aksi.'
+    'Pi Browser가 감지되었습니다. 한 번 로그인하면 모든 실행 권한이 열립니다.',
+    'Pi Browser detected. Sign in once to unlock every action.',
+    '已检测到 Pi Browser。登录一次即可解锁全部操作。',
+    'Pi Browser を検出しました。一度ログインすれば全ての操作が可能です。',
+    'Pi Browser detectado. Inicia sesión una vez para desbloquear todo.',
+    'Đã nhận diện Pi Browser. Đăng nhập một lần để mở mọi thao tác.',
+    'Pi Browser détecté. Connectez-vous une fois pour tout débloquer.',
+    'Pi Browser detectado. Entre uma vez para liberar tudo.',
+    'Pi Browser обнаружен. Войдите один раз, чтобы открыть все действия.',
+    'Pi Browser terdeteksi. Masuk sekali untuk membuka semua aksi.'
   ] as L10,
 
   authBtn: [
-    'Pi로 KYC 인증하기',
-    'Authenticate with Pi',
-    '用 Pi 认证',
-    'Piで認証する',
-    'Autenticar con Pi',
-    'Xác thực bằng Pi',
-    'S’authentifier avec Pi',
-    'Autenticar com Pi',
+    'Pi로 로그인',
+    'Sign in with Pi',
+    '用 Pi 登录',
+    'Pi でログイン',
+    'Iniciar sesión con Pi',
+    'Đăng nhập bằng Pi',
+    'Se connecter avec Pi',
+    'Entrar com Pi',
     'Войти через Pi',
-    'Verifikasi dengan Pi'
+    'Masuk dengan Pi'
   ] as L10,
 
   connecting: [
-    'Pi 인증 진행 중…',
-    'Connecting…',
-    '正在认证…',
-    '認証中…',
-    'Verificando…',
-    'Đang xác thực…',
-    'Vérification…',
-    'Autenticando…',
-    'Проверка…',
-    'Memverifikasi…'
+    'Pi 로그인 중…',
+    'Signing in…',
+    '正在登录…',
+    'ログイン中…',
+    'Iniciando sesión…',
+    'Đang đăng nhập…',
+    'Connexion…',
+    'Entrando…',
+    'Вход…',
+    'Sedang masuk…'
   ] as L10,
 
   step1: [
@@ -145,16 +145,16 @@ export const GATE = {
   ] as L10,
 
   step3: [
-    'Pi 로그인 후 KYC 연결을 승인합니다.',
-    'Sign in with Pi and approve the KYC link.',
-    '用 Pi 登录并批准 KYC 连接。',
-    'Pi でログインし KYC 連携を承認します。',
-    'Inicia sesión con Pi y aprueba el vínculo KYC.',
-    'Đăng nhập Pi và chấp thuận liên kết KYC.',
-    'Connectez-vous avec Pi et approuvez la liaison KYC.',
-    'Entre com Pi e aprove a conexão KYC.',
-    'Войдите через Pi и подтвердите привязку KYC.',
-    'Masuk dengan Pi lalu setujui tautan KYC.'
+    'Pi로 로그인합니다.',
+    'Sign in with Pi.',
+    '用 Pi 登录。',
+    'Pi でログインします。',
+    'Inicia sesión con Pi.',
+    'Đăng nhập bằng Pi.',
+    'Connectez-vous avec Pi.',
+    'Entre com Pi.',
+    'Войдите через Pi.',
+    'Masuk dengan Pi.'
   ] as L10,
 
   copy: [
@@ -184,29 +184,29 @@ export const GATE = {
 
   /** 페이지 상단 읽기 전용 띠 — 40px 안팎의 슬림 바에 맞춘 짧은 문구(2026-12-07) */
   banner: [
-    '읽기 전용 — 둘러보기 자유, 실행은 Pi 인증 후',
-    'Read-only — browse freely, verify Pi to act',
-    '只读 — 可自由浏览，执行需 Pi 认证',
-    '閲覧のみ — 閲覧は自由、実行は Pi 認証後',
-    'Solo lectura — navega libre; ejecutar requiere Pi',
-    'Chỉ đọc — tự do xem; cần Pi để thực hiện',
-    'Lecture seule — naviguez librement ; agir avec Pi',
-    'Somente leitura — navegue livre; agir exige Pi',
-    'Только чтение — действия после Pi',
-    'Hanya baca — bebas melihat; aksi butuh Pi'
+    '읽기 전용 — 둘러보기 자유, 실행은 Pi 로그인 후',
+    'Read-only — browse freely, sign in with Pi to act',
+    '只读 — 可自由浏览，执行需 Pi 登录',
+    '閲覧のみ — 閲覧は自由、実行は Pi ログイン後',
+    'Solo lectura — navega libre; actuar requiere iniciar sesión con Pi',
+    'Chỉ đọc — tự do xem; cần đăng nhập Pi để thực hiện',
+    'Lecture seule — naviguez librement ; agir après connexion Pi',
+    'Somente leitura — navegue livre; agir exige login com Pi',
+    'Только чтение — действия после входа через Pi',
+    'Hanya baca — bebas melihat; aksi butuh masuk dengan Pi'
   ] as L10,
 
   bannerBtn: [
-    '인증 방법',
-    'How to verify',
-    '认证方法',
-    '認証方法',
-    'Cómo verificar',
-    'Cách xác thực',
-    'Comment vérifier',
-    'Como verificar',
-    'Как пройти',
-    'Cara verifikasi'
+    '로그인 방법',
+    'How to sign in',
+    '登录方法',
+    'ログイン方法',
+    'Cómo iniciar sesión',
+    'Cách đăng nhập',
+    'Comment se connecter',
+    'Como entrar',
+    'Как войти',
+    'Cara masuk'
   ] as L10,
 
   /** 안심 문구 — 3대 앱의 Pi.authenticate 스코프(username·payments)와 100% 일치 (2026-12-19)
@@ -224,18 +224,34 @@ export const GATE = {
     'Hanya nama pengguna dan persetujuan pembayaran · tidak pernah meminta kata sandi atau frasa 24 kata · pembayaran hanya berjalan saat Anda menyetujuinya'
   ] as L10,
 
-  /** 인증 완료 상태 문구 (배지·안내 공용) */
+  /** 인증 완료 상태 문구 (배지·안내 공용) — 2026-12-23 P0-B: ‘Pi 로그인됨’ */
   verified: [
-    'Pi KYC 인증 연결됨',
-    'Pi KYC identity connected',
-    'Pi KYC 实名认证已连接',
-    'Pi KYC 認証に接続済み',
-    'Identidad Pi KYC conectada',
-    'Danh tính Pi KYC đã kết nối',
-    'Identité Pi KYC connectée',
-    'Identidade Pi KYC conectada',
-    'Личность Pi KYC подключена',
-    'Identitas Pi KYC terhubung'
+    'Pi 로그인됨',
+    'Signed in with Pi',
+    '已用 Pi 登录',
+    'Pi でログイン済み',
+    'Sesión iniciada con Pi',
+    'Đã đăng nhập bằng Pi',
+    'Connecté avec Pi',
+    'Conectado com Pi',
+    'Вход через Pi выполнен',
+    'Sudah masuk dengan Pi'
+  ] as L10,
+
+  /** 안심 문구 아래 1줄 — 실제로 확인하는 것(닉네임·uid)과 받지 않는 것(KYC 결과) 고지.
+   *  
+   *  자세히 → https://kedheon.com/about?lang=<ko|en>#verify */
+  scopeNote: [
+    'Pi 로그인은 닉네임·uid만 확인합니다 · KYC 결과는 받지 않습니다 · 자세히 →',
+    'Signing in with Pi checks only your username and uid · no KYC result is received · Details →',
+    'Pi 登录仅确认用户名与 uid · 不接收 KYC 结果 · 详情 →',
+    'Pi ログインはユーザー名と uid のみ確認 · KYC 結果は受け取りません · 詳細 →',
+    'Iniciar sesión con Pi solo confirma tu nombre de usuario y uid · no recibe resultado de KYC · Detalles →',
+    'Đăng nhập bằng Pi chỉ xác nhận tên người dùng và uid · không nhận kết quả KYC · Chi tiết →',
+    'La connexion Pi confirme seulement le nom d’utilisateur et l’uid · aucun résultat KYC reçu · Détails →',
+    'Entrar com Pi confere apenas nome de usuário e uid · nenhum resultado de KYC é recebido · Detalhes →',
+    'Вход через Pi проверяет только имя пользователя и uid · результат KYC не передаётся · Подробнее →',
+    'Masuk dengan Pi hanya memeriksa nama pengguna dan uid · hasil KYC tidak diterima · Detail →'
   ] as L10
 };
 

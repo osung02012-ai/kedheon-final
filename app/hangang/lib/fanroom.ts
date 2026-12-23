@@ -487,16 +487,16 @@ export const FAN_LABEL = {
     'Postingan dan dukungan tersimpan di server. Umpatan, data pribadi, iklan disembunyikan.'
   ],
   loginHint: [
-    'π KYC 로그인 후 글과 공감이 저장됩니다.',
-    'Sign in with π KYC to post and cheer.',
-    'π KYC 登录后可发布与点赞。',
-    'π KYC ログイン後に投稿・共感できます。',
-    'Inicia sesión con π KYC para publicar y apoyar.',
-    'Đăng nhập π KYC để đăng và đồng cảm.',
-    'Connectez-vous avec π KYC pour publier.',
-    'Entre com π KYC para publicar e apoiar.',
-    'Войдите через π KYC, чтобы писать.',
-    'Masuk dengan π KYC untuk memposting.'
+    'π 로그인 후 글과 공감이 저장됩니다.',
+    'Sign in with π to post and cheer.',
+    'π 登录后可发布与点赞。',
+    'π ログイン後に投稿・共感できます。',
+    'Inicia sesión con π para publicar y apoyar.',
+    'Đăng nhập π để đăng và đồng cảm.',
+    'Connectez-vous avec π pour publier.',
+    'Entre com π para publicar e apoiar.',
+    'Войдите через π, чтобы писать.',
+    'Masuk dengan π untuk memposting.'
   ],
   /* ── 상단 부스트 (0.5 Pi) ─────────────────────────────── */
   boost: ['상단 부스트', 'Top boost', '置顶推广', 'トップブースト', 'Impulso', 'Đẩy lên đầu', 'Boost', 'Impulso', 'Буст', 'Boost'],

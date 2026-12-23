@@ -21,6 +21,16 @@ export interface FactTopic {
 
 export const FACT_TOPICS: FactTopic[] = [
   {
+    slug: 'keta-arrival-fees-2026',
+    date: '2026.12.23',
+    titleKo: '한국 입국, 돈 내는 사이트가 공식인가? — K-ETA·전자입국신고서 공식 창구와 수수료',
+    titleEn: 'Is a Paid Korea Entry Site Official? — K-ETA and e-Arrival Card Fees and Official Channels',
+    descKo:
+      'K-ETA는 공식 수수료 1인 10,000원(k-eta.go.kr·공식 앱)이고 전자입국신고서는 무료(e-arrivalcard.go.kr)입니다. K-ETA 한시 면제 22개 국가·지역은 2027년 12월 31일까지 연장됐고, 유효한 K-ETA 승인이 있으면 전자입국신고서는 내지 않습니다.',
+    descEn:
+      'K-ETA costs KRW 10,000 at k-eta.go.kr or the official app; the e-Arrival Card is free at e-arrivalcard.go.kr. The temporary K-ETA exemption for 22 countries and regions runs to 31 December 2027, and a valid K-ETA exempts you from the e-Arrival Card.',
+  },
+  {
     slug: 'pi-weekly-fees-730k-2026',
     date: '2026.12.22',
     titleKo: '파이 주간 수수료 730,407 PI “실사용 폭증”? — 수치는 사실, 원인은 대부분 실패 트랜잭션',

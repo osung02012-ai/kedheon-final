@@ -167,16 +167,16 @@ export const UI = {
     '7 wilayah · Seoul–Jeju'
   ],
   heroTag2: [
-    'Pi KYC 1인 1실명',
-    'Pi KYC verified human',
-    'Pi KYC 实名一人',
-    'Pi KYC 実名1名',
-    'Pi KYC verificado',
-    'Pi KYC xác thực',
-    'Pi KYC vérifié',
-    'Pi KYC verificado',
-    'Pi KYC подтверждён',
-    'Pi KYC terverifikasi'
+    'Pi 로그인 · 같은 계정 기준',
+    'Pi sign-in · same account',
+    'Pi 登录 · 同一账号',
+    'Pi ログイン · 同じアカウント',
+    'Sesión Pi · misma cuenta',
+    'Đăng nhập Pi · cùng tài khoản',
+    'Connexion Pi · même compte',
+    'Login Pi · mesma conta',
+    'Вход Pi · один аккаунт',
+    'Masuk Pi · akun sama'
   ],
   sec1Title: [
     '권역별 추천 장소·동선', 'Places & routes by region', '分区推荐地点与路线', 'エリア別おすすめの場所と動線',

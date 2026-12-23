@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import FactFilterApp from './FactFilterApp';
 import { FACTFILTER_ORIGIN, factTopicUrl, findFactTopic } from './topics';
+import { findFromContext } from './fromContext';
 
 /**
  * /factfilter — 서버 진입점.
@@ -183,11 +184,14 @@ export default async function FactFilterPage({ searchParams }: FactFilterPagePro
   const initialLang = raw === 'en' ? 'EN' : raw === 'ko' ? 'KO' : undefined;
   /** 토픽 슬러그 — `?topic=` 우선, `?t=` 도 같은 값으로 본다(메타와 동일한 findFactTopic). */
   const topic = findFactTopic(firstValue(params.topic) || firstValue(params.t));
+  /** 돌아가기 문맥 바 — 화이트리스트에 있는 `?from=` 키만 서버 HTML 단계부터 실린다(2026-12-23 P0-D). */
+  const fromContext = findFromContext(firstValue(params.from));
   return (
     <FactFilterApp
       initialLang={initialLang}
       langFixed={initialLang !== undefined}
       initialTopicSlug={topic?.slug ?? null}
+      initialFrom={fromContext?.key ?? null}
     />
   );
 }

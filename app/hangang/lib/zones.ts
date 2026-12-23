@@ -65,7 +65,7 @@ export const ZONES: Zone[] = [
     picks: {
       stay: [
         { t: ['잠실역 도보 5분 호텔 · 공연 후 도보 귀가', 'Hotel 5 min from Jamsil Stn · walk home after the show', '蚕室站步行 5 分钟酒店 · 演出后步行回房', '蚕室駅徒歩5分ホテル · 公演後は徒歩で帰宿', 'Hotel a 5 min de Jamsil · vuelta a pie tras el show', 'Khách sạn cách ga Jamsil 5 phút · về phòng sau show', 'Hôtel à 5 min de Jamsil · retour à pied après le show', 'Hotel a 5 min de Jamsil · volta a pé após o show', 'Отель в 5 мин от Чамсиля · пешком после концерта', 'Hotel 5 menit dari Stasiun Jamsil · jalan kaki setelah konser'] },
-        { t: ['석촌·방이 게스트하우스 · KYC 실명 호스트', 'Seokchon / Bangi guesthouse · KYC-verified host', '石村·芳荑民宿 · KYC 实名房东', '石村・芳荑ゲストハウス · KYC 実名ホスト', 'Casa de huéspedes Seokchon/Bangi · anfitrión KYC', 'Nhà nghỉ Seokchon/Bangi · chủ nhà KYC', 'Maison d’hôtes Seokchon/Bangi · hôte KYC', 'Guesthouse Seokchon/Bangi · anfitrião KYC', 'Гостевой дом Сокчон/Панъи · хозяин с KYC', 'Guesthouse Seokchon/Bangi · host KYC'] },
+        { t: ['석촌·방이 게스트하우스 · 잠실역 도보권', 'Seokchon / Bangi guesthouse · near Jamsil Stn', '石村·芳荑民宿 · 蚕室站附近', '石村・芳荑ゲストハウス · 蚕室駅周辺', 'Casa de huéspedes Seokchon/Bangi · cerca de Jamsil', 'Nhà nghỉ Seokchon/Bangi · gần ga Jamsil', 'Maison d’hôtes Seokchon/Bangi · près de Jamsil', 'Guesthouse Seokchon/Bangi · perto de Jamsil', 'Гостевой дом Сокчон/Панъи · рядом с Чамсилем', 'Guesthouse Seokchon/Bangi · dekat Stasiun Jamsil'] },
         { t: ['강남 4성 호텔 · 택시 15분', 'Gangnam 4-star hotel · 15 min by taxi', '江南四星酒店 · 打车 15 分钟', '江南4つ星ホテル · タクシー15分', 'Hotel 4★ en Gangnam · 15 min en taxi', 'Khách sạn 4 sao Gangnam · taxi 15 phút', 'Hôtel 4★ à Gangnam · 15 min en taxi', 'Hotel 4★ em Gangnam · 15 min de táxi', 'Отель 4* в Каннаме · 15 мин на такси', 'Hotel bintang 4 Gangnam · 15 menit taksi'] }
       ],
       culture: [
@@ -328,7 +328,7 @@ export const ZONES: Zone[] = [
       transit: [
         { t: ['공항 렌트카 픽업 · 국제면허 안내', 'Airport rental pickup · licence check', '机场租车接车 · 国际驾照确认', '空港レンタカー送迎 · 国際免許確認', 'Recogida de coche en el aeropuerto · permiso', 'Nhận xe sân bay · kiểm tra bằng lái', 'Prise en charge à l’aéroport · permis', 'Retirada do carro no aeroporto · licença', 'Получение авто в аэропорту · права', 'Ambil mobil bandara · cek SIM'] },
         { t: ['101·111번 급행버스 노선 가이드', 'Express bus 101 / 111 route guide', '101·111 路急行巴士线路指南', '101・111番急行バス路線ガイド', 'Guía de líneas 101 / 111', 'Hướng dẫn tuyến 101 / 111', 'Guide des lignes 101 / 111', 'Guia das linhas 101 / 111', 'Гид по маршрутам 101/111', 'Panduan rute 101 / 111'] },
-        { t: ['공항→숙소 픽업 (KYC 드라이버)', 'Airport→stay pickup (KYC driver)', '机场→住宿接送（KYC 司机）', '空港→宿の送迎（KYC ドライバー）', 'Recogida aeropuerto→alojamiento (conductor KYC)', 'Đón sân bay→chỗ ở (tài xế KYC)', 'Transfert aéroport→logement (chauffeur KYC)', 'Transfer aeroporto→hospedagem (motorista KYC)', 'Трансфер аэропорт→жильё (водитель с KYC)', 'Jemput bandara→penginapan (driver KYC)'] }
+        { t: ['공항→숙소 픽업', 'Airport→stay pickup', '机场→住宿接送', '空港→宿の送迎', 'Recogida aeropuerto→alojamiento', 'Đón sân bay→chỗ ở', 'Transfert aéroport→logement', 'Transfer aeroporto→hospedagem', 'Трансфер аэропорт→жильё', 'Jemput bandara→penginapan'] }
       ]
     }
   },

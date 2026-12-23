@@ -6,13 +6,15 @@ import { GATE, gate, gateActionLine, type GateLang } from './pi-gate-i18n';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 /**
- * PiAuthSheet — 실행 권한(Pi 지갑 인증) 안내 패널
+ * PiAuthSheet — 실행 권한(Pi 로그인) 안내 패널
  *
- * 일반 웹(크롬·사파리)이나 미인증 상태에서 투표·제안·청원·제보·결제 같은 실행을 누르면
+ * 일반 웹(크롬·사파리)이나 미로그인 상태에서 투표·제안·청원·제보·결제 같은 실행을 누르면
  * 어느 앱에서든 이 하나의 패널이 뜬다. (PiProvider가 전역으로 한 번만 렌더)
  *  - 읽기 전용 안내 + Pi Browser에서 열기 안내 + 케데헌 루키 가이드(kedheon.com) 링크
- *  - Pi Browser 안에서는 곧바로 KYC 인증 버튼을 준다.
+ *  - Pi Browser 안에서는 곧바로 Pi 로그인 버튼을 준다.
  *  - 문구는 10개국어(pi-gate-i18n.ts) 고정.
+ *  - 2026-12-23 P0-B: Pi 로그인은 닉네임·uid만 확인하고 KYC 결과는 받지 않는다는 1줄을
+ *    안심 문구 아래에 붙이고 /about#verify 로 연결한다.
  */
 export interface PiAuthSheetProps {
   open: boolean;
@@ -90,7 +92,7 @@ export default function PiAuthSheet({
                 🔒 {gate(GATE.readOnly, lang)}
               </span>
               <span translate="no" className="notranslate text-[#7d4698] text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-black">
-                π Pi KYC
+                π Pi
               </span>
             </div>
             <h3 id={titleId} className="text-black text-[length:calc(13px*var(--pi-scale))] md:text-[length:calc(16px*var(--pi-scale))] font-black mt-1.5">
@@ -119,6 +121,16 @@ export default function PiAuthSheet({
         <p className="text-[#6b7684] text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug break-keep">
           {gate(GATE.reassure, lang)}
         </p>
+
+        {/* 2026-12-23 P0-B — 닉네임·uid만 확인, KYC 결과는 받지 않음 + 자세히(/about#verify) */}
+        <a
+          href={`https://kedheon.com/about?lang=${lang === 'KR' ? 'ko' : 'en'}#verify`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-[#6b7684] text-[length:calc(11px*var(--pi-scale))] md:text-[length:calc(11px*var(--pi-scale))] font-bold leading-snug break-keep underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28]"
+        >
+          {gate(GATE.scopeNote, lang)}
+        </a>
 
         {inPiBrowser ? (
           <>

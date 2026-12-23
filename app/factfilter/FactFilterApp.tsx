@@ -24,6 +24,9 @@ import { BeomValueNote, BeomRules } from '../components/BeomPoints';
 import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
+import { appHref } from '../lib/appHref';
+import { FACTFILTER_ORIGIN } from './topics';
+import { findFromContext } from './fromContext';
 
 /**
  * FACTFILTER — AI 팩트체크 & 언론 책임 원장
@@ -683,6 +686,17 @@ const QUANTUM_CHECK: CheckBlock = {
   slug: 'quantum-pqc-2026',
   country: 'GLOBAL',
   date: '2026.12.02',
+  /* 2026-12-23 P0-E — 게시 뒤 보강 기록. 2026-12-04 09:27 커밋 5acc044가 팩트 1건과 출처 1건(BIP-39)을 덧붙였다. */
+  updatedAt: '2026.12.04',
+  corrections: [
+    {
+      date: '2026.12.04',
+      kind: 'addition',
+      commit: '5acc044',
+      ko: '게시 2분 뒤 같은 날, 팩트 1건과 출처 1건을 보강했습니다 — 파이 지갑 24단어 니모닉의 256비트 엔트로피와 그로버 알고리즘(2^128) 설명, BIP-39 규격 링크를 추가했고 기존 문장을 바꾼 것은 없습니다.',
+      en: 'Two minutes after publication on the same day, one fact and one source were added — a note on a Pi wallet’s 24-word phrase (256-bit entropy, Grover at 2^128) and the BIP-39 specification. No existing sentence was changed.'
+    }
+  ],
   title: '[루머 팩트체크] “AI·양자컴퓨터가 현용 암호를 뚫었다” — 미 정부·빅테크가 말한 것은 ‘전환 일정’이다',
   titleEn: '[Fact-Check] “AI and Quantum Have Broken Today’s Encryption” — What the U.S. Government and Big Tech Actually Said Was “Migrate Now”',
   sub: '결론부터: 이번 공동성명은 “양자내성암호(PQC)로 빨리 갈아타라”는 전환 촉구이지, “지금 암호가 뚫렸다”는 경고가 아닙니다. 12월 2일 미국 국가사이버국장실(ONCD)·NSA·CISA 공동성명은 “최근 SI(초지능) 발전은 현용 암호에 즉각적이고 광범위한 위협을 주지 않는다”고 원문에 명시했고, 실제로 해독된 암호나 침해된 지갑 사례는 어디에도 없습니다. 다만 이번 주 시장은 이례적으로 급한 어조와 레버리지 강제청산이 겹쳐 크게 흔들렸고, 그 혼란을 노린 ‘양자보안 지갑 업그레이드’ 사칭이 실제로 돌고 있습니다.',
@@ -725,37 +739,55 @@ const QUANTUM_CHECK: CheckBlock = {
     {
       label: 'ONCD·NSA·CISA 공동성명(12-02)',
       labelEn: 'ONCD, NSA and CISA joint statement (Dec 2)',
-      url: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities'
+      url: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities',
+      kind: 'primary',
+      date: '2026.12.02',
+      checkedAt: '2026.12.23'
     },
     {
       label: '백악관 ONCD 성명 원문 PDF',
       labelEn: 'White House ONCD statement (PDF)',
-      url: 'https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf'
+      url: 'https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: '빅테크 공동성명(12-02)',
       labelEn: 'Big Tech joint statement (Dec 2)',
-      url: 'https://www.anthropic.com/news/joint-statement-post-quantum-cryptography'
+      url: 'https://www.anthropic.com/news/joint-statement-post-quantum-cryptography',
+      kind: 'primary',
+      date: '2026.12.02',
+      checkedAt: '2026.12.23'
     },
     {
       label: '행정명령 14412 — PQC 전환 기한',
       labelEn: 'Executive Order 14412 — PQC deadlines',
-      url: 'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/'
+      url: 'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: '바이낸스 보안 성명(12-03)',
       labelEn: 'Binance security statement (Dec 3)',
-      url: 'https://crypto.news/binance-bitcoin-post-quantum-security/'
+      url: 'https://crypto.news/binance-bitcoin-post-quantum-security/',
+      kind: 'secondary',
+      date: '2026.12.03',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'CNBC — 경고와 강제청산(12-03)',
       labelEn: 'CNBC — warnings and forced liquidations (Dec 3)',
-      url: 'https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html'
+      url: 'https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html',
+      kind: 'secondary',
+      date: '2026.12.03',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'BIP-39 니모닉 규격 — 256비트 엔트로피',
       labelEn: 'BIP-39 mnemonic spec — 256-bit entropy',
-      url: 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki'
+      url: 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     }
   ]
 };
@@ -842,6 +874,26 @@ interface CheckSource {
   label: string;
   labelEn: string;
   url: string;
+  /** 출처 성격 — 값이 있을 때만 [1차]/[보도]/[데이터] 라벨을 붙인다(2026-12-23 P0-E). */
+  kind?: 'primary' | 'secondary' | 'data';
+  /** 발행일 (YYYY.MM.DD — 월까지만 확인되면 YYYY.MM) */
+  date?: string;
+  /** 이 출처를 마지막으로 확인한 날 (YYYY.MM.DD) */
+  checkedAt?: string;
+}
+
+/** 게시 뒤의 정정·보강 기록 — CheckCard 가 「정정 전 → 정정 후」와 /corrections 링크를 그린다. */
+interface CheckCorrection {
+  date: string;
+  kind: 'correction' | 'addition' | 'update';
+  beforeKo?: string;
+  afterKo?: string;
+  beforeEn?: string;
+  afterEn?: string;
+  ko: string;
+  en: string;
+  /** 근거 커밋 (공개 저장소 osung02012-ai/kedheon-final) */
+  commit?: string;
 }
 
 /** 하루치 팩트체크 블록 — 날짜·제목·루머·팩트·출처를 한 덩어리로 묶는다 */
@@ -851,6 +903,10 @@ interface CheckBlock {
   /** 이 주제의 국가 — 포커스되면 상단 국가 탭도 이 값으로 맞춘다(글로벌 웹3 주제 = 'GLOBAL'). */
   country?: string;
   date: string;
+  /** 내용을 마지막으로 보강·수정한 날 (2026-12-23 P0-E) */
+  updatedAt?: string;
+  /** 게시 후 정정·보강 기록 — 있으면 목록 행에 「정정 YYYY.MM.DD」 태그, 펼침 상단에 통지 블록 */
+  corrections?: CheckCorrection[];
   title: string;
   titleEn: string;
   sub: string;
@@ -1546,22 +1602,33 @@ const QUANTUM_21SEC_CHECK: CheckBlock = {
     {
       label: 'arXiv 2612.13694 — 논문 초록(2026-12-08)',
       labelEn: 'arXiv 2612.13694 — abstract (8 Dec 2026)',
-      url: 'https://arxiv.org/abs/2612.13694'
+      url: 'https://arxiv.org/abs/2612.13694',
+      kind: 'primary',
+      date: '2026.12.08',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'arXiv HTML 전문 — Table 1·Figure 1',
       labelEn: 'arXiv HTML full text — Table 1 and Figure 1',
-      url: 'https://arxiv.org/html/2612.13694'
+      url: 'https://arxiv.org/html/2612.13694',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'CryptoBriefing — 21초 키 복구 보도(12-09)',
       labelEn: 'CryptoBriefing — 21-second key recovery (Dec 9)',
-      url: 'https://cryptobriefing.com/google-quantum-ai-bitcoin-key-recovery-21-seconds/'
+      url: 'https://cryptobriefing.com/google-quantum-ai-bitcoin-key-recovery-21-seconds/',
+      kind: 'secondary',
+      date: '2026.12.09',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'ONCD·NSA·CISA 공동성명(12-02)',
       labelEn: 'ONCD, NSA and CISA joint statement (Dec 2)',
-      url: 'https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/'
+      url: 'https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/',
+      kind: 'primary',
+      date: '2026.12.02',
+      checkedAt: '2026.12.23'
     }
   ]
 };
@@ -1627,27 +1694,38 @@ const PI_NODE_RELAY_CHECK: CheckBlock = {
     {
       label: 'Pi Node 공식 페이지',
       labelEn: 'Pi Node official page',
-      url: 'https://node.minepi.com/'
+      url: 'https://node.minepi.com/',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 노드 릴리스 0.6.4 (2026-10-23)',
       labelEn: 'Pi Node release 0.6.4 (23 Oct 2026)',
-      url: 'https://github.com/pi-node/pi-node/releases/tag/0.6.4'
+      url: 'https://github.com/pi-node/pi-node/releases/tag/0.6.4',
+      kind: 'primary',
+      date: '2026.10.23',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi Node Docker 태그 (mainnet-relay p26~p28)',
       labelEn: 'Pi Node Docker tags (mainnet-relay p26–p28)',
-      url: 'https://hub.docker.com/r/pinetwork/pi-node-docker/tags'
+      url: 'https://hub.docker.com/r/pinetwork/pi-node-docker/tags',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 메인넷 Horizon API (프로토콜 28)',
       labelEn: 'Pi Mainnet Horizon API (Protocol 28)',
-      url: 'https://api.mainnet.minepi.com/'
+      url: 'https://api.mainnet.minepi.com/',
+      kind: 'data',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 공식 블로그',
       labelEn: 'Official Pi blog',
-      url: 'https://minepi.com/blog'
+      url: 'https://minepi.com/blog',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     }
   ]
 };
@@ -1748,92 +1826,140 @@ const PI_REEL_TRUTH_CHECK: CheckBlock = {
     {
       label: 'VnExpress — 2021년 17GB 판매 글(5-17)',
       labelEn: 'VnExpress — the 17GB listing (17 May 2021)',
-      url: 'https://e.vnexpress.net/news/news/personal-data-leak-affects-thousands-of-vietnamese-4279503.html'
+      url: 'https://e.vnexpress.net/news/news/personal-data-leak-affects-thousands-of-vietnamese-4279503.html',
+      kind: 'secondary',
+      date: '2021.05.17',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Cointelegraph — 파이·Yoti 부인',
       labelEn: 'Cointelegraph — Pi and Yoti deny the leak',
-      url: 'https://cointelegraph.com/news/mobile-crypto-mining-app-possibly-connected-to-personal-data-leak'
+      url: 'https://cointelegraph.com/news/mobile-crypto-mining-app-possibly-connected-to-personal-data-leak',
+      kind: 'secondary',
+      checkedAt: '2026.12.23'
     },
     {
       label: '전자신문 — 검증자 신분증 노출 보도(2022-04-13)',
       labelEn: 'ETNews — validator ID exposure report (13 Apr 2022)',
-      url: 'https://m.etnews.com/20220413000142'
+      url: 'https://m.etnews.com/20220413000142',
+      kind: 'secondary',
+      date: '2022.04.13',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'VnExpress — 베트남 경찰 조사(2023-06-30)',
       labelEn: 'VnExpress — Vietnam police investigation (30 Jun 2023)',
-      url: 'https://e.vnexpress.net/news/news/vietnam-launches-investigation-into-cryptocurrency-pi-4623837.html'
+      url: 'https://e.vnexpress.net/news/news/vietnam-launches-investigation-into-cryptocurrency-pi-4623837.html',
+      kind: 'secondary',
+      date: '2023.06.30',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'VietNamNet — 하노이 경찰 경고(2025-03-03)',
       labelEn: 'VietNamNet — Hanoi police warning (3 Mar 2025)',
-      url: 'https://vietnamnet.vn/en/hanoi-police-warn-of-risks-in-pi-network-cryptocurrency-trading-2376809.html'
+      url: 'https://vietnamnet.vn/en/hanoi-police-warn-of-risks-in-pi-network-cryptocurrency-trading-2376809.html',
+      kind: 'secondary',
+      date: '2025.03.03',
+      checkedAt: '2026.12.23'
     },
     {
       label: '블록미디어 — 첫날 59%·고점 대비 70%(2025-02-21)',
       labelEn: 'BlockMedia — -59% on day one, 70% off the high (21 Feb 2025)',
-      url: 'https://www.blockmedia.co.kr/archives/862197'
+      url: 'https://www.blockmedia.co.kr/archives/862197',
+      kind: 'secondary',
+      date: '2025.02.21',
+      checkedAt: '2026.12.23'
     },
     {
       label: '헝양 경찰 경고 원문 아카이브(2023-07-05)',
       labelEn: 'Hengyang police warning, archived (5 Jul 2023)',
-      url: 'https://web.archive.org/web/20250221204435/https://www.hengyang.gov.cn/gaj/jqts/20230705/i3046572.html'
+      url: 'https://web.archive.org/web/20250221204435/https://www.hengyang.gov.cn/gaj/jqts/20230705/i3046572.html',
+      kind: 'primary',
+      date: '2023.07.05',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'CoinDesk — 바이비트 대표 발언(2025-02-21)',
       labelEn: 'CoinDesk — the Bybit CEO’s claim (21 Feb 2025)',
-      url: 'https://www.coindesk.com/business/2025/02/21/bybit-ceo-labels-pi-network-a-scam-citing-official-police-warning'
+      url: 'https://www.coindesk.com/business/2025/02/21/bybit-ceo-labels-pi-network-a-scam-citing-official-police-warning',
+      kind: 'secondary',
+      date: '2025.02.21',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Cointelegraph — 파이 측 반박',
       labelEn: 'Cointelegraph — Pi’s response',
-      url: 'https://cointelegraph.com/news/pi-network-responds-bybit-scam-claims'
+      url: 'https://cointelegraph.com/news/pi-network-responds-bybit-scam-claims',
+      kind: 'secondary',
+      checkedAt: '2026.12.23'
     },
     {
       label: '바이낸스 투표 86% 보도',
       labelEn: 'Report on the Binance vote (86%)',
-      url: 'https://en.spaziocrypto.com/crypto/binance-86-of-users-want-pi-network-listed/'
+      url: 'https://en.spaziocrypto.com/crypto/binance-86-of-users-want-pi-network-listed/',
+      kind: 'secondary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'OKX — PI/USDT 현물 상장 공지(2025-02-20)',
       labelEn: 'OKX — PI/USDT spot listing notice (20 Feb 2025)',
-      url: 'https://www.okx.com/en-us/help/okx-to-list-pi-pi-network-for-spot-trading'
+      url: 'https://www.okx.com/en-us/help/okx-to-list-pi-pi-network-for-spot-trading',
+      kind: 'primary',
+      date: '2025.02.20',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Kraken — 파이 거래 개시(2026-03-13)',
       labelEn: 'Kraken — Pi trading opens (13 Mar 2026)',
-      url: 'https://blog.kraken.com/product/asset-listings/pi-is-available-for-trading'
+      url: 'https://blog.kraken.com/product/asset-listings/pi-is-available-for-trading',
+      kind: 'primary',
+      date: '2026.03.13',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'CoinLaw — 결제 요청 사기 수법',
       labelEn: 'CoinLaw — the payment-request scam',
-      url: 'https://coinlaw.io/pi-network-scam-payment-requests-disabled/'
+      url: 'https://coinlaw.io/pi-network-scam-payment-requests-disabled/',
+      kind: 'secondary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'crypto.news — 결제 요청 기능 중단(2025-12)',
       labelEn: 'crypto.news — payment requests suspended (Dec 2025)',
-      url: 'https://crypto.news/pi-network-suspends-payment-requests-scam-2025/'
+      url: 'https://crypto.news/pi-network-suspends-payment-requests-scam-2025/',
+      kind: 'secondary',
+      date: '2025.12',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'BeInCrypto — 1,000만 달러 소송',
       labelEn: 'BeInCrypto — the $10 million lawsuit',
-      url: 'https://beincrypto.com/pi-network-securities-fraud-lawsuit/'
+      url: 'https://beincrypto.com/pi-network-securities-fraud-lawsuit/',
+      kind: 'secondary',
+      checkedAt: '2026.12.23'
     },
     {
       label: '법원 명령 요약 — Moen v. SocialChain(2026-01-15)',
       labelEn: 'Court order summary — Moen v. SocialChain (15 Jan 2026)',
-      url: 'https://app.midpage.ai/document/moen-v-socialchain-inc--694872b4-a66e-41cb-8323-7bdaace9ab94'
+      url: 'https://app.midpage.ai/document/moen-v-socialchain-inc--694872b4-a66e-41cb-8323-7bdaace9ab94',
+      kind: 'primary',
+      date: '2026.01.15',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 공식 FAQ — SCP 합의',
       labelEn: 'Pi official FAQ — SCP consensus',
-      url: 'https://minepi.com/faqs/how-can-pi-be-mined-on-mobile-phones-without-energy-consumption-typically-known-in-crypto-mining/'
+      url: 'https://minepi.com/faqs/how-can-pi-be-mined-on-mobile-phones-without-energy-consumption-typically-known-in-crypto-mining/',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi MiCA 백서 v1.1(2025-11)',
       labelEn: 'Pi MiCA whitepaper v1.1 (Nov 2025)',
-      url: 'https://minepi.com/wp-content/uploads/2025/11/MiCA-Whitepaper-Pi-1.pdf'
+      url: 'https://minepi.com/wp-content/uploads/2025/11/MiCA-Whitepaper-Pi-1.pdf',
+      kind: 'primary',
+      date: '2025.11',
+      checkedAt: '2026.12.23'
     }
   ]
 };
@@ -1917,42 +2043,64 @@ const PI_SURGE_ENTERPRISE_CHECK: CheckBlock = {
     {
       label: 'OKX 현물 PI-USDT 시세 (12-14 03:38 KST 조회)',
       labelEn: 'OKX spot PI-USDT ticker (read 03:38 KST, 14 Dec)',
-      url: 'https://www.okx.com/api/v5/market/ticker?instId=PI-USDT'
+      url: 'https://www.okx.com/api/v5/market/ticker?instId=PI-USDT',
+      kind: 'data',
+      date: '2026.12.14',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 공식 블로그 — Pi DataLab Beta (2026-12-10)',
       labelEn: 'Official Pi blog — Pi DataLab Beta (10 Dec 2026)',
-      url: 'https://minepi.com/blog/pi-datalab-beta/'
+      url: 'https://minepi.com/blog/pi-datalab-beta/',
+      kind: 'primary',
+      date: '2026.12.10',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi2Day 2026 — PiVerify 공개 (2026-06-28)',
       labelEn: 'Pi2Day 2026 — PiVerify unveiled (28 Jun 2026)',
-      url: 'https://minepi.com/blog/pi2day2026/'
+      url: 'https://minepi.com/blog/pi2day2026/',
+      kind: 'primary',
+      date: '2026.06.28',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'PiVerify 포털 — 서비스 항목·요금 안내',
       labelEn: 'PiVerify portal — services and pricing',
-      url: 'https://piverify.minepi.com/'
+      url: 'https://piverify.minepi.com/',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'crypto.news — 기업이 Pi로 내는 신원확인 (2026-12-11)',
       labelEn: 'crypto.news — businesses pay in PI for identity checks (11 Dec 2026)',
-      url: 'https://crypto.news/pi-network-wants-businesses-to-pay-in-pi-for-identity-checks/'
+      url: 'https://crypto.news/pi-network-wants-businesses-to-pay-in-pi-for-identity-checks/',
+      kind: 'secondary',
+      date: '2026.12.11',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 메인넷 Horizon 원장 API — 수수료 풀',
       labelEn: 'Pi Mainnet Horizon ledger API — fee pool',
-      url: 'https://api.mainnet.minepi.com/ledgers'
+      url: 'https://api.mainnet.minepi.com/ledgers',
+      kind: 'data',
+      checkedAt: '2026.12.23'
     },
     {
       label: '검증 대상 글 — @okere_eberechi (12-13)',
       labelEn: 'The post being checked — @okere_eberechi (13 Dec)',
-      url: 'https://x.com/okere_eberechi/status/2132172672452685845'
+      url: 'https://x.com/okere_eberechi/status/2132172672452685845',
+      kind: 'secondary',
+      date: '2026.12.13',
+      checkedAt: '2026.12.23'
     },
     {
       label: '검증 대상 글 — @Pi_OM_2025 (12-13)',
       labelEn: 'The post being checked — @Pi_OM_2025 (13 Dec)',
-      url: 'https://x.com/pi_om_2025/status/2132181874185306512'
+      url: 'https://x.com/pi_om_2025/status/2132181874185306512',
+      kind: 'secondary',
+      date: '2026.12.13',
+      checkedAt: '2026.12.23'
     }
   ]
 };
@@ -2030,48 +2178,199 @@ const PI_WEEKLY_FEES_CHECK: CheckBlock = {
     {
       label: 'BSCN — Pi 주간 수수료 730,000 PI 보도 (2026-12-21)',
       labelEn: 'BSCN — Pi weekly fees hit 730,000 PI (21 Dec 2026)',
-      url: 'https://bsc.news/news/pi-network-fees-730000-pi-week'
+      url: 'https://bsc.news/news/pi-network-fees-730000-pi-week',
+      kind: 'secondary',
+      date: '2026.12.21',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'BSCN X 글 (2026-12-21)',
       labelEn: 'BSCN on X (21 Dec 2026)',
-      url: 'https://x.com/BSCNews/status/2134960067300790476'
+      url: 'https://x.com/BSCNews/status/2134960067300790476',
+      kind: 'secondary',
+      date: '2026.12.21',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi Horizon API — ledger 30383406 (12-21 10:52 UTC)',
       labelEn: 'Pi Horizon API — ledger 30383406 (21 Dec, 10:52 UTC)',
-      url: 'https://api.mainnet.minepi.com/ledgers/30383406'
+      url: 'https://api.mainnet.minepi.com/ledgers/30383406',
+      kind: 'data',
+      date: '2026.12.21',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi Horizon API — ledger 30262446 (12-14 10:52 UTC)',
       labelEn: 'Pi Horizon API — ledger 30262446 (14 Dec, 10:52 UTC)',
-      url: 'https://api.mainnet.minepi.com/ledgers/30262446'
+      url: 'https://api.mainnet.minepi.com/ledgers/30262446',
+      kind: 'data',
+      date: '2026.12.14',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi Horizon API — fee_stats (기본 수수료)',
       labelEn: 'Pi Horizon API — fee_stats (base fee)',
-      url: 'https://api.mainnet.minepi.com/fee_stats'
+      url: 'https://api.mainnet.minepi.com/fee_stats',
+      kind: 'data',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'Pi 공식 블로그 (최신 공지)',
       labelEn: 'Official Pi blog (latest posts)',
-      url: 'https://minepi.com/blog/'
+      url: 'https://minepi.com/blog/',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'BSCN — 499 실패 트랜잭션 블록 (2026-12-14)',
       labelEn: 'BSCN — the 499-failed-transaction block (14 Dec 2026)',
-      url: 'https://bsc.news/news/pi-network-fee-pool-14-million-pi'
+      url: 'https://bsc.news/news/pi-network-fee-pool-14-million-pi',
+      kind: 'secondary',
+      date: '2026.12.14',
+      checkedAt: '2026.12.23'
     },
     {
       label: 'BSCN — 주간 수수료 2배 초과 보도 (2026-12-14)',
       labelEn: 'BSCN — weekly fees more than double the usual pace (14 Dec 2026)',
-      url: 'https://bsc.news/news/pi-network-weekly-fees-double'
+      url: 'https://bsc.news/news/pi-network-weekly-fees-double',
+      kind: 'secondary',
+      date: '2026.12.14',
+      checkedAt: '2026.12.23'
+    }
+  ]
+};
+
+/**
+ * 2026-12-23 (P0-D) — 방한 팩트체크: 한국 입국, 돈 내는 사이트가 공식인가?
+ *  · 2026-12-23 공식 원문 확인: k-eta.go.kr 공지(2026-11-23 한시 면제 2027-12-31까지 연장),
+ *    k-eta.go.kr 신청 안내(수수료 10,000원·입국신고서 면제·유효 3년), k-eta.go.kr 수수료 안내(약 3% 온라인 결제 수수료·불허 시에도 환불 없음),
+ *    법무부 출입국·외국인정책본부 국경관리(K-ETA·전자입국신고서 무료, K-ETA 소지자는 신고 대상 아님),
+ *    전자입국신고 공식 홈페이지(e-arrivalcard.go.kr). 면제 22개국 명단은 2026년 공지(주후랑크푸르트 총영사관 2026-05-20)
+ *    및 Korea.net 2026-11-25 보도로 교차 확인. 2028년 이후 면제 연장은 이번 공지에 없다.
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기, 결론 우선, 시세 없음.
+ */
+const KETA_ARRIVAL_CHECK: CheckBlock = {
+  slug: 'keta-arrival-fees-2026',
+  country: 'KR',
+  date: '2026.12.23',
+  title: '한국 입국, 돈 내는 사이트가 공식인가?',
+  titleEn: 'Is a Paid Korea Entry Site Official?',
+  sub: '결론부터: 돈을 받는 K-ETA·전자입국신고서 대행 사이트는 대한민국 정부의 공식 창구가 아닙니다. K-ETA 신청은 k-eta.go.kr 또는 공식 앱 K-ETA에서만 받고, 정부는 어떤 대행기관도 지정하지 않았습니다. 공식 수수료는 1인 10,000원(온라인 결제 수수료 약 3% 별도, 심사 결과와 관계없이 환불 없음)입니다. ① K-ETA 한시 면제는 2026-11-23 법무부 공지로 2027-12-31까지 1년 연장됐고, 대상은 현재 면제 중인 22개 국가·지역입니다(2028년 이후는 이번 공지에 없습니다). ② 전자입국신고서(e-Arrival Card)는 무료이고, 도착 3일 전부터 e-arrivalcard.go.kr에서 냅니다. ③ 유효한 K-ETA 승인이 있으면 전자입국신고서는 내지 않아도 되고, 반대로 K-ETA 면제 국가 국민은 K-ETA 없이 들어오므로 전자입국신고서를 내야 합니다(원하면 수수료를 내고 K-ETA를 신청해 입국신고서를 생략할 수 있습니다).',
+  subEn: 'Bottom line: a site that charges you to “apply for K-ETA” or “file your arrival card” is not an official Korean government channel. K-ETA applications are taken only at k-eta.go.kr or the official K-ETA app, and the government has designated no agency. The official fee is KRW 10,000 per person (about US$7–8, plus roughly 3% online payment surcharge, non-refundable whatever the outcome). (1) On 23 November 2026 the Ministry of Justice extended the temporary K-ETA exemption for one year, to 31 December 2027; it covers the 22 countries and regions currently exempt (nothing about 2028 is in this notice). (2) The e-Arrival Card is free and is filed at e-arrivalcard.go.kr from three days before arrival. (3) A valid K-ETA approval exempts you from the e-Arrival Card; an exempt-country national, without K-ETA, does need the e-Arrival Card — unless they choose to pay and apply for K-ETA to skip it.',
+  lead: '돈을 받는 입국 대행 사이트는 공식 창구가 아닙니다. K-ETA는 공식 수수료 10,000원(k-eta.go.kr), 전자입국신고서는 무료(e-arrivalcard.go.kr)입니다. K-ETA 한시 면제 22개국은 2027년 12월 31일까지 연장됐습니다.',
+  leadEn: 'A site charging for Korea entry help is not official. K-ETA costs KRW 10,000 at k-eta.go.kr; the e-Arrival Card is free at e-arrivalcard.go.kr. The 22-country K-ETA exemption now runs to 31 December 2027.',
+  rumors: [
+    '“한국 입국 전에 K-ETA·전자입국신고서를 대행해 주는 사이트에서 수수료를 내야 빨리 처리된다”',
+    '“K-ETA 면제는 2026년 말에 끝나고, K-ETA가 있으면 전자입국신고서도 따로 내야 한다”'
+  ],
+  rumorsEn: [
+    '“You have to pay an agency site to get your K-ETA or arrival card processed quickly before entering Korea.”',
+    '“The K-ETA exemption ends at the end of 2026, and even with K-ETA you must still file a separate arrival card.”'
+  ],
+  facts: [
+    {
+      tag: '① K-ETA 한시 면제 — 22개 국가·지역, 2027년 12월 31일까지',
+      tagEn: '① The temporary exemption — 22 countries and regions, through 31 December 2027',
+      text: '법무부는 2026년 11월 23일 공지로 K-ETA 한시 면제 기간을 1년 연장해 2027년 12월 31일까지 시행한다고 밝혔습니다(2027년 1월 1일~12월 31일, 한국시간 기준). 대상은 “현재 K-ETA 한시 면제 조치가 적용 중인 국가”이고, 이 공지는 국가 명단을 다시 싣지 않습니다. 2026년 공지(주후랑크푸르트 대한민국 총영사관 2026-05-20 등)가 밝힌 22개 국가·지역은 아시아 5곳(일본·대만·홍콩·싱가포르·마카오), 미주 2곳(미국·캐나다, 괌 포함), 유럽 13곳(영국·독일·프랑스·이탈리아·네덜란드·스페인·폴란드·스웨덴·핀란드·노르웨이·벨기에·덴마크·오스트리아), 오세아니아 2곳(호주·뉴질랜드)입니다. 본인 해당 여부는 K-ETA 신청 과정에서 여권 인적사항면을 촬영하면 ‘K-ETA 면제 대상’ 안내창으로 확인합니다. 2028년 이후 면제 연장은 이번 공지에 없습니다.',
+      textEn: 'On 23 November 2026 the Ministry of Justice announced a one-year extension of the temporary K-ETA exemption through 31 December 2027 (1 January–31 December 2027, KST). It applies to “countries currently covered by the temporary exemption,” and the notice does not reprint the list. The 22 countries and regions named in the 2026 notices (e.g. the Korean Consulate-General in Frankfurt, 20 May 2026) are: Asia — Japan, Taiwan, Hong Kong, Singapore, Macao; the Americas — the United States (including Guam), Canada; Europe — the United Kingdom, Germany, France, Italy, the Netherlands, Spain, Poland, Sweden, Finland, Norway, Belgium, Denmark, Austria; Oceania — Australia, New Zealand. You can check your own status by photographing your passport bio page while starting a K-ETA application: a pop-up says you are exempt. No extension beyond 2027 is part of this notice.'
+    },
+    {
+      tag: '② K-ETA 공식 수수료 — 1인 10,000원, 공식 창구는 k-eta.go.kr과 공식 앱뿐',
+      tagEn: '② The official K-ETA fee — KRW 10,000, and the only official channels',
+      text: 'K-ETA 공식 신청 수수료는 1인 한국돈 10,000원(약 7~8달러)이고, 온라인 결제 수수료(통상 약 3%)가 별도로 붙습니다. 수수료는 심사 비용이라 신청이 불허되거나 거절돼도 환불되지 않습니다. 공식 안내는 “K-ETA 신청은 오직 www.k-eta.go.kr 또는 모바일앱(K-ETA)에서만 가능”하다면서, 대행·급행 서비스를 내세워 고액 수수료를 받는 유사 사이트를 주의하라고 적고 있습니다. 정부는 K-ETA를 대신해 줄 대행기관을 지정하지 않았고, 특정인의 신청을 빠르게 처리하는 급행 서비스는 존재하지 않습니다. 심사는 보통 72시간 이내지만 접수량에 따라 더 걸릴 수 있습니다.',
+      textEn: 'The official K-ETA fee is KRW 10,000 per person (about US$7–8), plus an online payment processing fee (usually around 3%). The fee is for the application and examination, so it is not refunded even if the application is denied. The official guidance states that K-ETA applications are possible only at www.k-eta.go.kr or the K-ETA mobile app, and warns of look-alike sites that charge high fees for “agency” or “express” service. The government has designated no agency, and there is no expedited processing: review normally takes up to 72 hours and may take longer depending on volume.'
+    },
+    {
+      tag: '③ 전자입국신고서 — 무료, 도착 3일 전부터 e-arrivalcard.go.kr',
+      tagEn: '③ The e-Arrival Card — free, at e-arrivalcard.go.kr from three days before arrival',
+      text: '대한민국 전자입국신고서(e-Arrival Card)는 종이 입국신고서를 온라인으로 내는 제도로, 이용은 무료입니다. 대한민국 도착 3일 전부터 전자입국신고 홈페이지(www.e-arrivalcard.go.kr)에서 PC나 모바일웹으로 작성·제출할 수 있고, 별도 승인 절차는 없습니다. 제출한 뒤 72시간 안에 입국하지 않으면 무효가 되므로 다시 내야 합니다. 대한민국 국민, 국내에 외국인등록을 마친 사람(영주증·국내거소신고증 포함), 유효한 K-ETA 승인 소지자, 항공기 승무원 등은 원칙적으로 제출 대상이 아닙니다.',
+      textEn: 'Korea’s e-Arrival Card is the online version of the paper entry declaration, and it is free. You can fill it in at www.e-arrivalcard.go.kr on a PC or mobile web from three days before arrival (KST) and submit it with no separate approval step. It is valid only if you enter within 72 hours of submitting; otherwise you must file it again. Korean citizens, registered foreign residents (including permanent resident and domestic residence cards), holders of a valid K-ETA approval and aircraft crew are, in principle, not required to file it.'
+    },
+    {
+      tag: '④ K-ETA 승인자는 전자입국신고서를 내지 않는다 — 면제 국민은 낸다',
+      tagEn: '④ A valid K-ETA exempts you from the e-Arrival Card — exempt nationals do file it',
+      text: '두 제도는 서로 다른 것이고, 겹치는 지점이 하나 있습니다. 유효기간이 남은 K-ETA 승인을 가진 외국인은 전자입국신고서 제출 대상에서 빠집니다(법무부 출입국·외국인정책본부 안내). 반대로 K-ETA 한시 면제 국가 국민은 K-ETA 없이 들어오므로 전자입국신고서를 내야 합니다. 면제 국민도 “입국신고서 작성 생략 등 K-ETA 신청에 따른 혜택”을 원하면 수수료를 내고 K-ETA를 신청할 수 있습니다. K-ETA 승인은 비자가 아니며, 입국 허용 여부는 입국심사 결과로 최종 결정됩니다. K-ETA 유효기간은 3년(여권 만료일이 더 짧으면 그때까지)이고, 여권을 재발급받으면 다시 신청해야 합니다.',
+      textEn: 'The two systems are separate, with one point of overlap. A foreign national holding a valid K-ETA approval is not a person required to submit the e-Arrival Card (Ministry of Justice / Korea Immigration Service guidance). Conversely, a national of an exempt country enters without K-ETA, so they do need the e-Arrival Card. Exempt nationals may still pay and apply for K-ETA if they want its benefits, such as skipping the arrival card. K-ETA is not a visa, and admission is decided finally by the immigration officer. A K-ETA approval is valid for three years (or until passport expiry if sooner) and must be renewed if you get a new passport.'
+    },
+    {
+      tag: '⑤ 유료 대행·급행 사칭 — 무엇을 보고 구별하나',
+      tagEn: '⑤ Paid “agency” and “express” look-alikes — how to tell',
+      text: '공식 창구는 k-eta.go.kr(또는 공식 앱 K-ETA)과 e-arrivalcard.go.kr 두 곳입니다. 그 밖의 사이트가 “K-ETA 신청 대행”·“긴급 처리”·“도착 전 필수 등록”을 내세우며 결제를 요구하면 공식 창구가 아닙니다. ① 주소가 go.kr 도메인인지 ② 공식 수수료 10,000원과 무료인 전자입국신고서보다 훨씬 비싼 금액을 요구하지 않는지 ③ 비밀구절·지갑 개인키·계좌 비밀번호 같은 것을 묻지 않는지 확인하세요. 법무부는 “K-ETA 센터는 제3자(대행 등)에게 지급한 수수료에 책임이 없다”고 공식 안내에 적고 있습니다.',
+      textEn: 'The only official channels are k-eta.go.kr (or the official K-ETA app) and e-arrivalcard.go.kr. Any other site demanding payment for “K-ETA agency service,” “urgent processing” or a “required pre-arrival registration” is not an official channel. Check: (1) is the address a go.kr domain; (2) does it charge far more than the official KRW 10,000 fee or the free e-Arrival Card; (3) does it ask for a passphrase, a wallet private key or a bank password. The Ministry of Justice states in its official guidance that the K-ETA Center is not liable for any fee paid to a third party such as an agency.'
+    },
+    {
+      tag: '⑥ 직접 확인하는 법 — 공지 날짜와 원문',
+      tagEn: '⑥ Check it yourself — notice date and sources',
+      text: '이 카드는 2026-12-23에 k-eta.go.kr 공지(2026-11-23 “대한민국 전자여행허가제(K-ETA) 한시 면제 기간 연장 알림”), k-eta.go.kr 신청 안내·수수료 안내, 법무부 출입국·외국인정책본부 “국경관리” 안내, 전자입국신고 공식 홈페이지를 직접 확인했습니다. 면제 기간과 국가 명단은 이후 공지로 바뀔 수 있으니, 출발 전 k-eta.go.kr 공지사항의 최신 글을 다시 확인하세요.',
+      textEn: 'For this card, on 23 December 2026 we read the k-eta.go.kr notice of 23 November 2026 (“Extension of the Temporary K-ETA Exemption”), the k-eta.go.kr application and fee guides, the Ministry of Justice immigration service’s “Border control” page and the e-Arrival Card site. The exemption period and country list can change with later notices — check the latest notice at k-eta.go.kr before you travel.'
+    }
+  ],
+  sources: [
+    {
+      label: '법무부 K-ETA 공지 — 한시 면제 기간 연장 (2026-11-23, 한국어)',
+      labelEn: 'Ministry of Justice K-ETA notice — exemption extended (23 Nov 2026, Korean)',
+      url: 'https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332883&locale=KO',
+      kind: 'primary',
+      date: '2026.11.23',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: '법무부 K-ETA 공지 — 한시 면제 기간 연장 (2026-11-23, English)',
+      labelEn: 'Ministry of Justice K-ETA notice — exemption extended (23 Nov 2026, English)',
+      url: 'https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&locale=EN',
+      kind: 'primary',
+      date: '2026.11.23',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: 'K-ETA 신청 안내 — 수수료 10,000원·유효 3년·입국신고서 면제 [07]',
+      labelEn: 'K-ETA application guide — KRW 10,000, 3-year validity, arrival-card exemption [07]',
+      url: 'https://www.k-eta.go.kr/portal/guide/viewetaapplication.do?locale=KO',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: 'K-ETA 수수료 안내 — 10,000원 + 온라인 결제 수수료 약 3%, 환불 없음',
+      labelEn: 'K-ETA fee guide — KRW 10,000 plus about 3% online payment fee, non-refundable',
+      url: 'https://www.k-eta.go.kr/portal/guide/viewetafeeinformation.do',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: '법무부 출입국·외국인정책본부 — 국경관리 (K-ETA·전자입국신고서 무료·신고 면제)',
+      labelEn: 'Korea Immigration Service — Border control (K-ETA, free e-Arrival Card, exemptions)',
+      url: 'https://immigration.go.kr/immigration/1514/subview.do',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: '전자입국신고 공식 홈페이지 (e-arrivalcard.go.kr)',
+      labelEn: 'e-Arrival Card official site (e-arrivalcard.go.kr)',
+      url: 'https://www.e-arrivalcard.go.kr/portal/main/index.do',
+      kind: 'primary',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: '주후랑크푸르트 총영사관 — K-ETA 한시 면제 대상 22개 국가·지역 (2026-05-20)',
+      labelEn: 'Korean Consulate-General in Frankfurt — the 22 exempt countries and regions (20 May 2026)',
+      url: 'https://overseas.mofa.go.kr/de-frankfurt-ko/brd/m_9514/view.do?seq=1153470',
+      kind: 'primary',
+      date: '2026.05.20',
+      checkedAt: '2026.12.23'
+    },
+    {
+      label: 'Korea.net — K-ETA 면제 2027년까지 연장 (2026-11-25)',
+      labelEn: 'Korea.net — temporary K-ETA exemption extended to 2027 (25 Nov 2026)',
+      url: 'https://www.korea.net/NewsFocus/Society/view?articleId=303446',
+      kind: 'secondary',
+      date: '2026.11.25',
+      checkedAt: '2026.12.23'
     }
   ]
 };
 
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [PI_WEEKLY_FEES_CHECK, PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [KETA_ARRIVAL_CHECK, PI_WEEKLY_FEES_CHECK, PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -2132,6 +2431,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'keta-arrival-fees-2026': {
+    category: { ko: '한국 · 입국', en: 'Korea · Entry' },
+    verdict: { ko: '원문 대조', en: 'Source-checked' },
+    tone: 'black'
+  },
   'pi-weekly-fees-730k-2026': {
     category: { ko: '파이 · 온체인', en: 'Pi · On-chain' },
     verdict: { ko: '과장 · 오해', en: 'Overstated' },
@@ -2216,6 +2520,19 @@ const badgeOf = (slug: string): CheckBadgeMeta =>
     tone: 'black'
   };
 
+/** 1차 출처 라벨 — kind 값이 있을 때만 붙인다(쿨그레이). (2026-12-23 P0-E) */
+const SOURCE_KIND_LABEL: Record<NonNullable<CheckSource['kind']>, { ko: string; en: string }> = {
+  primary: { ko: '[1차]', en: '[Primary]' },
+  secondary: { ko: '[보도]', en: '[Press]' },
+  data: { ko: '[데이터]', en: '[Data]' }
+};
+
+/** 출처들에 적힌 확인일 중 가장 늦은 날 — 카드 하단 「확인」 표기에 쓴다. */
+const latestCheckedAt = (sources: CheckSource[]): string => {
+  const dates = sources.map(s => s.checkedAt).filter((v): v is string => !!v).sort();
+  return dates.length ? dates[dates.length - 1] : '';
+};
+
 /** 공유 링크 복사 상태 — CheckCard 에 그대로 펼쳐 넣는다. */
 interface ShareProps {
   shareMsg?: string;
@@ -2263,7 +2580,7 @@ const copyTextToClipboard = async (text: string): Promise<boolean> => {
  *    기사 전문은 첫 화면에 펼치지 않는다 — 한 화면에 여러 건이 한눈에 보여야 한다.
  *  · 펼친 상태(상세): 결론 → (인증 시) 루머 원문 → ①②③④ 팩트 근거 → 1차 출처 링크 → 동의 투표 → 공유 링크 복사.
  *  · 2026-12-12(P0-2): 비인증 방문자에게도 판정 결과·판정 이유 요약(lead)·1차 출처 링크·검증일을
- *    공개한다. 전문(루머 원문·팩트 근거)·동의 투표는 Pi KYC 인증 뒤에 잠근다 — 출처는 원래 공개 정보라
+ *    공개한다. 전문(루머 원문·팩트 근거)·동의 투표는 Pi 로그인 뒤에 잠근다 — 출처는 원래 공개 정보라
  *    원문을 확인한 사람이 전문·투표를 위해 로그인하는 흐름이 자연스럽다.
  *  · latest: 목록 맨 위(가장 최근) 카드에만 '최신' 배지를 붙인다.
  */
@@ -2287,9 +2604,9 @@ const CheckCard = ({
   latest?: boolean;
   expanded?: boolean;
   onToggle: () => void;
-  /** Pi KYC 인증 여부 — false 면 펼친 카드의 전문(루머·팩트 근거)·동의 투표를 잠근다(요약·출처는 공개). */
+  /** Pi 로그인 여부 — false 면 펼친 카드의 전문(루머·팩트 근거)·동의 투표를 잠근다(요약·출처는 공개). */
   authenticated?: boolean;
-  /** 잠금 패널의 'Pi로 인증' — 기존 requireAuth 흐름을 연다. */
+  /** 잠금 패널의 'Pi로 로그인' — 기존 requireAuth 흐름을 연다. */
   onVerify?: () => void;
   likeCount?: number;
   liked?: boolean;
@@ -2332,6 +2649,12 @@ const CheckCard = ({
           >
             {meta.verdict[ko ? 'ko' : 'en']}
           </span>
+          {/* 게시 뒤 정정·보강이 있으면 목록 행에도 날짜를 남긴다 (2026-12-23 P0-E) */}
+          {check.corrections && check.corrections.length > 0 && (
+            <span className="t-tag px-1.5 py-0.5 rounded border border-[#d1d6db] text-[#6b7684] font-bold whitespace-nowrap">
+              {ko ? '정정' : 'Corrected'} {check.corrections[check.corrections.length - 1].date}
+            </span>
+          )}
         </span>
 
         {/* 제목 — 목록에서는 2줄, 펼치면 전문 제목 그대로 */}
@@ -2369,6 +2692,37 @@ const CheckCard = ({
       {/* ── 상세: 눌렀을 때만 열린다 ── */}
       {expanded && (
         <div id={`topic-body-${check.slug}`} className="border-t border-[#e5e8eb] py-3.5 md:py-4 space-y-3">
+          {/* 정정 통지 — 게시 뒤 정정·보강이 있으면 펼친 맨 위에 「정정 전 → 정정 후」 (2026-12-23 P0-E) */}
+          {check.corrections && check.corrections.length > 0 && (() => {
+            const c = check.corrections[check.corrections.length - 1];
+            const before = ko ? c.beforeKo : c.beforeEn;
+            const after = ko ? c.afterKo : c.afterEn;
+            return (
+              <div className="border-l-2 border-[#191f28] pl-2.5 py-0.5 space-y-1">
+                <p className="t-tag font-bold text-[#191f28]">
+                  {ko ? '정정 통지' : 'Correction notice'} · {c.date}
+                  {c.commit ? <span translate="no" className="notranslate text-[#6b7684] font-normal"> · {c.commit}</span> : null}
+                </p>
+                {before && after ? (
+                  <div className="space-y-0.5">
+                    <p className="t-sub text-[#6b7684] break-keep"><span className="font-bold text-[#6b7684]">{ko ? '정정 전' : 'Before'}</span> {before}</p>
+                    <p className="t-sub text-[#191f28] break-keep"><span className="font-bold">{ko ? '→ 정정 후' : '→ After'}</span> {after}</p>
+                  </div>
+                ) : (
+                  <p className="t-sub text-[#4e5968] break-keep">{ko ? c.ko : c.en}</p>
+                )}
+                {(before && after) && (
+                  <p className="t-tag text-[#6b7684] break-keep">{ko ? c.ko : c.en}</p>
+                )}
+                <a
+                  href={`${FACTFILTER_ORIGIN}/corrections?lang=${ko ? 'ko' : 'en'}`}
+                  className="inline-block t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] break-keep"
+                >
+                  {ko ? '모든 정정 기록 →' : 'All corrections →'}
+                </a>
+              </div>
+            );
+          })()}
           {/* 결론 — 펼친 본문 맨 위. 상자 대신 위 라벨 + 본문.
               미인증이면 판정 이유 요약(lead)까지 — 전문 결론(sub)·근거는 잠근다(2026-12-09 주군 결정).
               2026-12-12 P0-2: 출처·검증일은 인증 여부와 상관없이 아래에서 함께 보여 준다. */}
@@ -2411,25 +2765,45 @@ const CheckCard = ({
           )}
 
           {/* 출처 — 1차 원문 링크. 비인증 방문자에게도 공개한다(2026-12-12 P0-2: 판정 결과·요약·출처는 공개,
-              전문(루머·팩트 근거)·투표만 Pi KYC 인증 뒤에 잠근다). */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e5e8eb] pt-2.5">
-            <span className="t-tag text-[#6b7684]">{ko ? '출처' : 'Sources'}</span>
-            {check.sources.map(s => (
-              <a
-                key={s.url}
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tap-target t-tag text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
-              >
-                🔗 {ko ? s.label : s.labelEn}
-              </a>
-            ))}
+              전문(루머·팩트 근거)·투표만 Pi 로그인 뒤에 잠근다). */}
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 border-t border-[#e5e8eb] pt-2.5">
+            <span className="t-tag text-[#6b7684] shrink-0">{ko ? '출처' : 'Sources'}</span>
+            {check.sources.map(s => {
+              const kindLabel = s.kind ? (ko ? SOURCE_KIND_LABEL[s.kind].ko : SOURCE_KIND_LABEL[s.kind].en) : '';
+              const meta = [
+                kindLabel,
+                s.date ? (ko ? `발행 ${s.date}` : `Published ${s.date}`) : '',
+                s.checkedAt ? (ko ? `확인 ${s.checkedAt}` : `Checked ${s.checkedAt}`) : ''
+              ].filter(Boolean).join(' · ');
+              return (
+                <span key={s.url} className="inline-flex flex-wrap items-baseline gap-x-1 max-w-full">
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tap-target t-tag text-[#4e5968] underline decoration-[#8b95a1]/40 underline-offset-2 hover:text-[#191f28] hover:decoration-[#191f28] transition-colors"
+                  >
+                    🔗 {ko ? s.label : s.labelEn}
+                  </a>
+                  {meta && (
+                    <span translate="no" className="notranslate t-tag text-[#6b7684] tabular-nums">
+                      {meta}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
           </div>
 
-          {/* 작성·검증 일시 — 카드에 적힌 검증 날짜 그대로 */}
+          {/* 발행 · 확인 · 갱신 — 있는 값만 (2026-12-23 P0-E) */}
           <p translate="no" className="notranslate t-tag text-[#6b7684] tabular-nums">
-            {ko ? `검증일 ${check.date}` : `Checked ${check.date}`}
+            {[
+              ko ? `발행 ${check.date}` : `Published ${check.date}`,
+              latestCheckedAt(check.sources)
+                ? (ko ? `확인 ${latestCheckedAt(check.sources)}` : `Checked ${latestCheckedAt(check.sources)}`)
+                : '',
+              check.updatedAt ? (ko ? `갱신 ${check.updatedAt}` : `Updated ${check.updatedAt}`) : ''
+            ].filter(Boolean).join(' · ')}
           </p>
 
           {!authenticated && (
@@ -2440,7 +2814,7 @@ const CheckCard = ({
                   🔒
                 </span>
                 <span className="min-w-0 break-keep">
-                  {ko ? '판정 근거와 루머 원문, 동의 투표는 Pi 인증 후 열람할 수 있습니다.' : 'The evidence, the original rumour text and endorsement votes open after Pi verification.'}
+                  {ko ? '판정 근거와 루머 원문, 동의 투표는 Pi 로그인 후 열람할 수 있습니다.' : 'The evidence, the original rumour text and endorsement votes open after you sign in with Pi.'}
                 </span>
               </p>
               <p className="t-sub text-[#4e5968] mt-1 break-keep">
@@ -2453,7 +2827,7 @@ const CheckCard = ({
                 onClick={onVerify}
                 className="mt-2.5 min-h-[40px] inline-flex items-center justify-center rounded-md border border-[#191f28] bg-white px-3.5 text-[#191f28] hover:bg-[#191f28] hover:text-white transition-colors active:scale-95 cursor-pointer touch-manipulation t-btn"
               >
-                {ko ? 'Pi로 인증' : 'Verify with Pi'}
+                {ko ? 'Pi로 로그인' : 'Sign in with Pi'}
               </button>
             </div>
           )}
@@ -2530,7 +2904,7 @@ const LatestFactCheck = ({
   ko: boolean;
   openSlug?: string | null;
   onToggle: (slug: string) => void;
-  /** Pi KYC 인증 여부 — 미인증이면 펼친 카드의 전문(루머·팩트 근거)을 잠근다. */
+  /** Pi 로그인 여부 — 미로그인이면 펼친 카드의 전문(루머·팩트 근거)을 잠근다. */
   authenticated?: boolean;
   onVerify?: () => void;
   likeProps?: (slug: string) => LikeProps;
@@ -2646,7 +3020,7 @@ const FleetPromo = ({ ko }: { ko: boolean }) => (
       {FLEET_APPS.map(a => (
         <a
           key={a.name}
-          href={a.url}
+          href={appHref(a.url, ko ? 'ko' : 'en')}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between gap-1.5 border-b border-[#e5e8eb] py-2 hover:text-[#191f28] transition-colors"
@@ -2839,7 +3213,7 @@ const SpecialAgenda = ({
           </span>
           <span>{ko ? '· 실시간 원장 집계' : '· live ledger count'}</span>
           <span>
-            {ko ? '· KYC 파이오니어 1인 1표(변경 가능)' : '· one vote per KYC Pioneer (changeable)'}
+            {ko ? '· 같은 Pi 계정 기준 1표(변경 가능)' : '· one vote per same Pi account (changeable)'}
           </span>
           {mine && <span className="text-[#191f28] font-bold">{ko ? '· 내 판단 기록됨' : '· your call is on the ledger'}</span>}
         </p>
@@ -2936,7 +3310,8 @@ const CountryPicker = ({
 export default function FactFilterPage({
   initialLang,
   langFixed = false,
-  initialTopicSlug = null
+  initialTopicSlug = null,
+  initialFrom = null
 }: {
   /** 서버가 `?lang=` 을 읽어 정한 첫 화면 언어 — 첫 페인트부터 그 언어로 그린다. */
   initialLang?: 'KO' | 'EN';
@@ -2944,6 +3319,8 @@ export default function FactFilterPage({
   langFixed?: boolean;
   /** 서버가 `?topic=`·`?t=` 를 읽어 정한 첫 화면 카드 — 서버 HTML 단계부터 그 본문이 펼쳐진다(중복 페이지 경고 대응). */
   initialTopicSlug?: string | null;
+  /** 서버가 화이트리스트로 검증한 `?from=` 키 — Hangang 등에서 넘어온 문맥 바(2026-12-23 P0-D). */
+  initialFrom?: string | null;
 } = {}) {
   const { requireAuth, authenticated, setGateLang, accessToken } = usePi();
   const passSnap = usePass();
@@ -2952,6 +3329,9 @@ export default function FactFilterPage({
   const { show: showPaywall } = usePaywall();
   /** 첫 HTML 부터 펼칠 카드 — 앱이 아는 슬러그만 받는다(서버·클라이언트 첫 렌더가 같은 값이어야 하이드레이션이 어긋나지 않는다). */
   const serverFocusSlug = resolveTopicSlug(initialTopicSlug);
+  /** `?from=` 문맥 바 — 화이트리스트에 있는 키만(직접 URL href 사용 금지, fromContext.ts). */
+  const [fromKey, setFromKey] = useState<string | null>(() => findFromContext(initialFrom)?.key ?? null);
+  const fromContext = findFromContext(fromKey);
   const [lang, setLang] = useState<'KO' | 'EN'>(initialLang ?? 'KO');
   const [activeTab, setActiveTab] = useState<'CHECK' | 'REPORT' | 'LEDGER' | 'VAULT'>('CHECK');
   /** 🐾 BEOM — 서버 원장(/api/beom)의 합계만 표시한다. 미로그인은 0. */
@@ -2994,6 +3374,13 @@ export default function FactFilterPage({
     const sync = () => {
       const next = readFocusSlug();
       setOpenSlug(prev => (prev === next ? prev : next));
+      /* 2026-12-23 P0-D — `?from=` 문맥 바도 주소 변경에 맞춰 다시 읽는다(화이트리스트 검증). */
+      try {
+        const f = findFromContext(new URLSearchParams(window.location.search).get('from'));
+        setFromKey(f?.key ?? null);
+      } catch {
+        /* URL 을 읽지 못하면 그대로 */
+      }
     };
     sync();
     window.addEventListener('hashchange', sync);
@@ -3036,9 +3423,14 @@ export default function FactFilterPage({
     window.history.replaceState(null, '', `${url.pathname}${url.search}`);
   };
 
-  /** 언어를 바꾸면 화면과 주소의 `lang` 파라미터를 함께 맞춘다 — 새로고침·링크 복사가 같은 언어로 열린다. */
+  /** 언어를 바꾸면 화면과 주소의 `lang` 파라미터를 함께 맞추고 이 브라우저에 기억한다(2026-12-23 P0-C). */
   const chooseLang = (next: 'KO' | 'EN') => {
     setLang(next);
+    try {
+      window.localStorage.setItem('factfilter:lang', next === 'EN' ? 'en' : 'ko');
+    } catch {
+      /* 저장소를 못 쓰는 환경이면 URL 로만 맞춘다 */
+    }
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     url.searchParams.set('lang', next === 'EN' ? 'en' : 'ko');
@@ -3069,6 +3461,14 @@ export default function FactFilterPage({
   //  · 예전에는 여기서만 `?lang=` 을 읽어 서버 HTML 은 한국어로 남았다(2026-12-10 감사 H-1).
   useEffect(() => {
     if (langFixed) return;
+    /* 2026-12-23 P0-C: 이 브라우저에서 고른 언어(factfilter:lang)를 먼저 되살린다. */
+    try {
+      const saved = (window.localStorage.getItem('factfilter:lang') || '').trim().toLowerCase();
+      if (saved === 'ko') { setLang('KO'); return; }
+      if (saved === 'en') { setLang('EN'); return; }
+    } catch {
+      /* 저장소를 못 읽으면 브라우저 언어로 */
+    }
     const nav = typeof navigator !== 'undefined' ? (navigator.language || '').toLowerCase() : 'ko';
     if (!nav.startsWith('ko')) setLang('EN');
   }, [langFixed]);
@@ -3311,7 +3711,7 @@ export default function FactFilterPage({
   const payOutcomeText = (outcome: PayOutcome, doneKo: string, doneEn: string): { ok: boolean; text: string } => {
     if (outcome.ok) return { ok: true, text: ko ? doneKo : doneEn };
     if (outcome.status === 'cancelled') return { ok: false, text: ko ? '결제를 취소했습니다.' : 'Payment cancelled.' };
-    if (outcome.status === 'login_required') return { ok: false, text: ko ? 'π KYC 로그인이 필요합니다.' : 'Sign in with Pi first.' };
+    if (outcome.status === 'login_required') return { ok: false, text: ko ? 'π 로그인이 필요합니다.' : 'Sign in with Pi first.' };
     if (outcome.status === 'not_pi_browser') return { ok: false, text: payBlockedText('web') };
     if (outcome.status === 'not_open') return { ok: false, text: payBlockedText('ledger') };
     if (outcome.status === 'unverified')
@@ -3392,9 +3792,9 @@ export default function FactFilterPage({
       too_many_requests: ['요청이 너무 잦습니다. 1분 뒤 다시 시도해 주세요.', 'Too many requests. Try again in a minute.'],
       cooldown: ['방금 접수했습니다. 잠시(1분) 후 다시 시도해 주세요.', 'You just submitted. Please wait a moment.'],
       daily_limit: ['오늘 접수 한도를 모두 사용했습니다. 내일 다시 시도해 주세요.', 'Daily limit reached. Try again tomorrow.'],
-      unauthorized: ['π KYC 로그인 세션이 끝났습니다. 다시 로그인해 주세요.', 'Your Pi session ended. Please sign in again.'],
-      'accessToken required': ['π KYC 로그인 후 이용할 수 있습니다.', 'Sign in with Pi first.'],
-      'Pi accessToken rejected': ['π KYC 로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.', 'Your Pi session is not valid. Please sign in again.'],
+      unauthorized: ['π 로그인 세션이 끝났습니다. 다시 로그인해 주세요.', 'Your Pi session ended. Please sign in again.'],
+      'accessToken required': ['π 로그인 후 이용할 수 있습니다.', 'Sign in with Pi first.'],
+      'Pi accessToken rejected': ['π 로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.', 'Your Pi session is not valid. Please sign in again.'],
       'query too short': ['URL이나 문장이 너무 짧습니다.', 'Your claim is too short.'],
       type_invalid: ['제보 분류를 선택해 주세요.', 'Choose a report category.'],
       name_required: ['제보 대상 명칭을 입력해 주세요.', 'Enter the target name.'],
@@ -3447,7 +3847,7 @@ export default function FactFilterPage({
     const text = query.trim();
     if (!text) return alert(ko ? '검증할 뉴스 URL이나 의심 문장을 입력해 주세요.' : 'Please enter a news URL or statement.');
     if (!accessToken) {
-      return alert(ko ? 'π KYC 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
+      return alert(ko ? 'π 로그인 후 검증을 요청할 수 있습니다.' : 'Sign in with Pi to request verification.');
     }
 
     /* ① 우선 접수면 크레딧 열쇠를 먼저 확보한다 — 보유 크레딧 → 이미 결제한 열쇠 → 새 결제 순서. */
@@ -3610,7 +4010,7 @@ export default function FactFilterPage({
       return alert(ko ? '모든 필수 항목을 입력해 주세요.' : 'Please fill all required fields.');
     }
     if (!accessToken) {
-      return alert(ko ? 'π KYC 로그인 후 제보할 수 있습니다.' : 'Sign in with Pi to submit a report.');
+      return alert(ko ? 'π 로그인 후 제보할 수 있습니다.' : 'Sign in with Pi to submit a report.');
     }
 
     const typeKey = reportType === 'CHANNEL' ? 'channel' : reportType === 'REPORTER' ? 'reporter' : 'outlet';
@@ -3684,7 +4084,7 @@ export default function FactFilterPage({
     const text = vaultText;
     if (!text.trim()) return alert(ko ? '봉인할 증거 본문이나 사건 개요를 입력해 주세요.' : 'Enter evidence details.');
     if (!accessToken) {
-      return alert(ko ? 'π KYC 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
+      return alert(ko ? 'π 로그인 후 증거를 봉인할 수 있습니다.' : 'Sign in with Pi to seal evidence.');
     }
 
     /* ① 한도를 넘겼을 때만 유료 1건 — 결제 전에 서버에서 지금 상태를 다시 확인한다.
@@ -3808,7 +4208,7 @@ export default function FactFilterPage({
     const id = SPECIAL_AGENDA_ID;
     setMyVotes(prev => ({ ...prev, [id]: verdict }));
 
-    // 비로그인 폴백은 없앤다 — 판단은 KYC uid와 함께 원장에 남아야 한다.
+    // 비로그인 폴백은 없앤다 — 판단은 Pi uid와 함께 원장에 남아야 한다.
     if (!accessToken) return;
 
     fetch('/api/fact/vote', {
@@ -4030,7 +4430,7 @@ export default function FactFilterPage({
           앱을 알아보는 얼굴은 바로 아래 대표 이미지(어사 흑표범)가 맡는다. */}
       <AppHeader
         brand={
-          <div className="text-left leading-tight font-bold min-w-0 cursor-pointer" onClick={() => window.location.href = '/'}>
+          <div className="text-left leading-tight font-bold min-w-0 cursor-pointer" onClick={() => window.location.href = appHref('/', ko ? 'ko' : 'en')}>
             <p translate="no" className="notranslate t-brand text-[#191f28] italic uppercase">FactFilter</p>
             <span translate="no" className="notranslate block text-[#6b7684] t-tag font-mono uppercase whitespace-nowrap">TRUTH LEDGER</span>
           </div>
@@ -4043,6 +4443,16 @@ export default function FactFilterPage({
 
       <main id="main" className="kd-ed kd-ed-flat w-full max-w-5xl px-4 py-3 space-y-3">
 
+        {/* 돌아가기 문맥 바 — Hangang 에서 `?from=hangang-arrival` 로 들어왔을 때만, 1px 하단선 한 줄 */}
+        {fromContext && (
+          <a
+            href={ko ? fromContext.hrefKo : fromContext.hrefEn}
+            className="block border-b border-[#e5e8eb] pb-2 t-tag font-semibold text-[#191f28] hover:text-[#4e5968] transition-colors"
+          >
+            {ko ? fromContext.ko : fromContext.en}
+          </a>
+        )}
+
         {/* Hero — 케데헌 기준 1호(무박스 편집 레이아웃): 대표 얼굴 + 1줄 정체성 (첫 화면 맨 위) */}
         <AppIdentity
           variant="editorial"
@@ -4054,8 +4464,8 @@ export default function FactFilterPage({
           }
           detail={
             ko
-              ? `허위·왜곡 보도를 일삼는 채널과 언론사의 검증 기록은 서버 원장(Supabase)에 보관하며, 화면을 닫아도 서버에 그대로 남습니다. 원문 증거는 내용을 저장하지 않고 SHA-256 지문만 봉인합니다. 전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있고, 판정은 Pi KYC 인증을 마친 참여자의 동의로 모읍니다.`
-              : `Verification records on channels and outlets that spread disinformation are kept in our server ledger (Supabase) and remain on the server after the screen is closed. Original evidence is not stored — only its SHA-256 fingerprint is sealed. Open the ledger of any of the ${COUNTRIES.length} countries to review and report, and verdicts are gathered from consent by Pi KYC-verified participants.`
+              ? `허위·왜곡 보도를 일삼는 채널과 언론사의 검증 기록은 서버 원장(Supabase)에 보관하며, 화면을 닫아도 서버에 그대로 남습니다. 원문 증거는 내용을 저장하지 않고 SHA-256 지문만 봉인합니다. 전 세계 ${COUNTRIES.length}개국 어느 나라든 국가별 원장을 열어 조회하고 제보할 수 있고, 판정은 Pi로 로그인한 참여자의 동의로 모읍니다.`
+              : `Verification records on channels and outlets that spread disinformation are kept in our server ledger (Supabase) and remain on the server after the screen is closed. Original evidence is not stored — only its SHA-256 fingerprint is sealed. Open the ledger of any of the ${COUNTRIES.length} countries to review and report, and verdicts are gathered from consent by signed-in Pi participants.`
           }
           detailLabel={ko ? '자세히' : 'More'}
           symbol={
@@ -4091,7 +4501,7 @@ export default function FactFilterPage({
               title={
                 authenticated
                   ? (ko ? '서버 원장(/api/beom)의 BEOM 합계' : 'BEOM total from the server ledger')
-                  : (ko ? 'π KYC 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
+                  : (ko ? 'π 로그인 후 서버 원장의 BEOM 잔액이 표시됩니다' : 'Sign in with Pi to see your BEOM balance')
               }
               className="t-btn text-[#4e5968] flex items-center gap-1 whitespace-nowrap shrink-0"
             >
@@ -4099,7 +4509,7 @@ export default function FactFilterPage({
             </div>
           </div>
           <button
-            onClick={() => window.location.href = '/'}
+            onClick={() => window.location.href = appHref('/', ko ? 'ko' : 'en')}
             className="hidden min-[480px]:inline shrink-0 t-btn text-[#6b7684] hover:text-[#191f28] transition-colors whitespace-nowrap"
           >
             {ko ? '케데헌 홈' : 'Kedheon'} →
@@ -4266,8 +4676,8 @@ export default function FactFilterPage({
 
               <p className="t-sub text-[#6b7684]">
                 {ko
-                  ? '입력한 URL·문장은 KYC 실명 계정으로 검증 대기열에 접수됩니다. 접수 순서와 Kedheon.pi Pass 우선 순위는 서버가 정합니다.'
-                  : 'Your claim is queued for review under your KYC account. Queue order and Kedheon.pi Pass priority are set by the server.'}
+                  ? '입력한 URL·문장은 Pi 계정으로 검증 대기열에 접수됩니다. 접수 순서와 Kedheon.pi Pass 우선 순위는 서버가 정합니다.'
+                  : 'Your claim is queued for review under your Pi account. Queue order and Kedheon.pi Pass priority are set by the server.'}
               </p>
 
               {checkResult && checkResult.ok && (
@@ -4319,7 +4729,7 @@ export default function FactFilterPage({
                 variant="editorial"
                 no="01"
                 title={ko ? `${viewInfo.ko} 최근 시민 팩트체크` : `Recently Verified Claims · ${viewInfo.en}`}
-                desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the KYC citizen panel for the selected country.'}
+                desc={ko ? `${COUNTRIES.length}개국 중 선택한 국가의 최신 검증 사례입니다.` : 'Latest verdicts from the signed-in Pi citizen panel for the selected country.'}
               />
               <div className="space-y-0">
                 {cases.map((item, idx) => (
@@ -4342,8 +4752,8 @@ export default function FactFilterPage({
                     </p>
                     <p className="text-[#6b7684] t-sub">
                       {ko
-                        ? '위에 의심 기사 URL이나 문장을 넣으면 KYC 검증 대기열에 접수됩니다. 검증이 끝난 사례가 이 국가 원장에 등재됩니다.'
-                        : 'Paste a suspicious article above — it is queued for KYC review, and verified cases appear in this country ledger.'}
+                        ? '위에 의심 기사 URL이나 문장을 넣으면 Pi 검증 대기열에 접수됩니다. 검증이 끝난 사례가 이 국가 원장에 등재됩니다.'
+                        : 'Paste a suspicious article above — it is queued for Pi review, and verified cases appear in this country ledger.'}
                     </p>
                     <button
                       onClick={() => setViewCountry('GLOBAL')}
@@ -4366,8 +4776,8 @@ export default function FactFilterPage({
             no="02"
             title={ko ? '악의적 가짜뉴스 채널·기자·언론사 제보' : 'Report Malicious Fake News'}
             desc={ko
-              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 제보해 주세요. KYC 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
-              : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until KYC citizens verify them.'}
+              ? '상습 오보, 자극적 합성 썸네일로 조회수를 버는 채널, 편파 왜곡 기자를 제보해 주세요. Pi 시민 검증을 거쳐 해당 국가 원장에 등재되며, 검증 전에는 ‘검증 대기’ 상태로 표시됩니다.'
+              : 'Expose malicious clickbait channels, unethical reporters, and corrupt publishers. Reports are stored on that country’s ledger and shown as “pending review” until signed-in Pi citizens verify them.'}
           />
           <div className="pt-1 space-y-4 text-left">
             {submitted && (
@@ -4463,8 +4873,8 @@ export default function FactFilterPage({
 
               <div className="border-t border-[#e5e8eb] pt-3 t-sub text-[#4e5968]">
                 🔒 {ko
-                  ? `제보자의 신원은 영구 비공개로 처리되며, 허위 악성 제보 방지를 위해 파이 KYC 실명 인증자만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장에 접수번호와 함께 기록되고(+10 BEOM), 검증이 끝나면 상태가 바뀝니다.`
-                  : `Whistleblower identity is kept private; only Pi KYC-verified users may report. Your report is stored on the ${reportInfo.en} ledger with a ticket number (+10 BEOM) and its status changes once reviewed.`}
+                  ? `제보자의 신원은 영구 비공개로 처리되며, 허위 악성 제보 방지를 위해 Pi로 로그인한 사람만 제보할 수 있습니다. 접수 즉시 ${reportInfo.flag} ${reportInfo.ko} 원장에 접수번호와 함께 기록되고(+10 BEOM), 검증이 끝나면 상태가 바뀝니다.`
+                  : `Whistleblower identity is kept private; only signed-in Pi users may report. Your report is stored on the ${reportInfo.en} ledger with a ticket number (+10 BEOM) and its status changes once reviewed.`}
               </div>
 
               <div className="border-t border-[#e5e8eb] pt-3 space-y-2">
@@ -4475,8 +4885,8 @@ export default function FactFilterPage({
                     </p>
                     <p className="text-[#6b7684] t-tag mt-0.5">
                       {ko
-                        ? '2 Pi를 예치하면 KYC 시민 검증이 시작됩니다. 검증을 통과하면 환급을 신청할 수 있고, 확인 후 지갑으로 지급합니다.'
-                        : 'Stake 2 Pi to open KYC citizen review. If your report passes, you can request a refund — paid to your wallet after review.'}
+                        ? '2 Pi를 예치하면 Pi 시민 검증이 시작됩니다. 검증을 통과하면 환급을 신청할 수 있고, 확인 후 지갑으로 지급합니다.'
+                        : 'Stake 2 Pi to open Pi citizen review. If your report passes, you can request a refund — paid to your wallet after review.'}
                     </p>
                   </div>
                   <span className="shrink-0 text-[#6b7684] t-sub">🔐</span>
@@ -4515,7 +4925,7 @@ export default function FactFilterPage({
               >
                 {submittingReport
                   ? (ko ? '서버 원장에 접수 중…' : 'Submitting to ledger…')
-                  : (ko ? 'KYC 검증 원장에 제보 등록 (+10 BEOM)' : 'Submit Report to Ledger (+10 BEOM)')}
+                  : (ko ? 'Pi 검증 원장에 제보 등록 (+10 BEOM)' : 'Submit Report to Ledger (+10 BEOM)')}
                 {!authenticated && ' 🔒'}
               </button>
               {reportMsg && <p className="t-tag text-[#dc2626]">{reportMsg}</p>}
@@ -4532,7 +4942,7 @@ export default function FactFilterPage({
               no="03"
               title={ko ? '왜곡 언론·허위 보도 원장' : 'Disinformation & Media Watchlist'}
               desc={ko
-                ? `${COUNTRIES.length}개국 중 선택한 국가의 원장입니다. KYC 검증이 끝난 사례와 접수 대기 중인 제보를 상태와 함께 보여 줍니다.`
+                ? `${COUNTRIES.length}개국 중 선택한 국가의 원장입니다. 검증이 끝난 사례와 접수 대기 중인 제보를 상태와 함께 보여 줍니다.`
                 : 'Media misconduct for the selected country — reviewed cases and reports still under review, each with its status.'}
             />
 
@@ -4668,7 +5078,7 @@ export default function FactFilterPage({
                     </p>
                     <p className="text-[#6b7684] t-sub">
                       {ko
-                        ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장에 접수됩니다. KYC 실명 시민이면 누구나 첫 제보자가 될 수 있습니다.`
+                        ? `${viewInfo.ko}의 왜곡·허위 보도 제보를 받는 즉시 이 원장에 접수됩니다. Pi로 로그인한 사람이면 누구나 첫 제보자가 될 수 있습니다.`
                         : `Report a fabricated or distorted story from ${viewInfo.en} and it is filed to this ledger right away.`}
                     </p>
                     <div className="flex flex-col md:flex-row gap-2 justify-center pt-1">

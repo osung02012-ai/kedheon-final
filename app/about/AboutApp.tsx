@@ -40,6 +40,20 @@ type AboutCopy = {
   faqTitle: string;
   faqLead: string;
   faq: { q: string; a: string }[];
+  /** 06 Pi 로그인과 KYC — 실행하는 것·저장하는 것·받지 않는 것 (2026-12-23 P0-A) */
+  verifyTitle: string;
+  verifyDesc: string;
+  verifyCheckTitle: string;
+  verifyCheckBody: string;
+  verifyKycTitle: string;
+  verifyKycBody: string;
+  verifyStoreTitle: string;
+  verifyStoreHead: [string, string];
+  verifyStoreRows: { key: string; desc: string }[];
+  verifyStoreNote: string;
+  verifyAppsTitle: string;
+  verifyAppsBody: string;
+  verifyNote: string;
   noticeTitle: string;
   noticeBody: string;
   backHome: string;
@@ -75,7 +89,7 @@ const COPY: Record<AboutLang, AboutCopy> = {
       {
         name: '02 Kedheon',
         role: 'The guide — Pi sign-in and payment',
-        note: 'This site. Pi KYC sign-in, a one-time QR that never exposes a wallet address, one Kedheon.pi Pass across three apps, and BEOM rewards recorded only in the server ledger.'
+        note: 'This site. Pi sign-in, a one-time QR that never exposes a wallet address, one Kedheon.pi Pass across three apps, and BEOM rewards recorded only in the server ledger.'
       },
       {
         name: '03 FactFilter',
@@ -118,6 +132,29 @@ const COPY: Record<AboutLang, AboutCopy> = {
         a: 'It is not a dictionary word. 케데헌 is the Korean short form of a 2025 animated musical’s Korean title, and kedheon is how that short form is written in Latin letters.'
       }
     ],
+    verifyTitle: 'What Pi sign-in checks — and what it does not',
+    verifyDesc: 'Pi sign-in and Pi KYC are two different things. This is exactly what Kedheon receives, stores and never sees.',
+    verifyCheckTitle: '1. What signing in confirms',
+    verifyCheckBody:
+      'When you tap Pi sign-in, Pi returns an access token for the username and payments permissions. Our server sends that token to api.minepi.com/v2/me and confirms two things only: your uid (the account ID Pi issues to this app) and your username. Nothing else comes back.',
+    verifyKycTitle: '2. Pi KYC stays inside Pi',
+    verifyKycBody:
+      'Pi KYC — verifying your identity — is completed in the Pi Network app, not here. Pi does not pass a KYC result or your real name to this app, and Kedheon neither receives nor stores either. Because of that, this app cannot tell whether your Pi account has passed KYC.',
+    verifyStoreTitle: '3. What Kedheon stores',
+    verifyStoreHead: ['Field', 'What it is'],
+    verifyStoreRows: [
+      { key: 'uid', desc: 'The account ID Pi issues to this app. It differs from app to app.' },
+      { key: 'username', desc: 'Your Pi nickname — the same across the Kedheon apps.' },
+      { key: 'first_seen_at', desc: 'When you first signed in here.' },
+      { key: 'last_seen_at', desc: 'When you last signed in here.' }
+    ],
+    verifyStoreNote:
+      'That is the whole user record (pi_users). Activity points such as BEOM are kept in the server ledger separately, and nothing is edited or erased.',
+    verifyAppsTitle: '4. One account across the apps',
+    verifyAppsBody:
+      'Moving between kedheon.com, hangang.kedheon.com, factfilter.kedheon.com and civil.kedheon.com never creates a new account. Each app receives its own uid from Pi, but your Pi username is the global key that ties the apps together, and pass_app_links links each app’s uid to that one account. Sign in with Pi once in each app — the same account follows you.',
+    verifyNote:
+      'Kedheon never asks for your Pi passphrase (the 24 words), your wallet private key or your password. Anything that asks for them is not us.',
     noticeTitle: 'Not affiliated',
     noticeBody:
       'Not affiliated with Netflix or KPop Demon Hunters. Kedheon is an independent project. No characters, logos, music or in-story group names from the work are used on this site.',
@@ -151,7 +188,7 @@ const COPY: Record<AboutLang, AboutCopy> = {
       {
         name: '02 케데헌 Kedheon',
         role: '안내자 — Pi 로그인·결제',
-        note: '지금 보고 있는 사이트. Pi KYC 로그인, 지갑 주소를 드러내지 않는 일회용 QR, 세 앱을 잇는 Kedheon.pi Pass, 서버 원장에만 기록되는 BEOM 활동 포인트.'
+        note: '지금 보고 있는 사이트. Pi 로그인, 지갑 주소를 드러내지 않는 일회용 QR, 세 앱을 잇는 Kedheon.pi Pass, 서버 원장에만 기록되는 BEOM 활동 포인트.'
       },
       {
         name: '03 팩트필터 FactFilter',
@@ -195,6 +232,29 @@ const COPY: Record<AboutLang, AboutCopy> = {
         a: '사전에 있는 단어가 아닙니다. 케데헌은 2025년 애니메이션 뮤지컬의 국문 제목을 줄여 부른 말이고, kedheon은 그 줄임말의 로마자 표기입니다.'
       }
     ],
+    verifyTitle: 'Pi 로그인이 확인하는 것 — 그리고 확인하지 않는 것',
+    verifyDesc: 'Pi 로그인과 Pi KYC는 서로 다른 제도입니다. 케데헌이 실제로 받는 것, 저장하는 것, 받지 않는 것을 그대로 적었습니다.',
+    verifyCheckTitle: '1. 로그인이 확인하는 것',
+    verifyCheckBody:
+      'Pi 로그인을 누르면 Pi가 username·payments 권한의 액세스 토큰을 돌려줍니다. 서버가 그 토큰을 api.minepi.com/v2/me 로 보내 확인하는 것은 두 가지뿐입니다 — 이 앱에 발급된 계정 아이디(uid)와 사용자 이름(username). 그 밖의 정보는 오지 않습니다.',
+    verifyKycTitle: '2. Pi KYC는 Pi 안에서 끝납니다',
+    verifyKycBody:
+      '본인확인(Pi KYC)은 Pi Network 앱 안에서 완료되는 절차이고, 이 앱에서 하는 것이 아닙니다. Pi는 KYC 결과나 실명을 이 앱에 전달하지 않으며, 케데헌은 그것을 받지도 저장하지도 않습니다. 그래서 이 앱은 회원님의 Pi 계정이 KYC를 통과했는지 알 수 없습니다.',
+    verifyStoreTitle: '3. 케데헌이 저장하는 항목',
+    verifyStoreHead: ['항목', '내용'],
+    verifyStoreRows: [
+      { key: 'uid', desc: 'Pi가 이 앱에 발급한 계정 아이디. 앱마다 값이 다릅니다.' },
+      { key: 'username', desc: 'Pi 닉네임. 케데헌 연계 앱에서 같은 값입니다.' },
+      { key: 'first_seen_at', desc: '이 앱에 처음 로그인한 시각.' },
+      { key: 'last_seen_at', desc: '이 앱에 마지막으로 로그인한 시각.' }
+    ],
+    verifyStoreNote:
+      '회원 기록(pi_users)은 이 네 항목입니다. BEOM 같은 활동 점수는 서버 원장에 따로 쌓이며, 수정·삭제하지 않습니다.',
+    verifyAppsTitle: '4. 연계 앱은 같은 계정으로 이어집니다',
+    verifyAppsBody:
+      'kedheon.com · hangang.kedheon.com · factfilter.kedheon.com · civil.kedheon.com 을 오가도 새 계정을 만들지 않습니다. 앱마다 Pi가 주는 uid는 다르지만, Pi 닉네임(username)이 연계 앱을 잇는 전역 키이고, pass_app_links가 앱별 uid를 하나의 계정에 연결합니다. 앱마다 Pi로 한 번씩 로그인하면 같은 계정이 그대로 따라옵니다.',
+    verifyNote:
+      '케데헌은 Pi 비밀구절(24단어), 지갑 개인키, 비밀번호를 묻지 않습니다. 그것을 요구하는 곳은 케데헌이 아닙니다.',
     noticeTitle: '공식 제휴 아님',
     noticeBody:
       '공식 제휴 아님 (Not affiliated with Netflix or KPop Demon Hunters). 케데헌은 독립 프로젝트입니다. 작품의 캐릭터·로고·음악·극중 그룹명을 이 사이트에서 사용하지 않습니다.',
@@ -340,6 +400,50 @@ export default function AboutApp({ initialLang }: { initialLang?: HomeLang }) {
             </div>
           ))}
         </dl>
+
+        {/* 06 Pi 로그인 vs Pi KYC — 실제로 확인·저장·미수신 하는 것 (2026-12-23 P0-A) */}
+        <div id="verify" className="scroll-mt-24">
+          <SectionHead variant="editorial" no="06" title={C.verifyTitle} desc={C.verifyDesc} />
+          <div className="space-y-4">
+            <div>
+              <h3 className="t-card text-[#191f28] break-keep">{C.verifyCheckTitle}</h3>
+              <p className="t-body text-[#4e5968] mt-1 leading-[1.75] break-keep">{C.verifyCheckBody}</p>
+            </div>
+            <div>
+              <h3 className="t-card text-[#191f28] break-keep">{C.verifyKycTitle}</h3>
+              <p className="t-body text-[#4e5968] mt-1 leading-[1.75] break-keep">{C.verifyKycBody}</p>
+            </div>
+            <div>
+              <h3 className="t-card text-[#191f28] break-keep">{C.verifyStoreTitle}</h3>
+              <table className="w-full text-left border-t border-[#e5e8eb] mt-2">
+                <thead>
+                  <tr className="border-b border-[#e5e8eb]">
+                    <th scope="col" className="t-tag font-semibold text-[#6b7684] py-2 pr-3 w-[34%] align-top">{C.verifyStoreHead[0]}</th>
+                    <th scope="col" className="t-tag font-semibold text-[#6b7684] py-2 align-top">{C.verifyStoreHead[1]}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e5e8eb]">
+                  {C.verifyStoreRows.map(r => (
+                    <tr key={r.key}>
+                      <th scope="row" translate="no" className="notranslate font-mono t-tag font-semibold text-[#191f28] py-2 pr-3 align-top break-all">
+                        {r.key}
+                      </th>
+                      <td className="t-sub text-[#4e5968] py-2 align-top leading-[1.6] break-keep">{r.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="t-tag text-[#6b7684] mt-2 leading-[1.6] break-keep">{C.verifyStoreNote}</p>
+            </div>
+            <div>
+              <h3 className="t-card text-[#191f28] break-keep">{C.verifyAppsTitle}</h3>
+              <p className="t-body text-[#4e5968] mt-1 leading-[1.75] break-keep">{C.verifyAppsBody}</p>
+            </div>
+            <p className="border-l-2 border-[#191f28] pl-2.5 py-0.5 t-sub text-[#191f28] leading-[1.7] break-keep">
+              {C.verifyNote}
+            </p>
+          </div>
+        </div>
 
         {/* IP 가드레일 — 공식 제휴 아님 고지 */}
         <section aria-labelledby="not-affiliated" className="mt-8 border-l-2 border-[#dc2626] pl-3">

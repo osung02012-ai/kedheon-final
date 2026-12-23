@@ -35,7 +35,7 @@ const T = {
     passTitle: 'Kedheon.pi Pass',
     passNone: '사용 안 함',
     web: '결제는 Pi Browser 앱 안에서만 열립니다. 등급과 금액은 그대로 확인하실 수 있습니다.',
-    login: 'π KYC 로그인 후 구매할 수 있습니다.',
+    login: 'π 로그인 후 구매할 수 있습니다.',
     notReady: '이 앱의 Pi 결제가 아직 열리지 않았습니다(서버 키 대기).',
     ledger: '권한 원장 준비 중 — 결제를 열지 않았습니다. 돈은 나가지 않습니다.',
     paid: (lvl: number) => `결제 완료 — 등급 ${lvl}이 서버 원장에 기록되었습니다.`,
@@ -59,7 +59,7 @@ const T = {
     passTitle: 'Kedheon.pi Pass',
     passNone: 'Not in use',
     web: 'Payment opens only inside the Pi Browser app. Grades and prices are shown as they are.',
-    login: 'Sign in with π KYC to buy.',
+    login: 'Sign in with π to buy.',
     notReady: 'Pi payment is not open in this app yet (server key pending).',
     ledger: 'Entitlement ledger is not ready — payment is closed. No Pi moves.',
     paid: (lvl: number) => `Paid — grade ${lvl} is recorded in the server ledger.`,
@@ -288,7 +288,7 @@ export default function MapaeGrade({ lang }: { lang: PassLang }) {
             onClick={openAuthSheet}
             className="t-tag min-h-[32px] text-[#191f28] underline underline-offset-2 decoration-[#8b95a1] hover:decoration-[#191f28] transition-colors"
           >
-            π KYC
+            π
           </button>
         )}
         <button

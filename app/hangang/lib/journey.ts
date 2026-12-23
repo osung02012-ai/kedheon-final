@@ -16,6 +16,8 @@ export interface Card {
   badge: BadgeKind;
   url?: string;
   urlName?: string;
+  /** 이 카드의 출처·정정을 FactFilter에서 볼 수 있으면 그 슬러그 (2026-12-23 P0-D) */
+  factTopic?: string;
   /** 사실 확인 시점 표기용 */
   verified?: boolean;
 }
@@ -85,7 +87,7 @@ export const SEC: Record<'arrival' | 'transit' | 'stay' | 'tickets' | 'food' | '
 };
 
 /* ── 공통 라벨 ──────────────────────────────────────────────────── */
-export const JLABEL: Record<'railHint' | 'badgeLegend' | 'verified' | 'bypassTitle' | 'openLink' | 'priceNote', L10> = {
+export const JLABEL: Record<'railHint' | 'badgeLegend' | 'verified' | 'bypassTitle' | 'openLink' | 'priceNote' | 'factCheckLink', L10> = {
   railHint: [
     '여정 순서대로 — 칸을 누르면 그 구간으로 이동합니다',
     'In journey order — tap a step to jump there',
@@ -132,6 +134,18 @@ export const JLABEL: Record<'railHint' | 'badgeLegend' | 'verified' | 'bypassTit
     'Preços e horários mudam: confirme no mapa antes de ir.',
     'Цены и часы меняются — проверьте на карте перед визитом.',
     'Harga dan jam bisa berubah — cek peta sebelum datang.'
+  ],
+  factCheckLink: [
+    'FactFilter에서 출처·정정 확인 →',
+    'Check sources & corrections in FactFilter →',
+    '在 FactFilter 查看出处与更正 →',
+    'FactFilter で出典・訂正を確認 →',
+    'Ver fuentes y correcciones en FactFilter →',
+    'Xem nguồn và chỉnh sửa tại FactFilter →',
+    'Voir sources et corrections dans FactFilter →',
+    'Ver fontes e correções no FactFilter →',
+    'Источники и исправления в FactFilter →',
+    'Lihat sumber & koreksi di FactFilter →'
   ]
 };
 
@@ -139,12 +153,14 @@ export const JLABEL: Record<'railHint' | 'badgeLegend' | 'verified' | 'bypassTit
 export const ARRIVAL: Card[] = [
   {
     id: 'keta', icon: '🛂', badge: 'passport', verified: true,
+    factTopic: 'keta-arrival-fees-2026',
     title: ['K-ETA (전자여행허가)', 'K-ETA (electronic travel permit)', 'K-ETA（电子旅行许可）', 'K-ETA（電子渡航許可）', 'K-ETA (permiso electrónico)', 'K-ETA (giấy phép điện tử)', 'K-ETA (autorisation électronique)', 'K-ETA (autorização eletrônica)', 'K-ETA (электронное разрешение)', 'K-ETA (izin perjalanan elektronik)'],
     body: ['17세 이하와 65세 이상은 신청 대상에서 제외됩니다(여권만 있으면 됩니다). 수수료 1만 원·유효 3년·심사 최대 72시간. 수수료를 더 받는 유사 대행 사이트를 조심하세요.', 'Under 17 and over 65 do not apply at all — a passport is enough. Fee ₩10,000, valid 3 years, up to 72 hours to process. Avoid look-alike agencies charging extra.', '17 岁以下与 65 岁以上无需申请（有护照即可）。费用 1 万韩元、有效期 3 年、审核最长 72 小时。小心加收费用的仿冒代办网站。', '17歳以下・65歳以上は申請不要（パスポートのみ）。手数料1万ウォン・有効3年・審査最大72時間。追加手数料を取る類似サイトに注意。', 'Menores de 17 y mayores de 65 no lo necesitan: basta el pasaporte. Tasa ₩10.000, válido 3 años, hasta 72 h. Cuidado con agencias falsas que cobran de más.', 'Dưới 17 và trên 65 tuổi không cần nộp (chỉ cần hộ chiếu). Phí 10.000 KRW, hiệu lực 3 năm, xét tối đa 72 giờ. Cẩn thận trang giả thu thêm phí.', 'Moins de 17 ans et plus de 65 ans : inutile, le passeport suffit. Frais 10 000 ₩, valable 3 ans, jusqu’à 72 h. Méfiez-vous des faux sites qui majorent.', 'Menores de 17 e maiores de 65 não precisam: basta o passaporte. Taxa ₩10.000, válido 3 anos, até 72 h. Cuidado com sites falsos que cobram a mais.', 'До 17 и после 65 лет не нужно — достаточно паспорта. Сбор 10 000 вон, срок 3 года, до 72 часов. Остерегайтесь двойников-посредников.', 'Di bawah 17 dan di atas 65 tahun tidak perlu — cukup paspor. Biaya ₩10.000, berlaku 3 tahun, proses hingga 72 jam. Waspadai situs tiruan.'],
     url: 'https://www.k-eta.go.kr', urlName: 'k-eta.go.kr'
   },
   {
     id: 'earrival', icon: '📝', badge: 'none', verified: true,
+    factTopic: 'keta-arrival-fees-2026',
     title: ['전자입국신고서', 'e-Arrival Card', '电子入境申报', '電子入国申告書', 'Declaración de llegada electrónica', 'Khai báo nhập cảnh điện tử', 'Carte d’arrivée électronique', 'Declaração de chegada eletrônica', 'Электронная карта прибытия', 'Kartu kedatangan elektronik'],
     body: ['도착 3일 전부터 무료로 온라인 작성. 항공권을 예약할 때 함께 신청되는 경우가 많으니, 이미 냈다면 중복 작성하지 마세요.', 'Free online from three days before arrival. Airlines often file it with your ticket — do not submit twice.', '抵达前 3 天起可免费在线填写。订机票时常一并申请，已办过就无需重复。', '到着3日前から無料でオンライン記入。航空券予約時に同時申請されることが多いので、済んでいれば重複提出は不要。', 'Gratis en línea desde 3 días antes. Las aerolíneas suelen tramitarla con el billete: no la dupliques.', 'Miễn phí trực tuyến từ 3 ngày trước khi đến. Hãng bay thường làm cùng vé — đừng khai hai lần.', 'Gratuit en ligne dès 3 jours avant. Les compagnies le font souvent avec le billet : ne doublez pas.', 'Grátis online a partir de 3 dias antes. As companhias costumam fazer junto com a passagem — não duplique.', 'Бесплатно онлайн за 3 дня. Авиакомпании часто оформляют вместе с билетом — не подавайте дважды.', 'Gratis online mulai 3 hari sebelum tiba. Maskapai sering mengurusnya bersama tiket — jangan ganda.'],
     url: 'https://www.e-arrivalcard.go.kr', urlName: 'e-arrivalcard.go.kr'

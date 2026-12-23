@@ -37,7 +37,7 @@ export const metadata: Metadata = {  // 검색 결과·브라우저 탭에 한�
   //  · 각 앱(/civil · /factfilter · /hangang · /xaea12 · /vendor)은 자기 layout에서 제목·설명을 덮어쓴다.
   title: "케데헌 (Kedheon) — Pi 생태계·Web3 인프라 포털",
   description:
-    "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. KYC 실명 1인 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), 게임 포인트·선물하기 허브(XAEA12). 여기에 Kedheon의 K-놀이 체험 월남뽕 화투와 Pi 결제·보안 QR·BEOM 활동 포인트가 더해집니다.",
+    "케데헌(Kedheon)은 Pi Network 기반 6대 앱을 한곳에서 쓰는 Web3 인프라 포털입니다. 같은 Pi 계정 기준 1표 거버넌스(Civil), AI 팩트체크 원장(FactFilter), K-컬처 여행 패스(한강 Hangang), 실물 경제 거래소(Vendor), 게임 포인트·선물하기 허브(XAEA12). 여기에 Kedheon의 K-놀이 체험 월남뽕 화투와 Pi 결제·보안 QR·BEOM 활동 포인트가 더해집니다.",
   metadataBase: new URL("https://kedheon.com"),
   alternates: { canonical: "https://kedheon.com/" },
   // 브라우저 탭·홈화면 아이콘 — 2026-12-07 확정한 얼굴 확대 + 먹물 'K' 아이콘

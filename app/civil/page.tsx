@@ -14,6 +14,7 @@ import AppHeader from '../components/AppHeader';
 import AppIdentity from '../components/AppIdentity';
 import SectionHead from '../components/SectionHead';
 import SoonBadge from '../components/SoonBadge';
+import { appHref } from '../lib/appHref';
 
 /**
  * CIVIL — KYC 실명 1인 1표 거버넌스 DApp (전 세계 238개국 지원)
@@ -916,7 +917,7 @@ export default function CivilPage() {
       {/* Navigation — 케데헌 규격. 브랜드만 두고 파이 연결·언어는 대표 얼굴 아래 한 줄로 내린다 */}
       <AppHeader
         brand={
-          <div className="flex items-center gap-2 md:gap-3 cursor-pointer min-w-0" onClick={() => { window.location.href = '/'; }}>
+          <div className="flex items-center gap-2 md:gap-3 cursor-pointer min-w-0" onClick={() => { window.location.href = appHref('/', ko ? 'ko' : 'en'); }}>
             <img
               src="/civil-icon.png"
               alt=""
@@ -981,7 +982,7 @@ export default function CivilPage() {
             )}
           </div>
           <button
-            onClick={() => { window.location.href = '/'; }}
+            onClick={() => { window.location.href = appHref('/', ko ? 'ko' : 'en'); }}
             className="hidden min-[480px]:inline shrink-0 t-btn text-[#6b7684] hover:text-[#191f28] transition-colors whitespace-nowrap"
           >
             {ko ? '케데헌 홈' : 'Kedheon'} →

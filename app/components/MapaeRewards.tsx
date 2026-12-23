@@ -52,8 +52,8 @@ const T = {
     moreToggle: '패스 등급 · BEOM 사용처 자세히 보기',
     mapaeEyebrow: 'BEOM MAPAE · 디지털 기념 배지 4종',
     mapae: [
-      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', quota: '3,141', cond: '입문 — 내 앱(초보자) 신규 가입 + Pi KYC 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
-      { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', quota: '3,141', cond: '중급 — Pi KYC 로그인 + 연계 앱 3곳 이상 활동', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
+      { en: 'ORIGIN', ko: '원조 · 첫 시작', short: '원조', mat: '한지', quota: '3,141', cond: '입문 — 내 앱(초보자) 신규 가입 + Pi 로그인 + 첫 출석', alt: '한지 바탕에 금테를 두른 범 마패 — ORIGIN 원조' },
+      { en: 'HUNTER', ko: '활동 사냥꾼', short: '사냥꾼', mat: '먹지', quota: '3,141', cond: '중급 — Pi 로그인 + 연계 앱 3곳 이상 활동', alt: '먹지 바탕의 청록 범 마패 — HUNTER 활동 사냥꾼' },
       { en: 'HONOR', ko: '최고의 영예', short: '최고 영예', mat: '금빛', quota: '1,000', cond: '숙련 — 월남뽕 참여 + 실결제 또는 팩트체크 제보 등 생태계 기여 완수', alt: '금빛으로 빛나는 범 마패 — HONOR 최고의 영예' },
       { en: 'PLATINUM', ko: '최상위 수호자', short: '수호자', mat: '백금', quota: '314', cond: '최상위 — 연계 앱 전종 활동 + 장기 누적 기여 + 핵심 커뮤니티 수호자', alt: '백금빛 범 마패 — PLATINUM 최상위 수호자' }
     ],
@@ -96,8 +96,8 @@ const T = {
     moreToggle: 'Pass tiers · where BEOM is used',
     mapaeEyebrow: 'BEOM MAPAE · four digital commemorative badges',
     mapae: [
-      { en: 'ORIGIN', ko: 'The first start', short: 'Origin', mat: 'Hanji paper', quota: '3,141', cond: 'Entry — new sign-up through ROOKIE + Pi KYC login + first attendance', alt: 'Beom mapae in a gold frame on hanji paper — ORIGIN' },
-      { en: 'HUNTER', ko: 'Activity hunter', short: 'Hunter', mat: 'Ink paper', quota: '3,141', cond: 'Intermediate — Pi KYC login + activity in three or more linked apps', alt: 'Jade-green beom mapae on ink paper — HUNTER' },
+      { en: 'ORIGIN', ko: 'The first start', short: 'Origin', mat: 'Hanji paper', quota: '3,141', cond: 'Entry — new sign-up through ROOKIE + Pi sign-in + first attendance', alt: 'Beom mapae in a gold frame on hanji paper — ORIGIN' },
+      { en: 'HUNTER', ko: 'Activity hunter', short: 'Hunter', mat: 'Ink paper', quota: '3,141', cond: 'Intermediate — Pi sign-in + activity in three or more linked apps', alt: 'Jade-green beom mapae on ink paper — HUNTER' },
       { en: 'HONOR', ko: 'Highest honor', short: 'Honor', mat: 'Gold', quota: '1,000', cond: 'Veteran — a round of Wolnambbong + a real payment or a FactFilter report and other ecosystem contribution', alt: 'Gold beom mapae — HONOR' },
       { en: 'PLATINUM', ko: 'Supreme guardian', short: 'Guardian', mat: 'Platinum', quota: '314', cond: 'Top tier — activity in every linked app + long-term accumulated contribution + core community guardian', alt: 'Platinum beom mapae — PLATINUM supreme guardian' }
     ],

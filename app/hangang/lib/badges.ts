@@ -25,9 +25,9 @@ export const BADGE_LABEL: Record<BadgeKind, L10> = {
     'Согласие опекуна', 'Izin wali'
   ],
   pi: [
-    'Pi 지갑 필요 · 18+ KYC', 'Pi wallet · 18+ KYC', '需 Pi 钱包 · 18+ KYC', 'Piウォレット · 18+ KYC',
-    'Cartera Pi · KYC 18+', 'Ví Pi · KYC 18+', 'Portefeuille Pi · KYC 18+',
-    'Carteira Pi · KYC 18+', 'Кошелёк Pi · KYC 18+', 'Dompet Pi · KYC 18+'
+    'Pi 로그인 필요 · 18+', 'Pi sign-in · 18+', '需 Pi 登录 · 18+', 'Pi ログイン · 18+',
+    'Sesión Pi · 18+', 'Đăng nhập Pi · 18+', 'Connexion Pi · 18+',
+    'Login Pi · 18+', 'Вход Pi · 18+', 'Masuk Pi · 18+'
   ]
 };
 
@@ -80,15 +80,15 @@ export const BADGE_DESC: Record<BadgeKind, L10> = {
     'Anak di bawah umur perlu izin dan dokumen wali; tanpa itu langkah ini terblokir.'
   ],
   pi: [
-    'Pi KYC는 만 18세 이상만 가능합니다. 그 전에는 이 앱의 정보만 무료로 읽힙니다.',
-    'Pi KYC is 18+. Until then, everything read-only in this app stays free.',
-    'Pi KYC 仅限 18 岁以上。此前本应用的阅读信息全部免费。',
-    'Pi KYC は18歳以上のみ。それまでは本アプリの情報は無料で読めます。',
-    'El KYC de Pi es para mayores de 18. Mientras tanto, toda la información de la app es gratis.',
-    'Pi KYC chỉ từ 18 tuổi. Trước đó, mọi thông tin trong ứng dụng vẫn miễn phí.',
-    'Le KYC Pi est réservé aux 18 ans et plus. D’ici là, les informations restent gratuites.',
-    'O KYC do Pi é para 18+. Até lá, toda a informação do app continua grátis.',
-    'Pi KYC — только с 18 лет. До этого вся информация в приложении бесплатна.',
-    'Pi KYC hanya 18+. Sebelum itu, semua informasi di aplikasi ini tetap gratis.'
+    'Pi 지갑·결제는 만 18세 이상만 가능합니다. 그 전에도 이 앱의 정보는 무료로 읽힙니다.',
+    'The Pi wallet and payments are for ages 18 and over. Until then, everything read-only in this app stays free.',
+    'Pi 钱包与支付仅限 18 岁以上。此前本应用的阅读信息全部免费。',
+    'Pi ウォレット・決済は18歳以上のみ。それまでは本アプリの情報は無料で読めます。',
+    'La billetera y los pagos Pi son para mayores de 18. Mientras tanto, toda la información de la app es gratis.',
+    'Ví và thanh toán Pi chỉ dành cho người từ 18 tuổi. Trước đó, mọi thông tin trong ứng dụng vẫn miễn phí.',
+    'Le portefeuille et les paiements Pi sont réservés aux 18 ans et plus. D’ici là, les informations restent gratuites.',
+    'A carteira e os pagamentos Pi são para 18+. Até lá, toda a informação do app continua grátis.',
+    'Кошелёк и платежи Pi — только с 18 лет. До этого вся информация в приложении бесплатна.',
+    'Dompet dan pembayaran Pi hanya untuk 18+. Sebelum itu, semua informasi di aplikasi ini tetap gratis.'
   ]
 };

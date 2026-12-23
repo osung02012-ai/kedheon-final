@@ -119,7 +119,7 @@ export default function DeepReportPanel({ reportId, ko, pay }: { reportId: numbe
         return;
       }
       if (outcome.status === 'cancelled') setPayMsg(ko ? '결제를 취소했습니다.' : 'Payment cancelled.');
-      else if (outcome.status === 'login_required') setPayMsg(ko ? 'π KYC 로그인이 필요합니다.' : 'Sign in with Pi first.');
+      else if (outcome.status === 'login_required') setPayMsg(ko ? 'π 로그인이 필요합니다.' : 'Sign in with Pi first.');
       else if (outcome.status === 'not_pi_browser') setPayMsg(blockedNote('web'));
       else if (outcome.status === 'unverified')
         setPayMsg(
@@ -147,7 +147,7 @@ export default function DeepReportPanel({ reportId, ko, pay }: { reportId: numbe
     return (
       <div className={box}>
         <p className="t-sub text-[#4e5968]">
-          {ko ? '심층 리포트는 π KYC 로그인 후 열람할 수 있습니다.' : 'Deep reports open after signing in with Pi.'}
+          {ko ? '심층 리포트는 π 로그인 후 열람할 수 있습니다.' : 'Deep reports open after signing in with Pi.'}
         </p>
         <button
           onClick={() => requireAuth(ko ? '심층 리포트 열람' : 'Deep report access')}

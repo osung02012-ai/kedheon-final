@@ -83,6 +83,17 @@ export default function JourneySection({
                 )}
               </div>
             )}
+            {/* FactFilter 출처·정정 링크 — 이 카드에 factTopic 이 있을 때만 1줄 (2026-12-23 P0-D) */}
+            {c.factTopic && (
+              <a
+                href={`https://factfilter.kedheon.com/?topic=${encodeURIComponent(c.factTopic)}&lang=${lang === 'KR' ? 'ko' : 'en'}&from=hangang-arrival`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block pt-0.5 t-tag font-semibold text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28]"
+              >
+                {tr(JLABEL.factCheckLink, lang)}
+              </a>
+            )}
           </AccRow>
         ))}
 
