@@ -85,6 +85,13 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
   }
 
   const publishedTime = topic.date.replace(/\./g, '-');
+  /** 토픽 전용 OG 가 있으면 그것을, 없으면 사이트 기본 OG 를 쓴다. */
+  const og = topic.ogImage ?? {
+    url: isEn ? OG_IMAGE_EN : OG_IMAGE,
+    width: 1200,
+    height: 630,
+    type: 'image/png',
+  };
 
   if (isEn) {
     const url = `${factTopicUrl(topic.slug)}&lang=en`;
@@ -106,11 +113,11 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
         publishedTime,
         images: [
           {
-            url: OG_IMAGE_EN,
-            width: 1200,
-            height: 630,
+            url: og.url,
+            width: og.width,
+            height: og.height,
             alt: ogAlt,
-            type: 'image/png',
+            type: og.type,
           },
         ],
       },
@@ -118,7 +125,7 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
         card: 'summary_large_image',
         title,
         description,
-        images: [OG_IMAGE_EN],
+        images: [og.url],
       },
     };
   }
@@ -142,11 +149,11 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
       publishedTime,
       images: [
         {
-          url: OG_IMAGE,
-          width: 1200,
-          height: 630,
+          url: og.url,
+          width: og.width,
+          height: og.height,
           alt: ogAlt,
-          type: 'image/png',
+          type: og.type,
         },
       ],
     },
@@ -154,7 +161,7 @@ export async function generateMetadata({ searchParams }: FactFilterPageProps): P
       card: 'summary_large_image',
       title,
       description,
-      images: [OG_IMAGE],
+      images: [og.url],
     },
   };
 }

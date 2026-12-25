@@ -17,9 +17,27 @@ export interface FactTopic {
   /** 메타 description (한국어, 120~160자) */
   descKo: string;
   descEn: string;
+  /** 토픽 전용 공유 이미지(public 기준 경로). 없으면 사이트 기본 OG(factfilter-og.png / -en.png)를 쓴다. */
+  ogImage?: { url: string; width: number; height: number; type: string };
 }
 
 export const FACT_TOPICS: FactTopic[] = [
+  {
+    slug: 'ousd-x402-cex-2026',
+    date: '2026.12.25',
+    titleKo: 'OUSD 15.3억 달러 · Pi 테스트넷 x402 · CEX.IO 종료: 과장과 실제 레일 구분',
+    titleEn: 'OUSD $1.53B, Pi Testnet x402 & CEX.IO Exit: Separating Rails From Rumors',
+    descKo:
+      'OUSD는 12주 만에 15.3억 달러로 3.4배 늘었고 OpenRouter AI 에이전트는 Tempo에서 OUSD로 크레딧을 충전합니다. RoboPay의 Pi 테스트넷 x402 시연은 확인되지만 메인넷 제휴는 미확정이고, CEX.IO 거래 종료는 거래소 잔액에만 해당합니다.',
+    descEn:
+      'OUSD tripled to $1.53B in 12 weeks and OpenRouter agents top up with OUSD on Tempo. RoboPay demoed x402 on Pi Testnet but no Mainnet deal is confirmed; CEX.IO’s exit hits exchange balances, not Pi Mainnet wallets.',
+    ogImage: {
+      url: '/og/factfilter-ousd-x402-cex-2026-en.jpg',
+      width: 1200,
+      height: 675,
+      type: 'image/jpeg',
+    },
+  },
   {
     slug: 'keta-arrival-fees-2026',
     date: '2026.12.23',

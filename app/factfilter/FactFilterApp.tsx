@@ -2369,8 +2369,175 @@ const KETA_ARRIVAL_CHECK: CheckBlock = {
   ]
 };
 
+/**
+ * 2026-12-25 — OUSD $1.53B · Pi 테스트넷 x402 · CEX.IO 종료 (최상단)
+ *  · OUSD: BSCN 2026-12-24 (open-usd-ousd-supply-1-5-billion) — 9/30 $454.5M → 12/24 약 $1.535B(DefiLlama 11위),
+ *    체인별 Tempo 744.9M·Base 302.3M·Ethereum 274.2M·Solana 213.4M, Bridge 준비금 $1.536B(100.13%).
+ *  · OpenRouter×MPP: Tempo 공식 블로그 2026-12-22 / OpenRouter 문서 — Tempo 에서 OUSD 가 기본 토큰, $10 충전 = 10.50 OUSD.
+ *  · OCC: 12-18 조건부 최종 승인·12-21 개점 발표(Guardian 12-25). 신탁 인가 ≠ GENIUS Act 발행사 지정, 최종 규칙 2027-01-18 시행.
+ *    미 재무부 최종 규칙 12-23 (sb0721 — 주 규제 동등성 원칙·최대 12개월 전환 유예). Open Standard 12-21 글: 발행사는 현재 Bridge Building Inc.
+ *  · Pi×RoboPay: 검증 대상 글 @Jiangsu_markets 2026-12-25 13:49 UTC(=22:49 KST) status/2136459208497529000.
+ *    확인된 것: Pi 공식 블로그 11-24 Ecosystem Summit 회고 — 11/17~19 서밋에서 OpenMind 의 RoboPay 가 테스트넷 x402 시연. 메인넷 제휴 공지 없음.
+ *  · CEX.IO: 12-24 거래 종료·미체결 취소 예정(완료 공식 미확인 — CMC AI 12-25), 12-28~2027-01-11 시장가 USDC 전환·고정/최저가 보장 없음·01-11 영구 제거.
+ *    Pi 메인넷 지갑은 무관.
+ *  · UI 규칙: 이중부정 금지, ‘루머’·‘✅ 팩트’ 표기, 결론 우선, 시세 전망 없음.
+ */
+const OUSD_X402_CEX_CHECK: CheckBlock = {
+  slug: 'ousd-x402-cex-2026',
+  country: 'GLOBAL',
+  date: '2026.12.25',
+  title: 'OUSD 15.3억 달러 · Pi 테스트넷 x402 · CEX.IO 종료: 과장과 실제 레일 구분',
+  titleEn: 'OUSD $1.53B, Pi Testnet x402 & CEX.IO Exit: Separating Rails From Rumors',
+  sub: '결론부터: 이 세 소식은 각각 사실과 과장이 섞여 있습니다. ① OUSD 공급은 9월 30일 4억 5,450만 달러에서 12월 24일 약 15억 3,000만 달러로 3.4배 늘어 DefiLlama 스테이블코인 11위가 됐고, OpenRouter AI 에이전트는 Stripe·Tempo의 Machine Payments Protocol(MPP)로 Tempo에서 OUSD 등으로 크레딧을 충전하는 기능이 실제로 가동 중입니다. 다만 OCC가 12월 18일 조건부로 승인한 Bridge National Trust Bank의 신탁은행 인가는 GENIUS Act상 정식 결제 스테이블코인 발행사 지정과 별개이고, 그 규칙은 2027년 1월 18일 시행됩니다. 12월 25일 기준 OUSD 발행사 표기는 여전히 Bridge Building Inc.입니다. ② Pi 코어팀이 RoboPay와 공식 파트너십을 체결했다는 주장은 확정되지 않았습니다. 확인되는 것은 11월 17~19일 Pi Ecosystem Summit에서 OpenMind의 RoboPay가 Pi 테스트넷에서 x402 에이전트 결제를 시연한 것까지이며, 메인넷 상용 제휴 공지는 없습니다. RoboPay가 Stripe의 MPP도 지원한다는 것은 별개 기능이고, MPP와 x402는 같은 기계 결제 문제를 푸는 서로 다른 레일입니다. ③ CEX.IO는 12월 24일 PI 거래 종료와 미체결 주문 취소를 예정했고(12월 25일 기준 완료 여부는 공식 미확인), 남은 거래소 잔액은 12월 28일~2027년 1월 11일 처리 시점의 시장가로 USDC로 자동 전환된 뒤 1월 11일 영구 제거될 예정입니다. 고정가나 최저가 보장은 없습니다. Pi 메인넷 지갑에 보관된 Pi는 거래소 전환 대상이 아니어서 영향이 없습니다.',
+  subEn: 'Bottom line: each of the three stories mixes verified fact with exaggeration. (1) OUSD supply rose from $454.5 million at its 30 September launch to about $1.53 billion on 24 December — 3.4× in 12 weeks, the 11th-largest stablecoin on DefiLlama — and OpenRouter AI agents can now top up credits on Tempo with OUSD and other stablecoins over Stripe and Tempo’s Machine Payments Protocol (MPP); that service is live. But the trust-bank charter the OCC approved conditionally for Bridge National Trust Bank on 18 December is separate from designation as a payment stablecoin issuer under the GENIUS Act, whose rule takes effect on 18 January 2027. As of 25 December the issuer named for OUSD is still Bridge Building Inc. (2) A claim that the Pi Core Team signed an official partnership with RoboPay is not confirmed. What is on record is a demo at the Pi Ecosystem Summit (17–19 November) in which OpenMind’s RoboPay showed an x402 agent payment on Pi Testnet; no commercial Mainnet partnership has been announced. RoboPay also supporting Stripe’s MPP is a separate capability — MPP and x402 are different rails solving the same machine-payment problem. (3) CEX.IO scheduled PI trading to end and open orders to be cancelled on 24 December (official confirmation of completion had not appeared as of 25 December). Remaining exchange balances will be converted to USDC at the market rate when processed between 28 December and 11 January 2027, with no fixed or minimum rate guaranteed, and PI will be removed on 11 January. Pi held in a separate Pi Mainnet wallet is not subject to the conversion and is unaffected.',
+  lead: 'OUSD는 12주 만에 15.3억 달러로 3배 뛰었고 AI 에이전트 결제가 실제로 가동 중입니다. RoboPay는 Pi 테스트넷 x402 시연까지만 확인됐으며(메인넷 제휴 미확정), CEX.IO 거래 종료는 거래소 잔액만 해당되고 메인넷 지갑은 무관합니다.',
+  leadEn: 'OUSD tripled to $1.53B and AI agents already pay on Tempo, RoboPay demoed x402 on Pi Testnet (no confirmed Mainnet deal), and CEX.IO scheduled trading to end Dec 24 while Pi Mainnet wallets stay untouched.',
+  rumors: [
+    '“Pi 코어팀이 RoboPay와 공식 파트너십을 체결했다 — 메인넷 상용 제휴가 확정됐다”',
+    '“OCC 신탁은행 인가로 OUSD 발행사가 GENIUS Act 결제 스테이블코인 발행사로 지정됐고, CEX.IO 거래 종료로 Pi 메인넷 지갑의 Pi까지 USDC로 바뀐다”'
+  ],
+  rumorsEn: [
+    '“The Pi Core Team signed an official partnership with RoboPay — a commercial Mainnet deal is confirmed.”',
+    '“OCC trust-bank approval made OUSD’s issuer a GENIUS Act payment stablecoin issuer, and CEX.IO’s exit will turn Pi in Mainnet wallets into USDC too.”'
+  ],
+  facts: [
+    {
+      tag: '① OUSD — 9월 30일 $454.5M → 12월 24일 약 $1.53B, 12주 만에 3.4배',
+      tagEn: '① OUSD — $454.5M on 30 Sep to about $1.53B on 24 Dec, 3.4× in 12 weeks',
+      text: 'Open USD(OUSD)는 Stripe 계열사 Bridge가 발행하는 달러 연동 스테이블코인입니다. BSCN이 12월 24일 네 체인의 컨트랙트 totalSupply를 합산한 값은 약 15억 3,396만 달러로, 9월 30일 출시 당시 4억 5,450만 달러의 약 3.4배입니다. 체인별로는 Tempo 7억 4,490만, Base 3억 2,300만, Ethereum 2억 7,420만, Solana 2억 1,340만 개이며, Bridge 준비금 페이지의 15억 3,690만 달러(공급의 100.13%, 국채 87.8%·현금 12.2%)와 맞습니다. DefiLlama 스테이블코인 목록에서는 11위입니다. BSCN은 12월 3일 10억 5,000만 달러에서 12월 5일 14억 9,000만 달러로 이틀 만에 약 4억 3,500만 달러가 늘었다고 덧붙였고, 그 물량을 어느 사업자가 발행했는지는 공개되지 않았습니다.',
+      textEn: 'Open USD (OUSD) is a dollar-pegged stablecoin issued by Bridge, a Stripe company. On 24 December BSCN summed the totalSupply of the OUSD contracts on four chains and got about $1.5339 billion — roughly 3.4× the $454.5 million of supply at launch on 30 September. By chain: 744.9 million on Tempo, 302.3 million on Base, 274.2 million on Ethereum and 213.4 million on Solana. That matches the $1.536 billion on Bridge’s reserves page (100.13% of supply; 87.8% in Treasuries, 12.2% in cash). On DefiLlama’s stablecoin list OUSD ranks 11th. BSCN also noted that supply jumped by about $435 million in two days, from $1.05 billion on 3 December to $1.49 billion on 5 December; which businesses minted those tokens has not been published.'
+    },
+    {
+      tag: '② AI 에이전트 결제 — OpenRouter가 Tempo에서 OUSD로 크레딧 충전 (가동 중)',
+      tagEn: '② AI agent payments — OpenRouter agents top up with OUSD on Tempo (live)',
+      text: '12월 22일 Tempo 공식 블로그와 OpenRouter 문서는 AI 에이전트가 작업 도중 OpenRouter 크레딧이 떨어지면 스스로 충전하는 기능을 공개했습니다. 에이전트는 OpenRouter의 크레딧 구매 엔드포인트에 요청을 보내 HTTP 402 응답으로 결제 조건을 받고, Stripe와 Tempo가 공동 개발한 Machine Payments Protocol(MPP)로 Tempo 체인에서 OUSD 등 스테이블코인을 결제합니다. Stripe가 결제를 확인하면 OpenRouter 계정에 크레딧이 들어갑니다. 문서상 Tempo에서는 OUSD가 기본 토큰이고, 10달러 충전에 기본 수수료 5%를 더해 보통 10.50 OUSD가 청구됩니다(최소 5달러). MPP는 이 밖에 카드 등 Stripe가 지원하는 결제 수단도 함께 받습니다. 기능은 이미 켜져 있으며, 이용자가 정한 한도 안에서만 결제됩니다.',
+      textEn: 'On 22 December the official Tempo blog and OpenRouter’s documentation announced that AI agents can now top up their own OpenRouter credits when a balance runs low mid-task. The agent calls OpenRouter’s credit-purchase endpoint, receives payment terms in an HTTP 402 response, and pays in OUSD or another supported stablecoin on the Tempo chain over the Machine Payments Protocol (MPP) co-authored by Stripe and Tempo. Once Stripe verifies the payment, credits are added to the OpenRouter account. Per the documentation, OUSD is the default token on Tempo, and a $10 top-up usually costs 10.50 OUSD including the default 5% fee (minimum $5). MPP also accepts other methods Stripe supports, such as cards. The feature is live and spends only within the limit the account owner sets.'
+    },
+    {
+      tag: '③ OCC 신탁 인가 ≠ GENIUS Act 발행사 지정 — 시행은 2027년 1월 18일',
+      tagEn: '③ An OCC trust charter is not GENIUS Act issuer approval — that rule starts 18 Jan 2027',
+      text: 'OCC는 2026년 12월 18일 Bridge National Trust Bank에 개점을 조건부로 최종 승인했고, 12월 21일 Bridge와 Stripe가 이를 발표했습니다. 인가 범위는 신탁회사 활동과 관련 서비스이고, Open Standard는 수 주 안에 OUSD 발행·준비금 관리·상환을 이 은행으로 넘긴다고 밝혔습니다. 그러나 Guardian의 분석대로 이 신탁 인가는 GENIUS Act상 허용 결제 스테이블코인 발행사 지정이 아닙니다. GENIUS Act 최종 규칙은 2027년 1월 18일 시행되고, 그날부터 보험에 들지 않은 국립은행이 연방 허용 결제 스테이블코인 발행사로 발행하려면 OCC의 사전 승인(또는 일시적 면제)이 필요합니다. OCC는 12월 14일부터 발행사 신청과 면제 요청을 접수했고, 12월 25일 기준 공개 표에 Bridge 관련 두 회사는 보이지 않았습니다(신청 여부 자체는 확인되지 않습니다). 12월 23일 미 재무부는 GENIUS Act 최종 규칙의 다른 한 축으로 주(州) 규제의 연방 동등성 판단 원칙과 기존 주 면허 발행사 최대 12개월 전환 유예를 발표했습니다. 12월 25일 기준 Open Standard 안내에는 OUSD 발행사가 여전히 Bridge Building Inc.로 적혀 있습니다.',
+      textEn: 'On 18 December 2026 the OCC granted Bridge National Trust Bank final conditional approval to open, and on 21 December Bridge and Stripe announced it. The charter covers trust-company activities and related services; Open Standard said OUSD issuance, reserve management and redemption will move to the bank in the coming weeks. As Guardian’s analysis notes, however, the trust charter does not designate the bank as a permitted payment stablecoin issuer under the GENIUS Act. The GENIUS Act final rule takes effect on 18 January 2027, and from that day an uninsured national bank issuing as a federal qualified payment stablecoin issuer needs prior OCC approval (or a temporary waiver). The OCC began accepting issuer applications and waiver requests on 14 December; as of 25 December neither Bridge entity appeared in its public tables — which does not establish whether either has filed. On 23 December the U.S. Treasury issued the other part of the GENIUS Act final rule: principles for judging whether a state regime is substantially similar to the federal framework, plus a transitional safe harbor of up to twelve months for existing state-licensed issuers. As of 25 December, Open Standard’s guidance still lists Bridge Building Inc. as the issuer of OUSD.'
+    },
+    {
+      tag: '④ Pi × RoboPay — 확인된 것은 11월 테스트넷 x402 시연까지, 메인넷 제휴는 미확정',
+      tagEn: '④ Pi × RoboPay — a Testnet x402 demo in November; no Mainnet partnership confirmed',
+      text: '12월 25일 22:49 KST(13:49 UTC) X 계정 @Jiangsu_markets는 중국어로 “Pi Network(@PiCoreTeam)가 Fabric Foundation(@FabricFND)이 개발한 로봇 결제 인프라 RoboPay와 협력 관계를 맺었고, 나는 이 소식이 사실임을 확인했다”고 올렸습니다. Pi 코어팀이 RoboPay와 메인넷 상용 제휴를 맺었다는 공식 발표는 확인되지 않습니다. Pi 공식 블로그의 11월 24일 Ecosystem Summit 회고는 11월 17~19일 서밋에서 “OpenMind의 RoboPay”가 테스트 Pi 결제 뒤 서비스 명령을 전달하는 x402 테스트넷 시연을 했다고 적고 있고, BSCN도 같은 내용을 전했습니다. RoboPay 문서는 Fabric Foundation 이름으로 공개돼 있으며, 같은 요청에서 x402와 Stripe MPP를 함께 제시해 결제자가 고르게 합니다. MPP는 Stripe가 Tempo와 공동 개발한 기계 결제 프로토콜이고, x402는 HTTP 402로 결제하는 별도 표준입니다. RoboPay가 두 레일을 지원한다는 기능이 Pi와의 제휴를 뜻하지는 않습니다.',
+      textEn: 'At 22:49 KST on 25 December (13:49 UTC) the Chinese-language X account @Jiangsu_markets posted that “Pi Network (@PiCoreTeam) has established a partnership with RoboPay, the robot-payment infrastructure developed by Fabric Foundation (@FabricFND),” adding that it had confirmed the news as true. No official announcement of a commercial Mainnet partnership between the Pi Core Team and RoboPay has been found. What the official Pi blog’s 24 November Ecosystem Summit recap records is that at the 17–19 November summit “OpenMind’s RoboPay” demoed an x402 payment on Testnet — a Test-Pi payment followed by delivery of a service command — and BSCN reported the same. RoboPay’s documentation is published under the Fabric Foundation name and says a single request can carry both x402 and Stripe MPP challenges for the payer to choose from. MPP is the machine-payments protocol co-authored by Stripe and Tempo; x402 is a separate standard that pays through HTTP 402. RoboPay supporting both rails is a capability of its own and does not amount to a partnership with Pi.'
+    },
+    {
+      tag: '⑤ CEX.IO — 12월 24일 거래 종료 예정, 잔액은 12월 28일~1월 11일 USDC 전환 · 메인넷 지갑은 무관',
+      tagEn: '⑤ CEX.IO — trading was scheduled to end 24 Dec; balances convert to USDC 28 Dec–11 Jan; Mainnet wallets untouched',
+      text: 'CEX.IO는 12월 24일 남은 PI 거래를 종료하고 미체결 주문을 취소할 예정이었습니다. 12월 25일 CoinMarketCap AI 업데이트도 “12월 24일 종료 예정이었고 완료 여부는 확인되지 않았다”고 적었습니다. 거래소에 남은 PI 잔액은 12월 28일부터 2027년 1월 11일 사이에 처리 시점의 시장가로 USDC로 자동 전환되며, 고정 환율이나 최저가 보장은 없습니다. CEX.IO는 1월 11일 PI를 플랫폼에서 영구 제거할 예정입니다. 전환 대상은 CEX.IO 계정 안의 잔액뿐이고, 별도로 보관하는 Pi 메인넷 지갑의 Pi는 이번 조치와 무관합니다.',
+      textEn: 'CEX.IO was scheduled to end remaining PI trading and cancel open orders on 24 December. CoinMarketCap’s AI update on 25 December likewise said trading was scheduled to end on 24 December and that completion had not been confirmed. Remaining PI balances on the exchange will be converted to USDC between 28 December and 11 January 2027 at the market rate when processed, with no fixed or minimum rate guaranteed. CEX.IO is scheduled to remove PI from the platform permanently on 11 January. Only balances held in a CEX.IO account are converted; Pi kept in a separate Pi Mainnet wallet is not affected by this action.'
+    },
+    {
+      tag: '판정 — 상장은 오고 가지만 남는 것은 규제권 달러·기계 결제 레일·직접 쥔 지갑',
+      tagEn: 'Verdict — listings come and go; what remains is regulated dollars, machine-payment rails and wallets you hold',
+      text: '세 소식을 하나로 꿰면 질문은 셋입니다. ① 규제권 달러: OUSD 공급 증가와 AI 에이전트 결제 가동은 확인된 사실이지만, 은행 인가와 GENIUS Act 발행사 지정은 다른 관문이고 기준일은 2027년 1월 18일입니다. ② 기계 결제 레일: MPP는 Tempo와 Stripe에서 이미 가동 중이고, Pi에서는 RoboPay의 테스트넷 x402 시연까지 확인됩니다. 메인넷 제휴와 상용화는 그와 별개로 확인해야 할 사건입니다. ③ 직접 쥔 지갑: 거래소가 PI 취급을 끝내도 Pi 메인넷 지갑의 Pi는 그대로입니다. 상장은 오고 가지만 이 세 가지 레일이 남습니다.',
+      textEn: 'Read the three stories together and three questions remain. (1) Regulated dollars: the rise in OUSD supply and live AI-agent payments are verified, but a bank charter and GENIUS Act issuer designation are separate gates, with 18 January 2027 as the date that matters. (2) Machine-payment rails: MPP is already live on Tempo and Stripe, and on Pi the record goes as far as RoboPay’s x402 demo on Testnet — a Mainnet partnership and commercial launch would have to be confirmed separately. (3) Wallets you hold: an exchange can stop handling PI without touching Pi in a Pi Mainnet wallet. Listings come and go; these three rails stay.'
+    }
+  ],
+  sources: [
+    {
+      label: 'BSCN — OUSD 공급 12주 만에 $1.53B (2026-12-24)',
+      labelEn: 'BSCN — OUSD supply more than triples to $1.53B in 12 weeks (24 Dec 2026)',
+      url: 'https://bsc.news/news/open-usd-ousd-supply-1-5-billion',
+      kind: 'secondary',
+      date: '2026.12.24',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'Tempo — OpenRouter, MPP로 AI 에이전트 크레딧 충전 개시 (2026-12-22)',
+      labelEn: 'Tempo — OpenRouter adds agent credit top-ups over MPP (22 Dec 2026)',
+      url: 'https://tempo.com/blog/openrouter-adds-agent-credit-top-ups-over-mpp-on-tempo/',
+      kind: 'primary',
+      date: '2026.12.22',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'OpenRouter 문서 — 에이전트 크레딧 구매 (MPP, Tempo OUSD)',
+      labelEn: 'OpenRouter docs — agent credit purchases (MPP, OUSD on Tempo)',
+      url: 'https://openrouter.ai/docs/guides/features/agent-credit-purchases',
+      kind: 'primary',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'Guardian — OCC의 Bridge National Trust Bank 개점 승인과 GENIUS Act 구분 (2026-12-25)',
+      labelEn: 'Guardian — OCC clears Bridge National Trust Bank to open; charter vs GENIUS Act (25 Dec 2026)',
+      url: 'https://guardian.security/blog/bridge-national-trust-bank-occ-final-approval/',
+      kind: 'secondary',
+      date: '2026.12.25',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: '미 재무부 — GENIUS Act 최종 규칙: 주 규제 동등성·전환 유예 (2026-12-23)',
+      labelEn: 'U.S. Treasury — GENIUS Act final rule on state regimes and transitional safe harbor (23 Dec 2026)',
+      url: 'https://home.treasury.gov/news/press-releases/sb0721',
+      kind: 'primary',
+      date: '2026.12.23',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'Open Standard — OUSD 발행을 Bridge National Trust Bank로 이전 (2026-12-21)',
+      labelEn: 'Open Standard — Open USD issuance is moving to Bridge National Trust Bank (21 Dec 2026)',
+      url: 'https://joinopenstandard.com/blog/BNTB',
+      kind: 'primary',
+      date: '2026.12.21',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'Pi 공식 블로그 — Ecosystem Summit 회고: RoboPay 테스트넷 x402 시연 (2026-11-24)',
+      labelEn: 'Pi official blog — Ecosystem Summit recap: RoboPay x402 demo on Testnet (24 Nov 2026)',
+      url: 'https://minepi.com/blog/ecosystem-summit-recap/',
+      kind: 'primary',
+      date: '2026.11.24',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'BSCN — Pi Ecosystem Summit 정리 (2026-12-04)',
+      labelEn: 'BSCN — What happened at Pi Network’s first Ecosystem Summit (4 Dec 2026)',
+      url: 'https://bsc.news/post/pi-ecosystem-summit-recap',
+      kind: 'secondary',
+      date: '2026.12.04',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'Fabric Foundation — RoboPay 프로토콜 문서 (x402·MPP 병렬 지원)',
+      labelEn: 'Fabric Foundation — RoboPay protocol docs (x402 and MPP offered side by side)',
+      url: 'https://fabric.foundation/protocol',
+      kind: 'primary',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: '검증 대상 글 — @Jiangsu_markets (2026-12-25 22:49 KST)',
+      labelEn: 'The post being checked — @Jiangsu_markets (25 Dec 2026, 22:49 KST)',
+      url: 'https://x.com/Jiangsu_markets/status/2136459208497529000',
+      kind: 'secondary',
+      date: '2026.12.25',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'TokenPost — CEX.IO 12/24 거래 종료·12/28~1/11 USDC 전환 일정 (2026-12-23)',
+      labelEn: 'TokenPost — CEX.IO schedule: end 24 Dec, USDC conversion 28 Dec–11 Jan (23 Dec 2026)',
+      url: 'https://www.tokenpost.com/news/technology/81126',
+      kind: 'secondary',
+      date: '2026.12.23',
+      checkedAt: '2026.12.25'
+    },
+    {
+      label: 'CoinMarketCap CMC AI — CEX.IO 종료 미확인·메인넷 지갑 무관 (2026-12-25)',
+      labelEn: 'CoinMarketCap CMC AI — CEX.IO completion unconfirmed; Mainnet wallets unaffected (25 Dec 2026)',
+      url: 'https://coinmarketcap.com/cmc-ai/pi/latest-updates/',
+      kind: 'secondary',
+      date: '2026.12.25',
+      checkedAt: '2026.12.25'
+    }
+  ]
+};
+
 /** 최상단이 가장 최근 건, 그 아래로 이전 건이 이어진다 (순서 = 노출 순서) */
-const LATEST_CHECKS: CheckBlock[] = [KETA_ARRIVAL_CHECK, PI_WEEKLY_FEES_CHECK, PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
+const LATEST_CHECKS: CheckBlock[] = [OUSD_X402_CEX_CHECK, KETA_ARRIVAL_CHECK, PI_WEEKLY_FEES_CHECK, PI_REEL_TRUTH_CHECK, PI_SURGE_ENTERPRISE_CHECK, QUANTUM_21SEC_CHECK, PI_NODE_RELAY_CHECK, ECNY_2027_CHECK, SATOSHI_LABEL_CHECK, OPENAI_PBQP_CHECK, BOPI_COIXA_CHECK, QUANTUM_CHECK, MRPOOL_CHECK, PI_GROWTH_CHECK, BUDGET_CHECK, FLAPPYPI_CHECK, CEXIO_CHECK];
 
 /**
  * 좋아요 키 — 팩트체크 카드 좋아요는 기존 원장(fact_votes)에 `ff_like:<slug>` + verdict 'endorse' 로 남긴다.
@@ -2431,6 +2598,11 @@ interface CheckBadgeMeta {
 }
 
 const CHECK_BADGES: Record<string, CheckBadgeMeta> = {
+  'ousd-x402-cex-2026': {
+    category: { ko: '파이 · 결제', en: 'Pi · Payments' },
+    verdict: { ko: '부분 사실', en: 'Partly true' },
+    tone: 'black'
+  },
   'keta-arrival-fees-2026': {
     category: { ko: '한국 · 입국', en: 'Korea · Entry' },
     verdict: { ko: '원문 대조', en: 'Source-checked' },
