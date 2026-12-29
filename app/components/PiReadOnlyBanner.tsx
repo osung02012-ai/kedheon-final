@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePi } from './PiProvider';
-import { GATE, gate } from './pi-gate-i18n';
+import { GATE, gate, type GateLang } from './pi-gate-i18n';
 
 /**
  * PiReadOnlyBanner — 미인증 상태에서 페이지 상단에 붙는 읽기 전용 띠
@@ -28,12 +28,22 @@ import { GATE, gate } from './pi-gate-i18n';
 export default function PiReadOnlyBanner({
   className = '',
   variant = 'bar',
+  lang,
 }: {
   className?: string;
   /** 'bar' = 기존 빨간 슬림 띠(기본) · 'editorial' = 무박스 한 줄(케데헌 1호) */
   variant?: 'bar' | 'editorial';
+  /**
+   * 띠 문구 언어 — 넘기면 이 값을 먼저 쓴다.
+   *  · PiProvider 의 gateLang 은 첫 상태가 'KR' 이고 클라이언트 effect 뒤에야 바뀌므로,
+   *    `?lang=en` 서버 HTML·첫 페인트에 한국어가 남는다.
+   *  · 서버가 이미 아는 화면 언어가 있으면(예: FactFilter 의 ?lang=en) 그 값을 넘겨
+   *    서버 HTML 단계부터 같은 언어로 그린다.
+   */
+  lang?: GateLang;
 }) {
-  const { authenticated, gateLang, openAuthSheet } = usePi();
+  const { authenticated, gateLang: ctxGateLang, openAuthSheet } = usePi();
+  const gateLang = lang ?? ctxGateLang;
   if (authenticated) return null;
 
   if (variant === 'editorial') {

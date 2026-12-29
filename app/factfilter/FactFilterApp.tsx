@@ -4712,7 +4712,7 @@ export default function FactFilterPage({
           </button>
         </div>
 
-        <PiReadOnlyBanner variant="editorial" />
+        <PiReadOnlyBanner variant="editorial" lang={ko ? 'KR' : 'EN'} />
         {/* BEOM 잔액 바로 아래 — 가치 없음·전환 미보장 고지 + 접이식 적립 규칙 (2026-12-15 체계 확정) */}
         <div className="pt-1">
           <BeomValueNote lang={ko ? 'KR' : 'EN'} />

@@ -251,7 +251,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "닉네임·결제 요청용 · 비밀번호·비밀구절(24단어) 미요구 · 결제는 직접 승인할 때만 진행",
     apps: [
       { name: "Civil", role: "같은 Pi 계정 기준 1표 · 238개국 주권 투표", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "AI 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "1차 출처 팩트체크 · 왜곡 보도 원장", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-실물 경제 · 방한 파이 패스", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "생태계 게임 포인트 · 선물하기 허브", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "인력·당근·B2B 3레일 · 238개국 실물거래", url: HUB_LINKS.vendor }
@@ -317,7 +317,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Username & payment approval only — never asks for password or passphrase; payments run only when you approve",
     apps: [
       { name: "Civil", role: "Same Pi account, one vote · 238 nations", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "AI fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Primary-source fact-check · ledger of distorted reports", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-real economy · Korea visit Pi pass", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Game points · gifting hub", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Labor · local · B2B rails, 238 countries", url: HUB_LINKS.vendor }
