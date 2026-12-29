@@ -383,7 +383,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "仅用于用户名与支付授权 · 不索取密码或 24 词密码短语 · 仅在本人批准时才进行支付",
     apps: [
       { name: "Civil", role: "同一 Pi 账号一票 · 238 国主权投票", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "AI 事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "一手信源事实核查 · 歪曲报道账本", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-实体经济 · 访韩 Pi 通行证", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "游戏积分 · 礼物枢纽", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人力·本地·B2B 三轨 · 238 国实物交易", url: HUB_LINKS.vendor }
@@ -449,7 +449,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "ユーザー名と支払い承認のみ · パスワード・24語のパスフレーズは要求しません · 支払いは本人が承認したときだけ実行",
     apps: [
       { name: "Civil", role: "同じ Pi アカウント基準 1票 · 238 か国の主権投票", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "AI ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "一次資料ファクトチェック · 歪曲報道の台帳", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "K-リアル経済 · 訪韓 Pi パス", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "ゲームポイント · ギフトハブ", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "人材·地域·B2B 3レール · 238 か国", url: HUB_LINKS.vendor }
@@ -515,7 +515,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Solo nombre de usuario y aprobación de pagos · nunca pide contraseña ni frase de 24 palabras · los pagos solo se ejecutan cuando tú los apruebas",
     apps: [
       { name: "Civil", role: "Misma cuenta Pi, un voto · 238 países", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "Verificación de datos con IA · registro de medios distorsionados", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Verificación de datos con fuentes primarias · registro de medios distorsionados", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economía real K · pase Pi para visitar Corea", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Puntos de juego · regalos", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabajo · local · B2B, 238 países", url: HUB_LINKS.vendor }
@@ -581,7 +581,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Chỉ dùng tên người dùng và phê duyệt thanh toán · không bao giờ hỏi mật khẩu hay cụm từ 24 từ · giao dịch chỉ chạy khi bạn tự duyệt",
     apps: [
       { name: "Civil", role: "Cùng tài khoản Pi, 1 phiếu · 238 quốc gia", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "Kiểm chứng bằng AI · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Kiểm chứng dữ kiện từ nguồn sơ cấp · sổ cái báo chí sai lệch", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Kinh tế thực K · thẻ Pi du lịch Hàn", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Điểm game · tặng quà", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Nhân lực · địa phương · B2B, 238 quốc gia", url: HUB_LINKS.vendor }
@@ -647,7 +647,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Nom d’utilisateur et approbation des paiements uniquement · ne demande jamais de mot de passe ni de phrase de 24 mots · les paiements ne s’exécutent que lorsque vous les approuvez",
     apps: [
       { name: "Civil", role: "Même compte Pi, 1 vote · 238 pays", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "Vérification par IA · registre des médias déformés", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Vérification par sources primaires · registre des médias déformés", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Économie réelle K · pass Pi pour la Corée", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Points de jeu · cadeaux", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Travail · local · B2B, 238 pays", url: HUB_LINKS.vendor }
@@ -713,7 +713,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Apenas nome de usuário e aprovação de pagamentos · nunca pede senha nem frase de 24 palavras · os pagamentos só ocorrem quando você aprova",
     apps: [
       { name: "Civil", role: "Mesma conta Pi, 1 voto · 238 países", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "Checagem por IA · registro de mídia distorcida", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Checagem por fontes primárias · registro de mídia distorcida", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Economia real K · passe Pi para a Coreia", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Pontos de jogo · presentes", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Trabalho · local · B2B, 238 países", url: HUB_LINKS.vendor }
@@ -779,7 +779,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Только имя пользователя и подтверждение платежей · пароль и фразу из 24 слов не запрашиваем · платёж проходит только после вашего подтверждения",
     apps: [
       { name: "Civil", role: "Один аккаунт Pi — один голос · 238 стран", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "ИИ-проверка фактов · реестр искажений", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Проверка фактов по первоисточникам · реестр искажений", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Реальная экономика К · пропуск Pi в Корею", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Игровые баллы · подарки", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Труд · локально · B2B, 238 стран", url: HUB_LINKS.vendor }
@@ -845,7 +845,7 @@ const DICT: Record<Lang, Dictionary> = {
     piReassure: "Hanya nama pengguna dan persetujuan pembayaran · tidak pernah meminta kata sandi atau frasa 24 kata · pembayaran hanya berjalan saat Anda menyetujuinya",
     apps: [
       { name: "Civil", role: "Akun Pi yang sama, 1 suara · 238 negara", url: HUB_LINKS.civil },
-      { name: "FactFilter", role: "Cek fakta AI · catatan media menyimpang", url: HUB_LINKS.factfilter },
+      { name: "FactFilter", role: "Cek fakta sumber primer · catatan media menyimpang", url: HUB_LINKS.factfilter },
       { name: "Hangang", role: "Ekonomi nyata K · pas Pi untuk Korea", url: HUB_LINKS.hangang },
       { name: "XAEA12", role: "Poin game · hadiah", url: HUB_LINKS.xaea12 },
       { name: "Vendor", role: "Tenaga kerja · lokal · B2B, 238 negara", url: HUB_LINKS.vendor }

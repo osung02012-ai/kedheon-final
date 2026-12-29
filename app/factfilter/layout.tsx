@@ -18,10 +18,10 @@ const SITE_URL = 'https://factfilter.kedheon.com/';
 const OG_IMAGE = '/factfilter-og.png';
 
 // 검색 결과에서 '케데헌' 한글 키워드와 앱 이름이 함께 읽히도록 한국어 제목을 앞세운다.
-const TITLE = 'FactFilter · 케데헌 AI 팩트체크 원장';
+const TITLE = 'FactFilter · 케데헌 1차 출처 팩트체크 원장';
 const DESCRIPTION =
   '케데헌(Kedheon)의 팩트체크 앱 FactFilter — OpenAI P=BQP 루머 · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐까지 최신 이슈를 1차 원문과 대조하고, 238개국 언론 책임 원장과 제보 증거 SHA-256 봉인을 제공합니다.';
-const OG_TITLE = 'FactFilter · 케데헌 AI 팩트체크 — 허위·왜곡 보도가 숨을 곳은 없다';
+const OG_TITLE = 'FactFilter · 케데헌 1차 출처 팩트체크 — 허위·왜곡 보도가 숨을 곳은 없다';
 const OG_DESCRIPTION =
   '케데헌(Kedheon) FactFilter — OpenAI P=BQP 루머 · BNPi $BOPI · 162조 미래대응기금 · CEX.IO 파이 상폐를 1차 원문과 대조. 제보는 실DB 원장에 남고, 증거는 SHA-256 지문으로 봉인됩니다.';
 
