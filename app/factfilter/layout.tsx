@@ -73,10 +73,18 @@ export default function FactFilterLayout({ children }: { children: React.ReactNo
         · FactFilter 범위(app/factfilter)에만 두어 kedheon.com 대문·hangang 등 다른 서브도메인에는 들어가지 않는다.
         · data-app 값(24자)은 발급 그대로 고정 — 임의로 바꾸지 않는다.
       */}
-      <script
-        src="https://bnpi.ch/avenue.js"
-        data-app="KKgGqxHjksU1060672w3kPI7"
-        async
+      {/*
+        · React 19 SSR 은 JSX <script async /> 를 async="" 로 직렬화하고 <head> 로 끌어올린다.
+          그러면 bnpi.ch 검증이 찾는 원문 문자열과 어긋난다.
+        · 그래서 원본 문자열 그대로 <body> 안(children 뒤)에 내려보낸다 — async="" 없음, 호이스팅 없음.
+      */}
+      <div
+        aria-hidden="true"
+        hidden
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{
+          __html: '<script src="https://bnpi.ch/avenue.js" data-app="KKgGqxHjksU1060672w3kPI7" async></script>'
+        }}
       />
     </>
   );
