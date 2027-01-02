@@ -62,5 +62,22 @@ export const metadata: Metadata = {
 };
 
 export default function FactFilterLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      {/*
+        BoPi Avenue 소유권·방문자 적립 검증 스크립트 (bnpi.ch)
+        · bnpi.ch 의 [확인] 버튼은 https://factfilter.kedheon.com/?lang=en 의 초기 HTML 을 서버에서 fetch 해
+          <script src="https://bnpi.ch/avenue.js" data-app="…"> 태그를 찾는다.
+        · 그래서 클라이언트 useEffect 주입이 아니라, 이 layout(서버 컴포넌트)이 SSR HTML 에 그대로 내려준다.
+        · FactFilter 범위(app/factfilter)에만 두어 kedheon.com 대문·hangang 등 다른 서브도메인에는 들어가지 않는다.
+        · data-app 값(24자)은 발급 그대로 고정 — 임의로 바꾸지 않는다.
+      */}
+      <script
+        src="https://bnpi.ch/avenue.js"
+        data-app="KKgGqxHjksU1060672w3kPI7"
+        async
+      />
+    </>
+  );
 }
