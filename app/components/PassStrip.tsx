@@ -61,7 +61,7 @@ export default function PassStrip({
             onClick={() => setOpen(true)}
             className="tap-target shrink-0 t-tag text-[#191f28] underline decoration-[#8b95a1]/40 underline-offset-2 hover:decoration-[#191f28] transition-colors whitespace-nowrap"
           >
-            {t('more')} →
+            {app === 'factfilter' ? t('payCta') : t('more')} →
           </button>
         </div>
       </div>

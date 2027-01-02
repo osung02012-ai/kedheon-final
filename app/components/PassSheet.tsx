@@ -154,6 +154,45 @@ export default function PassSheet({
         : t('statusPending')
     : t('statusNone');
 
+  const isFact = app === 'factfilter';
+
+  // CTA — FactFilter 에서는 가격 요약과 함께 혜택·카운터 위로 올린다(스크롤 없이 바로 결제).
+  const ctaBlock = !accessToken ? (
+    <div className="space-y-1.5">
+      <p className="t-sub text-neutral-600">{t('loginHint')}</p>
+      <button
+        onClick={openAuthSheet}
+        className="w-full bg-black text-white rounded-lg py-2.5 t-btn font-black hover:bg-[#dc2626] transition-colors active:scale-95"
+      >
+        {t('ctaStart')}
+      </button>
+    </div>
+  ) : !snap.paymentsReady ? (
+    <div className="space-y-1.5">
+      <button
+        disabled
+        className="w-full bg-neutral-100 text-neutral-500 rounded-lg py-2.5 t-btn font-black cursor-not-allowed"
+      >
+        {t('ctaWait')}
+      </button>
+      <p className="t-tag text-neutral-500 leading-relaxed">{t('notReady')}</p>
+    </div>
+  ) : (
+    <div className="space-y-1.5">
+      <button
+        onClick={buy}
+        disabled={paying}
+        className={`w-full rounded-lg py-2.5 t-btn font-black transition-colors active:scale-95 ${
+          paying ? 'bg-neutral-200 text-neutral-500' : 'bg-[#dc2626] text-white hover:bg-black'
+        }`}
+      >
+        <span translate="no" className="notranslate mr-1">π</span>
+        {t('ctaBuy', { p: price })}
+      </button>
+      {!inPiBrowser && <p className="t-tag text-neutral-500">{t('note')}</p>}
+    </div>
+  );
+
   const sheet = (
     <div
       className="fixed inset-0 z-[3000] bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4"
@@ -200,6 +239,19 @@ export default function PassSheet({
           </div>
         </div>
 
+        {/* FactFilter: 가격 요약 1줄 + CTA 를 먼저 — 390×844 에서 스크롤 없이 결제/로그인 */}
+        {isFact && (
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <p translate="no" className="notranslate t-card text-black">
+                {tier === 'genesis' || tier === 'pending' ? t('priceFree') : t('price', { p: price })}
+              </p>
+              <span className="t-tag text-neutral-500">{PASS_PRODUCT.days} days</span>
+            </div>
+            {ctaBlock}
+          </div>
+        )}
+
         {/* 혜택 3줄 */}
         <ul className="space-y-1">
           {[t('benefitKedheon'), t('benefitFact'), t('benefitHangang')].map((line, i) => (
@@ -234,41 +286,7 @@ export default function PassSheet({
         </div>
 
         {/* CTA */}
-        {!accessToken ? (
-          <div className="space-y-1.5">
-            <p className="t-sub text-neutral-600">{t('loginHint')}</p>
-            <button
-              onClick={openAuthSheet}
-              className="w-full bg-black text-white rounded-lg py-2.5 t-btn font-black hover:bg-[#dc2626] transition-colors active:scale-95"
-            >
-              {t('ctaStart')}
-            </button>
-          </div>
-        ) : !snap.paymentsReady ? (
-          <div className="space-y-1.5">
-            <button
-              disabled
-              className="w-full bg-neutral-100 text-neutral-500 rounded-lg py-2.5 t-btn font-black cursor-not-allowed"
-            >
-              {t('ctaWait')}
-            </button>
-            <p className="t-tag text-neutral-500 leading-relaxed">{t('notReady')}</p>
-          </div>
-        ) : (
-          <div className="space-y-1.5">
-            <button
-              onClick={buy}
-              disabled={paying}
-              className={`w-full rounded-lg py-2.5 t-btn font-black transition-colors active:scale-95 ${
-                paying ? 'bg-neutral-200 text-neutral-500' : 'bg-[#dc2626] text-white hover:bg-black'
-              }`}
-            >
-              <span translate="no" className="notranslate mr-1">π</span>
-              {t('ctaBuy', { p: price })}
-            </button>
-            {!inPiBrowser && <p className="t-tag text-neutral-500">{t('note')}</p>}
-          </div>
-        )}
+        {!isFact && ctaBlock}
 
         {showExport && (
           <button

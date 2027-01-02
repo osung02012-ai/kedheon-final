@@ -5,6 +5,7 @@ import { usePi } from './PiProvider';
 import PassSheet from './PassSheet';
 import { passT, type PassLang } from './pass-i18n';
 import { loadPass, setPassToken, usePass } from './passStore';
+import { PASS_UNIFIED_PRICE_PI } from '../lib/passPlan';
 
 /**
  * PassBadge — 상단 헤더의 Kedheon.pi Pass 배지 (PiBadge 왼쪽)
@@ -48,8 +49,15 @@ export default function PassBadge({
   const active = Boolean(pass?.active);
   const t = (key: Parameters<typeof passT>[1], vars?: Record<string, string | number>) => passT(lang, key, vars);
 
+  // FactFilter 는 패스 미보유 상태에서 가격을 바로 보여 준다(예: `1π 패스` / `Pay 1π`).
+  // 가격은 서버가 준 갱신가를 쓰고, 없으면 카탈로그 상수로 떨어진다.
+  const priceNext = pass?.priceNextPi ?? PASS_UNIFIED_PRICE_PI;
+  const showPayLabel = app === 'factfilter' && !pass;
+
   const label = !pass
-    ? t('badgeStart')
+    ? showPayLabel
+      ? t('badgePay', { p: priceNext })
+      : t('badgeStart')
     : active
       ? `${pass.badge} · D-${pass.daysLeft}`
       : pass.badge;
@@ -65,7 +73,9 @@ export default function PassBadge({
         } ${className}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-[#DC2626]' : 'bg-gray-300'}`} />
-        <span translate="no" className="notranslate text-[#7d4698] leading-none">π</span>
+        {!showPayLabel && (
+          <span translate="no" className="notranslate text-[#7d4698] leading-none">π</span>
+        )}
         <span translate="no" className="notranslate truncate leading-none max-w-[86px] md:max-w-[150px]">
           {snap.phase === 'loading' ? '···' : label}
         </span>

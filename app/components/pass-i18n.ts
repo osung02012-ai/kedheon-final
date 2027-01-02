@@ -28,6 +28,10 @@ export const PASS_TEXT = {
   badgeStart: [
     '패스 시작', 'Get Pass', '开通通行证', 'パス開始', 'Obtener pase', 'Mở Pass', 'Obtenir le Pass', 'Obter Pass', 'Получить Pass', 'Dapatkan Pass'
   ],
+  /** 헤더 배지 — FactFilter 전용 미보유 상태(가격 노출) */
+  badgePay: [
+    '{p}π 패스', 'Pay {p}π', '{p}π 通行证', '{p}π パス', 'Pase {p}π', 'Pass {p}π', 'Pass {p}π', 'Passe {p}π', 'Pass {p}π', 'Pass {p}π'
+  ],
   /** 시트 제목 */
   title: [
     'Kedheon.pi Pass · 30일',
@@ -376,6 +380,10 @@ export const PASS_TEXT = {
   ],
   close: ['닫기', 'Close', '关闭', '閉じる', 'Cerrar', 'Đóng', 'Fermer', 'Fechar', 'Закрыть', 'Tutup'],
   more: ['자세히', 'Details', '详情', '詳細', 'Detalles', 'Chi tiết', 'Détails', 'Detalhes', 'Подробнее', 'Detail'],
+  /** 스트립 우측 — FactFilter 전용 결제 진입 */
+  payCta: [
+    '결제하기', 'Pay with Pi', '用 Pi 支付', 'Pi で支払う', 'Pagar con Pi', 'Thanh toán bằng Pi', 'Payer avec Pi', 'Pagar com Pi', 'Оплатить через Pi', 'Bayar dengan Pi'
+  ],
   /** 앱 상단 한 줄 스트립 */
   stripFact: [
     '패스 · 우선 검증 요청 + 원장 필터/CSV',
